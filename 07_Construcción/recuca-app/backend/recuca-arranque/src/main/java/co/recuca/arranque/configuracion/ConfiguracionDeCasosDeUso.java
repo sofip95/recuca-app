@@ -9,6 +9,7 @@ import co.recuca.empleados.aplicacion.casodeuso.AdministrarCatalogosParametricos
 import co.recuca.empleados.aplicacion.casodeuso.ActualizarDatosPropios;
 import co.recuca.empleados.aplicacion.casodeuso.BuscarEmpleados;
 import co.recuca.empleados.aplicacion.casodeuso.CamposHabilitables;
+import co.recuca.empleados.aplicacion.casodeuso.DescargarPerfilSociodemografico;
 import co.recuca.empleados.aplicacion.casodeuso.GenerarSolicitudDeActualizacion;
 import co.recuca.empleados.aplicacion.casodeuso.IniciarSolicitudDeActualizacion;
 import co.recuca.empleados.aplicacion.casodeuso.ResolverSolicitudDeActualizacion;
@@ -19,6 +20,7 @@ import co.recuca.empleados.aplicacion.casodeuso.RegistrarReingreso;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarRetiro;
 import co.recuca.empleados.aplicacion.puerto.AccesoDelEmpleado;
 import co.recuca.empleados.aplicacion.puerto.CamposDelEmpleado;
+import co.recuca.empleados.aplicacion.puerto.PerfilSociodemografico;
 import co.recuca.empleados.aplicacion.puerto.SolicitudRepositorio;
 import co.recuca.empleados.aplicacion.puerto.CargoRepositorio;
 import co.recuca.empleados.aplicacion.puerto.CatalogoParametricoRepositorio;
@@ -359,5 +361,17 @@ public class ConfiguracionDeCasosDeUso {
                                                         Reloj reloj) {
         return new ActualizarDatosPropios(empleados, solicitudes, acceso, cargos, catalogos,
                 auditor, transacciones, reloj);
+    }
+
+    /**
+     * CU-019. Es el único caso de uso de M02 que recibe {@link Auditor} sin
+     * escribir nada: lo que audita es una lectura que <b>sale</b> del sistema
+     * (RF-EMP-09, RN-07). Las otras cuatro consultas no dejan asiento, y esa
+     * asimetría es DEC-091.
+     */
+    @Bean
+    public DescargarPerfilSociodemografico descargarPerfilSociodemografico(
+            PerfilSociodemografico perfiles, Auditor auditor) {
+        return new DescargarPerfilSociodemografico(perfiles, auditor);
     }
 }

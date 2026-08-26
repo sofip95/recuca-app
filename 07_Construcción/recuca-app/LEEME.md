@@ -137,13 +137,13 @@ respalda a nivel de motor aunque alguien modificara el código.
 mvn test
 ```
 
-263 pruebas en tres niveles:
+280 pruebas en tres niveles:
 
 | Nivel | Cuántas | Qué comprueba |
 |---|---:|---|
-| Dominio y aplicación | 97 | Reglas de M01 y M02, el Anexo H, los criterios de búsqueda y la máquina de estados de la solicitud, sin base de datos ni Spring |
+| Dominio y aplicación | 101 | Reglas de M01 y M02, el Anexo H, los criterios de búsqueda, la máquina de estados de la solicitud y el libro de cálculo de CU-019, sin base de datos ni Spring |
 | Arquitectura | 11 | Que las reglas de `Arquitectura.md` se cumplen de verdad, incluida la frontera entre módulos |
-| Integración | 155 | 6 sobre las migraciones, 35 sobre M01 y 114 sobre M02 —82 de casos de uso y 32 por HTTP real—, contra PostgreSQL real |
+| Integración | 168 | 6 sobre las migraciones, 35 sobre M01 y 127 sobre M02 —95 de casos de uso y 32 por HTTP real—, contra PostgreSQL real |
 
 **Dos de ellas prueban lo que ninguna otra puede.** `RetiroYReingresoTest` recorre
 el camino completo desde CU-017 hasta la cuenta deshabilitada al otro lado del
@@ -370,6 +370,53 @@ aplicación no tiene privilegio de `DELETE` sobre su tabla.
 pueda ofrecer «consultarla» —que es lo que el flujo pide— en lugar de un mensaje de error
 sin salida. Es el mismo patrón que CU-007 FA-02 con el reingreso.
 
+## Endpoints de CU-015 y CU-019
+
+| Método | Ruta | Caso de uso | Autenticación |
+|---|---|---|---|
+| GET | `/api/empleados/{id}/historial` | CU-015 · historial de auditoría del empleado | Token de administrador |
+| GET | `/api/empleados/perfil-sociodemografico` | CU-019 · descarga del `.xlsx` | Token de administrador |
+
+**El historial no tiene caso de uso propio, y es lo que la especificación pide.** Su
+diagrama dice «CU-015 *include* CU-005» y su paso 2, «el sistema invoca CU-005 con el
+filtro por empleado ya aplicado». Esta ruta es esa invocación: la misma consulta, la misma
+auditoría de la consulta, con `empleadoId` puesto por el servidor. Escribir una consulta
+paralela habría duplicado la única lectura de la bitácora que existe, con el riesgo de que
+una de las dos acabara sin filtro o sin auditar.
+
+**Su rango de fechas es opcional** (DEC-100). Sin él se devuelve el historial completo, que
+es lo que FA-01 describe para alguien que reingresó años después: pedirlo por tramos de un
+año convertiría una consulta en cinco. Sin filtro por empleado, en cambio, el tope de un
+año de CU-005 sigue vigente y el rango sigue siendo obligatorio.
+
+**Cada asiento trae ahora `valorAnterior`, `valorNuevo` y `periodoLaboralId`.** Los dos
+primeros son lo que el paso 3 exige mostrar; el tercero es lo que permite distinguir a qué
+vínculo pertenece cada registro (RN-13), porque la fecha no basta: un asiento del día del
+reingreso puede pertenecer a cualquiera de los dos. Los asientos de acceso y de cuentas lo
+traen nulo, y así deben mostrarse: pertenecen a la persona, no a un contrato suyo.
+
+**La descarga no lleva `pagina` ni `tamanoPagina`, a diferencia del listado.** Exporta el
+alcance completo: una exportación paginada obliga a pegar trozos a mano y produce archivos
+distintos según cuándo se pidió cada página. El tope de cien filas de CU-016 existe para
+impedir que un listado se convierta en una exportación silenciosa; esta lo es
+declaradamente, y por eso se audita (DEC-101).
+
+**Sus filtros son los de CU-016** —`busqueda`, `cargo`, `area`, `turno`, `tipoContrato`,
+`incluirRetirados`— y no por comodidad: el paso 2 ofrece exportar «un subconjunto según los
+filtros vigentes de CU-016». La consulta reutiliza literalmente el mismo origen y las
+mismas condiciones que la búsqueda, de modo que el archivo y la pantalla no pueden
+discrepar.
+
+**Un alcance vacío devuelve 409 y ningún archivo** (FE-01). Un libro con solo encabezados
+se lee como «Recuca no tiene empleados con ese perfil», que es una afirmación falsa sobre
+la empresa en lugar de una sobre el filtro.
+
+**El archivo lleva dos hojas.** La primera es la tabla, limpia y con autofiltro, porque
+quien la recibe la va a tabular para el Programa de Vigilancia Laboral. La segunda lleva la
+advertencia de protección de datos, la fecha y el alcance —dentro del archivo, no en la
+pantalla de descarga—: el archivo se va del sistema y tiene que poder explicarse solo
+cuando ya lleve meses circulando por correo.
+
 ## Estado de M01
 
 **Los diez casos de uso están implementados**: CU-001, CU-002, CU-003 (con sus dos
@@ -414,7 +461,7 @@ M14 exista, este caso de uso debe volver al comportamiento de la especificación
 
 ## Estado de M02
 
-**Catorce de los dieciséis casos de uso están implementados:**
+**Los dieciséis casos de uso están implementados.** M02 queda cerrado:
 
 | Caso de uso | Qué hace | Estado |
 |---|---|---|
@@ -432,8 +479,48 @@ M14 exista, este caso de uso debe volver al comportamiento de la especificación
 | **CU-012** | Iniciar solicitud propia, que nace pendiente de aprobación | ✅ |
 | **CU-013** | Aprobar o rechazar, conservando el motivo | ✅ |
 | **CU-014** | Actualizar los datos que la solicitud habilita, y consumirla | ✅ |
-| CU-015 | Historial de auditoría de un empleado | ⬜ |
-| CU-019 | Perfil sociodemográfico en Excel | ⬜ |
+| **CU-015** | Consultar el historial de auditoría de un empleado | ✅ |
+| **CU-019** | Descargar el perfil sociodemográfico en Excel | ✅ |
+
+### Lo que CU-015 y CU-019 cerraron
+
+**El sistema ya puede responder «quién cambió qué y cuándo» sobre una persona.** Era
+posible desde M01 —la bitácora existía y se llenaba— pero no era consultable por empleado
+sin construir la consulta a mano, y sobre todo no mostraba los valores: el detalle de un
+registro devolvía exactamente lo mismo que el listado. Ahora la consulta trae el valor
+anterior y el nuevo, que es lo que el paso 3 de CU-015 exige y lo que el paso 6 de CU-005
+llamaba «la información completa del evento».
+
+**Los periodos laborales dejaron de estar mezclados.** `periodo_laboral_id` se escribía
+desde M02 y no se leía en ninguna parte. Ahora vuelve en cada asiento, y con él se cumple
+CU-015 FA-01: el historial de quien reingresó distingue a qué vínculo pertenece cada
+registro. La fecha no habría bastado —un asiento del día del reingreso puede ser de
+cualquiera de los dos— y esa es la razón entera de que la columna exista.
+
+**CU-019 es la única operación de M02 por la que sale información del sistema**, y la única
+lectura que deja asiento. Las otras cuatro consultas no auditan (DEC-091) porque el Anexo H
+no tiene literal para ellas y un listado que se abre a diario llenaría la bitácora de
+ruido; esta tiene literal propio —`PERFIL_SOCIODEMOGRAFICO_DESCARGADO`— porque el archivo
+se va, y una vez fuera Recuca no puede saber quién lo abre, ni retirarlo, ni borrarlo. En
+el asiento va el alcance, nunca los datos: volcar las filas exportadas duplicaría en una
+tabla de retención indefinida justo los datos sensibles que el caso de uso advierte que hay
+que limitar.
+
+**El dato de salud viaja descifrado en ese archivo, y es deliberado.**
+`habitos_vida_salud` se guarda cifrado (DEC-087) y se enmascara en la bitácora (DEC-085),
+pero el archivo existe para el Programa de Vigilancia Laboral y cifrarlo ahí lo dejaría sin
+su única razón de ser. Lo que compensa esa apertura es todo lo demás: rol de administrador,
+alcance acotado por los filtros de CU-016, descarga auditada y el aviso de protección de
+datos dentro del propio archivo (DEC-101).
+
+**Una nota que el recorte de alcance vuelve importante.** RF-EMP-09 justifica esta descarga
+como insumo «del PVL y de la matriz de riesgos SST». Esa matriz no se construye en este
+ciclo (DEC-097), de modo que RRHH tendrá que armarla por fuera. Lejos de dejar el caso de
+uso sin sentido, eso lo convierte en el **único puente** entre los datos del sistema y el
+trabajo de SST que se hará aparte: más necesario, y por lo mismo más delicado.
+
+**Ninguno de los dos exigió tocar el esquema.** La bitácora ya tenía sus tres columnas y
+los cuarenta y dos campos del Anexo D ya estaban en la ficha; lo que faltaba era leerlos.
 
 ### Lo que CU-011 a CU-014 cerraron
 

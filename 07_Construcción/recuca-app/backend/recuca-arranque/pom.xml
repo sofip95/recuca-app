@@ -59,6 +59,21 @@
       <groupId>org.flywaydb</groupId>
       <artifactId>flyway-database-postgresql</artifactId>
     </dependency>
+    <!--
+      Apache POI · CU-019 genera un .xlsx real (RF-EMP-09).
+
+      Va SOLO en este módulo, y es deliberado: escribir un libro de cálculo es
+      infraestructura, no dominio. Si estuviera en recuca-empleados, el caso de
+      uso hablaría de filas y celdas en lugar de hablar de empleados, y la regla
+      «el núcleo no conoce la capa externa» dejaría de cumplirse. El caso de uso
+      devuelve datos; el libro lo arma el adaptador.
+    -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>${poi.version}</version>
+    </dependency>
+
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>

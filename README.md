@@ -34,7 +34,7 @@ proyecto desde la primera pregunta hasta el código que funciona.
 ## Estado del proyecto
 
 **Análisis y diseño: cerrados y verificados.** 124 requisitos, 21 reglas de negocio, 120
-casos de uso especificados, 99 decisiones documentadas y un modelo de datos de 83 tablas
+casos de uso especificados, 101 decisiones documentadas y un modelo de datos de 83 tablas
 sin ningún punto de diseño abierto.
 
 **El alcance de la práctica está recortado, y conviene leerlo antes que nada.** Los 120
@@ -43,12 +43,12 @@ ciclo se compromete a entregar son **ocho módulos y 67 casos de uso**; el resto
 especificado y aplazado, no descartado. Está en `Recuca_Alcance_Practica.docx`, con el
 cálculo que lo sostiene, y registrado como **DEC-097**.
 
-**Construcción: M01 completo, M02 casi cerrado.**
+**Construcción: M01 y M02 completos.**
 
 | Módulo comprometido | Estado |
 |---|---|
 | M01 · Seguridad y usuarios | ✅ 10 de 10 |
-| M02 · Gestión de empleados | 🔨 14 de 16 · catálogos, ficha completa, retiro y reingreso, y el ciclo de solicitudes de actualización de datos. Restan CU-015 (historial por empleado) y CU-019 (perfil sociodemográfico en Excel) |
+| M02 · Gestión de empleados | ✅ 16 de 16 |
 | M03 · Gestión documental | ⬜ 11 |
 | M04 · Contratos (simplificado) | ⬜ 5 |
 | M05 · Novedades y tiempos | ⬜ 15 |
@@ -67,7 +67,7 @@ sistema de gestión completo: DEC-097 lo explica y dice por qué se comunica as�
 > que la tabla exista no significa que el módulo esté construido. Recortarlas se consideró
 > y se descartó en DEC-097.
 
-**263 pruebas automatizadas en verde** y **39 comprobaciones de invariantes** sobre el
+**280 pruebas automatizadas en verde** y **39 comprobaciones de invariantes** sobre el
 esquema. Se ejecutan con `mvn test` y con `01_invariantes.sh`.
 
 **Una nota de puesta en marcha, nueva desde CU-007.** La aplicación ya no arranca sin la
@@ -77,12 +77,27 @@ tiene valor por omisión a propósito, para que un despliegue sin configurarla f
 primer segundo en lugar de cifrar con una clave conocida. Está explicada en el LEEME del
 código y en `.env.ejemplo`.
 
-**Lo que cerró la última tanda.** CU-011 a CU-014 ponen en pie el ciclo de solicitudes de
-actualización de datos, y con él **RN-02 deja de ser una intención**: hasta ahora, que el
+**M02 quedó cerrado.** Sus dieciséis casos de uso funcionan: los catálogos, la ficha
+completa, el retiro y el reingreso, el ciclo de solicitudes de actualización de datos, el
+historial de auditoría por empleado y la descarga del perfil sociodemográfico.
+
+**Con el ciclo de solicitudes, RN-02 dejó de ser una intención.** Hasta esa tanda, que el
 empleado no pudiera editar su ficha se cumplía porque no existía la ruta; ahora existe una,
 condicionada a una solicitud vigente, y el servidor comprueba campo por campo qué cambió de
 verdad antes de guardar. Una petición construida a mano que toque un campo no habilitado se
 rechaza entera y **el intento queda auditado aunque la transacción se retroceda**.
+
+**Y el sistema ya puede responder «quién cambió qué y cuándo» sobre una persona.** El
+historial de un empleado (CU-015) es la misma consulta de la bitácora con el filtro
+preaplicado, y ahora muestra el valor anterior y el nuevo de cada cambio, distinguiendo a
+qué vínculo laboral pertenece cada registro cuando la persona reingresó (DEC-100).
+
+**La única información que sale del sistema sale auditada.** CU-019 descarga el perfil
+sociodemográfico en Excel para el Programa de Vigilancia Laboral. El archivo lleva datos
+sensibles —etnia, discapacidad y hábitos de vida y salud—, así que la descarga queda
+registrada con quién, cuándo y con qué alcance, y la advertencia de protección de datos
+viaja **dentro** del propio archivo, que es donde sigue sirviendo cuando el archivo ya
+lleva meses circulando por correo (DEC-101).
 
 **No queda ninguna pregunta interna abierta.** La única que se abrió con CU-007 —si Recuca
 vincula menores de edad— quedó cerrada el 24 de agosto: la edad mínima admisible al
@@ -114,7 +129,7 @@ Cuando dos documentos discrepen, mandan estos, en este orden:
    particular el **Anexo D** (campos del empleado) y el **Anexo H** (acciones
    auditables)— son la fuente autorizada y el código los copia, no al revés.
 
-*Última actualización: 26 de agosto de 2026 (recorte de alcance —DEC-097— y tanda de las solicitudes de actualización de datos: CU-011 a CU-014).*
+*Última actualización: 26 de agosto de 2026 (cierre de M02: CU-011 a CU-015 y CU-019, con el recorte de alcance registrado en DEC-097).*
 
 ---
 

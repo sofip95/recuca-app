@@ -40,6 +40,30 @@ public interface ConsultaDeBitacora {
         }
     }
 
+    /**
+     * Un asiento tal como se lee.
+     *
+     * <p><b>Los tres últimos campos los añadió CU-015</b>, y no son un adorno:</p>
+     *
+     * <ul>
+     *   <li>{@code valorAnterior} y {@code valorNuevo} son lo que el paso 3 de
+     *       CU-015 exige mostrar —«campo modificado, valor anterior y valor
+     *       nuevo»— y lo que el paso 6 de CU-005 llama «la información completa
+     *       del evento». Sin ellos, el detalle de un registro devolvía
+     *       exactamente lo mismo que el listado.</li>
+     *   <li>{@code periodoLaboralId} es lo que hace posible CU-015 FA-01:
+     *       distinguir a qué vínculo pertenece cada registro cuando el empleado
+     *       reingresó (RN-13). La fecha no basta —un asiento del día del
+     *       reingreso puede pertenecer a cualquiera de los dos—.</li>
+     * </ul>
+     *
+     * <p>Los dos valores vienen ya enmascarados desde la escritura donde
+     * corresponde: los hábitos de vida y salud se auditan como
+     * {@code Empleado.VALOR_NO_REGISTRADO} (DEC-085), de modo que leerlos aquí no
+     * expone un dato de salud que la ficha guarda cifrado. Y no hay contraseñas
+     * ni tokens en ninguna circunstancia: lo prohíbe el propio
+     * {@code AsientoAuditoria} en la escritura, que es donde hay que impedirlo.</p>
+     */
     record Asiento(long id,
                    Instant ocurridoEn,
                    Long cuentaAccesoId,
@@ -52,7 +76,10 @@ public interface ConsultaDeBitacora {
                    String resultado,
                    String motivo,
                    String origenCambio,
-                   String direccionOrigen) {}
+                   String direccionOrigen,
+                   String valorAnterior,
+                   String valorNuevo,
+                   Long periodoLaboralId) {}
 
     record Pagina(List<Asiento> asientos, long total, int pagina, int tamanoPagina) {}
 

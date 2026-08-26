@@ -86,7 +86,18 @@ public class ConsultaDeEmpleadosJdbc implements ConsultaDeEmpleados {
                  LIMIT 1) cv ON true
             """;
 
-    private static final String ORIGEN = """
+    /**
+     * Visible en el paquete y no privado: lo reutiliza
+     * {@link PerfilSociodemograficoJdbc} (CU-019).
+     *
+     * <p>CU-019 paso 2 ofrece exportar «un subconjunto según los filtros vigentes
+     * de CU-016», de modo que los dos tienen que filtrar <b>igual</b>. Copiar el
+     * origen y las condiciones habría hecho que RN-04 —la primera línea de
+     * {@code CONDICIONES}— viviera en dos sitios, y que el día que se añada un
+     * filtro la exportación devolviera un conjunto distinto del que el
+     * administrador tiene en pantalla.</p>
+     */
+    static final String ORIGEN = """
               FROM empleados.empleado e
               JOIN empleados.cargo c ON c.id = e.cargo_id
               JOIN empleados.elemento_catalogo t ON t.id = e.turno_elemento_id
@@ -96,7 +107,7 @@ public class ConsultaDeEmpleadosJdbc implements ConsultaDeEmpleados {
      * Las condiciones. La primera es RN-04 en una línea: sin consulta histórica
      * explícita, los retirados no aparecen.
      */
-    private static final String CONDICIONES = """
+    static final String CONDICIONES = """
              WHERE (:incluirRetirados OR e.estado = 'ACTIVO')
                AND (CAST(:busqueda AS text) IS NULL
                     OR e.identidad_numero = CAST(:busqueda AS citext)
@@ -167,7 +178,7 @@ public class ConsultaDeEmpleadosJdbc implements ConsultaDeEmpleados {
                 "SELECT DISTINCT area_dependencia FROM empleados.cargo ORDER BY 1", String.class);
     }
 
-    private static MapSqlParameterSource parametros(Criterios c) {
+    static MapSqlParameterSource parametros(Criterios c) {
         String busqueda = c.busqueda();
         return new MapSqlParameterSource()
                 .addValue("incluirRetirados", c.incluirRetirados())

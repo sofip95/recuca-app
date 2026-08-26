@@ -5,6 +5,7 @@ import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.empleados.aplicacion.casodeuso.ActualizarDatosPropios;
 import co.recuca.empleados.aplicacion.casodeuso.BuscarEmpleados;
 import co.recuca.empleados.aplicacion.casodeuso.ConsultarFichaDeEmpleado;
+import co.recuca.empleados.aplicacion.casodeuso.DescargarPerfilSociodemografico;
 import co.recuca.empleados.aplicacion.casodeuso.EditarEmpleado;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarEmpleado;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarReingreso;
@@ -19,12 +20,19 @@ import co.recuca.empleados.dominio.Empleado;
 import co.recuca.empleados.dominio.MotivoDeRetiro;
 import co.recuca.empleados.dominio.PeriodoLaboral;
 import co.recuca.empleados.dominio.SolicitudId;
+import co.recuca.seguridad.aplicacion.casodeuso.ConsultarBitacora;
+import co.recuca.seguridad.aplicacion.puerto.ConsultaDeBitacora;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,6 +44,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Instant;
+import java.time.ZoneId;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -71,11 +81,18 @@ public class EmpleadoControlador {
     private final RegistrarRetiro retirar;
     private final RegistrarReingreso reingresar;
     private final ActualizarDatosPropios actualizarPropios;
+    private final ConsultarBitacora bitacora;
+    private final DescargarPerfilSociodemografico perfilSociodemografico;
+
+    /** Colombia no tiene horario de verano; es la misma zona que usa {@code Reloj}. */
+    private static final ZoneId ZONA_DEL_NEGOCIO = ZoneId.of("America/Bogota");
 
     public EmpleadoControlador(RegistrarEmpleado registrar, EditarEmpleado editar,
                                BuscarEmpleados buscar, ConsultarFichaDeEmpleado consultar,
                                RegistrarRetiro retirar, RegistrarReingreso reingresar,
-                               ActualizarDatosPropios actualizarPropios) {
+                               ActualizarDatosPropios actualizarPropios,
+                               ConsultarBitacora bitacora,
+                               DescargarPerfilSociodemografico perfilSociodemografico) {
         this.registrar = registrar;
         this.editar = editar;
         this.buscar = buscar;
@@ -83,6 +100,8 @@ public class EmpleadoControlador {
         this.retirar = retirar;
         this.reingresar = reingresar;
         this.actualizarPropios = actualizarPropios;
+        this.bitacora = bitacora;
+        this.perfilSociodemografico = perfilSociodemografico;
     }
 
     /** El empleado al que pertenece la sesión (CU-010). */
@@ -502,6 +521,126 @@ public class EmpleadoControlador {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public FichaCompletaDto ficha(@PathVariable long id) {
         return FichaCompletaDto.de(consultar.completa(EmpleadoId.de(id)));
+    }
+
+    // ==================================================================
+    // CU-019 · descargar el perfil sociodemográfico en Excel
+    // ==================================================================
+
+    /**
+     * CU-019 · el perfil sociodemográfico como archivo {@code .xlsx} (RF-EMP-09).
+     *
+     * <p><b>Los parámetros son los de CU-016</b>, y no por comodidad: el paso 2
+     * ofrece exportar «todos los empleados activos, o un subconjunto según los
+     * filtros vigentes de CU-016». Quien está viendo un listado filtrado pulsa
+     * descargar y obtiene <b>ese</b> conjunto, porque la exportación reutiliza el
+     * mismo origen y las mismas condiciones que la búsqueda.</p>
+     *
+     * <p><b>Sin {@code pagina} ni {@code tamanoPagina}</b>, a diferencia del
+     * listado. Aquí se exporta el alcance completo: paginar una exportación
+     * obligaría a pegar trozos a mano y produciría archivos distintos según cuándo
+     * se pidió cada página. El tope de cien filas de CU-016 existe para impedir
+     * que un listado se convierta en una exportación silenciosa; esta lo es
+     * declaradamente, y por eso se audita.</p>
+     *
+     * <p><b>Devuelve 409 y ningún archivo cuando el alcance está vacío</b>
+     * (FE-01). Un libro con solo encabezados se lee como «Recuca no tiene
+     * empleados con ese perfil», que es una afirmación falsa sobre la empresa en
+     * lugar de una sobre el filtro.</p>
+     *
+     * <p>El nombre del archivo lleva la fecha y si incluye retirados. Un archivo
+     * con datos sensibles que circula por correo durante meses tiene que poder
+     * decir de cuándo es sin abrirlo.</p>
+     */
+    @GetMapping("/perfil-sociodemografico")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public ResponseEntity<byte[]> perfilSociodemografico(
+            @RequestParam(required = false) String busqueda,
+            @RequestParam(required = false) Long cargo,
+            @RequestParam(required = false) String area,
+            @RequestParam(required = false) Long turno,
+            @RequestParam(required = false) String tipoContrato,
+            @RequestParam(defaultValue = "false") boolean incluirRetirados,
+            HttpServletRequest http) {
+
+        ConsultaDeEmpleados.Criterios criterios = new ConsultaDeEmpleados.Criterios(
+                busqueda,
+                cargo == null ? null : CargoId.de(cargo),
+                area,
+                turno == null ? null : ElementoId.de(turno),
+                tipoContrato,
+                incluirRetirados,
+                0, ConsultaDeEmpleados.Criterios.TAMANO_POR_OMISION);
+
+        DescargarPerfilSociodemografico.Resultado resultado =
+                perfilSociodemografico.ejecutar(criterios, actor(http));
+
+        LocalDate hoy = LocalDate.now(ZONA_DEL_NEGOCIO);
+        byte[] archivo = LibroDePerfilSociodemografico.armar(resultado, hoy);
+
+        String nombre = "perfil-sociodemografico-" + hoy
+                + (incluirRetirados ? "-con-historico" : "") + ".xlsx";
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(nombre).build().toString())
+                .body(archivo);
+    }
+
+    // ==================================================================
+    // CU-015 · historial de auditoría de un empleado
+    // ==================================================================
+
+    /**
+     * CU-015 · el historial de cambios de un empleado.
+     *
+     * <p><b>No hay caso de uso nuevo, y eso es exactamente lo que la
+     * especificación pide.</b> Su diagrama dice «CU-015 <i>include</i> CU-005» y su
+     * paso 2, «el sistema invoca CU-005 con el filtro por empleado ya aplicado».
+     * Esta ruta es esa invocación: el mismo caso de uso, la misma consulta y la
+     * misma auditoría de la consulta, con {@code empleadoId} puesto por el
+     * servidor y no por quien llama. Escribir una consulta paralela habría sido
+     * duplicar la única lectura de la bitácora que existe, y con ella el riesgo de
+     * que una de las dos se quedara sin el filtro.</p>
+     *
+     * <p><b>El rango de fechas es opcional aquí</b> (DEC-100). Sin él se devuelve
+     * el historial completo, que es lo que FA-01 describe para un empleado con
+     * varios periodos laborales: la fecha del reingreso puede estar a años del
+     * ingreso original y pedirlo por tramos de un año convertiría una consulta en
+     * cinco.</p>
+     *
+     * <p>Cada asiento trae {@code periodoLaboralId}, que es lo que permite
+     * «distinguir a cuál pertenece cada registro» (RN-13). Los asientos que no
+     * cuelgan de un vínculo —los de acceso y cuentas— lo traen nulo, y así deben
+     * mostrarse: pertenecen a la persona, no a un contrato suyo.</p>
+     *
+     * <p>La consulta queda auditada como {@code BITACORA_CONSULTADA}, igual que
+     * CU-005 y por la misma razón (DEC-068): saber quién ha leído el rastro de
+     * cambios de un empleado forma parte de lo que RN-07 vigila.</p>
+     */
+    @GetMapping("/{id}/historial")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public ConsultaDeBitacora.Pagina historial(
+            @PathVariable long id,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant hasta,
+            @RequestParam(required = false) String accion,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "50") int tamanoPagina,
+            HttpServletRequest http) {
+
+        // Que el empleado exista se comprueba antes de consultar: un historial
+        // vacío de alguien que no existe se lee como «esta persona no tiene
+        // cambios», que es una afirmación sobre alguien inexistente.
+        consultar.completa(EmpleadoId.de(id));
+
+        CuentaAcceso actor = (CuentaAcceso) http.getAttribute(FiltroDeSesion.ATRIBUTO_CUENTA);
+        return bitacora.ejecutar(
+                new ConsultaDeBitacora.Filtro(desde, hasta, null, EmpleadoId.de(id),
+                        accion, null, pagina, tamanoPagina),
+                actor.id().orElseThrow());
     }
 
     // ==================================================================

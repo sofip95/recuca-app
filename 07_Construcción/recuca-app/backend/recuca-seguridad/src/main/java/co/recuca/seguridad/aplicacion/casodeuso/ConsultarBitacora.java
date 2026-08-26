@@ -59,10 +59,21 @@ public class ConsultarBitacora {
      * FE-02 · Consulta demasiado amplia. Se rechaza ANTES de ejecutarla, no
      * después: comprobar el volumen consultando primero ya habría hecho el daño
      * que esta comprobación pretende evitar.
+     *
+     * <p><b>Con el filtro por empleado, el rango deja de ser obligatorio</b>
+     * (DEC-100). El tope existe porque una consulta sin filtros recorrería años de
+     * registros; cuando la consulta nombra a una persona, el volumen lo acota ella
+     * —y lo resuelve el índice {@code ix_auditoria_empleado}—. Exigirlo igual
+     * haría que CU-015 FA-01, «el historial cubre todos los periodos», se pidiera
+     * por tramos de un año, que es justo lo que ese flujo alternativo evita al
+     * hablar de un empleado que reingresó años después.</p>
      */
     private void exigirVentanaAcotada(ConsultaDeBitacora.Filtro filtro) {
         Instant desde = filtro.desde();
         Instant hasta = filtro.hasta();
+        if (filtro.empleadoId() != null && desde == null && hasta == null) {
+            return;    // CU-015 · el historial completo de una persona
+        }
         if (desde == null || hasta == null) {
             throw new ReglaDeNegocioViolada("RANGO_DE_FECHAS_OBLIGATORIO",
                     "Indique el rango de fechas de la consulta. La bitácora conserva registros "
