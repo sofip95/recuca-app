@@ -34,18 +34,40 @@ proyecto desde la primera pregunta hasta el código que funciona.
 ## Estado del proyecto
 
 **Análisis y diseño: cerrados y verificados.** 124 requisitos, 21 reglas de negocio, 120
-casos de uso especificados, 96 decisiones documentadas y un modelo de datos de 83 tablas
+casos de uso especificados, 99 decisiones documentadas y un modelo de datos de 83 tablas
 sin ningún punto de diseño abierto.
 
-**Construcción: M01 completo, M02 en curso.**
+**El alcance de la práctica está recortado, y conviene leerlo antes que nada.** Los 120
+casos de uso no caben en las semanas que quedan trabajando una sola persona. Lo que este
+ciclo se compromete a entregar son **ocho módulos y 67 casos de uso**; el resto queda
+especificado y aplazado, no descartado. Está en `Recuca_Alcance_Practica.docx`, con el
+cálculo que lo sostiene, y registrado como **DEC-097**.
 
-| Módulo | Estado |
+**Construcción: M01 completo, M02 casi cerrado.**
+
+| Módulo comprometido | Estado |
 |---|---|
-| M01 · Seguridad y usuarios | ✅ Sus diez casos de uso funcionan, y desde CU-017 ya no queda ninguno sin ejecutarse nunca |
-| M02 · Gestión de empleados | 🔨 10 de 16 (los catálogos, la ficha completa —alta, edición y consultas— y el ciclo de retiro y reingreso) |
-| M03 a M15 | ⬜ |
+| M01 · Seguridad y usuarios | ✅ 10 de 10 |
+| M02 · Gestión de empleados | 🔨 14 de 16 · catálogos, ficha completa, retiro y reingreso, y el ciclo de solicitudes de actualización de datos. Restan CU-015 (historial por empleado) y CU-019 (perfil sociodemográfico en Excel) |
+| M03 · Gestión documental | ⬜ 11 |
+| M04 · Contratos (simplificado) | ⬜ 5 |
+| M05 · Novedades y tiempos | ⬜ 15 |
+| M07 · Asistencia (Hikvision) | ⬜ 3 |
+| M11 · Biblioteca documental | ⬜ 4 |
+| M14 · Notificaciones | ⬜ 3 |
 
-**234 pruebas automatizadas en verde** y **39 comprobaciones de invariantes** sobre el
+**Aplazados a un ciclo posterior**, con su análisis intacto: M08 (PILA), M09
+(capacitaciones), M10 (SG-SST completo), M12 (hoja de cálculo), M15 (firma digital), los
+tres casos de uso de M04 que dependen de la firma y el resto de M13. En este ciclo, SST se
+cubre con acceso documental básico sobre M11, que **no es un equivalente funcional** del
+sistema de gestión completo: DEC-097 lo explica y dice por qué se comunica así.
+
+> **Una advertencia sobre la base de datos.** El esquema sigue creando las 83 tablas de los
+> quince esquemas, incluidas las de los módulos aplazados. Están vacías y así se quedan:
+> que la tabla exista no significa que el módulo esté construido. Recortarlas se consideró
+> y se descartó en DEC-097.
+
+**263 pruebas automatizadas en verde** y **39 comprobaciones de invariantes** sobre el
 esquema. Se ejecutan con `mvn test` y con `01_invariantes.sh`.
 
 **Una nota de puesta en marcha, nueva desde CU-007.** La aplicación ya no arranca sin la
@@ -55,20 +77,28 @@ tiene valor por omisión a propósito, para que un despliegue sin configurarla f
 primer segundo en lugar de cifrar con una clave conocida. Está explicada en el LEEME del
 código y en `.env.ejemplo`.
 
-**Un hito, más que un avance.** Con CU-017 y CU-127, M01 deja de tener código
-escrito, probado y nunca ejecutado: la deshabilitación de la cuenta por retiro y su
-rehabilitación por reingreso llevaban meses esperando un evento que nadie
-publicaba. Ahora se disparan solas, dentro de la misma transacción, y si algo falla
-el retiro se revierte entero.
+**Lo que cerró la última tanda.** CU-011 a CU-014 ponen en pie el ciclo de solicitudes de
+actualización de datos, y con él **RN-02 deja de ser una intención**: hasta ahora, que el
+empleado no pudiera editar su ficha se cumplía porque no existía la ruta; ahora existe una,
+condicionada a una solicitud vigente, y el servidor comprueba campo por campo qué cambió de
+verdad antes de guardar. Una petición construida a mano que toque un campo no habilitado se
+rechaza entera y **el intento queda auditado aunque la transacción se retroceda**.
 
 **No queda ninguna pregunta interna abierta.** La única que se abrió con CU-007 —si Recuca
 vincula menores de edad— quedó cerrada el 24 de agosto: la edad mínima admisible al
 registrar un empleado se queda en 15 años, y ya no como mínimo legal heredado sino como
 banda que la empresa acepta (DEC-082).
 
-**Tres dependencias externas siguen abiertas** —proveedor de firma digital, API de
-Hikvision y firma de aceptación del alcance de SST—. Afectan a M15, M07 y M10, todos
-posteriores, y ninguna bloquea el trabajo en curso.
+**De las tres dependencias externas, solo una sigue importando en este ciclo.** La API de
+Hikvision afecta a M07, que está comprometido y va al final del cronograma. El proveedor de
+firma digital y la aceptación del alcance de SST afectan a M15 y M10, los dos aplazados por
+DEC-097, de modo que ya no bloquean nada de lo que queda por construir.
+
+**Lo que el sistema todavía no hace, y hay que decirlo.** Ninguna notificación sale del
+sistema: el correo es M14 y va en el bloque 2. CU-011 crea la solicitud pero no avisa al
+empleado, CU-012 no avisa al administrador y el enlace de recuperación de contraseña no
+llega a nadie. No se simula ninguno de los tres —un aviso fingido es peor que ninguno—, y
+el código deja una advertencia en la traza cada vez que ocurre.
 
 ---
 
@@ -84,7 +114,7 @@ Cuando dos documentos discrepen, mandan estos, en este orden:
    particular el **Anexo D** (campos del empleado) y el **Anexo H** (acciones
    auditables)— son la fuente autorizada y el código los copia, no al revés.
 
-*Última actualización: 25 de agosto de 2026 (tanda del retiro y el reingreso: CU-017 y CU-127).*
+*Última actualización: 26 de agosto de 2026 (recorte de alcance —DEC-097— y tanda de las solicitudes de actualización de datos: CU-011 a CU-014).*
 
 ---
 

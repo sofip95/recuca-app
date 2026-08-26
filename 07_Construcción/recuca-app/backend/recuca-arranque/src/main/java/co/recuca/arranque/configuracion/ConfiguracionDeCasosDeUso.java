@@ -6,13 +6,20 @@ import co.recuca.compartido.dominio.Reloj;
 import co.recuca.compartido.evento.PublicadorDeEventos;
 import co.recuca.empleados.aplicacion.casodeuso.AdministrarCargos;
 import co.recuca.empleados.aplicacion.casodeuso.AdministrarCatalogosParametricos;
+import co.recuca.empleados.aplicacion.casodeuso.ActualizarDatosPropios;
 import co.recuca.empleados.aplicacion.casodeuso.BuscarEmpleados;
+import co.recuca.empleados.aplicacion.casodeuso.CamposHabilitables;
+import co.recuca.empleados.aplicacion.casodeuso.GenerarSolicitudDeActualizacion;
+import co.recuca.empleados.aplicacion.casodeuso.IniciarSolicitudDeActualizacion;
+import co.recuca.empleados.aplicacion.casodeuso.ResolverSolicitudDeActualizacion;
 import co.recuca.empleados.aplicacion.casodeuso.ConsultarFichaDeEmpleado;
 import co.recuca.empleados.aplicacion.casodeuso.EditarEmpleado;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarEmpleado;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarReingreso;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarRetiro;
 import co.recuca.empleados.aplicacion.puerto.AccesoDelEmpleado;
+import co.recuca.empleados.aplicacion.puerto.CamposDelEmpleado;
+import co.recuca.empleados.aplicacion.puerto.SolicitudRepositorio;
 import co.recuca.empleados.aplicacion.puerto.CargoRepositorio;
 import co.recuca.empleados.aplicacion.puerto.CatalogoParametricoRepositorio;
 import co.recuca.empleados.aplicacion.puerto.ConsultaDeEmpleados;
@@ -263,5 +270,94 @@ public class ConfiguracionDeCasosDeUso {
                                                  Reloj reloj) {
         return new RegistrarReingreso(empleados, periodos, acceso, cargos, catalogos,
                 eventos, auditor, transacciones, reloj);
+    }
+
+    // ==================================================================
+    // M02 · CU-011 a CU-014 · solicitudes de actualización de datos
+    // ==================================================================
+
+    /**
+     * Las dos comprobaciones que CU-011 y CU-012 comparten: que los campos sean
+     * habilitables y que no haya ya una solicitud en curso sobre ellos.
+     *
+     * <p>Es un colaborador y no un caso de uso, y por eso se declara aparte: los
+     * dos casos de uso lo reciben ya construido en vez de armarlo cada uno con los
+     * mismos dos puertos, que es como una de las dos copias acaba quedándose
+     * atrás.</p>
+     */
+    @Bean
+    public CamposHabilitables camposHabilitables(CamposDelEmpleado catalogo,
+                                                 SolicitudRepositorio solicitudes) {
+        return new CamposHabilitables(catalogo, solicitudes);
+    }
+
+    /**
+     * CU-011. Recibe {@link AccesoDelEmpleado} para una precondición que no es la
+     * de CU-008: habilitar a alguien que no tiene cuenta produce una solicitud que
+     * nadie podrá atender, porque no hay sesión desde la que hacerlo.
+     */
+    @Bean
+    public GenerarSolicitudDeActualizacion generarSolicitudDeActualizacion(
+            EmpleadoRepositorio empleados,
+            PeriodoLaboralRepositorio periodos,
+            SolicitudRepositorio solicitudes,
+            AccesoDelEmpleado acceso,
+            CamposHabilitables campos,
+            Auditor auditor,
+            GestorDeTransacciones transacciones,
+            Reloj reloj) {
+        return new GenerarSolicitudDeActualizacion(empleados, periodos, solicitudes, acceso,
+                campos, auditor, transacciones, reloj);
+    }
+
+    /**
+     * CU-012. No recibe {@link AccesoDelEmpleado}: quien llega aquí tiene sesión,
+     * de modo que la cuenta existe por construcción y preguntarlo sería repetir lo
+     * que el filtro de sesión ya comprobó.
+     */
+    @Bean
+    public IniciarSolicitudDeActualizacion iniciarSolicitudDeActualizacion(
+            EmpleadoRepositorio empleados,
+            PeriodoLaboralRepositorio periodos,
+            SolicitudRepositorio solicitudes,
+            CamposHabilitables campos,
+            Auditor auditor,
+            GestorDeTransacciones transacciones,
+            Reloj reloj) {
+        return new IniciarSolicitudDeActualizacion(empleados, periodos, solicitudes, campos,
+                auditor, transacciones, reloj);
+    }
+
+    /**
+     * CU-013. Es el caso de uso con menos dependencias de M02: resolver una
+     * solicitud no toca la ficha ni los catálogos, solo cambia un estado y lo
+     * audita.
+     */
+    @Bean
+    public ResolverSolicitudDeActualizacion resolverSolicitudDeActualizacion(
+            SolicitudRepositorio solicitudes,
+            Auditor auditor,
+            GestorDeTransacciones transacciones,
+            Reloj reloj) {
+        return new ResolverSolicitudDeActualizacion(solicitudes, auditor, transacciones, reloj);
+    }
+
+    /**
+     * CU-014. Recibe los mismos catálogos que CU-008 porque cinco de los campos
+     * habilitables son selecciones —estado civil, tipo de vivienda, medio de
+     * transporte, nivel de Sisbén y nivel de escolaridad— y hay que comprobar que
+     * el valor elegido pertenezca a su catálogo y esté activo (DEC-086).
+     */
+    @Bean
+    public ActualizarDatosPropios actualizarDatosPropios(EmpleadoRepositorio empleados,
+                                                        SolicitudRepositorio solicitudes,
+                                                        AccesoDelEmpleado acceso,
+                                                        CargoRepositorio cargos,
+                                                        CatalogoParametricoRepositorio catalogos,
+                                                        Auditor auditor,
+                                                        GestorDeTransacciones transacciones,
+                                                        Reloj reloj) {
+        return new ActualizarDatosPropios(empleados, solicitudes, acceso, cargos, catalogos,
+                auditor, transacciones, reloj);
     }
 }

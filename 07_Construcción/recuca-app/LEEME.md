@@ -14,6 +14,12 @@ la forma de este repositorio.
 | Pruebas | JUnit 5 · AssertJ · Testcontainers · ArchUnit |
 | Frontend | Angular 22 *(pendiente)* |
 
+> **El alcance de este ciclo está recortado (DEC-097).** Se construyen ocho módulos y 67
+> casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M08, M09, M10, M12,
+> M15 y el resto de M13 quedan aplazados con su análisis intacto. El esquema, en cambio,
+> sigue creando las 83 tablas de los quince esquemas: **que una tabla exista no significa
+> que su módulo esté construido**.
+
 ## Estructura
 
 ```
@@ -131,13 +137,13 @@ respalda a nivel de motor aunque alguien modificara el código.
 mvn test
 ```
 
-234 pruebas en tres niveles:
+263 pruebas en tres niveles:
 
 | Nivel | Cuántas | Qué comprueba |
 |---|---:|---|
-| Dominio y aplicación | 82 | Reglas de M01 y M02, el Anexo H y los criterios de búsqueda, sin base de datos ni Spring |
+| Dominio y aplicación | 97 | Reglas de M01 y M02, el Anexo H, los criterios de búsqueda y la máquina de estados de la solicitud, sin base de datos ni Spring |
 | Arquitectura | 11 | Que las reglas de `Arquitectura.md` se cumplen de verdad, incluida la frontera entre módulos |
-| Integración | 141 | 6 sobre las migraciones, 35 sobre M01 y 100 sobre M02 —68 de casos de uso y 32 por HTTP real—, contra PostgreSQL real |
+| Integración | 155 | 6 sobre las migraciones, 35 sobre M01 y 114 sobre M02 —82 de casos de uso y 32 por HTTP real—, contra PostgreSQL real |
 
 **Dos de ellas prueban lo que ninguna otra puede.** `RetiroYReingresoTest` recorre
 el camino completo desde CU-017 hasta la cuenta deshabilitada al otro lado del
@@ -325,6 +331,45 @@ revocados: exactamente la tabla `seguridad.sesion` que el MER ya definió, pero 
 un token descifrable de propina. Lo que se guarda es la huella SHA-256 del token,
 no el token: un volcado de esa tabla no sirve para suplantar a nadie.
 
+## Endpoints de las solicitudes de actualización (CU-011 a CU-014)
+
+| Método | Ruta | Caso de uso | Autenticación |
+|---|---|---|---|
+| GET | `/api/solicitudes/campos-habilitables` | CU-011 y CU-012 paso 2 · qué campos admiten habilitación | Token |
+| POST | `/api/solicitudes` | CU-011 · el administrador habilita | Token de administrador |
+| POST | `/api/solicitudes/propias` | CU-012 · el empleado pide | Token, sesión plena |
+| GET | `/api/solicitudes/propias` | CU-014 paso 1 · las mías, desde mi perfil | Token, sesión plena |
+| GET | `/api/solicitudes/pendientes` | CU-013 paso 1 · la bandeja del administrador | Token de administrador |
+| GET | `/api/solicitudes/{id}` | CU-013 paso 1 · la solicitud, con campos y motivo | Token de administrador |
+| POST | `/api/solicitudes/{id}/aprobacion` | CU-013 paso 3 · aprobar | Token de administrador |
+| POST | `/api/solicitudes/{id}/rechazo` | CU-013 paso 4 · rechazar, con motivo | Token de administrador |
+| PUT | `/api/empleados/mi-ficha` | CU-014 · actualizar lo habilitado | Token, sesión plena |
+
+**La actualización es `PUT /api/empleados/mi-ficha`, no una ruta bajo `/solicitudes`.** Lo
+que cambia es la ficha; la solicitud solo dice qué está permitido cambiar, y viaja en el
+cuerpo. La ruta es la hermana del `GET /mi-ficha` de CU-010 y comparte lo esencial: **no
+lleva identificador**, porque el empleado sale de la sesión (DEC-089).
+
+**Crear son dos rutas y no una con un indicador.** `POST /api/solicitudes` es la del
+administrador y `POST /api/solicitudes/propias` la del empleado. Son dos casos de uso con
+dos actores, dos precondiciones y dos estados iniciales; una sola ruta que mirara el rol
+de quien llama haría que RN-02 dependiera de esa comprobación en tiempo de ejecución. Con
+dos rutas, lo hace la anotación de control de acceso.
+
+**Aprobar y rechazar son `POST` sobre un subrecurso**, no un `PATCH` con el estado en el
+cuerpo. Un `PATCH {"estado":"ATENDIDA"}` dejaría que el cliente escogiera cualquier
+transición y obligaría al servidor a validarlas todas; con dos rutas, las únicas que
+existen son las dos que el caso de uso describe. Es la misma razón por la que el retiro es
+`POST /retiro` y no `DELETE`.
+
+**Ninguna ruta borra nada** (RN-19): una solicitud se resuelve o se cancela, y el rol de la
+aplicación no tiene privilegio de `DELETE` sobre su tabla.
+
+**El conflicto por duplicado devuelve a dónde ir.** CU-011 FE-01 y CU-012 FE-01 responden
+409 con `solicitudId`, `estadoDeLaSolicitud` y `camposEnConflicto`, para que la interfaz
+pueda ofrecer «consultarla» —que es lo que el flujo pide— en lugar de un mensaje de error
+sin salida. Es el mismo patrón que CU-007 FA-02 con el reingreso.
+
 ## Estado de M01
 
 **Los diez casos de uso están implementados**: CU-001, CU-002, CU-003 (con sus dos
@@ -347,8 +392,9 @@ dentro del código con el requisito que las exige:
   la cuenta y cierra las sesiones, que es la parte prioritaria, y CU-017 cancela
   además las solicitudes de actualización de datos, que son de M02 y son un efecto
   **interno** suyo, no consumo del evento. Lo que falta son las cargas de documento
-  (M03), los ausentismos (M05), las firmas (M15) y el aviso al administrador (M14):
-  los cuatro se suscribirán al mismo evento cuando se construyan. **M02 no es
+  (M03), los ausentismos (M05) y el aviso al administrador (M14): los tres se
+  suscribirán al mismo evento cuando se construyan. Las firmas de M15 ya no entran en
+  esa cuenta, porque el módulo quedó aplazado (DEC-097). **M02 no es
   suscriptor**, es el publicador (Arquitectura.md §4).
 
 **Consecuencia práctica de la primera carencia:** CU-128 emite el token de
@@ -368,7 +414,7 @@ M14 exista, este caso de uso debe volver al comportamiento de la especificación
 
 ## Estado de M02
 
-**Diez de los dieciséis casos de uso están implementados:**
+**Catorce de los dieciséis casos de uso están implementados:**
 
 | Caso de uso | Qué hace | Estado |
 |---|---|---|
@@ -382,9 +428,54 @@ M14 exista, este caso de uso debe volver al comportamiento de la especificación
 | **CU-018** | Consultar el histórico de retirados | ✅ |
 | **CU-017** | Registrar retiro, y con él deshabilitar la cuenta | ✅ |
 | **CU-127** | Registrar reingreso, y con él rehabilitarla | ✅ |
-| CU-011 a CU-014 | Ciclo de solicitudes de actualización de datos | ⬜ |
+| **CU-011** | Generar solicitud de actualización, habilitando campos concretos | ✅ |
+| **CU-012** | Iniciar solicitud propia, que nace pendiente de aprobación | ✅ |
+| **CU-013** | Aprobar o rechazar, conservando el motivo | ✅ |
+| **CU-014** | Actualizar los datos que la solicitud habilita, y consumirla | ✅ |
 | CU-015 | Historial de auditoría de un empleado | ⬜ |
 | CU-019 | Perfil sociodemográfico en Excel | ⬜ |
+
+### Lo que CU-011 a CU-014 cerraron
+
+**RN-02 dejó de cumplirse por ausencia y pasa a cumplirse por comprobación.** Hasta esta
+tanda, que el empleado no pudiera editar su ficha era cierto porque no existía ninguna
+ruta que se lo permitiera. Ahora existe una, y la regla la sostiene el servidor: CU-014
+recibe la ficha entera, calcula qué cambió comparándola con la guardada y **rechaza la
+petición completa si algún campo modificado queda fuera de la solicitud** (FE-02). Que la
+pantalla presente el resto en modo consulta es comodidad; lo que hace cumplir la regla es
+esa comparación.
+
+**El intento rechazado se audita aunque la transacción se retroceda.** Se escribe con
+`registrar` —transacción propia, DEC-084— precisamente porque el caso de uso va a lanzar
+una excepción: con el asiento dentro de la transacción se perdería justo el hecho que
+interesa vigilar. Es la misma razón por la que se auditan los intentos fallidos de
+autenticación. En el asiento van los **códigos** de los campos que se intentaron cambiar,
+nunca los valores: los hábitos de vida y salud son habilitables y la bitácora es de
+retención indefinida.
+
+**La auditoría distingue quién cambió la ficha.** CU-008 emite `EMPLEADO_MODIFICADO` con
+origen `ADMINISTRADOR` y CU-014 el mismo literal con `EMPLEADO_BAJO_SOLICITUD`. El literal
+es el mismo a propósito: lo ocurrido es lo mismo —la ficha cambió— y CU-015 tendrá que
+mostrar las dos ediciones juntas en el historial. Lo que las separa es una columna, no una
+frase en el motivo, para que quien filtre la bitácora no tenga que leer prosa.
+
+**La solicitud es una llave de un solo uso.** Al guardar pasa a `ATENDIDA` y deja de
+habilitar (criterio 4 de CU-014). Con una excepción deliberada: si la ficha recibida es
+idéntica a la guardada no hay nada que auditar —la misma regla de CU-008— y la solicitud
+**sigue vigente**. Consumirla ahí dejaría al empleado sin su autorización por haber abierto
+el formulario y pulsado guardar.
+
+**Dos solicitudes en curso no pueden compartir un campo** (DEC-098). La especificación dice
+«sobre los mismos campos» y se interpreta como solapamiento, no como conjuntos idénticos:
+si dos vigentes compartieran `eps`, al guardar ese cambio no habría forma de decidir cuál
+de las dos se consume, y la que quedara seguiría habilitando un campo ya editado. Es una de
+las dos reglas de M02 que la base no hace cumplir —el índice `ix_solicitud_en_curso` no es
+único y no podría serlo, porque los campos viven en otra tabla—, de modo que está escrita
+una sola vez, en `CamposHabilitables`, y la comparten las dos vías.
+
+**Nada de esto exigió tocar el esquema.** `solicitud_habilitacion`, `solicitud_campo` y
+`campo_empleado` existían desde el MER, con sus 42 campos ya cargados por V11 y sus 23
+marcados como habilitables.
 
 ### Lo que CU-017 y CU-127 cerraron
 
@@ -444,18 +535,41 @@ novedades, capacitaciones y estado de la cuenta de acceso. **El último existe; 
 otros cuatro son M03, M04, M05 y M09.** La respuesta los nombra en
 `bloquesPendientesDeConstruir` en lugar de omitirlos: una ficha que no menciona
 los contratos se lee como «este empleado no tiene contratos», que es una
-afirmación falsa. La lista desaparecerá cuando esos módulos existan.
+afirmación falsa. Cada entrada desaparecerá cuando su módulo exista.
+
+**La cuarta dice además que no llegará en este ciclo.** M03, M04 y M05 están
+comprometidos y aparecerán; M09 quedó aplazado por DEC-097, y por eso su entrada
+lo declara. Un «pendiente» sin más haría esperar indefinidamente un bloque que
+nadie va a construir ahora, y la interfaz necesita la distinción para no anunciar
+una pestaña que no va a existir.
 
 Lo mismo con `tipoContratoVigente`, que hoy viene siempre nulo: la vista lo
 resuelve desde `contratos.contrato`, y esa tabla está vacía hasta M04.
 
-### Dos carencias conocidas, señaladas dentro del código
+### Carencias conocidas y una cuestión abierta, señaladas dentro del código
 
 - **Los asientos de éxito de M01 siguen escribiéndose en transacción propia**
   (DEC-084), de modo que sobrevivirían al retroceso de su caso de uso y
   afirmarían un hecho que no ocurrió. La regla correcta ya está escrita en el
   puerto `Auditor` y M02 la aplica; corregir las más de treinta llamadas de M01 es
   una revisión pendiente, no un cambio para hacer de paso.
+
+- **Las solicitudes no notifican a nadie.** CU-011 paso 5 dice «registra en la
+  auditoría y notifica al empleado», y CU-012 paso 5 lo mismo hacia el
+  administrador. Lo primero se hace; lo segundo es M14, del bloque 2. No se
+  simula: una notificación fingida haría creer al administrador que el empleado ya
+  sabe que puede corregir sus datos. Hasta entonces, avisarle queda fuera del
+  sistema.
+
+- **Cuestión abierta · `origen_cambio` no tiene un valor para el empleado que
+  todavía no está habilitado** (DEC-099). La columna admite `ADMINISTRADOR`,
+  `EMPLEADO_BAJO_SOLICITUD` y `SISTEMA`, y ninguno describe CU-012: el empleado
+  actúa, pero está pidiendo la habilitación, no usándola. El asiento se escribe
+  con la columna nula —que es lo que su restricción permite— y quién lo hizo consta
+  en `rol_actor`. Añadir un cuarto valor `EMPLEADO` es una migración de una línea y
+  probablemente lo correcto cuando M03 traiga la segunda acción del empleado sobre
+  sus propios datos (CU-022 a CU-025); no se hace ahora porque una migración de
+  esquema no se cuela en una tanda de casos de uso.
 
 **Por qué CU-131 y CU-132 primero.** `empleado.cargo_id` y
 `empleado.turno_elemento_id` son `NOT NULL`, y los dos catálogos se entregan

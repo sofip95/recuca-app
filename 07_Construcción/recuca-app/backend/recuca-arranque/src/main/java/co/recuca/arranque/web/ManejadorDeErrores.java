@@ -9,6 +9,7 @@ import co.recuca.compartido.dominio.ErrorDeDominio;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.empleados.aplicacion.casodeuso.EmpleadoEnElHistorico;
+import co.recuca.empleados.aplicacion.casodeuso.SolicitudEnCurso;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import co.recuca.seguridad.dominio.error.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -162,6 +163,29 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
         ProblemDetail p = detalle(HttpStatus.CONFLICT, e);
         p.setProperty("empleadoId", e.empleadoId().valor());
         p.setProperty("accionSugerida", "REGISTRAR_REINGRESO");
+        return p;
+    }
+
+    /**
+     * CU-011 FE-01 y CU-012 FE-01 · ya hay una solicitud en curso sobre esos
+     * campos.
+     *
+     * <p>Mismo patrón que el anterior y por la misma razón: los dos flujos de
+     * excepción dicen «informa y ofrece consultarla», y ofrecerla exige decir
+     * cuál. Van también los campos en conflicto, porque si de cinco solo choca
+     * uno, quien lo pidió necesita saber cuál para reintentarlo con los otros
+     * cuatro.</p>
+     *
+     * <p>No se revela nada indebido: quien recibe esto es el administrador que
+     * acaba de pedirlo, o el propio empleado sobre solicitudes suyas.</p>
+     */
+    @ExceptionHandler(SolicitudEnCurso.class)
+    public ProblemDetail solicitudEnCurso(SolicitudEnCurso e) {
+        ProblemDetail p = detalle(HttpStatus.CONFLICT, e);
+        p.setProperty("solicitudId", e.solicitudId().valor());
+        p.setProperty("estadoDeLaSolicitud", e.estado().name());
+        p.setProperty("camposEnConflicto", e.camposEnConflicto());
+        p.setProperty("accionSugerida", "CONSULTAR_SOLICITUD");
         return p;
     }
 

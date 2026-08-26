@@ -2,6 +2,7 @@ package co.recuca.arranque.web;
 
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
+import co.recuca.empleados.aplicacion.casodeuso.ActualizarDatosPropios;
 import co.recuca.empleados.aplicacion.casodeuso.BuscarEmpleados;
 import co.recuca.empleados.aplicacion.casodeuso.ConsultarFichaDeEmpleado;
 import co.recuca.empleados.aplicacion.casodeuso.EditarEmpleado;
@@ -17,6 +18,7 @@ import co.recuca.empleados.dominio.ElementoId;
 import co.recuca.empleados.dominio.Empleado;
 import co.recuca.empleados.dominio.MotivoDeRetiro;
 import co.recuca.empleados.dominio.PeriodoLaboral;
+import co.recuca.empleados.dominio.SolicitudId;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -68,16 +70,19 @@ public class EmpleadoControlador {
     private final ConsultarFichaDeEmpleado consultar;
     private final RegistrarRetiro retirar;
     private final RegistrarReingreso reingresar;
+    private final ActualizarDatosPropios actualizarPropios;
 
     public EmpleadoControlador(RegistrarEmpleado registrar, EditarEmpleado editar,
                                BuscarEmpleados buscar, ConsultarFichaDeEmpleado consultar,
-                               RegistrarRetiro retirar, RegistrarReingreso reingresar) {
+                               RegistrarRetiro retirar, RegistrarReingreso reingresar,
+                               ActualizarDatosPropios actualizarPropios) {
         this.registrar = registrar;
         this.editar = editar;
         this.buscar = buscar;
         this.consultar = consultar;
         this.retirar = retirar;
         this.reingresar = reingresar;
+        this.actualizarPropios = actualizarPropios;
     }
 
     /** El empleado al que pertenece la sesión (CU-010). */
@@ -416,6 +421,67 @@ public class EmpleadoControlador {
     @GetMapping("/mi-ficha")
     public FichaPropiaDto miFicha(HttpServletRequest http) {
         return FichaPropiaDto.de(consultar.propia(empleadoDeLaSesion(http)));
+    }
+
+    // ==================================================================
+    // CU-014 · actualizar datos propios habilitados por solicitud
+    // ==================================================================
+
+    /**
+     * Cuerpo de CU-014: la ficha entera y la solicitud que la ampara.
+     *
+     * <p>La ficha va completa —no solo los campos habilitados— y es deliberado.
+     * El formulario tiene delante la ficha entera, con el resto en modo consulta
+     * (paso 2); enviar solo lo editable obligaría al servidor a distinguir «no lo
+     * toques» de «déjalo vacío» en cada campo ausente, que es la ambigüedad de
+     * PATCH que CU-008 ya rechazó. Enviándola completa, el servidor calcula qué
+     * cambió y comprueba que todo lo cambiado esté habilitado (FE-02).</p>
+     */
+    public record PeticionDeActualizacionPropia(@NotNull Long solicitudId,
+                                                @NotNull @Valid PeticionDeFicha ficha) {}
+
+    public record RespuestaDeActualizacionPropia(long id,
+                                                 long solicitudId,
+                                                 String estadoDeLaSolicitud,
+                                                 List<CampoCambiado> cambios,
+                                                 String aviso) {
+
+        static RespuestaDeActualizacionPropia de(ActualizarDatosPropios.Resultado r) {
+            return new RespuestaDeActualizacionPropia(
+                    r.empleado().id().orElseThrow().valor(),
+                    r.solicitud().id().orElseThrow().valor(),
+                    r.solicitud().estado().name(),
+                    r.cambios().stream()
+                            .map(c -> new CampoCambiado(c.codigo(), c.valorAnterior(), c.valorNuevo()))
+                            .toList(),
+                    r.huboCambios() ? null
+                            : "No se modificó ningún dato, de modo que la solicitud sigue vigente "
+                              + "y puede usarse cuando haya algo que corregir.");
+        }
+    }
+
+    /**
+     * CU-014 · el empleado actualiza los datos que su solicitud habilita.
+     *
+     * <p><b>Es {@code PUT /mi-ficha}, sin identificador en la ruta</b>, por lo
+     * mismo que el {@code GET}: el empleado sale de la sesión y no hay parámetro
+     * que apunte a otra persona (DEC-089). Lo que sí viaja es la solicitud, y el
+     * servidor comprueba que sea suya antes de nada.</p>
+     *
+     * <p>Tampoco lleva {@code @PreAuthorize}: no distingue rol. Un administrador
+     * que quiera corregir su propia ficha pasa por aquí igual que cualquiera, con
+     * su solicitud, porque RN-02 no hace excepciones por rol —y editarse a sí
+     * mismo por CU-008 sería exactamente la excepción que no existe—.</p>
+     */
+    @PutMapping("/mi-ficha")
+    public RespuestaDeActualizacionPropia actualizarMiFicha(
+            @Valid @RequestBody PeticionDeActualizacionPropia cuerpo,
+            HttpServletRequest http) {
+        return RespuestaDeActualizacionPropia.de(actualizarPropios.ejecutar(
+                empleadoDeLaSesion(http),
+                SolicitudId.de(cuerpo.solicitudId()),
+                cuerpo.ficha().aDominio(),
+                actor(http)));
     }
 
     /**

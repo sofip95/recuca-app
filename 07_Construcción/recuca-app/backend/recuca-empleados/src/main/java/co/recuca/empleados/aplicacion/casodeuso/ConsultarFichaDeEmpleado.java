@@ -120,10 +120,18 @@ public class ConsultarFichaDeEmpleado {
      * <p>Viajan en la respuesta en lugar de omitirse en silencio. La diferencia
      * importa: una ficha que no menciona los contratos se lee como «este empleado
      * no tiene contratos», que es una afirmación falsa. Esta lista dice lo que es
-     * cierto —que el módulo no está construido— y desaparecerá cuando lo esté.</p>
+     * cierto —que el módulo no está construido— y cada entrada desaparecerá cuando
+     * el suyo lo esté.</p>
+     *
+     * <p><b>La cuarta dice además que no llegará en este ciclo</b> (DEC-097). Los
+     * tres primeros módulos están comprometidos y aparecerán; M09 quedó aplazado, y
+     * un «pendiente» sin más haría esperar indefinidamente un bloque que nadie va a
+     * construir ahora. La interfaz puede usar esa distinción para no anunciar una
+     * pestaña que no va a existir.</p>
      */
     private static final List<String> BLOQUES_PENDIENTES = List.of(
-            "documentos (M03)", "contratos (M04)", "novedades (M05)", "capacitaciones (M09)");
+            "documentos (M03)", "contratos (M04)", "novedades (M05)",
+            "capacitaciones (M09, aplazado en este ciclo — DEC-097)");
 
     /**
      * CU-009 · la ficha del administrador.
