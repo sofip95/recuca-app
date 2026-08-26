@@ -1,0 +1,132 @@
+package co.recuca.compartido.auditoria;
+
+/**
+ * Catálogo cerrado de acciones auditables (Anexo H del Análisis de Requisitos v3.1).
+ *
+ * <p>Es una enumeración y no una tabla porque el catálogo lo fija el Anexo H y
+ * ampliarlo exige tocar el código que emite el asiento: una acción que nadie
+ * emite no aporta nada por estar en una tabla. La restricción {@code
+ * ck_auditoria_accion} de la base solo comprueba la forma
+ * ({@code ^[A-Z][A-Z0-9_]*$}); la lista real vive aquí.</p>
+ *
+ * <h2>Los literales son EXACTAMENTE los del Anexo H</h2>
+ *
+ * <p>Y conviene entender por qué importa tanto. La bitácora se conserva de forma
+ * indefinida y se consulta filtrando por acción (CU-005 paso 3). Si el código
+ * escribe {@code CONTRASENA_CAMBIADA} donde el Anexo H dice
+ * {@code CONTRASENA_MODIFICADA}, la consulta que un auditor construya a partir del
+ * documento no devolverá nada, y no habrá ningún error que lo delate: la
+ * restricción de la base solo valida la forma del literal, no su pertenencia al
+ * catálogo. Sería un silencio, que es la peor manera de fallar en una bitácora.</p>
+ *
+ * <p><b>Regla para los módulos siguientes:</b> antes de añadir una constante,
+ * búsquela en el Anexo H y copie su literal. Si no está, va en el bloque de
+ * ampliaciones de abajo y hay que añadirla también al Anexo H (DEC-073).</p>
+ */
+public enum AccionAuditable {
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Acceso»
+    // ================================================================
+    SESION_INICIADA,
+    SESION_CERRADA,
+    AUTENTICACION_FALLIDA,
+    CUENTA_BLOQUEADA,
+    ACCESO_CON_CUENTA_DE_RESPALDO,
+
+    /**
+     * El administrador consultó la bitácora (CU-005, DEC-068). Auditar la consulta
+     * de la auditoría parece recursivo y no lo es: la bitácora revela el
+     * comportamiento de todo el personal, y saber quién la ha leído forma parte de
+     * lo que RN-07 llama acciones críticas. Incorporado al anexo por DEC-073.
+     */
+    BITACORA_CONSULTADA,
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Cuentas»
+    // ================================================================
+    CUENTA_CREADA,
+    CUENTA_DESHABILITADA,
+    CUENTA_REHABILITADA,
+    IDENTIFICADOR_CORREGIDO,
+    CONTRASENA_MODIFICADA,
+    CONTRASENA_RESTABLECIDA,
+    CREDENCIAL_INICIAL_REEMITIDA,
+    CUENTAS_ADMINISTRADORAS_APROVISIONADAS,
+
+    // Los tres siguientes se incorporaron al grupo «Cuentas» del anexo por DEC-073.
+
+    /** El plazo de treinta días de la credencial inicial venció sin sustituirla (RF-USR-13). */
+    CREDENCIAL_INICIAL_CADUCADA,
+
+    /** Alguien pidió un enlace de recuperación (CU-128 pasos 3 y 4). */
+    RECUPERACION_SOLICITADA,
+
+    /** El enlace se usó y la contraseña quedó sustituida (CU-128 paso 8). */
+    RECUPERACION_COMPLETADA,
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Accesos denegados»
+    // ================================================================
+    ACCESO_NO_AUTORIZADO_RECHAZADO,
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Empleados» — M02
+    //
+    // Copiados uno a uno del anexo. Atención al primero: el anexo dice
+    // EMPLEADO_REGISTRADO, no EMPLEADO_CREADO, porque el verbo del patrón
+    // OBJETO_VERBO_EN_PARTICIPIO es el mismo del nombre de CU-007.
+    // ================================================================
+    EMPLEADO_REGISTRADO,
+    EMPLEADO_MODIFICADO,
+    EMPLEADO_RETIRADO,
+    EMPLEADO_REINTEGRADO,
+
+    /**
+     * Descarga del perfil sociodemográfico (CU-019). Se audita porque el informe
+     * agrega datos del Anexo D que la Ley 1581 de 2012 art. 5 clasifica como
+     * sensibles: saber quién se llevó ese archivo forma parte de poder responder
+     * por él.
+     */
+    PERFIL_SOCIODEMOGRAFICO_DESCARGADO,
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Catálogos» — la parte de M02
+    //
+    // Los otros seis del grupo (TIPO_DOCUMENTO_* y PLANTILLA_*) son de M03 y M04
+    // y se añadirán con esos módulos.
+    //
+    // DEC-075: el literal específico manda cuando existe. CU-132 administra los
+    // nueve catálogos sobre un mismo mecanismo, pero emite TURNO_* cuando el
+    // catálogo es TURNO y ELEMENTO_CATALOGO_* para los ocho del perfil
+    // sociodemográfico. Quien audite «qué se tocó de los turnos» filtra por
+    // TURNO_*; si todo se registrara como genérico, tendría que leer asiento por
+    // asiento para saber a qué catálogo se refiere.
+    // ================================================================
+    CARGO_CREADO,
+    CARGO_MODIFICADO,
+    CARGO_DESACTIVADO,
+    TURNO_CREADO,
+    TURNO_MODIFICADO,
+    TURNO_DESACTIVADO,
+    ELEMENTO_CATALOGO_CREADO,
+    ELEMENTO_CATALOGO_MODIFICADO,
+    ELEMENTO_CATALOGO_DESACTIVADO,
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Solicitudes» — compartido con M03
+    //
+    // La tabla documental.solicitud_habilitacion la usan CU-011 a CU-014 de M02
+    // y las solicitudes documentales de M03; estos literales sirven a ambos.
+    // ================================================================
+    SOLICITUD_CREADA,
+    SOLICITUD_APROBADA,
+    SOLICITUD_RECHAZADA,
+    SOLICITUD_ATENDIDA,
+    SOLICITUD_CANCELADA_POR_RETIRO;
+
+    /** El literal exacto que se persiste. Explícito para que nadie lo derive de {@code toString()}. */
+    public String literal() {
+        return name();
+    }
+}

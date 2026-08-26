@@ -1,0 +1,32 @@
+---
+title: Ciclo de vida de la solicitud de habilitacion (M02, M03)
+---
+stateDiagram-v2
+    direction LR
+    [*] --> PENDIENTE_DE_APROBACION : CU-012 / CU-023<br/>la inicia el EMPLEADO
+    [*] --> VIGENTE : CU-011 / CU-022<br/>la genera el ADMINISTRADOR
+
+    PENDIENTE_DE_APROBACION --> VIGENTE : CU-013 / CU-024 aprobar
+    PENDIENTE_DE_APROBACION --> RECHAZADA : CU-013 / CU-024 rechazar<br/>conserva el motivo
+
+    VIGENTE --> ATENDIDA : CU-014 / CU-025<br/>el empleado ejecuta el cambio
+
+    PENDIENTE_DE_APROBACION --> CANCELADA_POR_RETIRO : evento EmpleadoRetirado
+    VIGENTE --> CANCELADA_POR_RETIRO : evento EmpleadoRetirado
+
+    RECHAZADA --> [*]
+    ATENDIDA --> [*]
+    CANCELADA_POR_RETIRO --> [*]
+
+    note right of PENDIENTE_DE_APROBACION
+        Solo existe si la origino el empleado: la restriccion
+        ck_solicitud_origen_estado impide que una solicitud
+        creada por el administrador nazca pendiente de su
+        propia aprobacion.
+    end note
+
+    note left of ATENDIDA
+        Ninguna solicitud se elimina, cualquiera sea su
+        desenlace (RN-19). Atendida, deja de habilitar
+        nuevas ediciones.
+    end note

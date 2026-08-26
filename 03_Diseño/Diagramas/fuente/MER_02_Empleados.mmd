@@ -1,0 +1,80 @@
+---
+title: "MER - M02 Gestion de empleados"
+---
+erDiagram
+    campo_empleado {
+        bigint id PK
+        character_varying codigo
+        character_varying nombre
+        bigint catalogo_parametrico_id FK
+        smallint orden
+    }
+    cargo {
+        bigint id PK
+        citext nombre
+        character_varying estado
+    }
+    catalogo_parametrico {
+        bigint id PK
+        character_varying codigo
+        character_varying nombre
+    }
+    elemento_catalogo {
+        bigint id PK
+        bigint catalogo_parametrico_id FK
+        citext nombre
+        smallint orden
+        character_varying estado
+    }
+    empleado {
+        bigint id PK
+        citext identidad_numero
+        citext correo
+        character_varying estado
+        bigint cargo_id FK
+        bigint turno_elemento_id FK
+        bigint genero_elemento_id FK
+        bigint etnia_elemento_id FK
+        bigint discapacidad_elemento_id FK
+        bigint estado_civil_elemento_id FK
+    }
+    periodo_laboral {
+        bigint id PK
+        bigint empleado_id FK
+        date fecha_inicio
+        character_varying estado
+        date fecha_retiro
+    }
+    solicitud_campo {
+        bigint solicitud_habilitacion_id PK, FK
+        bigint campo_empleado_id PK, FK
+    }
+    solicitud_habilitacion {
+        bigint id PK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+        character_varying tipo
+        character_varying estado
+        bigint tipo_documento_id FK
+    }
+    catalogo_parametrico |o--o{ campo_empleado : "catalogo_parametrico"
+    catalogo_parametrico ||--o{ elemento_catalogo : "catalogo_parametrico"
+    cargo ||--o{ empleado : "cargo"
+    elemento_catalogo ||--o{ empleado : "discapacidad_elemento"
+    elemento_catalogo ||--o{ empleado : "estado_civil_elemento"
+    elemento_catalogo ||--o{ empleado : "etnia_elemento"
+    elemento_catalogo ||--o{ empleado : "genero_elemento"
+    elemento_catalogo ||--o{ empleado : "medio_transporte_elemento"
+    elemento_catalogo ||--o{ empleado : "nivel_escolaridad_elemento"
+    elemento_catalogo |o--o{ empleado : "nivel_sisben_elemento"
+    elemento_catalogo ||--o{ empleado : "tipo_vivienda_elemento"
+    elemento_catalogo ||--o{ empleado : "turno_elemento"
+    empleado ||--o{ periodo_laboral : "empleado"
+    campo_empleado ||--o{ solicitud_campo : "campo_empleado"
+    solicitud_habilitacion ||--o{ solicitud_campo : "solicitud_habilitacion"
+    empleado ||--o{ solicitud_habilitacion : "empleado"
+    periodo_laboral ||--o{ solicitud_habilitacion : "periodo_laboral"
+    tipo_documento |o--o{ solicitud_habilitacion : "tipo_documento"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   documental.tipo_documento

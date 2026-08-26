@@ -1,0 +1,36 @@
+---
+title: "MER - M05 Novedades y ausentismo"
+---
+erDiagram
+    novedad_ausentismo {
+        bigint id PK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+        character_varying tipo
+        date fecha_inicio
+        date fecha_fin
+        character_varying estado
+    }
+    saldo_vacaciones {
+        bigint id PK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+    }
+    soporte_novedad {
+        bigint id PK
+        bigint novedad_ausentismo_id FK
+        smallint numero
+        bigint cargado_por FK
+        boolean vigente
+    }
+    empleado ||--o{ novedad_ausentismo : "empleado"
+    periodo_laboral ||--o{ novedad_ausentismo : "periodo_laboral"
+    empleado ||--o{ saldo_vacaciones : "empleado"
+    periodo_laboral ||--o| saldo_vacaciones : "periodo_laboral"
+    cuenta_acceso |o--o{ soporte_novedad : "cargado_por"
+    novedad_ausentismo ||--o{ soporte_novedad : "novedad_ausentismo"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   empleados.empleado
+    %%   empleados.periodo_laboral
+    %%   seguridad.cuenta_acceso

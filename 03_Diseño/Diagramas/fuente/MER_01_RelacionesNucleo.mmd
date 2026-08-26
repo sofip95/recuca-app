@@ -1,0 +1,40 @@
+---
+title: MER - Relaciones nucleo del sistema
+---
+erDiagram
+    empleado ||--o{ periodo_laboral : "acumula"
+    empleado }o--|| cargo : "desempena"
+    empleado ||--o| cuenta_acceso : "accede con"
+    empleado }o--|| elemento_catalogo : "turno y perfil"
+    cargo ||--o{ tipo_documento_cargo : "exige"
+    tipo_documento ||--o{ tipo_documento_cargo : "exigido en"
+
+    periodo_laboral ||--o{ documento_empleado : "contiene"
+    periodo_laboral ||--o{ contrato : "contiene"
+    periodo_laboral ||--o{ novedad_ausentismo : "contiene"
+    periodo_laboral ||--o| saldo_vacaciones : "contiene"
+    periodo_laboral ||--o{ solicitud_habilitacion : "contiene"
+    periodo_laboral ||--o{ evaluacion_medica : "contiene"
+    periodo_laboral ||--o{ registro_salud : "contiene"
+    periodo_laboral ||--o{ asistencia_actividad : "contiene"
+    periodo_laboral ||--o{ cobertura_planilla : "contiene"
+
+    cuenta_acceso ||--o{ sesion : "abre"
+    cuenta_acceso ||--o{ token_recuperacion : "emite"
+    cuenta_acceso ||--o{ contrasena_anterior : "conserva"
+    cuenta_acceso ||--o{ notificacion : "recibe"
+    cuenta_acceso |o--o{ registro_auditoria : "ejecuta"
+    empleado |o--o{ registro_auditoria : "sujeto de"
+
+    documento_empleado ||--|{ version_documento : "versiona"
+    documento_empleado }o--|| tipo_documento : "clasificado por"
+    contrato ||--o{ documento_contrato : "genera"
+    contrato |o--o{ contrato : "renovado por"
+    novedad_ausentismo ||--o{ soporte_novedad : "respalda"
+    novedad_ausentismo |o--o{ investigacion_evento : "investigada en"
+
+    empleado ||--o{ marcacion : "registra"
+    empleado ||--o| mapeo_identidad : "identificado en dispositivo"
+    planilla_pila ||--|{ cobertura_planilla : "cubre"
+
+    solicitud_habilitacion |o--o| tipo_documento : "habilita carga de"

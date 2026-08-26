@@ -1,0 +1,23 @@
+# Perfil de pruebas. La URL y las credenciales las inyecta
+# BaseDeDatosDePruebas por @DynamicPropertySource, de modo que aquí no hay
+# ningún dato de conexión escrito.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate      # Se valida contra el esquema que aplicó Flyway
+  flyway:
+    enabled: true
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+# Clave de cifrado de columna para las pruebas. Es un valor de prueba y no un
+# secreto: la base que lo usa la levanta y destruye Testcontainers en cada
+# ejecución. La de producción llega por RECUCA_CLAVE_DATOS_SENSIBLES y no tiene
+# valor por omisión, justamente para que un despliegue sin configurarla falle.
+recuca:
+  cifrado:
+    clave-datos-sensibles: clave-solo-para-pruebas-no-es-un-secreto
+
+logging:
+  level:
+    org.flywaydb: INFO
+    co.recuca: DEBUG

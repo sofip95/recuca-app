@@ -1,0 +1,114 @@
+---
+title: M10 · Gestion del SG-SST
+---
+classDiagram
+    direction TB
+
+    class IndicadorSGSST {
+        <<AggregateRoot>>
+        +IndicadorId id
+        +String nombre
+        +TipoIndicador tipo
+        +BigDecimal meta
+        +String formulaDescriptiva
+        +String origen
+        +EstadoCatalogo estado
+        +medir(anio, mes, valor)
+    }
+
+    class MedicionIndicador {
+        <<Entity>>
+        +MedicionId id
+        +int periodoAnio
+        +int periodoMes
+        +BigDecimal valor
+        +String observacion
+    }
+
+    class CambioSGSST {
+        <<AggregateRoot>>
+        +CambioId id
+        +String descripcion
+        +String motivo
+        +LocalDate fecha
+        +String responsable
+        +String impacto
+        +ElementoCatalogoId estado
+        +avanzar(estado, observacion)
+    }
+
+    class SeguimientoCambio {
+        <<Entity>>
+        +SeguimientoId id
+        +ElementoCatalogoId estado
+        +String observacion
+        +CuentaAccesoId registradoPor
+    }
+
+    class Reunion {
+        <<AggregateRoot>>
+        +ReunionId id
+        +LocalDate fecha
+        +String tema
+        +String lugar
+        +EstadoReunion estado
+        +generarActa() ActaReunion
+        +cerrar()
+    }
+
+    class ActaReunion {
+        <<Entity>>
+        +ActaId id
+        +int numeroVersion
+        +String contenido
+        +String compromisos
+        +ArchivoAlmacenado archivo
+        +boolean vigente
+    }
+
+    class ComentarioReunion {
+        <<Entity>>
+        +ComentarioId id
+        +EmpleadoId empleadoId
+        +String texto
+    }
+
+    class SancionComunicado {
+        <<AggregateRoot>>
+        +SancionId id
+        +TipoComunicado tipo
+        +String asunto
+        +LocalDate fecha
+        +String motivo
+        +ArchivoAlmacenado soporte
+        +registrarEntrega(empleadoId)
+    }
+
+    class DestinatarioSancion {
+        <<Entity>>
+        +DestinatarioId id
+        +EmpleadoId empleadoId
+        +PeriodoLaboralId periodoLaboralId
+        +Instant enviadoEn
+        +boolean entregaPorOtroMedio
+    }
+
+    class FormatoActividadesSST {
+        <<AggregateRoot>>
+        +FormatoId id
+        +int anio
+        +int numeroVersion
+        +String codigoMatrizDocumental
+        +String alcance
+        +String objetivo
+        +String meta
+        +BigDecimal cumplimientoPropuesto
+        +BigDecimal cumplimientoReal
+        +ArchivoAlmacenado archivo
+    }
+
+    IndicadorSGSST "1" *-- "0..*" MedicionIndicador : acumula
+    CambioSGSST "1" *-- "1..*" SeguimientoCambio : registra
+    Reunion "1" *-- "1..*" ActaReunion : versiona
+    Reunion "1" *-- "0..*" ComentarioReunion : recoge
+    SancionComunicado "1" *-- "1..*" DestinatarioSancion : se entrega a

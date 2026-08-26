@@ -1,0 +1,24 @@
+---
+title: "MER - M08 Seguridad social PILA"
+---
+erDiagram
+    cobertura_planilla {
+        bigint id PK
+        bigint planilla_pila_id FK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+    }
+    planilla_pila {
+        bigint id PK
+        character_varying estado
+        bigint cargada_por FK
+    }
+    empleado ||--o{ cobertura_planilla : "empleado"
+    periodo_laboral |o--o{ cobertura_planilla : "periodo_laboral"
+    planilla_pila ||--o{ cobertura_planilla : "planilla_pila"
+    cuenta_acceso |o--o{ planilla_pila : "cargada_por"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   empleados.empleado
+    %%   empleados.periodo_laboral
+    %%   seguridad.cuenta_acceso

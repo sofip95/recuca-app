@@ -1,0 +1,25 @@
+---
+title: Ciclo de vida del documento del empleado (M03)
+---
+stateDiagram-v2
+    direction LR
+    [*] --> VIGENTE : CU-021 cargar documento
+
+    VIGENTE --> VIGENTE : CU-021 cargar version nueva<br/>la anterior se conserva
+    VIGENTE --> RETIRADO_DE_VISTA : CU-026 retirar de vista<br/>exige motivo
+
+    RETIRADO_DE_VISTA --> [*]
+
+    note right of VIGENTE
+        La condicion de VENCIDO tampoco es un estado:
+        se deriva de fecha_vencimiento frente a hoy.
+        Un documento vencido sigue VIGENTE y visible,
+        marcado como vencido en la interfaz.
+    end note
+
+    note left of RETIRADO_DE_VISTA
+        Retirar de vista NO borra nada (RN-19):
+        el archivo, sus versiones anteriores y su
+        auditoria se conservan indefinidamente y
+        siguen siendo accesibles por consulta historica.
+    end note

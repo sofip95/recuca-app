@@ -1,0 +1,52 @@
+---
+title: "MER - M04 Gestion de contratos"
+---
+erDiagram
+    campo_variable_plantilla {
+        bigint version_plantilla_id PK, FK
+        character_varying codigo_campo PK
+    }
+    contrato {
+        bigint id PK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+        character_varying tipo
+        bigint cargo_id FK
+        date fecha_inicio
+        character_varying estado
+        bigint contrato_anterior_id FK
+    }
+    documento_contrato {
+        bigint id PK
+        bigint contrato_id FK
+        smallint numero
+        bigint version_plantilla_id FK
+        bigint generado_por FK
+        boolean vigente
+    }
+    plantilla_contrato {
+        bigint id PK
+        character_varying nombre
+        character_varying estado
+    }
+    version_plantilla {
+        bigint id PK
+        bigint plantilla_contrato_id FK
+        smallint numero
+        boolean vigente
+    }
+    version_plantilla ||--o{ campo_variable_plantilla : "version_plantilla"
+    cargo ||--o{ contrato : "cargo"
+    contrato |o--o{ contrato : "contrato_anterior"
+    empleado ||--o{ contrato : "empleado"
+    periodo_laboral ||--o{ contrato : "periodo_laboral"
+    contrato ||--o{ documento_contrato : "contrato"
+    cuenta_acceso |o--o{ documento_contrato : "generado_por"
+    version_plantilla ||--o{ documento_contrato : "version_plantilla"
+    plantilla_contrato ||--o{ version_plantilla : "plantilla_contrato"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   empleados.cargo
+    %%   empleados.empleado
+    %%   empleados.periodo_laboral
+    %%   seguridad.cuenta_acceso

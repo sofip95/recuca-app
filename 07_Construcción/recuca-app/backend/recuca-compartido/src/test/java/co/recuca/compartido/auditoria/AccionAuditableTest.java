@@ -1,0 +1,165 @@
+package co.recuca.compartido.auditoria;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * El Anexo H, transcrito, contra el enumerado.
+ *
+ * <h2>Por qué esta prueba existe y por qué duplica una lista a propósito</h2>
+ *
+ * <p>{@code registro_auditoria.accion} es un {@code varchar(60)} cuya única
+ * restricción, {@code ck_auditoria_accion}, comprueba la <b>forma</b> del literal
+ * ({@code ^[A-Z][A-Z0-9_]*$}) y no su pertenencia al catálogo. No hay tabla de
+ * acciones auditables ni clave foránea, porque el catálogo cerrado vive en el
+ * enumerado y una acción que ningún caso de uso emite no aporta nada por estar en
+ * una tabla.</p>
+ *
+ * <p>La consecuencia es que <b>un literal inventado o mal escrito se inserta sin
+ * que nada proteste</b>, y solo se descubre cuando un auditor filtra por el nombre
+ * que dice el documento y no obtiene nada: un fallo silencioso, que es la peor
+ * manera de fallar en una bitácora. Ya ocurrió una vez, con siete literales, y
+ * DEC-073 lo documenta.</p>
+ *
+ * <p>De ahí que esta lista sea una <b>transcripción literal del Anexo H</b> y no
+ * se derive del enumerado. Derivarla convertiría la prueba en una tautología. Su
+ * mantenimiento es el precio: cuando el anexo cambie, esta lista cambia con él, y
+ * el fallo de esta prueba es precisamente el recordatorio de que hay que
+ * mirarlo.</p>
+ */
+@DisplayName("Anexo H · el catálogo de acciones auditables")
+class AccionAuditableTest {
+
+    /** Los 56 literales del Anexo H del Análisis de Requisitos v3.1, uno a uno. */
+    private static final List<String> ANEXO_H = List.of(
+            // Acceso
+            "SESION_INICIADA",
+            "SESION_CERRADA",
+            "AUTENTICACION_FALLIDA",
+            "CUENTA_BLOQUEADA",
+            "ACCESO_CON_CUENTA_DE_RESPALDO",
+            "BITACORA_CONSULTADA",
+            // Cuentas
+            "CUENTA_CREADA",
+            "CUENTA_DESHABILITADA",
+            "CUENTA_REHABILITADA",
+            "IDENTIFICADOR_CORREGIDO",
+            "CONTRASENA_MODIFICADA",
+            "CONTRASENA_RESTABLECIDA",
+            "CREDENCIAL_INICIAL_REEMITIDA",
+            "CUENTAS_ADMINISTRADORAS_APROVISIONADAS",
+            "CREDENCIAL_INICIAL_CADUCADA",
+            "RECUPERACION_SOLICITADA",
+            "RECUPERACION_COMPLETADA",
+            // Empleados
+            "EMPLEADO_REGISTRADO",
+            "EMPLEADO_MODIFICADO",
+            "EMPLEADO_RETIRADO",
+            "EMPLEADO_REINTEGRADO",
+            "PERFIL_SOCIODEMOGRAFICO_DESCARGADO",
+            // Catálogos
+            "CARGO_CREADO",
+            "CARGO_MODIFICADO",
+            "CARGO_DESACTIVADO",
+            "TURNO_CREADO",
+            "TURNO_MODIFICADO",
+            "TURNO_DESACTIVADO",
+            "ELEMENTO_CATALOGO_CREADO",
+            "ELEMENTO_CATALOGO_MODIFICADO",
+            "ELEMENTO_CATALOGO_DESACTIVADO",
+            "TIPO_DOCUMENTO_CREADO",
+            "TIPO_DOCUMENTO_MODIFICADO",
+            "TIPO_DOCUMENTO_DESACTIVADO",
+            "PLANTILLA_CREADA",
+            "PLANTILLA_VERSIONADA",
+            "PLANTILLA_DESACTIVADA",
+            // Solicitudes
+            "SOLICITUD_CREADA",
+            "SOLICITUD_APROBADA",
+            "SOLICITUD_RECHAZADA",
+            "SOLICITUD_ATENDIDA",
+            "SOLICITUD_CANCELADA_POR_RETIRO",
+            // Documentos
+            "DOCUMENTO_CARGADO",
+            "DOCUMENTO_DESCARGADO",
+            "DOCUMENTO_RETIRADO_DE_VISTA",
+            "VENCIMIENTO_CORREGIDO",
+            "VERSION_CONSULTADA",
+            // Contratos
+            "CONTRATO_REGISTRADO",
+            "CONTRATO_RENOVADO",
+            "CONTRATO_TERMINADO",
+            "DOCUMENTO_CONTRATO_GENERADO",
+            "CONTRATO_ENVIADO_A_FIRMA",
+            // Procesos automáticos
+            "VERIFICACION_DE_VENCIMIENTOS_EJECUTADA",
+            "ALERTA_EMITIDA",
+            "PROCESO_PROGRAMADO_FALLIDO",
+            // Accesos denegados
+            "ACCESO_NO_AUTORIZADO_RECHAZADO");
+
+    @Test
+    @DisplayName("ningún literal del enumerado está fuera del Anexo H")
+    void nadaSobra() {
+        Set<String> enumerado = Arrays.stream(AccionAuditable.values())
+                .map(AccionAuditable::literal).collect(Collectors.toSet());
+
+        assertThat(enumerado).as(
+                "un literal fuera del anexo se inserta en la bitácora sin error y "
+                + "el filtro de CU-005 no lo encontrará nunca con el nombre del documento")
+                .isSubsetOf(ANEXO_H);
+    }
+
+    @Test
+    @DisplayName("están los literales de los módulos construidos: M01 y M02")
+    void estanLosDeLosModulosConstruidos() {
+        Set<String> enumerado = Arrays.stream(AccionAuditable.values())
+                .map(AccionAuditable::literal).collect(Collectors.toSet());
+
+        // Grupos Acceso, Cuentas, Accesos denegados (M01) y Empleados,
+        // Catálogos-parte-M02 y Solicitudes (M02). Los de Documentos, Contratos,
+        // Procesos automáticos, TIPO_DOCUMENTO_* y PLANTILLA_* llegan con M03,
+        // M04 y M14, y su ausencia hoy es correcta.
+        assertThat(enumerado).contains(
+                "SESION_INICIADA", "CUENTA_BLOQUEADA", "CONTRASENA_MODIFICADA",
+                "BITACORA_CONSULTADA", "ACCESO_NO_AUTORIZADO_RECHAZADO",
+                "EMPLEADO_REGISTRADO", "PERFIL_SOCIODEMOGRAFICO_DESCARGADO",
+                "CARGO_CREADO", "TURNO_CREADO", "ELEMENTO_CATALOGO_CREADO",
+                "SOLICITUD_CANCELADA_POR_RETIRO");
+    }
+
+    @Test
+    @DisplayName("los errores concretos que DEC-073 documenta no han vuelto")
+    void losSieteErroresDeDEC073NoHanVuelto() {
+        Set<String> enumerado = Arrays.stream(AccionAuditable.values())
+                .map(AccionAuditable::literal).collect(Collectors.toSet());
+
+        // Los siete literales que se habían escrito «como sonaban» y hubo que
+        // renombrar en todo el código, más el error equivalente de M02.
+        assertThat(enumerado).doesNotContain(
+                "CUENTA_BLOQUEADA_POR_INTENTOS",
+                "CONTRASENA_CAMBIADA",
+                "CREDENCIAL_INICIAL_EMITIDA",
+                "ACCESO_RESTABLECIDO",
+                "CORREO_DE_ACCESO_CORREGIDO",
+                "CUENTA_RESPALDO_USADA",
+                "CUENTA_REHABILITADA_POR_REINGRESO",
+                "EMPLEADO_CREADO");
+    }
+
+    @Test
+    @DisplayName("todos respetan el patrón OBJETO_VERBO_EN_PARTICIPIO que el anexo declara")
+    void todosRespetanElPatron() {
+        // Es también la restricción de la base: un literal que no case aquí sería
+        // rechazado por ck_auditoria_accion en tiempo de ejecución.
+        assertThat(Arrays.stream(AccionAuditable.values()).map(AccionAuditable::literal))
+                .allMatch(l -> l.matches("^[A-Z][A-Z0-9_]*$"));
+    }
+}

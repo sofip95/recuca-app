@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>co.recuca</groupId>
+    <artifactId>recuca</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>recuca-empleados</artifactId>
+  <name>Recuca · M02 Gestión de empleados</name>
+  <description>
+    Contexto del empleado (M02), agregado raíz del sistema: documentos, contratos,
+    novedades y capacitaciones cuelgan de él. Contiene dominio y aplicación.
+
+    NO depende de recuca-seguridad, ni al revés: los dos se comunican por los
+    eventos de dominio que declara recuca-compartido (Arquitectura.md §3 y §4).
+    Que M02 publique EmpleadoRetirado y M01 lo consuma NO es una dependencia de
+    compilación entre ellos; si lo fuera, la frontera entre contextos sería una
+    intención y no un hecho verificable.
+  </description>
+  <dependencies>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-compartido</artifactId>
+    </dependency>
+  </dependencies>
+</project>

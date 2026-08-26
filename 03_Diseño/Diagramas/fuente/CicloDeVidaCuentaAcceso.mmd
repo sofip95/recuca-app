@@ -1,0 +1,29 @@
+---
+title: Ciclo de vida de la cuenta de acceso (M01)
+---
+stateDiagram-v2
+    direction LR
+    [*] --> HABILITADA : CU-003 crear cuenta<br/>CU-133 aprovisionar
+
+    state HABILITADA {
+        direction LR
+        [*] --> CambioPendiente
+        CambioPendiente --> Plena : CU-129 cambiar contrasena
+        Plena --> CambioPendiente : CU-130 restablecer acceso<br/>CU-003 FA-02 reingreso
+    }
+
+    HABILITADA --> DESHABILITADA : CU-004<br/>evento EmpleadoRetirado
+    DESHABILITADA --> HABILITADA : CU-003 FA-02<br/>reingreso del empleado
+
+    note right of HABILITADA
+        El bloqueo por intentos fallidos (RF-USR-09) NO es
+        un estado: es temporal y se expresa con bloqueada_hasta.
+        Confundirlos obligaria a adivinar a que estado volver
+        cuando el bloqueo expira solo.
+    end note
+
+    note left of DESHABILITADA
+        Deshabilitar cierra todas las sesiones activas
+        de inmediato (RF-USR-11). La cuenta y su historico
+        permanecen consultables (RN-19).
+    end note

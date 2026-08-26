@@ -1,0 +1,34 @@
+---
+title: "MER - M07 Control de asistencia"
+---
+erDiagram
+    evento_acceso_no_resuelto {
+        bigint id PK
+        timestamp_with_time_zone ocurrido_en
+        character_varying estado
+        bigint marcacion_id FK
+    }
+    mapeo_identidad {
+        bigint id PK
+        bigint empleado_id FK
+        character_varying estado
+    }
+    marcacion {
+        bigint id PK
+        bigint empleado_id FK
+        character_varying tipo
+        bigint registrada_por FK
+        bigint sincronizacion_id FK
+    }
+    sincronizacion_hikvision {
+        bigint id PK
+    }
+    marcacion |o--o{ evento_acceso_no_resuelto : "marcacion"
+    empleado ||--o{ mapeo_identidad : "empleado"
+    empleado ||--o{ marcacion : "empleado"
+    cuenta_acceso |o--o{ marcacion : "registrada_por"
+    sincronizacion_hikvision |o--o{ marcacion : "sincronizacion"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   empleados.empleado
+    %%   seguridad.cuenta_acceso

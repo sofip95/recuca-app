@@ -1,0 +1,40 @@
+---
+title: Ciclo de vida de la solicitud de firma (M15)
+---
+stateDiagram-v2
+    direction LR
+    [*] --> PENDIENTE_DE_FIRMA : CU-122 enviar a firma
+
+    PENDIENTE_DE_FIRMA --> PENDIENTE_DE_FIRMA : CU-123 firma un firmante,<br/>faltan otros
+    PENDIENTE_DE_FIRMA --> FIRMADO : CU-123 firman todos
+    PENDIENTE_DE_FIRMA --> RECHAZADO : CU-123 FA-01<br/>un firmante rechaza
+    PENDIENTE_DE_FIRMA --> CANCELADA_POR_RETIRO : evento EmpleadoRetirado
+    PENDIENTE_DE_FIRMA --> FALLIDA : error del proveedor externo
+
+    FIRMADO --> [*]
+    RECHAZADO --> [*]
+    CANCELADA_POR_RETIRO --> [*]
+    FALLIDA --> [*]
+
+    note right of CANCELADA_POR_RETIRO
+        Es automatico y NO bloquea el retiro: las firmas
+        pendientes se cancelan como cualquier otro proceso
+        en curso (RN-14, DEC-009).
+    end note
+
+    note left of FIRMADO
+        La evidencia de firma es inmutable (RF-FIR-02, INV-FIR-11):
+        el rol de aplicacion no recibe UPDATE sobre las columnas
+        que la componen.
+    end note
+
+    note right of FALLIDA
+        DEFECTO CONOCIDO DE NOMENCLATURA. Los literales mezclan
+        generos: FIRMADO y RECHAZADO en masculino junto a
+        CANCELADA_POR_RETIRO y FALLIDA en femenino. Como el
+        agregado es SolicitudFirma, lo correcto seria el femenino
+        en los cuatro. No se corrige aun porque estos literales ya
+        estan en la restriccion ck_solicitud_firma_estado del
+        esquema aplicado; el momento de arreglarlo es al empezar
+        M15, cuando aun no haya datos.
+    end note

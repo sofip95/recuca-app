@@ -1,0 +1,80 @@
+package co.recuca.seguridad.aplicacion.casodeuso;
+
+import co.recuca.compartido.auditoria.*;
+import co.recuca.compartido.dominio.CuentaAccesoId;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
+import co.recuca.seguridad.aplicacion.puerto.ConsultaDeBitacora;
+import co.recuca.seguridad.dominio.Rol;
+
+import java.time.Duration;
+import java.time.Instant;
+
+/**
+ * CU-005 · Consultar la bitácora de auditoría.
+ *
+ * <p>Trazabilidad: RF-USR-04, RF-EMP-05, RN-07, RN-19.</p>
+ *
+ * <p><b>La consulta misma se audita.</b> Puede parecer recursivo, pero la
+ * bitácora contiene el rastro de la actividad de todo el personal, incluidos
+ * datos que revelan comportamiento; saber quién la ha consultado forma parte de
+ * lo que RN-07 llama «acciones críticas».</p>
+ */
+public class ConsultarBitacora {
+
+    /**
+     * Ventana máxima consultable de una vez (FE-02).
+     *
+     * <p>La bitácora se conserva de forma indefinida (DEC-014) y es la tabla que
+     * más crece. Sin este tope, una consulta sin filtros recorrería años de
+     * registros y degradaría el servicio para todos los demás. Un año es
+     * suficiente para cualquier revisión ordinaria y para una inspección; lo que
+     * exceda de ahí se pide por tramos.</p>
+     */
+    public static final Duration VENTANA_MAXIMA = Duration.ofDays(366);
+
+    private final ConsultaDeBitacora consulta;
+    private final Auditor auditor;
+
+    public ConsultarBitacora(ConsultaDeBitacora consulta, Auditor auditor) {
+        this.consulta = consulta;
+        this.auditor = auditor;
+    }
+
+    public ConsultaDeBitacora.Pagina ejecutar(ConsultaDeBitacora.Filtro filtro, CuentaAccesoId consultadaPor) {
+        exigirVentanaAcotada(filtro);
+
+        ConsultaDeBitacora.Pagina pagina = consulta.buscar(filtro);
+
+        auditor.registrar(new AsientoAuditoria(
+                AccionAuditable.BITACORA_CONSULTADA, ResultadoDeLaAccion.EXITOSO,
+                "registro_auditoria", null, consultadaPor, Rol.ADMINISTRADOR.name(), false, null,
+                null, null,
+                "Consulta de %d registros de %d".formatted(pagina.asientos().size(), pagina.total()),
+                OrigenDelCambio.ADMINISTRADOR, null));
+
+        return pagina;
+    }
+
+    /**
+     * FE-02 · Consulta demasiado amplia. Se rechaza ANTES de ejecutarla, no
+     * después: comprobar el volumen consultando primero ya habría hecho el daño
+     * que esta comprobación pretende evitar.
+     */
+    private void exigirVentanaAcotada(ConsultaDeBitacora.Filtro filtro) {
+        Instant desde = filtro.desde();
+        Instant hasta = filtro.hasta();
+        if (desde == null || hasta == null) {
+            throw new ReglaDeNegocioViolada("RANGO_DE_FECHAS_OBLIGATORIO",
+                    "Indique el rango de fechas de la consulta. La bitácora conserva registros "
+                            + "de forma indefinida y una consulta sin acotar no es viable.");
+        }
+        if (hasta.isBefore(desde)) {
+            throw new ReglaDeNegocioViolada("RANGO_DE_FECHAS_INVALIDO",
+                    "La fecha final no puede ser anterior a la inicial.");
+        }
+        if (Duration.between(desde, hasta).compareTo(VENTANA_MAXIMA) > 0) {
+            throw new ReglaDeNegocioViolada("RANGO_DE_FECHAS_DEMASIADO_AMPLIO",
+                    "El rango no puede superar un año. Consulte por tramos.");
+        }
+    }
+}

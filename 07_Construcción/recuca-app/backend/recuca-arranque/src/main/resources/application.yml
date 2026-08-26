@@ -1,0 +1,111 @@
+# ---------------------------------------------------------------------------
+# Configuración de la aplicación Recuca
+#
+# NINGÚN secreto vive en este archivo (RF-USR-14, RF-USR-16, OWASP A07).
+# Todos los valores sensibles llegan por variable de entorno, resueltas desde
+# el gestor de secretos del despliegue. El archivo se versiona; las variables no.
+# ---------------------------------------------------------------------------
+spring:
+  application:
+    name: recuca
+
+  datasource:
+    url: ${RECUCA_BD_URL}
+    username: ${RECUCA_BD_USUARIO}
+    password: ${RECUCA_BD_CLAVE}
+    hikari:
+      maximum-pool-size: ${RECUCA_BD_POOL_MAXIMO:10}
+      # Menos que el tiempo de vida de conexión del proveedor, para que sea la
+      # aplicación quien retire la conexión y no el servidor quien la corte a
+      # media consulta.
+      max-lifetime: 900000
+
+  jpa:
+    open-in-view: false          # Evita consultas perezosas disparadas al serializar la respuesta
+    hibernate:
+      ddl-auto: validate         # NUNCA update ni create: el esquema lo gobierna Flyway
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # Flyway se conecta con recuca_migracion, que es dueña del esquema y la única
+    # identidad que aplica DDL. La aplicación usa recuca_app, sin permisos DDL.
+    user: ${RECUCA_BD_MIGRACION_USUARIO:${RECUCA_BD_USUARIO}}
+    password: ${RECUCA_BD_MIGRACION_CLAVE:${RECUCA_BD_CLAVE}}
+    validate-on-migrate: true
+    # Deliberadamente en false: reparar una migración ya aplicada debe ser un
+    # acto consciente, no algo que ocurra solo al arrancar.
+    clean-disabled: true
+
+# ---------------------------------------------------------------------------
+# Cifrado de columna para los datos sensibles (criterio C10, Ley 1581 art. 5)
+#
+# Hoy la usa una sola columna: empleados.empleado.habitos_vida_salud, que es dato
+# de salud y por eso es bytea. Se cifra y descifra con pgcrypto dentro de la
+# propia sentencia (EmpleadoAdaptador).
+#
+# SIN VALOR POR OMISIÓN, y es deliberado. Un valor de reserva convertiría el
+# cifrado en decorativo el día que alguien desplegara sin configurar la variable,
+# y nadie lo notaría porque todo seguiría funcionando: los datos quedarían
+# cifrados con una clave pública en el repositorio, que es lo mismo que no
+# cifrarlos. Así la aplicación no arranca y el fallo se ve en el primer segundo.
+#
+# ADVERTENCIA: cambiar esta clave deja ILEGIBLES los valores ya guardados.
+# pgcrypto no reencripta solo. Un cambio exige descifrar con la anterior y
+# recifrar con la nueva, en una migración escrita para eso.
+# ---------------------------------------------------------------------------
+recuca:
+  cifrado:
+    clave-datos-sensibles: ${RECUCA_CLAVE_DATOS_SENSIBLES}
+
+server:
+  port: ${PORT:8080}
+
+  # LA APLICACIÓN HABLA HTTP; EL USUARIO HABLA HTTPS.
+  #
+  # El TLS lo termina el proxy del proveedor (Railway), que renueva el certificado
+  # solo y reenvía la petición en claro por la red interna. Es lo normal y es lo
+  # que el diagrama de Despliegue_y_Respaldos §3 dibuja: U -->|HTTPS| APP.
+  #
+  # Pero eso deja a la aplicación viendo SIEMPRE la dirección del proxy, no la de
+  # quien pide, y dos cosas dependen de esa dirección:
+  #   * registro_auditoria.direccion_origen, que el Anexo H exige en cada asiento.
+  #     Sin esto, toda la bitácora diría que todo se hizo desde la misma IP.
+  #   * la limitación de tasa por origen de CU-128 FE-05 (DEC-072). Sin esto, las
+  #     quince solicitudes por hora serían quince PARA TODA LA EMPRESA, y el primer
+  #     usuario que las agotara dejaría a los demás sin poder recuperar su
+  #     contraseña. Un fallo que no se nota hasta que alguien lo necesita.
+  #
+  # Con 'framework', Spring interpone ForwardedHeaderFilter: getRemoteAddr()
+  # devuelve la dirección real del cliente y getScheme() devuelve https, de modo
+  # que las redirecciones y los enlaces que la aplicación construya salen en https
+  # y no en http. Ver DEC-081.
+  #
+  # ADVERTENCIA: esto CONFÍA en las cabeceras X-Forwarded-*. Solo es correcto
+  # mientras el único camino hacia la aplicación pase por el proxy. Si algún día se
+  # expone el puerto directamente, cualquiera podría falsificar su dirección de
+  # origen y evadir la limitación de tasa.
+  forward-headers-strategy: framework
+
+  error:
+    include-stacktrace: never    # OWASP A05: nunca detalles internos al cliente
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    co.recuca: INFO

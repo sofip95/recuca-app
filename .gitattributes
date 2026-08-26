@@ -1,0 +1,64 @@
+# ============================================================================
+# .gitattributes — repositorio Recuca
+# ============================================================================
+
+# --- Finales de línea -------------------------------------------------------
+# Dentro del repositorio todo el texto se guarda con LF; en el disco de Windows
+# se ve como lo indique core.autocrlf. Las excepciones de abajo son las que no
+# admiten discusión: un .sh con CRLF no arranca, y un .ps1 con LF da problemas
+# en PowerShell antiguo.
+* text=auto
+
+*.sh   text eol=lf
+mvnw   text eol=lf
+*.ps1  text eol=crlf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+*.java  text
+*.sql   text
+*.xml   text
+*.md    text
+*.mmd   text
+*.ts    text
+*.html  text
+*.scss  text
+*.css   text
+*.json  text
+*.yml   text
+*.yaml  text
+*.properties text
+
+# --- Binarios ---------------------------------------------------------------
+# Sin esto, git intenta diferenciarlos y fusionarlos línea a línea, y un .docx
+# fusionado a medias queda corrupto.
+*.docx binary
+*.doc  binary
+*.dotx binary
+*.xlsx binary
+*.xls  binary
+*.pptx binary
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.svg  text
+*.ico  binary
+*.zip  binary
+*.jar  binary
+*.ttf  binary
+*.woff binary
+*.woff2 binary
+
+# --- Estadísticas de lenguaje de GitHub -------------------------------------
+# Las siete carpetas de documentación no cuentan como código, y los guiones
+# generados tampoco: sin esto GitHub anuncia el proyecto como "HTML" o "Python".
+01_Análisis/**      linguist-documentation
+02_Casos_de_uso/**  linguist-documentation
+03_Diseño/**        linguist-documentation
+05_Infraestructura/** linguist-documentation
+06_Decisiones/**    linguist-documentation
+08_Sustentación/**  linguist-documentation
+*.docx              linguist-documentation
+04_Base_de_datos/Esquema/*.sql linguist-detectable

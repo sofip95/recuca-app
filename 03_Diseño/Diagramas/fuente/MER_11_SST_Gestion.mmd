@@ -1,0 +1,111 @@
+---
+title: "MER - M10 SST: gestion del sistema"
+---
+erDiagram
+    accion_correctiva {
+        bigint id PK
+        bigint investigacion_evento_id FK
+        character_varying tipo
+        character_varying estado
+    }
+    acta_reunion {
+        bigint id PK
+        bigint reunion_id FK
+        bigint generada_por FK
+        boolean vigente
+    }
+    cambio_sgsst {
+        bigint id PK
+        bigint estado_elemento_id FK
+    }
+    comentario_reunion {
+        bigint id PK
+        bigint reunion_id FK
+        bigint empleado_id FK
+    }
+    destinatario_sancion {
+        bigint id PK
+        bigint sancion_comunicado_id FK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+    }
+    evidencia_cambio {
+        bigint id PK
+        bigint cambio_sgsst_id FK
+    }
+    evidencia_investigacion {
+        bigint id PK
+        bigint investigacion_evento_id FK
+    }
+    formato_actividades_sst {
+        bigint id PK
+        bigint generado_por FK
+    }
+    indicador_sgsst {
+        bigint id PK
+        character_varying nombre
+        character_varying tipo
+        character_varying estado
+    }
+    investigacion_evento {
+        bigint id PK
+        character_varying tipo
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+        bigint cargo_id FK
+        timestamp_with_time_zone ocurrido_en
+        character_varying estado
+        bigint novedad_ausentismo_id FK
+    }
+    medicion_indicador {
+        bigint id PK
+        bigint indicador_sgsst_id FK
+    }
+    participante_reunion {
+        bigint reunion_id PK, FK
+        bigint empleado_id PK, FK
+    }
+    reunion {
+        bigint id PK
+        character_varying estado
+    }
+    sancion_comunicado {
+        bigint id PK
+        character_varying tipo
+    }
+    seguimiento_cambio {
+        bigint id PK
+        bigint cambio_sgsst_id FK
+        bigint estado_elemento_id FK
+        bigint registrado_por FK
+    }
+    investigacion_evento ||--o{ accion_correctiva : "investigacion_evento"
+    cuenta_acceso |o--o{ acta_reunion : "generada_por"
+    reunion ||--o{ acta_reunion : "reunion"
+    elemento_catalogo ||--o{ cambio_sgsst : "estado_elemento"
+    empleado ||--o{ comentario_reunion : "empleado"
+    reunion ||--o{ comentario_reunion : "reunion"
+    empleado ||--o{ destinatario_sancion : "empleado"
+    periodo_laboral ||--o{ destinatario_sancion : "periodo_laboral"
+    sancion_comunicado ||--o{ destinatario_sancion : "sancion_comunicado"
+    cambio_sgsst ||--o{ evidencia_cambio : "cambio_sgsst"
+    investigacion_evento ||--o{ evidencia_investigacion : "investigacion_evento"
+    cuenta_acceso |o--o{ formato_actividades_sst : "generado_por"
+    cargo |o--o{ investigacion_evento : "cargo"
+    empleado ||--o{ investigacion_evento : "empleado"
+    novedad_ausentismo |o--o{ investigacion_evento : "novedad_ausentismo"
+    periodo_laboral |o--o{ investigacion_evento : "periodo_laboral"
+    indicador_sgsst ||--o{ medicion_indicador : "indicador_sgsst"
+    empleado ||--o{ participante_reunion : "empleado"
+    reunion ||--o{ participante_reunion : "reunion"
+    cambio_sgsst ||--o{ seguimiento_cambio : "cambio_sgsst"
+    elemento_catalogo ||--o{ seguimiento_cambio : "estado_elemento"
+    cuenta_acceso |o--o{ seguimiento_cambio : "registrado_por"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   empleados.cargo
+    %%   empleados.elemento_catalogo
+    %%   empleados.empleado
+    %%   empleados.periodo_laboral
+    %%   novedades.novedad_ausentismo
+    %%   seguridad.cuenta_acceso

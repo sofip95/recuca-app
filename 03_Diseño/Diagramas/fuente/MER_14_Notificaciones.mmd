@@ -1,0 +1,26 @@
+---
+title: "MER - M14 Notificaciones"
+---
+erDiagram
+    configuracion_anticipacion {
+        smallint id PK
+    }
+    ejecucion_vencimientos {
+        bigint id PK
+    }
+    hito_anticipacion {
+        bigint id PK
+        smallint configuracion_id FK
+    }
+    notificacion {
+        bigint id PK
+        bigint destinatario_cuenta_id FK
+        character_varying tipo
+        character_varying titulo
+        character_varying estado
+    }
+    configuracion_anticipacion ||--o{ hito_anticipacion : "configuracion"
+    cuenta_acceso ||--o{ notificacion : "destinatario_cuenta"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   seguridad.cuenta_acceso

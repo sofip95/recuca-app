@@ -1,0 +1,107 @@
+---
+title: "MER - M09 Capacitaciones y actividades"
+---
+erDiagram
+    actividad {
+        bigint id PK
+        character_varying nombre
+        character_varying estado
+    }
+    actividad_cargo {
+        bigint actividad_id PK, FK
+        bigint cargo_id PK, FK
+    }
+    asistencia_actividad {
+        bigint id PK
+        bigint sesion_actividad_id FK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+        bigint registrada_por FK
+        bigint cuestionario_id FK
+    }
+    capacitacion_externa {
+        bigint id PK
+        character_varying nombre
+    }
+    cuestionario {
+        bigint id PK
+        bigint actividad_id FK
+        boolean vigente
+    }
+    destinatario_actividad {
+        bigint actividad_id PK, FK
+        bigint empleado_id PK, FK
+    }
+    evidencia_sesion {
+        bigint id PK
+        bigint sesion_actividad_id FK
+        character_varying estado
+    }
+    induccion {
+        bigint id PK
+        character_varying nombre
+        character_varying estado
+    }
+    opcion_pregunta {
+        bigint id PK
+        bigint pregunta_quiz_id FK
+        smallint orden
+    }
+    participante_capacitacion_externa {
+        bigint id PK
+        bigint capacitacion_externa_id FK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+    }
+    pregunta_quiz {
+        bigint id PK
+        bigint cuestionario_id FK
+        smallint orden
+    }
+    respuesta_quiz {
+        bigint asistencia_actividad_id PK, FK
+        bigint pregunta_quiz_id PK, FK
+        bigint opcion_pregunta_id FK
+    }
+    resultado_induccion {
+        bigint id PK
+        bigint induccion_id FK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+        bigint registrado_por FK
+    }
+    sesion_actividad {
+        bigint id PK
+        bigint actividad_id FK
+        character_varying estado
+    }
+    actividad ||--o{ actividad_cargo : "actividad"
+    cargo ||--o{ actividad_cargo : "cargo"
+    cuestionario |o--o{ asistencia_actividad : "cuestionario"
+    empleado ||--o{ asistencia_actividad : "empleado"
+    periodo_laboral ||--o{ asistencia_actividad : "periodo_laboral"
+    cuenta_acceso |o--o{ asistencia_actividad : "registrada_por"
+    sesion_actividad ||--o{ asistencia_actividad : "sesion_actividad"
+    actividad ||--o{ cuestionario : "actividad"
+    actividad ||--o{ destinatario_actividad : "actividad"
+    empleado ||--o{ destinatario_actividad : "empleado"
+    sesion_actividad ||--o{ evidencia_sesion : "sesion_actividad"
+    pregunta_quiz ||--o{ opcion_pregunta : "pregunta_quiz"
+    capacitacion_externa ||--o{ participante_capacitacion_externa : "capacitacion_externa"
+    empleado ||--o{ participante_capacitacion_externa : "empleado"
+    periodo_laboral ||--o{ participante_capacitacion_externa : "periodo_laboral"
+    cuestionario ||--o{ pregunta_quiz : "cuestionario"
+    asistencia_actividad ||--o{ respuesta_quiz : "asistencia_actividad"
+    opcion_pregunta ||--o{ respuesta_quiz : "opcion_pregunta"
+    pregunta_quiz ||--o{ respuesta_quiz : "pregunta_quiz"
+    empleado ||--o{ resultado_induccion : "empleado"
+    induccion ||--o{ resultado_induccion : "induccion"
+    periodo_laboral ||--o{ resultado_induccion : "periodo_laboral"
+    cuenta_acceso |o--o{ resultado_induccion : "registrado_por"
+    actividad ||--o{ sesion_actividad : "actividad"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   empleados.cargo
+    %%   empleados.empleado
+    %%   empleados.periodo_laboral
+    %%   seguridad.cuenta_acceso

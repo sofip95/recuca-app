@@ -1,0 +1,50 @@
+---
+title: "MER - M03 Gestion documental"
+---
+erDiagram
+    documento_empleado {
+        bigint id PK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+        bigint tipo_documento_id FK
+        character_varying nombre
+        date fecha_vencimiento
+        character_varying estado
+    }
+    tipo_documento {
+        bigint id PK
+        citext nombre
+        character_varying estado
+    }
+    tipo_documento_cargo {
+        bigint tipo_documento_id PK, FK
+        bigint cargo_id PK, FK
+    }
+    tipo_documento_formato {
+        bigint tipo_documento_id PK, FK
+        character_varying formato PK
+    }
+    version_documento {
+        bigint id PK
+        bigint documento_empleado_id FK
+        smallint numero
+        bigint cargado_por FK
+        bigint solicitud_habilitacion_id FK
+        boolean vigente
+    }
+    empleado ||--o{ documento_empleado : "empleado"
+    periodo_laboral ||--o{ documento_empleado : "periodo_laboral"
+    tipo_documento ||--o{ documento_empleado : "tipo_documento"
+    cargo ||--o{ tipo_documento_cargo : "cargo"
+    tipo_documento ||--o{ tipo_documento_cargo : "tipo_documento"
+    tipo_documento ||--o{ tipo_documento_formato : "tipo_documento"
+    solicitud_habilitacion |o--o{ version_documento : "solicitud_habilitacion"
+    cuenta_acceso |o--o{ version_documento : "cargado_por"
+    documento_empleado ||--o{ version_documento : "documento_empleado"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   empleados.cargo
+    %%   empleados.empleado
+    %%   empleados.periodo_laboral
+    %%   empleados.solicitud_habilitacion
+    %%   seguridad.cuenta_acceso

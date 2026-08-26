@@ -1,0 +1,39 @@
+---
+title: "MER - M11 Biblioteca documental"
+---
+erDiagram
+    archivo_biblioteca {
+        bigint id PK
+        bigint carpeta_biblioteca_id FK
+        citext nombre
+        character_varying estado
+    }
+    biblioteca_documental {
+        bigint id PK
+        citext nombre
+        character_varying estado
+        bigint carpeta_raiz_id FK
+    }
+    carpeta_biblioteca {
+        bigint id PK
+        bigint biblioteca_documental_id FK
+        bigint carpeta_padre_id FK
+        citext nombre
+        character_varying estado
+    }
+    version_archivo {
+        bigint id PK
+        bigint archivo_biblioteca_id FK
+        smallint numero
+        bigint cargado_por FK
+        boolean vigente
+    }
+    carpeta_biblioteca ||--o{ archivo_biblioteca : "carpeta_biblioteca"
+    carpeta_biblioteca |o--o{ biblioteca_documental : "carpeta_raiz"
+    biblioteca_documental ||--o{ carpeta_biblioteca : "biblioteca_documental"
+    carpeta_biblioteca |o--o{ carpeta_biblioteca : "carpeta_padre"
+    archivo_biblioteca ||--o{ version_archivo : "archivo_biblioteca"
+    cuenta_acceso |o--o{ version_archivo : "cargado_por"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   seguridad.cuenta_acceso

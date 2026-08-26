@@ -1,0 +1,49 @@
+---
+title: "MER - M10 SST: salud ocupacional"
+---
+erDiagram
+    archivo_profesiograma {
+        bigint id PK
+        bigint profesiograma_id FK
+        smallint numero
+        boolean vigente
+    }
+    evaluacion_medica {
+        bigint id PK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+        character_varying tipo
+    }
+    examen_requerido {
+        bigint id PK
+        bigint profesiograma_id FK
+        character_varying nombre
+    }
+    profesiograma {
+        bigint id PK
+        bigint cargo_id FK
+        character_varying estado
+    }
+    registro_salud {
+        bigint id PK
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+        character_varying tipo
+    }
+    resultado_examen {
+        bigint id PK
+        bigint evaluacion_medica_id FK
+    }
+    profesiograma ||--o{ archivo_profesiograma : "profesiograma"
+    empleado ||--o{ evaluacion_medica : "empleado"
+    periodo_laboral ||--o{ evaluacion_medica : "periodo_laboral"
+    profesiograma ||--o{ examen_requerido : "profesiograma"
+    cargo ||--o| profesiograma : "cargo"
+    empleado ||--o{ registro_salud : "empleado"
+    periodo_laboral ||--o{ registro_salud : "periodo_laboral"
+    evaluacion_medica ||--o{ resultado_examen : "evaluacion_medica"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   empleados.cargo
+    %%   empleados.empleado
+    %%   empleados.periodo_laboral

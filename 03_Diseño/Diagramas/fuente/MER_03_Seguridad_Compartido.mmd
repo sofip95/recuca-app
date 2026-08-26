@@ -1,0 +1,44 @@
+---
+title: "MER - M01 Seguridad y nucleo compartido"
+---
+erDiagram
+    contrasena_anterior {
+        bigint id PK
+        bigint cuenta_acceso_id FK
+    }
+    cuenta_acceso {
+        bigint id PK
+        bigint empleado_id FK
+        character_varying estado
+    }
+    sesion {
+        bigint id PK
+        bigint cuenta_acceso_id FK
+        character_varying tipo
+    }
+    token_recuperacion {
+        bigint id PK
+        bigint cuenta_acceso_id FK
+    }
+    aviso_vencimiento_emitido {
+        bigint id PK
+    }
+    registro_auditoria {
+        bigint id PK
+        timestamp_with_time_zone ocurrido_en PK
+        bigint cuenta_acceso_id FK
+        character_varying accion
+        bigint empleado_id FK
+        bigint periodo_laboral_id FK
+    }
+    cuenta_acceso |o--o{ registro_auditoria : "cuenta_acceso"
+    empleado |o--o{ registro_auditoria : "empleado"
+    periodo_laboral |o--o{ registro_auditoria : "periodo_laboral"
+    cuenta_acceso ||--o{ contrasena_anterior : "cuenta_acceso"
+    empleado |o--o| cuenta_acceso : "empleado"
+    cuenta_acceso ||--o{ sesion : "cuenta_acceso"
+    cuenta_acceso ||--o{ token_recuperacion : "cuenta_acceso"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   empleados.empleado
+    %%   empleados.periodo_laboral

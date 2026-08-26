@@ -1,0 +1,14 @@
+flowchart LR
+    U["Usuario<br/>navegador"]
+    subgraph NUBE["Proveedor de nube"]
+        APP["Aplicacion<br/>Spring Boot + Angular compilado"]
+        DB[("PostgreSQL 18")]
+        BUC["Almacenamiento de objetos<br/>archivos PDF, soportes, evidencias"]
+    end
+    PC["PC de Sofia<br/>copia local cifrada"]
+
+    U -->|HTTPS| APP
+    APP --> DB
+    APP --> BUC
+    DB -.->|pg_dump nocturno| PC
+    BUC -.->|sincronizacion semanal| PC

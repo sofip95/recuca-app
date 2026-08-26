@@ -1,0 +1,53 @@
+---
+title: M09 · Capacitacion externa e induccion
+---
+classDiagram
+    direction LR
+
+    class CapacitacionExterna {
+        <<AggregateRoot>>
+        +CapacitacionExternaId id
+        +String nombre
+        +String entidadCertificadora
+        +LocalDate fecha
+        +ArchivoAlmacenado programa
+        +registrarParticipante(empleadoId, certificado)
+    }
+
+    class ParticipanteCapacitacionExterna {
+        <<Entity>>
+        +ParticipanteId id
+        +EmpleadoId empleadoId
+        +PeriodoLaboralId periodoLaboralId
+        +ArchivoAlmacenado certificado
+    }
+
+    class Induccion {
+        <<AggregateRoot>>
+        +InduccionId id
+        +String nombre
+        +String urlContenido
+        +EstadoCatalogo estado
+        +desactivar()
+    }
+
+    class ResultadoInduccion {
+        <<Entity>>
+        +ResultadoId id
+        +EmpleadoId empleadoId
+        +PeriodoLaboralId periodoLaboralId
+        +Instant presentadaEn
+        +BigDecimal puntaje
+        +OrigenRegistro origen
+        +CuentaAccesoId registradoPor
+    }
+
+    class OrigenRegistro {
+        <<Enumeration>>
+        AUTOGESTIONADO
+        REGISTRADO_MANUALMENTE
+    }
+
+    CapacitacionExterna "1" *-- "1..*" ParticipanteCapacitacionExterna : acredita a
+    Induccion "1" *-- "0..*" ResultadoInduccion : evalua
+    ResultadoInduccion ..> OrigenRegistro : usa

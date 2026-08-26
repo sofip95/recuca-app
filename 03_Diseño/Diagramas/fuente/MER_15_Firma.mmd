@@ -1,0 +1,22 @@
+---
+title: "MER - M15 Firma digital"
+---
+erDiagram
+    firmante {
+        bigint id PK
+        bigint solicitud_firma_id FK
+        bigint cuenta_acceso_id FK
+        smallint orden
+        character_varying estado
+    }
+    solicitud_firma {
+        bigint id PK
+        character_varying estado
+        bigint enviada_por FK
+    }
+    cuenta_acceso ||--o{ firmante : "cuenta_acceso"
+    solicitud_firma ||--o{ firmante : "solicitud_firma"
+    cuenta_acceso |o--o{ solicitud_firma : "enviada_por"
+
+    %% Entidades de otros contextos, mostradas solo como destino de la relacion:
+    %%   seguridad.cuenta_acceso

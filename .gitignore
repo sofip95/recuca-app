@@ -1,0 +1,106 @@
+# ============================================================================
+# .gitignore — repositorio Recuca
+# ============================================================================
+# El repositorio es uno solo y cuelga de la raíz: las ocho carpetas de
+# ingeniería (01_Análisis … 08_Sustentación) y el código de 07_Construcción.
+#
+# Regla: se versiona lo que se escribe a mano y los entregables (.docx, .sql,
+# diagramas). No se versiona nada que genere una herramienta, ni nada que
+# contenga credenciales.
+
+# --- Credenciales y entorno -------------------------------------------------
+# RF-USR-14 y RF-USR-16 prohíben que las credenciales lleguen al repositorio.
+# La plantilla .env.ejemplo sí se versiona; el .env real nunca.
+.env
+.env.*
+!.env.ejemplo
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets.*
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# --- Java y Maven -----------------------------------------------------------
+target/
+build/
+out/
+bin/
+*.class
+*.jar
+*.war
+*.ear
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+hs_err_pid*
+replay_pid*
+
+# --- Angular y Node ---------------------------------------------------------
+node_modules/
+dist/
+tmp/
+.angular/
+.nx/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+coverage/
+.eslintcache
+.stylelintcache
+
+# --- Python (guiones generadores de 04_Base_de_datos) -----------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# --- Editores e IDE ---------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+*.sublime-project
+*.sublime-workspace
+
+# --- Temporales de Office y del sistema operativo ---------------------------
+# ~$… son los archivos de bloqueo que Word deja abiertos mientras se edita.
+~$*
+*.tmp
+*.temp
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# --- Registros, volcados y respaldos locales --------------------------------
+*.log
+logs/
+*.bak
+*.orig
+*.rej
+*.dump
+*.backup
+*.sql.gz
+respaldos/
+Respaldos/
+
+# --- Carpeta de descartes ---------------------------------------------------
+_a_borrar/

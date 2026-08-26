@@ -1,0 +1,26 @@
+---
+title: Ciclo de vida del contrato (M04)
+---
+stateDiagram-v2
+    direction LR
+    [*] --> VIGENTE : CU-031 registrar contrato
+
+    VIGENTE --> TERMINADO_POR_RENOVACION : CU-032 renovar<br/>motivo RENOVACION
+    VIGENTE --> TERMINADO : CU-038 terminar<br/>vencimiento del plazo, mutuo acuerdo,<br/>cambio de modalidad u otro
+    VIGENTE --> TERMINADO : evento EmpleadoRetirado<br/>motivo RETIRO_DEL_EMPLEADO
+
+    TERMINADO_POR_RENOVACION --> [*]
+    TERMINADO --> [*]
+
+    note right of VIGENTE
+        La condicion de VENCIDO no es un estado (DEC-031):
+        se calcula comparando la fecha de terminacion con hoy.
+        Un contrato vencido sigue VIGENTE hasta que alguien
+        registre su terminacion o su renovacion.
+    end note
+
+    note left of TERMINADO
+        Ningun contrato se elimina ni se sobrescribe (RN-03).
+        La renovacion crea un registro nuevo enlazado al anterior
+        por contrato_anterior_id.
+    end note

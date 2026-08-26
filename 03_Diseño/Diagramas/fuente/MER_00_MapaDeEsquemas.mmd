@@ -1,0 +1,63 @@
+---
+title: MER - Mapa de esquemas y regla de acoplamiento
+---
+flowchart TB
+    subgraph NUCLEO["NUCLEO COMPARTIDO - todos pueden depender de estos tres (DEC-048)"]
+        EMP["empleados<br/>8 tablas<br/><i>agregado raiz</i>"]
+        SEG["seguridad<br/>4 tablas<br/><i>quien actua</i>"]
+        COM["compartido<br/>2 tablas<br/><i>auditoria y avisos</i>"]
+    end
+
+    subgraph MODULOS["MODULOS - no se referencian entre si"]
+        DOC["documental<br/>5"]
+        CON["contratos<br/>5"]
+        NOV["novedades<br/>3"]
+        ASI["asistencia<br/>4"]
+        PIL["seguridad_social<br/>2"]
+        CAP["capacitaciones<br/>14"]
+        SST["sst<br/>21"]
+        BIB["biblioteca<br/>4"]
+        MAT["matrices<br/>5"]
+        NOT["notificaciones<br/>4"]
+        FIR["firma<br/>2"]
+    end
+
+    REP["reportes<br/>0 tablas - 5 vistas<br/><i>solo lectura</i>"]
+
+    DOC --> EMP
+    CON --> EMP
+    NOV --> EMP
+    ASI --> EMP
+    PIL --> EMP
+    CAP --> EMP
+    SST --> EMP
+    MAT --> EMP
+    COM --> EMP
+    SEG --> EMP
+
+    DOC --> SEG
+    CON --> SEG
+    NOV --> SEG
+    ASI --> SEG
+    PIL --> SEG
+    CAP --> SEG
+    SST --> SEG
+    MAT --> SEG
+    BIB --> SEG
+    NOT --> SEG
+    FIR --> SEG
+    COM --> SEG
+
+    SST -->|"investigacion de evento<br/>DEC-049"| NOV
+    EMP -.->|"unica dependencia inversa<br/>solicitud de carga - DEC-048"| DOC
+    REP -.->|lectura| EMP
+    REP -.->|lectura| CON
+    REP -.->|lectura| NOV
+    REP -.->|lectura| ASI
+
+    classDef nucleo fill:#dbeafe,stroke:#1e40af,stroke-width:2px
+    classDef modulo fill:#f1f5f9,stroke:#475569
+    classDef vista  fill:#dcfce7,stroke:#166534,stroke-dasharray: 4 3
+    class EMP,SEG,COM nucleo
+    class DOC,CON,NOV,ASI,PIL,CAP,SST,BIB,MAT,NOT,FIR modulo
+    class REP vista
