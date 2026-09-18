@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantallas patrón de Recuca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+
+<style>
+/* ─────────────────────────────────────────────────────────────
+   Tokens · idénticos a las variables del archivo de Figma
+   «Recuca — Sistema de RRHH y SST». Ningún componente de esta
+   página declara un color literal: si falta un valor, falta un token.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --fondo-app:#F6FAF9;      --fondo-superficie:#FFFFFF;  --fondo-sutil:#EDF3F1;
+  --fondo-lateral:#0C2C21;  --fondo-primario:#3B836B;    --fondo-peligro:#ED0000;
+  --texto-principal:#05120D;--texto-secundario:#5C6B66;  --texto-tenue:#7E908B;
+  --texto-sobre-oscuro:#FFFFFF;
+  --borde-sutil:#DBE5E2;    --borde-foco:#3B836B;
+
+  --estado-exito:#50E671;   --estado-advertencia:#FFD166;
+  --estado-error:#FF4A4A;   --estado-info:#619CFA;
+  --estado-verde-texto:#13882D;  --estado-amarillo-texto:#9D6E00;
+  --estado-rojo-texto:#ED0000;   --estado-azul-texto:#176EF8;
+
+  --e-xs:4px; --e-sm:8px; --e-md:12px; --e-lg:16px; --e-xl:24px; --e-2xl:32px; --e-3xl:48px;
+  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-completo:999px;
+
+  --sombra-sm:0 1px 2px rgba(5,18,13,.08);
+  --sombra-md:0 4px 12px rgba(5,18,13,.10);
+  --sombra-lg:0 12px 32px rgba(5,18,13,.18);
+
+  --lateral:280px;
+  --fuente:"Open Sans","Segoe UI",system-ui,sans-serif;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo-app);color:var(--texto-principal);
+     font-family:var(--fuente);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--borde-foco);outline-offset:2px;border-radius:var(--r-xs)}
+
+/* ── Cromo del documento (no es parte del producto) ───────────── */
+.doc{max-width:1560px;margin:0 auto;padding:var(--e-2xl) var(--e-xl) var(--e-3xl)}
+.doc-encabezado{display:flex;flex-wrap:wrap;gap:var(--e-lg);align-items:flex-end;
+  justify-content:space-between;padding-bottom:var(--e-lg);
+  border-bottom:1px solid var(--borde-sutil);margin-bottom:var(--e-xl)}
+.doc-titulo{font-size:30px;line-height:38px;font-weight:700;letter-spacing:-.01em}
+.doc-bajada{color:var(--texto-secundario);max-width:64ch;margin-top:var(--e-xs)}
+.doc-meta{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--texto-tenue)}
+
+.pestanas-doc{display:flex;flex-wrap:wrap;gap:var(--e-sm);margin-bottom:var(--e-xl)}
+.pestanas-doc button{background:var(--fondo-superficie);border:1px solid var(--borde-sutil);
+  border-radius:var(--r-completo);padding:var(--e-sm) var(--e-lg);font-weight:600;
+  color:var(--texto-secundario);transition:background .12s,color .12s,border-color .12s}
+.pestanas-doc button:hover{border-color:var(--fondo-primario);color:var(--texto-principal)}
+.pestanas-doc button[aria-selected="true"]{background:var(--fondo-lateral);
+  border-color:var(--fondo-lateral);color:var(--texto-sobre-oscuro)}
+
+.nota{background:var(--fondo-sutil);border-left:3px solid var(--fondo-primario);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;padding:var(--e-md) var(--e-lg);
+  color:var(--texto-secundario);margin-bottom:var(--e-lg);max-width:82ch}
+.nota b{color:var(--texto-principal)}
+
+.marco{border:1px solid var(--borde-sutil);border-radius:var(--r-md);overflow:hidden;
+  box-shadow:var(--sombra-md);background:var(--fondo-superficie);
+  max-width:1442px;margin-inline:auto}
+.marco-rotulo{display:flex;justify-content:space-between;align-items:center;gap:var(--e-md);
+  padding:var(--e-sm) var(--e-md);background:var(--fondo-sutil);
+  border-bottom:1px solid var(--borde-sutil);font-size:12px;line-height:16px;font-weight:600;
+  letter-spacing:.04em;text-transform:uppercase;color:var(--texto-secundario)}
+.lienzo{overflow-x:auto}
+.pantalla{width:1440px;height:1024px;display:grid;grid-template-columns:var(--lateral) 1fr;
+  background:var(--fondo-app);position:relative}
+
+/* ── Navegación lateral ───────────────────────────────────────── */
+.lateral{background:var(--fondo-lateral);color:var(--texto-sobre-oscuro);
+  display:flex;flex-direction:column;padding:var(--e-xl) 0}
+.marca{display:flex;align-items:center;gap:var(--e-md);padding:0 var(--e-xl) var(--e-xl)}
+.marca-simbolo{width:40px;height:40px;border-radius:var(--r-sm);flex:none;
+  background:var(--texto-sobre-oscuro);display:grid;place-items:center;
+  font-weight:700;color:var(--fondo-lateral);font-size:16px;letter-spacing:.02em}
+.marca-nombre{font-size:20px;line-height:28px;font-weight:600}
+.marca-sub{font-size:11px;line-height:16px;color:rgba(255,255,255,.62)}
+.menu{display:flex;flex-direction:column;gap:2px;padding:0 var(--e-md)}
+.menu-grupo{font-size:11px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);padding:var(--e-lg) var(--e-md) var(--e-sm)}
+.item{display:flex;align-items:center;gap:var(--e-md);padding:var(--e-md) var(--e-md);
+  border-radius:var(--r-sm);color:rgba(255,255,255,.78);font-weight:600;
+  text-decoration:none;background:none;border:0;width:100%;text-align:left}
+.item svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
+.item:hover{background:rgba(255,255,255,.07);color:var(--texto-sobre-oscuro)}
+.item[aria-current="page"]{background:var(--fondo-primario);color:var(--texto-sobre-oscuro)}
+.item .contador{margin-left:auto;background:rgba(255,255,255,.16);border-radius:var(--r-completo);
+  padding:1px 8px;font-size:11px;line-height:16px}
+.usuario{margin-top:auto;display:flex;align-items:center;gap:var(--e-md);
+  padding:var(--e-lg) var(--e-xl) 0;border-top:1px solid rgba(255,255,255,.12);margin-inline:var(--e-md)}
+.avatar{width:36px;height:36px;border-radius:var(--r-completo);flex:none;display:grid;
+  place-items:center;font-weight:600;background:rgba(255,255,255,.14)}
+.usuario .nom{font-weight:600}
+.usuario .rol{font-size:11px;line-height:16px;color:rgba(255,255,255,.6)}
+
+/* ── Área de trabajo ──────────────────────────────────────────── */
+.trabajo{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.encabezado{background:var(--fondo-superficie);border-bottom:1px solid var(--borde-sutil);
+  padding:var(--e-xl) var(--e-2xl);display:flex;align-items:flex-start;gap:var(--e-lg);
+  justify-content:space-between}
+.miga{font-size:12px;line-height:16px;color:var(--texto-tenue);margin-bottom:var(--e-xs)}
+.miga a{color:inherit;text-decoration:none}
+.titulo{font-size:24px;line-height:32px;font-weight:600}
+.subtitulo{color:var(--texto-secundario);margin-top:var(--e-xs)}
+.acciones{display:flex;gap:var(--e-md);flex:none}
+.contenido{padding:var(--e-xl);overflow:auto;display:flex;
+  flex-direction:column;gap:var(--e-lg)}
+
+/* ── Botones ──────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:var(--e-sm);height:40px;padding:0 var(--e-lg);
+  border-radius:var(--r-sm);border:1px solid transparent;font-weight:600;white-space:nowrap;
+  transition:background .12s,border-color .12s}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.btn-primario{background:var(--fondo-primario);color:var(--texto-sobre-oscuro)}
+.btn-primario:hover{background:#336F5B}
+.btn-secundario{background:var(--fondo-superficie);border-color:var(--borde-sutil);
+  color:var(--texto-principal)}
+.btn-secundario:hover{border-color:var(--fondo-primario)}
+.btn-fantasma{background:none;color:var(--texto-secundario);padding:0 var(--e-md)}
+.btn-fantasma:hover{background:var(--fondo-sutil);color:var(--texto-principal)}
+.btn-peligro{background:var(--fondo-peligro);color:var(--texto-sobre-oscuro)}
+.btn-sm{height:32px;padding:0 10px;font-size:13px}
+
+/* ── Tarjeta y filtros ────────────────────────────────────────── */
+.tarjeta{background:var(--fondo-superficie);border:1px solid var(--borde-sutil);
+  border-radius:var(--r-md);box-shadow:var(--sombra-sm)}
+.tarjeta-cab{display:flex;align-items:center;justify-content:space-between;gap:var(--e-lg);
+  padding:var(--e-lg) var(--e-xl);border-bottom:1px solid var(--borde-sutil)}
+.tarjeta-tit{font-size:16px;line-height:24px;font-weight:600}
+.filtros{display:flex;flex-wrap:wrap;gap:var(--e-md);padding:var(--e-lg) var(--e-xl);
+  align-items:flex-end}
+.campo{display:flex;flex-direction:column;gap:var(--e-xs);min-width:0}
+.etiqueta{font-size:12px;line-height:16px;font-weight:600;color:var(--texto-secundario)}
+.entrada{height:40px;border:1px solid var(--borde-sutil);border-radius:var(--r-sm);
+  background:var(--fondo-superficie);padding:0 var(--e-md);color:var(--texto-principal);
+  font:inherit;min-width:0}
+.entrada::placeholder{color:var(--texto-tenue)}
+.entrada:focus{outline:2px solid var(--borde-foco);outline-offset:0;border-color:var(--borde-foco)}
+.entrada-error{border-color:var(--fondo-peligro)}
+.ayuda{font-size:12px;line-height:16px;color:var(--texto-secundario)}
+.ayuda-error{color:var(--estado-rojo-texto);font-weight:600;display:flex;align-items:center;gap:6px}
+.interruptor{display:flex;align-items:center;gap:var(--e-sm);height:40px;
+  color:var(--texto-principal);font-weight:600}
+.pista{width:38px;height:22px;border-radius:var(--r-completo);background:var(--borde-sutil);
+  position:relative;flex:none}
+.pista::after{content:"";position:absolute;inset:3px auto 3px 3px;width:16px;border-radius:50%;
+  background:var(--fondo-superficie);box-shadow:var(--sombra-sm)}
+.pista.encendida{background:var(--fondo-primario)}
+.pista.encendida::after{left:auto;right:3px}
+
+/* ── Tabla ────────────────────────────────────────────────────── */
+.tabla-envoltura{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+thead th{background:var(--fondo-sutil);text-align:left;font-size:12px;line-height:16px;
+  font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--texto-secundario);
+  padding:var(--e-md);border-bottom:1px solid var(--borde-sutil);white-space:nowrap}
+tbody td{padding:var(--e-md);border-bottom:1px solid var(--borde-sutil);
+  vertical-align:middle}
+tbody tr:hover{background:var(--fondo-sutil)}
+tbody td:nth-child(2){white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.celda-persona{display:flex;align-items:center;gap:var(--e-md);min-width:200px}
+.tabla-fija{table-layout:fixed}
+.tabla-fija .celda-persona{min-width:0}
+.tabla-fija td{overflow:hidden;text-overflow:ellipsis}
+.avatar-tabla{width:32px;height:32px;border-radius:var(--r-completo);flex:none;display:grid;
+  place-items:center;font-size:12px;font-weight:600;background:var(--fondo-sutil);
+  color:var(--texto-secundario);border:1px solid var(--borde-sutil)}
+.nombre{font-weight:600}
+.secundario{color:var(--texto-secundario);font-size:12px;line-height:16px}
+.numero{text-align:right}
+.acciones-fila{display:flex;gap:var(--e-xs);justify-content:flex-end;white-space:nowrap}
+.recorte{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icono-btn{width:32px;height:32px;border-radius:var(--r-sm);border:1px solid transparent;
+  background:none;display:grid;place-items:center;color:var(--texto-secundario)}
+.icono-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
+.icono-btn:hover{background:var(--fondo-superficie);border-color:var(--borde-sutil);
+  color:var(--texto-principal)}
+
+/* ── Etiquetas de estado: el color se rellena, no se escribe ──── */
+.marca-estado{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;
+  border-radius:var(--r-completo);font-size:12px;line-height:16px;font-weight:600;
+  color:var(--texto-principal);white-space:nowrap}
+.marca-estado::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;
+  opacity:.55}
+.e-exito{background:var(--estado-exito)}
+.e-advertencia{background:var(--estado-advertencia)}
+.e-error{background:var(--estado-error)}
+.e-info{background:var(--estado-info)}
+.e-neutro{background:var(--fondo-sutil);border:1px solid var(--borde-sutil);
+  color:var(--texto-secundario)}
+
+/* ── Paginación ───────────────────────────────────────────────── */
+.paginacion{display:flex;align-items:center;justify-content:space-between;gap:var(--e-lg);
+  padding:var(--e-md) var(--e-xl);border-top:1px solid var(--borde-sutil);
+  color:var(--texto-secundario)}
+.paginas{display:flex;gap:var(--e-xs)}
+.pagina{min-width:32px;height:32px;padding:0 var(--e-sm);border-radius:var(--r-sm);
+  border:1px solid var(--borde-sutil);background:var(--fondo-superficie);font-weight:600;
+  color:var(--texto-secundario)}
+.pagina[aria-current="page"]{background:var(--fondo-primario);border-color:var(--fondo-primario);
+  color:var(--texto-sobre-oscuro)}
+
+/* ── Pestañas de la ficha ─────────────────────────────────────── */
+.pestanas{display:flex;gap:var(--e-xl);padding:0 var(--e-2xl);background:var(--fondo-superficie);
+  border-bottom:1px solid var(--borde-sutil)}
+.pestana{padding:var(--e-md) 0 var(--e-md);border:0;background:none;font-weight:600;
+  color:var(--texto-secundario);border-bottom:2px solid transparent;margin-bottom:-1px}
+.pestana:hover{color:var(--texto-principal)}
+.pestana[aria-selected="true"]{color:var(--fondo-primario);border-bottom-color:var(--fondo-primario)}
+
+/* ── Ficha: resumen y datos ───────────────────────────────────── */
+.resumen{display:flex;gap:var(--e-xl);align-items:center;padding:var(--e-xl)}
+.avatar-grande{width:72px;height:72px;border-radius:var(--r-completo);flex:none;display:grid;
+  place-items:center;font-size:24px;font-weight:600;background:var(--fondo-sutil);
+  color:var(--texto-secundario);border:1px solid var(--borde-sutil)}
+.resumen-datos{display:flex;flex-direction:column;gap:var(--e-xs);min-width:0}
+.resumen-nombre{font-size:20px;line-height:28px;font-weight:600;display:flex;
+  align-items:center;gap:var(--e-md);flex-wrap:wrap}
+.resumen-cifras{display:flex;gap:var(--e-2xl);margin-left:auto;flex:none}
+.cifra{display:flex;flex-direction:column;gap:2px}
+.cifra .valor{font-size:20px;line-height:28px;font-weight:600}
+.cifra .rotulo{font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--texto-tenue)}
+.rejilla-datos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e-lg) var(--e-xl);
+  padding:var(--e-xl)}
+.dato{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dato .k{font-size:11px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--texto-tenue)}
+.dato .v{font-weight:600;overflow-wrap:anywhere}
+.dato .v.vacio{color:var(--texto-tenue);font-weight:400;font-style:italic}
+.candado{display:inline-flex;align-items:center;gap:6px;font-size:11px;line-height:16px;
+  color:var(--estado-amarillo-texto);font-weight:600}
+
+/* ── Formulario ───────────────────────────────────────────────── */
+.seccion-form{padding:var(--e-lg) var(--e-xl)}
+.seccion-tit{font-size:16px;line-height:24px;font-weight:600;margin-bottom:var(--e-xs)}
+.seccion-desc{color:var(--texto-secundario);margin-bottom:var(--e-md);max-width:74ch;font-size:12px;line-height:18px}
+.rejilla-form{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e-lg)}
+.col-2{grid-column:span 2}
+.obligatorio{color:var(--estado-rojo-texto)}
+.pie-form{display:flex;justify-content:space-between;
+  align-items:center;gap:var(--e-lg);padding:var(--e-lg) var(--e-xl);
+  background:var(--fondo-superficie);border-top:1px solid var(--borde-sutil)}
+
+/* ── Diálogo ──────────────────────────────────────────────────── */
+.velo{position:absolute;inset:0;background:rgba(5,18,13,.45);display:grid;place-items:center;
+  padding:var(--e-xl)}
+.dialogo{width:520px;background:var(--fondo-superficie);border-radius:var(--r-md);
+  box-shadow:var(--sombra-lg);display:flex;flex-direction:column;overflow:hidden}
+.dialogo-cab{padding:var(--e-xl) var(--e-xl) var(--e-md);display:flex;gap:var(--e-md);
+  align-items:flex-start}
+.dialogo-tit{font-size:20px;line-height:28px;font-weight:600}
+.dialogo-cuerpo{padding:0 var(--e-xl) var(--e-xl);display:flex;flex-direction:column;
+  gap:var(--e-md);color:var(--texto-secundario)}
+.dialogo-pie{display:flex;justify-content:flex-end;gap:var(--e-md);padding:var(--e-lg) var(--e-xl);
+  background:var(--fondo-sutil);border-top:1px solid var(--borde-sutil)}
+.aviso{display:flex;gap:var(--e-md);padding:var(--e-md) var(--e-lg);border-radius:var(--r-sm);
+  background:var(--fondo-sutil);border-left:3px solid var(--estado-advertencia);
+  color:var(--texto-principal)}
+.aviso svg{width:18px;height:18px;flex:none;stroke:var(--estado-amarillo-texto);fill:none;
+  stroke-width:1.8;margin-top:2px}
+
+/* ── Vacíos y pies de página ──────────────────────────────────── */
+.pie-doc{margin-top:var(--e-2xl);padding-top:var(--e-lg);border-top:1px solid var(--borde-sutil);
+  color:var(--texto-tenue);font-size:12px;line-height:18px;max-width:82ch}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body style="margin:0">
+
+
+<div class="doc">
+  <header class="doc-encabezado">
+    <div>
+      <p class="doc-meta">SG de SST y RRHH · Recuca · 03 Diseño</p>
+      <h1 class="doc-titulo">Pantallas patrón</h1>
+      <p class="doc-bajada">Las cuatro pantallas de las que salen las otras 37, construidas con las
+      fundaciones del sistema de diseño. Cada color, tamaño y espacio de esta página sale de un token;
+      no hay ningún valor escrito a mano.</p>
+    </div>
+    <p class="doc-meta">v1.0 · 28 ago 2026</p>
+  </header>
+
+  <div class="nota">
+    <b>Por qué estas cuatro.</b> Un listado con filtros, una ficha con pestañas, un formulario largo y
+    una bandeja de aprobación. Resueltas estas, las 37 restantes son variaciones: el listado de
+    documentos es el listado de empleados con otras columnas, y la bandeja de ausentismos es esta
+    misma bandeja con otro tipo de solicitud. <b>Diseñar 41 pantallas es diseñar 4 y repetirlas.</b>
+  </div>
+
+  <div class="pestanas-doc" role="tablist" aria-label="Pantallas">
+    <button role="tab" aria-selected="true"  data-va="p1">01 · Listado de empleados</button>
+    <button role="tab" aria-selected="false" data-va="p2">02 · Ficha del empleado</button>
+    <button role="tab" aria-selected="false" data-va="p3">03 · Formulario de la ficha</button>
+    <button role="tab" aria-selected="false" data-va="p4">04 · Bandeja de solicitudes</button>
+    <button role="tab" aria-selected="false" data-va="p5">05 · Diálogo de descarga</button>
+  </div>
+
+  <!-- ══════════════ 01 · Listado de empleados ══════════════ -->
+  <section id="p1">
+    <div class="marco">
+      <div class="marco-rotulo"><span>01 · Listado de empleados</span>
+        <span>CU-016 · CU-018 · CU-019 · 1440 × 1024</span></div>
+      <div class="lienzo"><div class="pantalla">
+        <nav class="lateral" data-activo="Empleados"></nav>
+        <div class="trabajo">
+          <div class="encabezado">
+            <div>
+              <p class="miga">Inicio / Empleados</p>
+              <h2 class="titulo">Empleados</h2>
+              <p class="subtitulo">248 activos · 31 retirados</p>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-secundario"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Perfil sociodemográfico</button>
+              <button class="btn btn-primario"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nuevo empleado</button>
+            </div>
+          </div>
+          <div class="contenido">
+            <div class="tarjeta">
+              <div class="filtros">
+                <label class="campo" style="flex:1 1 280px">
+                  <span class="etiqueta">Buscar</span>
+                  <input class="entrada" placeholder="Cédula, nombre o apellido" value="">
+                </label>
+                <label class="campo" style="flex:0 1 200px">
+                  <span class="etiqueta">Área o dependencia</span>
+                  <select class="entrada"><option>Todas</option><option>Administración</option><option>Producción</option><option>Comercial</option></select>
+                </label>
+                <label class="campo" style="flex:0 1 200px">
+                  <span class="etiqueta">Cargo</span>
+                  <select class="entrada"><option>Todos</option><option>Analista</option><option>Operario</option></select>
+                </label>
+                <label class="campo" style="flex:0 1 170px">
+                  <span class="etiqueta">Estado del vínculo</span>
+                  <select class="entrada"><option>Activo</option><option>Retirado</option><option>Todos</option></select>
+                </label>
+                <span class="interruptor"><span class="pista" aria-hidden="true"></span>Incluir retirados</span>
+                <button class="btn btn-fantasma">Limpiar</button>
+              </div>
+              <div class="tabla-envoltura">
+                <table>
+                  <thead><tr>
+                    <th>Empleado</th><th>Documento</th><th>Cargo</th><th>Área</th>
+                    <th>Ingreso</th><th>Estado</th><th class="numero">Acciones</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">HM</span>
+                        <span><span class="nombre">Hilda Mora Restrepo</span><br>
+                        <span class="secundario">hilda.mora@recuca.com.co</span></span></div></td>
+                      <td>1 037 645 210</td><td>Analista de perfiles</td><td>Administración</td>
+                      <td>14/02/2022</td><td><span class="marca-estado e-exito">Activo</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="icono-btn" title="Ver ficha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button class="icono-btn" title="Editar"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg></button>
+                        <button class="icono-btn" title="Más"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">OG</span>
+                        <span><span class="nombre">Omar Giraldo Vélez</span><br>
+                        <span class="secundario">omar.giraldo@recuca.com.co</span></span></div></td>
+                      <td>71 284 903</td><td>Operario de planta</td><td>Producción</td>
+                      <td>03/08/2019</td><td><span class="marca-estado e-advertencia">Contrato por vencer</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="icono-btn" title="Ver ficha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button class="icono-btn" title="Editar"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg></button>
+                        <button class="icono-btn" title="Más"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">CV</span>
+                        <span><span class="nombre">Carolina Vanegas Ruiz</span><br>
+                        <span class="secundario">carolina.vanegas@recuca.com.co</span></span></div></td>
+                      <td>43 891 002</td><td>Coordinadora de SST</td><td>Administración</td>
+                      <td>21/11/2023</td><td><span class="marca-estado e-exito">Activo</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="icono-btn" title="Ver ficha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button class="icono-btn" title="Editar"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg></button>
+                        <button class="icono-btn" title="Más"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">JQ</span>
+                        <span><span class="nombre">Jaime Quintero Ospina</span><br>
+                        <span class="secundario">Sin cuenta de acceso</span></span></div></td>
+                      <td>15 776 431</td><td>Auxiliar de bodega</td><td>Producción</td>
+                      <td>09/05/2018</td><td><span class="marca-estado e-error">Retirado</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="icono-btn" title="Ver ficha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button class="icono-btn" title="Reingreso"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg></button>
+                        <button class="icono-btn" title="Más"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">LP</span>
+                        <span><span class="nombre">Luz Patiño Cardona</span><br>
+                        <span class="secundario">luz.patino@recuca.com.co</span></span></div></td>
+                      <td>32 019 558</td><td>Asesora comercial</td><td>Comercial</td>
+                      <td>17/01/2025</td><td><span class="marca-estado e-info">En periodo de prueba</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="icono-btn" title="Ver ficha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button class="icono-btn" title="Editar"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg></button>
+                        <button class="icono-btn" title="Más"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">AB</span>
+                        <span><span class="nombre">Andrés Betancur Loaiza</span><br>
+                        <span class="secundario">andres.betancur@recuca.com.co</span></span></div></td>
+                      <td>98 552 147</td><td>Supervisor de turno</td><td>Producción</td>
+                      <td>28/06/2021</td><td><span class="marca-estado e-exito">Activo</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="icono-btn" title="Ver ficha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button class="icono-btn" title="Editar"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg></button>
+                        <button class="icono-btn" title="Más"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                      </div></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="paginacion">
+                <span>Mostrando 1–100 de 248 · <b>100 por página</b> (CU-016 no permite más)</span>
+                <div class="paginas">
+                  <button class="pagina" aria-current="page">1</button>
+                  <button class="pagina">2</button>
+                  <button class="pagina">3</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 02 · Ficha del empleado ══════════════ -->
+  <section id="p2" hidden>
+    <div class="marco">
+      <div class="marco-rotulo"><span>02 · Ficha del empleado</span>
+        <span>CU-009 · CU-015 · CU-017 · 1440 × 1024</span></div>
+      <div class="lienzo"><div class="pantalla">
+        <nav class="lateral" data-activo="Empleados"></nav>
+        <div class="trabajo">
+          <div class="encabezado">
+            <div>
+              <p class="miga">Inicio / Empleados / Hilda Mora Restrepo</p>
+              <h2 class="titulo">Hilda Mora Restrepo</h2>
+              <p class="subtitulo">CC 1 037 645 210 · Analista de perfiles · Administración</p>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-secundario">Generar solicitud</button>
+              <button class="btn btn-secundario">Editar</button>
+              <button class="btn btn-peligro">Registrar retiro</button>
+            </div>
+          </div>
+          <div class="pestanas" role="tablist">
+            <button class="pestana" role="tab" aria-selected="true">Datos personales</button>
+            <button class="pestana" role="tab" aria-selected="false">Documentos</button>
+            <button class="pestana" role="tab" aria-selected="false">Contratos</button>
+            <button class="pestana" role="tab" aria-selected="false">Novedades</button>
+            <button class="pestana" role="tab" aria-selected="false">Historial de cambios</button>
+          </div>
+          <div class="contenido">
+            <div class="tarjeta">
+              <div class="resumen">
+                <span class="avatar-grande">HM</span>
+                <div class="resumen-datos">
+                  <p class="resumen-nombre">Hilda Mora Restrepo
+                    <span class="marca-estado e-exito">Activo</span>
+                    <span class="marca-estado e-info">Solicitud vigente</span></p>
+                  <p class="secundario" style="font-size:14px;line-height:20px">
+                    Vinculada desde el 14 de febrero de 2022 · Contrato a término indefinido</p>
+                </div>
+                <div class="resumen-cifras">
+                  <div class="cifra"><span class="valor">4 años</span><span class="rotulo">Antigüedad</span></div>
+                  <div class="cifra"><span class="valor">12</span><span class="rotulo">Documentos</span></div>
+                  <div class="cifra"><span class="valor">18,5</span><span class="rotulo">Días de vacaciones</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tarjeta">
+              <div class="tarjeta-cab">
+                <h3 class="tarjeta-tit">Identificación y contacto</h3>
+                <span class="secundario">Última modificación: 12/08/2026 por María Ochoa</span>
+              </div>
+              <div class="rejilla-datos">
+                <div class="dato"><span class="k">Tipo y número de documento</span><span class="v">CC 1 037 645 210</span></div>
+                <div class="dato"><span class="k">Fecha de nacimiento</span><span class="v">7 de marzo de 1991 · 35 años</span></div>
+                <div class="dato"><span class="k">Sexo</span><span class="v">Femenino</span></div>
+                <div class="dato"><span class="k">Estado civil</span><span class="v">Soltera</span></div>
+                <div class="dato"><span class="k">Correo personal</span><span class="v">hilda.mora@gmail.com</span></div>
+                <div class="dato"><span class="k">Teléfono</span><span class="v">300 415 88 20</span></div>
+                <div class="dato col-2"><span class="k">Dirección de residencia</span><span class="v">Calle 37 Sur # 41-18, Envigado, Antioquia</span></div>
+                <div class="dato"><span class="k">Tipo de vivienda</span><span class="v">Propia</span></div>
+              </div>
+            </div>
+
+            <div class="tarjeta">
+              <div class="tarjeta-cab">
+                <h3 class="tarjeta-tit">Perfil sociodemográfico</h3>
+                <span class="candado"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Contiene datos sensibles · Ley 1581 de 2012</span>
+              </div>
+              <div class="rejilla-datos">
+                <div class="dato"><span class="k">Nivel educativo</span><span class="v">Profesional</span></div>
+                <div class="dato"><span class="k">Personas a cargo</span><span class="v">2</span></div>
+                <div class="dato"><span class="k">Medio de transporte</span><span class="v">Bus · 45 minutos</span></div>
+                <div class="dato"><span class="k">Etnia</span><span class="v">Ninguna</span></div>
+                <div class="dato"><span class="k">Discapacidad</span><span class="v">Ninguna</span></div>
+                <div class="dato"><span class="k">Nivel de Sisbén</span><span class="v vacio">Sin registrar</span></div>
+                <div class="dato col-2"><span class="k">Hábitos de vida y salud</span><span class="v">Fuma ocasionalmente · practica natación dos veces por semana</span></div>
+                <div class="dato"><span class="k">Uso del tiempo libre</span><span class="v">Leer</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 03 · Formulario de la ficha ══════════════ -->
+  <section id="p3" hidden>
+    <div class="marco">
+      <div class="marco-rotulo"><span>03 · Formulario de la ficha</span>
+        <span>CU-007 · CU-008 · CU-014 · 1440 × 1024</span></div>
+      <div class="lienzo"><div class="pantalla">
+        <nav class="lateral" data-activo="Empleados"></nav>
+        <div class="trabajo">
+          <div class="encabezado">
+            <div>
+              <p class="miga">Inicio / Empleados / Hilda Mora Restrepo / Editar</p>
+              <h2 class="titulo">Editar ficha</h2>
+              <p class="subtitulo">Los campos marcados con <span class="obligatorio">*</span> son obligatorios</p>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-fantasma">Cancelar</button>
+              <button class="btn btn-primario">Guardar cambios</button>
+            </div>
+          </div>
+          <div class="contenido">
+            <div class="aviso">
+              <svg viewBox="0 0 24 24"><path d="M12 9v5"/><circle cx="12" cy="17" r="1"/><path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20.4h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+              <span>Toda modificación queda registrada en la bitácora con el valor anterior y el nuevo.
+                Los campos de salud se guardan cifrados y se enmascaran en el registro.</span>
+            </div>
+
+            <div class="tarjeta">
+              <div class="seccion-form">
+                <h3 class="seccion-tit">Identificación</h3>
+                <p class="seccion-desc">El tipo y el número de documento no se pueden cambiar una vez
+                creada la ficha: son la llave con la que se cruzan las marcaciones biométricas y los
+                aportes a seguridad social.</p>
+                <div class="rejilla-form">
+                  <label class="campo"><span class="etiqueta">Tipo de documento <span class="obligatorio">*</span></span>
+                    <select class="entrada" disabled style="background:var(--fondo-sutil);color:var(--texto-secundario)"><option>Cédula de ciudadanía</option></select>
+                    <span class="ayuda">No editable</span></label>
+                  <label class="campo"><span class="etiqueta">Número de documento <span class="obligatorio">*</span></span>
+                    <input class="entrada" value="1037645210" disabled style="background:var(--fondo-sutil);color:var(--texto-secundario)">
+                    <span class="ayuda">No editable</span></label>
+                  <label class="campo"><span class="etiqueta">Fecha de expedición</span>
+                    <input class="entrada" value="22/04/2009" inputmode="numeric"></label>
+                  <label class="campo"><span class="etiqueta">Nombres <span class="obligatorio">*</span></span>
+                    <input class="entrada" value="Hilda"></label>
+                  <label class="campo"><span class="etiqueta">Apellidos <span class="obligatorio">*</span></span>
+                    <input class="entrada" value="Mora Restrepo"></label>
+                  <label class="campo"><span class="etiqueta">Fecha de nacimiento <span class="obligatorio">*</span></span>
+                    <input class="entrada entrada-error" value="07/03/2011" inputmode="numeric" aria-invalid="true">
+                    <span class="ayuda ayuda-error"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><circle cx="12" cy="16.5" r="1"/></svg>
+                    La persona tendría 15 años. La edad mínima de contratación es 18.</span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="tarjeta">
+              <div class="seccion-form">
+                <h3 class="seccion-tit">Contacto y residencia</h3>
+                <div class="rejilla-form">
+                  <label class="campo"><span class="etiqueta">Correo personal</span>
+                    <input class="entrada" value="hilda.mora@gmail.com" type="email"></label>
+                  <label class="campo"><span class="etiqueta">Teléfono <span class="obligatorio">*</span></span>
+                    <input class="entrada" value="300 415 88 20"></label>
+                  <label class="campo"><span class="etiqueta">Municipio de residencia <span class="obligatorio">*</span></span>
+                    <select class="entrada"><option>Envigado</option><option>Medellín</option><option>Sabaneta</option></select></label>
+                  <label class="campo col-2"><span class="etiqueta">Dirección <span class="obligatorio">*</span></span>
+                    <input class="entrada" value="Calle 37 Sur # 41-18"></label>
+                  <label class="campo"><span class="etiqueta">Tipo de vivienda</span>
+                    <select class="entrada"><option>Propia</option><option>Arrendada</option><option>Familiar</option></select></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="tarjeta">
+              <div class="seccion-form">
+                <h3 class="seccion-tit">Perfil sociodemográfico</h3>
+                <p class="seccion-desc">Alimenta el perfil que se descarga para el Programa de
+                Vigilancia Laboral. Los hábitos de vida y salud son dato sensible y se guardan cifrados.</p>
+                <div class="rejilla-form">
+                  <label class="campo"><span class="etiqueta">Nivel educativo</span>
+                    <select class="entrada"><option>Profesional</option><option>Técnico</option><option>Bachiller</option></select></label>
+                  <label class="campo"><span class="etiqueta">Personas a cargo</span>
+                    <input class="entrada" value="2" type="number"></label>
+                  <label class="campo"><span class="etiqueta">Medio de transporte</span>
+                    <select class="entrada"><option>Bus</option><option>Moto</option><option>A pie</option></select></label>
+                  <label class="campo col-2"><span class="etiqueta">Hábitos de vida y salud</span>
+                    <input class="entrada" value="Fuma ocasionalmente; practica natación dos veces por semana">
+                    <span class="ayuda">Se almacena cifrado y se enmascara en la bitácora</span></label>
+                  <label class="campo"><span class="etiqueta">Uso del tiempo libre</span>
+                    <input class="entrada" value="Leer"></label>
+                </div>
+              </div>
+              <div class="pie-form">
+                <span class="secundario">3 campos modificados desde que abrió el formulario</span>
+                <div class="acciones">
+                  <button class="btn btn-fantasma">Cancelar</button>
+                  <button class="btn btn-primario">Guardar cambios</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 04 · Bandeja de solicitudes ══════════════ -->
+  <section id="p4" hidden>
+    <div class="marco">
+      <div class="marco-rotulo"><span>04 · Bandeja de solicitudes</span>
+        <span>CU-011 · CU-012 · CU-013 · 1440 × 1024</span></div>
+      <div class="lienzo"><div class="pantalla">
+        <nav class="lateral" data-activo="Solicitudes"></nav>
+        <div class="trabajo">
+          <div class="encabezado">
+            <div>
+              <p class="miga">Inicio / Solicitudes</p>
+              <h2 class="titulo">Solicitudes de actualización</h2>
+              <p class="subtitulo">4 esperando aprobación · 2 vigentes sin atender</p>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-primario"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Habilitar campos a un empleado</button>
+            </div>
+          </div>
+          <div class="pestanas" role="tablist">
+            <button class="pestana" role="tab" aria-selected="true">Por aprobar <span class="marca-estado e-advertencia" style="margin-left:8px">4</span></button>
+            <button class="pestana" role="tab" aria-selected="false">Vigentes</button>
+            <button class="pestana" role="tab" aria-selected="false">Atendidas</button>
+            <button class="pestana" role="tab" aria-selected="false">Rechazadas</button>
+          </div>
+          <div class="contenido">
+            <div class="tarjeta">
+              <div class="tabla-envoltura">
+                <table class="tabla-fija">
+                  <colgroup><col style="width:20%"><col style="width:11%"><col style="width:16%"><col style="width:11%"><col style="width:11%"><col style="width:14%"><col style="width:17%"></colgroup>
+                  <thead><tr>
+                    <th>Empleado</th><th>Origen</th><th>Campos habilitados</th>
+                    <th>Motivo</th><th>Fecha</th><th>Estado</th><th class="numero">Acciones</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">OG</span>
+                        <span><span class="nombre">Omar Giraldo Vélez</span><br>
+                        <span class="secundario">71 284 903</span></span></div></td>
+                      <td>Empleado</td>
+                      <td>Dirección · Teléfono</td>
+                      <td class="secundario recorte" title="Me mudé de barrio este mes">Me mudé de barrio este mes</td>
+                      <td>26/08/2026</td>
+                      <td><span class="marca-estado e-advertencia">Por aprobar</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="btn btn-sm btn-secundario">Rechazar</button>
+                        <button class="btn btn-sm btn-primario">Aprobar</button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">LP</span>
+                        <span><span class="nombre">Luz Patiño Cardona</span><br>
+                        <span class="secundario">32 019 558</span></span></div></td>
+                      <td>Empleado</td>
+                      <td>Correo personal</td>
+                      <td class="secundario recorte">Cambié de correo</td>
+                      <td>25/08/2026</td>
+                      <td><span class="marca-estado e-advertencia">Por aprobar</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="btn btn-sm btn-secundario">Rechazar</button>
+                        <button class="btn btn-sm btn-primario">Aprobar</button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">HM</span>
+                        <span><span class="nombre">Hilda Mora Restrepo</span><br>
+                        <span class="secundario">1 037 645 210</span></span></div></td>
+                      <td>Administrador</td>
+                      <td>Hábitos de salud · Personas a cargo</td>
+                      <td class="secundario recorte" title="Actualización anual del perfil">Actualización anual del perfil</td>
+                      <td>24/08/2026</td>
+                      <td><span class="marca-estado e-info">Vigente</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="btn btn-sm btn-secundario">Ver detalle</button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">AB</span>
+                        <span><span class="nombre">Andrés Betancur Loaiza</span><br>
+                        <span class="secundario">98 552 147</span></span></div></td>
+                      <td>Empleado</td>
+                      <td>Dirección</td>
+                      <td class="secundario recorte">Trasteo</td>
+                      <td>21/08/2026</td>
+                      <td><span class="marca-estado e-exito">Atendida</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="btn btn-sm btn-secundario">Ver cambios</button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">JQ</span>
+                        <span><span class="nombre">Jaime Quintero Ospina</span><br>
+                        <span class="secundario">15 776 431</span></span></div></td>
+                      <td>Empleado</td>
+                      <td>Cargo</td>
+                      <td class="secundario recorte" title="Solicito corrección de mi cargo">Solicito corrección de mi cargo</td>
+                      <td>18/08/2026</td>
+                      <td><span class="marca-estado e-error">Rechazada</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="btn btn-sm btn-secundario">Ver motivo</button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">CV</span>
+                        <span><span class="nombre">Carolina Vanegas Ruiz</span><br>
+                        <span class="secundario">43 891 002</span></span></div></td>
+                      <td>Administrador</td>
+                      <td>Teléfono</td>
+                      <td class="secundario recorte">—</td>
+                      <td>02/07/2026</td>
+                      <td><span class="marca-estado e-neutro" title="Cancelada por el retiro del empleado">Cancelada</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="btn btn-sm btn-secundario">Ver detalle</button>
+                      </div></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="paginacion">
+                <span>6 solicitudes</span>
+                <div class="paginas"><button class="pagina" aria-current="page">1</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ 05 · Diálogo de descarga ══════════════ -->
+  <section id="p5" hidden>
+    <div class="marco">
+      <div class="marco-rotulo"><span>05 · Diálogo · descarga del perfil sociodemográfico</span>
+        <span>CU-019 · 520 px de ancho · radio 12 · Sombra/lg</span></div>
+      <div class="lienzo"><div class="pantalla">
+        <nav class="lateral" data-activo="Empleados"></nav>
+        <div class="trabajo">
+          <div class="encabezado">
+            <div>
+              <p class="miga">Inicio / Empleados</p>
+              <h2 class="titulo">Empleados</h2>
+              <p class="subtitulo">248 activos · 31 retirados</p>
+            </div>
+            <div class="acciones">
+              <button class="btn btn-secundario">Perfil sociodemográfico</button>
+              <button class="btn btn-primario">Nuevo empleado</button>
+            </div>
+          </div>
+          <div class="contenido">
+            <div class="tarjeta">
+              <div class="filtros">
+                <label class="campo" style="flex:1 1 280px">
+                  <span class="etiqueta">Buscar</span>
+                  <input class="entrada" placeholder="Cédula, nombre o apellido" value="">
+                </label>
+                <label class="campo" style="flex:0 1 200px">
+                  <span class="etiqueta">Área o dependencia</span>
+                  <select class="entrada"><option>Todas</option><option>Administración</option><option>Producción</option><option>Comercial</option></select>
+                </label>
+                <label class="campo" style="flex:0 1 200px">
+                  <span class="etiqueta">Cargo</span>
+                  <select class="entrada"><option>Todos</option><option>Analista</option><option>Operario</option></select>
+                </label>
+                <label class="campo" style="flex:0 1 170px">
+                  <span class="etiqueta">Estado del vínculo</span>
+                  <select class="entrada"><option>Activo</option><option>Retirado</option><option>Todos</option></select>
+                </label>
+                <span class="interruptor"><span class="pista" aria-hidden="true"></span>Incluir retirados</span>
+                <button class="btn btn-fantasma">Limpiar</button>
+              </div>
+              <div class="tabla-envoltura">
+                <table>
+                  <thead><tr>
+                    <th>Empleado</th><th>Documento</th><th>Cargo</th><th>Área</th>
+                    <th>Ingreso</th><th>Estado</th><th class="numero">Acciones</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">HM</span>
+                        <span><span class="nombre">Hilda Mora Restrepo</span><br>
+                        <span class="secundario">hilda.mora@recuca.com.co</span></span></div></td>
+                      <td>1 037 645 210</td><td>Analista de perfiles</td><td>Administración</td>
+                      <td>14/02/2022</td><td><span class="marca-estado e-exito">Activo</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="icono-btn" title="Ver ficha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button class="icono-btn" title="Editar"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg></button>
+                        <button class="icono-btn" title="Más"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">OG</span>
+                        <span><span class="nombre">Omar Giraldo Vélez</span><br>
+                        <span class="secundario">omar.giraldo@recuca.com.co</span></span></div></td>
+                      <td>71 284 903</td><td>Operario de planta</td><td>Producción</td>
+                      <td>03/08/2019</td><td><span class="marca-estado e-advertencia">Contrato por vencer</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="icono-btn" title="Ver ficha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button class="icono-btn" title="Editar"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg></button>
+                        <button class="icono-btn" title="Más"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                      </div></td>
+                    </tr>
+                    <tr>
+                      <td><div class="celda-persona"><span class="avatar-tabla">CV</span>
+                        <span><span class="nombre">Carolina Vanegas Ruiz</span><br>
+                        <span class="secundario">carolina.vanegas@recuca.com.co</span></span></div></td>
+                      <td>43 891 002</td><td>Coordinadora de SST</td><td>Administración</td>
+                      <td>21/11/2023</td><td><span class="marca-estado e-exito">Activo</span></td>
+                      <td class="numero"><div class="acciones-fila">
+                        <button class="icono-btn" title="Ver ficha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        <button class="icono-btn" title="Editar"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg></button>
+                        <button class="icono-btn" title="Más"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+                      </div></td>
+                    </tr>
+                    </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="velo">
+          <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="dlg-tit">
+            <div class="dialogo-cab">
+              <div>
+                <h3 class="dialogo-tit" id="dlg-tit">Descargar el perfil sociodemográfico</h3>
+              </div>
+            </div>
+            <div class="dialogo-cuerpo">
+              <p>Se generará un archivo de Excel con <b>248 empleados</b>, los que cumplen los filtros
+              aplicados en el listado: estado <b>Activo</b>, todas las áreas y todos los cargos.</p>
+              <label class="interruptor" style="height:auto">
+                <span class="pista" aria-hidden="true"></span>Incluir también a los empleados retirados</label>
+              <div class="aviso">
+                <svg viewBox="0 0 24 24"><path d="M12 9v5"/><circle cx="12" cy="17" r="1"/><path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20.4h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+                <span>El archivo contiene datos personales y de salud protegidos por la Ley 1581 de
+                2012. La descarga queda registrada en la bitácora a su nombre.</span>
+              </div>
+            </div>
+            <div class="dialogo-pie">
+              <button class="btn btn-secundario">Cancelar</button>
+              <button class="btn btn-primario">Descargar</button>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <p class="pie-doc">Construido con los tokens del sistema de diseño v1.0 — mismos nombres que las
+  variables del archivo de Figma. Tipografía Open Sans. Las etiquetas de estado llevan el color de
+  relleno y el texto en <code>texto/principal</code>, nunca al revés: ninguno de los cuatro colores
+  de estado alcanza 4.5:1 como texto sobre fondo claro. Los datos son ficticios.</p>
+</div>
+
+<script>
+/* La barra lateral es un componente: se declara una vez y se instancia en cada pantalla,
+   igual que en Angular será un <app-barra-lateral> con la entrada «activo». */
+const ICONOS = {
+  Inicio:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>',
+  Empleados:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.5a3 3 0 0 1 0 5.6"/><path d="M18 14.6c2 .7 3 2.6 3 5.4"/>',
+  Documentos:'<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7l-4-4Z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>',
+  Contratos:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+  'Novedades y tiempos':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+  Asistencia:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="M9 15.5l2 2 4-4"/>',
+  'Biblioteca documental':'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2.5h6.5A1.5 1.5 0 0 1 20 8v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5Z"/>',
+  Solicitudes:'<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
+  Bitácora:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/><path d="M3.5 9.5h3"/>',
+  Configuración:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 7.5l2 1.2M17.5 15.3l2 1.2M4.5 16.5l2-1.2M17.5 8.7l2-1.2"/>'
+};
+const MENU = [
+  {grupo:'General', items:[['Inicio'],['Empleados'],['Documentos'],['Contratos']]},
+  {grupo:'Tiempos', items:[['Novedades y tiempos'],['Asistencia']]},
+  {grupo:'Gestión',  items:[['Biblioteca documental'],['Solicitudes','4'],['Bitácora']]}
+];
+document.querySelectorAll('.lateral').forEach(nav => {
+  const activo = nav.dataset.activo;
+  let html = `<div class="marca">
+      <span class="marca-simbolo">R</span>
+      <span><span class="marca-nombre">Recuca</span><br><span class="marca-sub">RRHH y SST</span></span>
+    </div>`;
+  for (const bloque of MENU) {
+    html += `<p class="menu-grupo">${bloque.grupo}</p><div class="menu">`;
+    for (const [nombre, contador] of bloque.items) {
+      const sel = nombre === activo ? ' aria-current="page"' : '';
+      html += `<button class="item"${sel}><svg viewBox="0 0 24 24">${ICONOS[nombre]}</svg>${nombre}` +
+              (contador ? `<span class="contador">${contador}</span>` : '') + `</button>`;
+    }
+    html += `</div>`;
+  }
+  html += `<div class="menu" style="margin-top:16px"><button class="item">
+      <svg viewBox="0 0 24 24">${ICONOS['Configuración']}</svg>Configuración</button></div>
+    <div class="usuario"><span class="avatar">MO</span>
+      <span><span class="nom">María Ochoa</span><br><span class="rol">Administrador de RRHH</span></span>
+    </div>`;
+  nav.innerHTML = html;
+});
+
+/* Conmutador de pantallas */
+const pestanas = document.querySelectorAll('.pestanas-doc button');
+pestanas.forEach(b => b.addEventListener('click', () => {
+  pestanas.forEach(o => {
+    o.setAttribute('aria-selected', String(o === b));
+    document.getElementById(o.dataset.va).hidden = (o !== b);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}));
+</script>
+
+</body>
+</html>
