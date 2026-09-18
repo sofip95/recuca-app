@@ -12,13 +12,19 @@ la forma de este repositorio.
 | Base de datos | PostgreSQL 18 |
 | Migraciones | Flyway |
 | Pruebas | JUnit 5 · AssertJ · Testcontainers · ArchUnit |
-| Frontend | Angular 22 *(pendiente)* |
+| Frontend | Angular 22 · 7 pantallas construidas (ver `frontend/LEEME.md`) |
 
 > **El alcance de este ciclo está recortado (DEC-097).** Se construyen ocho módulos y 67
 > casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M08, M09, M10, M12,
 > M15 y el resto de M13 quedan aplazados con su análisis intacto. El esquema, en cambio,
 > sigue creando las 83 tablas de los quince esquemas: **que una tabla exista no significa
 > que su módulo esté construido**.
+
+> **Estado a 14 sep 2026.** M02 cerrado: 16 de 16 casos de uso, 282 pruebas en
+> verde (última corrida, 10 sep). El frontend Angular existe desde el 4 de
+> septiembre y consume 7 de los 16. Fotografía completa en
+> `Estado_M02_cerrado_y_estado_del_frontend`; índice de decisiones en
+> `Indice_de_Decisiones`.
 
 ## Estructura
 
@@ -30,7 +36,7 @@ recuca/
 │   ├── recuca-seguridad/        M01. Dominio y aplicación. Java puro, sin Spring
 │   ├── recuca-empleados/        M02. Ídem. NO depende de recuca-seguridad ni al revés
 │   └── recuca-arranque/         Adaptadores, migraciones, configuración y arranque
-├── frontend/                    Angular 22 (pendiente)
+├── frontend/recuca-web/         Angular 22. Acceso, listado, ficha, crear y editar
 ├── puesta_en_marcha/            Guiones de instalación inicial. NO son migraciones
 └── .env.ejemplo                 Plantilla de variables; el .env real no se versiona
 ```
@@ -49,6 +55,43 @@ docker run -d --name recuca-bd -p 5432:5432 \
   -e POSTGRES_DB=recuca -e POSTGRES_USER=recuca_migracion -e POSTGRES_PASSWORD=... \
   postgres:18-alpine
 ```
+
+**Y antes del primer arranque, dar credencial de conexión a `recuca_app`.** `V12`
+crea los tres roles si no existen, pero los crea `NOLOGIN` y sin contraseña, a
+propósito: una migración versionada no debe llevar credenciales (RF-USR-14). La
+aplicación, en cambio, abre el pool como `recuca_app` en el mismo arranque en que
+Flyway migra, así que el rol tiene que existir y poder conectarse **antes**:
+
+```sql
+CREATE ROLE recuca_app     LOGIN PASSWORD '...';   -- la de RECUCA_BD_CLAVE
+CREATE ROLE recuca_lectura NOLOGIN;
+```
+
+El `IF NOT EXISTS` de `V12` respeta los roles tal como quedaron y solo les
+asigna los privilegios. Sin la primera línea, el primer arranque falla con
+`FATAL: role "recuca_app" is not permitted to log in`.
+
+**La segunda línea hace falta si `recuca_migracion` no es superusuario.** Con el
+`docker run` de arriba sí lo es —Docker crea `POSTGRES_USER` como superusuario—,
+pero contra un PostgreSQL instalado en la máquina no lo es, y entonces `V12`
+falla en su línea 16 con `permission denied to create role`: crear roles exige
+el atributo `CREATEROLE`, que el rol de migración no tiene ni debe tener
+(RN-19, OWASP A01). Creando `recuca_lectura` por fuera, `V12` lo encuentra y se
+salta ese `CREATE ROLE`.
+
+Con PostgreSQL instalado en la máquina en vez de Docker, el equivalente completo
+del paso 1 —los tres roles y la base con `recuca_migracion` como dueño— está en
+**`GUIA_DESDE_CERO.md`**, en la raíz del proyecto, que además detalla los pasos 2
+a 5 comando por comando y parte de una máquina sin nada instalado.
+
+**Nota sobre el arranque.** Spring Boot no lee archivos `.env`, así que crear el
+`.env` no basta: `application.yml` espera variables de entorno reales. En
+desarrollo use `puesta_en_marcha/arrancar_backend.ps1`, que lee el `.env`,
+comprueba que no falte ninguna variable y arranca. En despliegue las inyecta el
+gestor de secretos, como exige RF-USR-14.
+
+**Y Maven ya no hace falta instalarlo:** el proyecto trae el Maven Wrapper
+(`mvnw` / `mvnw.cmd`), que descarga Maven 3.9.16 la primera vez.
 
 ### 2. Variables de entorno
 

@@ -1,0 +1,49 @@
+<recuca-marco-acceso
+  titulo="Cambie su contraseña"
+  [subtitulo]="sesion()?.correo ?? ''">
+
+  <p class="aviso aviso--advertencia">
+    Su contraseña actual es su número de cédula, un dato que otras personas conocen.
+    Hasta que la cambie, la sesión no habilita ninguna otra pantalla.
+  </p>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  <form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <label class="campo">
+      <span class="campo__etiqueta">Contraseña actual</span>
+      <input class="campo__caja" type="password" formControlName="actual" autocomplete="current-password" />
+    </label>
+
+    <label class="campo">
+      <span class="campo__etiqueta">Contraseña nueva</span>
+      <input class="campo__caja" type="password" formControlName="nueva" autocomplete="new-password" />
+      <span class="campo__ayuda">
+        Mínimo 8 caracteres con mayúscula, minúscula y número. No puede ser su cédula.
+      </span>
+    </label>
+
+    <label class="campo" [class.campo--error]="noCoinciden">
+      <span class="campo__etiqueta">Confirmar contraseña nueva</span>
+      <input class="campo__caja" type="password" formControlName="confirmacion" autocomplete="new-password" />
+      @if (noCoinciden) {
+        <span class="campo__ayuda">Las dos contraseñas no coinciden.</span>
+      }
+    </label>
+
+    <button class="boton boton--primario boton--ancho" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Guardando…' : 'Cambiar contraseña y continuar' }}
+    </button>
+  </form>
+
+  <button class="boton boton--sutil boton--ancho" type="button" (click)="salir()">
+    Salir sin cambiarla
+  </button>
+
+  <p class="micro secundario">
+    Si sale sin cambiarla, la credencial inicial sigue vigente hasta caducar a los 30 días
+    de emitida. Pasado ese plazo, solo el administrador puede restablecer el acceso.
+  </p>
+</recuca-marco-acceso>

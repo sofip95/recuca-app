@@ -1,0 +1,11 @@
+// Las clases visuales viven en `_base.scss` (`.tarjeta`, `.campo`, `.rejilla`,
+// `.campo__lectura`…): este componente solo aporta disposición.
+:host {
+  display: block;
+}
+
+.campos-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+}

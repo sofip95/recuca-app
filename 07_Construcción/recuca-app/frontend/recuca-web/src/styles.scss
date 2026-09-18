@@ -1,0 +1,4 @@
+// Único punto de entrada de estilos globales.
+// Los tokens salen de Figma; la base los usa. Ningún componente declara colores.
+@use './estilos/tokens';
+@use './estilos/base';

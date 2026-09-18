@@ -1,0 +1,41 @@
+@if (abierto()) {
+  <div class="dialogo__superposicion" (click)="onFondo($event)">
+    <div
+      #superficie
+      class="dialogo__caja"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="idTitulo"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+      (keydown)="onTeclado($event)"
+    >
+      <h2 class="t3" [id]="idTitulo">{{ titulo() }}</h2>
+
+      <div class="dialogo__cuerpo">
+        <ng-content />
+      </div>
+
+      <div class="dialogo__acciones">
+        <button
+          class="boton boton--secundario"
+          type="button"
+          [disabled]="deshabilitado()"
+          (click)="onCancelar()"
+        >
+          {{ textoCancelar() }}
+        </button>
+        <button
+          class="boton"
+          [class.boton--primario]="variante() === 'normal'"
+          [class.boton--peligro]="variante() === 'peligro'"
+          type="button"
+          [disabled]="deshabilitado()"
+          (click)="onConfirmar()"
+        >
+          {{ textoConfirmar() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

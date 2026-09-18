@@ -1,0 +1,182 @@
+@use '../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.armazon {
+  display: flex;
+  flex-direction: column;
+
+  // `height` y no `min-height`, más `overflow: hidden`. Es la corrección del
+  // defecto detectado el 16 de septiembre: a 390 px el encabezado y la barra
+  // inferior se iban con el desplazamiento en vez de quedar fijos, contra
+  // DEC-104.
+  //
+  // La causa no era la barra: era esta regla. Con `min-height`, un contenido
+  // más alto que la ventana hace crecer al contenedor, de modo que
+  // `.armazon__contenido` nunca desborda —su `overflow-y: auto` no tenía nada
+  // que recortar— y lo que se desplaza es la página entera, encabezado y barra
+  // incluidos. Con una altura definida, el único desplazamiento es el interior
+  // del contenido, que es lo que el diseño describe.
+  //
+  // `100dvh` después de `100vh`: en un navegador móvil `100vh` cuenta el área
+  // que ocupa la barra de direcciones, así que la barra inferior queda por
+  // debajo del borde visible —el mismo síntoma por otra vía—. `100vh` queda
+  // como respaldo para quien no entienda `dvh`.
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+// --- Encabezado móvil (DEC-104) ---------------------------------------------
+.armazon__encabezado-movil {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--alto-encabezado-movil);
+  padding: 0 var(--e-md);
+  background: var(--fondo-lateral);
+
+  @include t.en-anchura {
+    display: none;
+  }
+}
+
+.armazon__marca {
+  color: var(--texto-sobre-oscuro);
+  font-size: var(--texto-md);
+  font-weight: 700;
+}
+
+.armazon__salir-movil,
+.armazon__salir {
+  background: transparent;
+  color: var(--texto-sobre-oscuro);
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.armazon__salir-movil {
+  min-height: 44px;
+  padding: 0 var(--e-xs);
+  border: none;
+  font-size: var(--texto-sm);
+}
+
+.armazon__cuerpo {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+// --- Barra lateral (>=768 px) ------------------------------------------------
+.armazon__lateral {
+  flex: none;
+  width: var(--ancho-lateral);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+  padding: var(--e-lg);
+  background: var(--fondo-lateral);
+  // Hoy caben dos entradas de sobra, pero DEC-104 describe nueve: que desborde
+  // la barra y no la página el día que las tenga.
+  overflow-y: auto;
+
+  @include t.en-movil {
+    display: none;
+  }
+}
+
+.armazon__entradas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+}
+
+// La entrada activa se distingue por tres señales a la vez —indicador, color
+// de fondo y peso—, no solo por color (DEC-104).
+.armazon__entrada {
+  display: block;
+  padding: var(--e-sm) var(--e-md);
+  border-left: 3px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--texto-sobre-oscuro);
+  font-size: var(--texto-sm);
+  font-weight: 400;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--fondo-lateral-activo);
+  }
+
+  &--activa {
+    background: var(--fondo-lateral-activo);
+    border-left-color: var(--texto-sobre-oscuro);
+    font-weight: 700;
+  }
+}
+
+.armazon__usuario {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+}
+
+.armazon__correo {
+  color: var(--texto-sobre-oscuro);
+  font-size: var(--texto-xs);
+  overflow-wrap: anywhere;
+}
+
+.armazon__salir {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 var(--e-sm);
+  border: 1px solid var(--texto-sobre-oscuro);
+  border-radius: var(--r-md);
+  font-size: var(--texto-xs);
+}
+
+.armazon__contenido {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+// --- Barra inferior (DEC-104), por debajo de 768 px --------------------------
+.armazon__inferior {
+  display: none;
+  flex: none;
+  height: var(--alto-barra-inferior);
+  background: var(--fondo-superficie);
+  border-top: 1px solid var(--borde-sutil);
+
+  @include t.en-movil {
+    display: flex;
+  }
+}
+
+.armazon__entrada-inferior {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 3px solid transparent;
+  color: var(--texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-decoration: none;
+
+  &--activa {
+    border-top-color: var(--fondo-primario);
+    color: var(--texto-marca);
+    font-weight: 700;
+  }
+}

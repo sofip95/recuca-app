@@ -1,0 +1,318 @@
+<main class="mi-ficha">
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando su ficha…</p>
+  } @else if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    <!-- Encabezado --------------------------------------------------------- -->
+    <header class="mi-ficha__cab">
+      <span class="celda-persona__avatar celda-persona__avatar--lg">{{ iniciales(f) }}</span>
+      <div class="mi-ficha__cab-datos">
+        <h1 class="t1">{{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }}</h1>
+        <p class="peq secundario">
+          {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }} · {{ f.cargo }} ·
+          {{ f.edad }} años
+        </p>
+      </div>
+      <span class="marca marca--exito">Activo</span>
+    </header>
+
+    <!-- Identidad --------------------------------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Identidad</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Nombres</dt>
+          <dd class="dato__v">{{ f.ficha.identidad.nombres }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Apellidos</dt>
+          <dd class="dato__v">{{ f.ficha.identidad.apellidos }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Tipo de documento</dt>
+          <dd class="dato__v">{{ etiquetaTipoDoc[f.documento.tipo] }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Número de documento</dt>
+          <dd class="dato__v">{{ f.documento.numero }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Fecha de nacimiento</dt>
+          <dd class="dato__v">
+            {{ f.ficha.identidad.fechaNacimiento | date: 'dd/MM/yyyy' }} ({{ f.edad }} años)
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Correo electrónico</dt>
+          <dd class="dato__v">{{ f.ficha.identidad.correo }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Celular</dt>
+          <dd class="dato__v">{{ f.ficha.identidad.celular }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Datos laborales · grupo LABORAL del Anexo D ------------------------ -->
+    <section class="tarjeta">
+      <h2 class="t3">Datos laborales</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Cargo</dt>
+          <dd class="dato__v">{{ f.cargo }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Área o dependencia</dt>
+          <dd class="dato__v">{{ f.areaDependencia }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Turno</dt>
+          <dd class="dato__v">{{ nombreDeCatalogo('TURNO', f.ficha.laboral.turnoElementoId) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Fecha de ingreso</dt>
+          <dd class="dato__v">{{ (f.fechaIngreso | date: 'dd/MM/yyyy') ?? '—' }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Salario base</dt>
+          <dd class="dato__v">{{ moneda(f.ficha.laboral.salarioBase) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!--
+      Seguridad social · REAGRUPACIÓN VISUAL DEL FRONTEND, no un grupo del Anexo D
+      (los cuatro campos están dentro de `laboral`, categoría LABORAL). Misma nota
+      que en ficha-empleado.html.
+    -->
+    <section class="tarjeta">
+      <h2 class="t3">Seguridad social</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">EPS</dt>
+          <dd class="dato__v">{{ f.ficha.laboral.eps }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">ARL</dt>
+          <dd class="dato__v">{{ f.ficha.laboral.arl }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Fondo de pensión</dt>
+          <dd class="dato__v">{{ f.ficha.laboral.fondoPension }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Caja de compensación</dt>
+          <dd class="dato__v">{{ f.ficha.laboral.cajaCompensacion }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Datos médicos y de emergencia ----------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Datos médicos y de emergencia</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Grupo sanguíneo</dt>
+          <dd class="dato__v">{{ f.ficha.medica.grupoSanguineo }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Contacto de emergencia</dt>
+          <dd class="dato__v">{{ f.ficha.medica.contactoNombre }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Teléfono del contacto</dt>
+          <dd class="dato__v">{{ f.ficha.medica.contactoTelefono }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Parentesco</dt>
+          <dd class="dato__v">{{ f.ficha.medica.parentesco }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Perfil social --------------------------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Perfil social</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Género</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('GENERO', f.ficha.social.generoElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Etnia</dt>
+          <dd class="dato__v">{{ nombreDeCatalogo('ETNIA', f.ficha.social.etniaElementoId) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Discapacidad</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('DISCAPACIDAD', f.ficha.social.discapacidadElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Estado civil</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('ESTADO_CIVIL', f.ficha.social.estadoCivilElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Tipo de vivienda</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('TIPO_VIVIENDA', f.ficha.social.tipoViviendaElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Medio de transporte habitual</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('MEDIO_TRANSPORTE', f.ficha.social.medioTransporteElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Nivel de escolaridad</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('NIVEL_ESCOLARIDAD', f.ficha.social.nivelEscolaridadElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Nivel Sisbén</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('NIVEL_SISBEN', f.ficha.social.nivelSisbenElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Ciudad de residencia</dt>
+          <dd class="dato__v">{{ f.ficha.social.ciudadResidencia }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Profesión</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.social.profesion) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Personas a cargo</dt>
+          <dd class="dato__v">{{ f.ficha.social.personasACargo }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Ingresos adicionales</dt>
+          <dd class="dato__v">{{ moneda(f.ficha.social.ingresosAdicionales) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">¿Cabeza de familia?</dt>
+          <dd class="dato__v">{{ siNo(f.ficha.social.esCabezaDeFamilia) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Información de vida --------------------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Información de vida</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Hábitos de vida y salud</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.informacionDeVida.habitosVidaSalud) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Desplazamiento casa – trabajo</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.informacionDeVida.desplazamientoCasaTrabajo) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Pasatiempo</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.informacionDeVida.hobby) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Tallas -------------------------------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Tallas</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Superior</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.tallas.superior) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Inferior</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.tallas.inferior) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Calzado</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.tallas.calzado) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Documentos (CU-027, M03 pendiente) ------------------------------- -->
+    <section class="tarjeta tarjeta--pendiente">
+      <h2 class="t3">Documentos</h2>
+      <p class="secundario">
+        Módulo pendiente de construcción · M03. Aquí se verán los documentos propios de su vínculo
+        laboral (CU-027).
+      </p>
+    </section>
+
+    <!-- Mis solicitudes (CU-012, CU-014 paso 1) -------------------------- -->
+    <section class="tarjeta">
+      <div class="mi-ficha__solicitudes-cab">
+        <h2 class="t3">Mis solicitudes de actualización</h2>
+        <!-- CU-012 · CU-010 paso 3. Se añade ahora que la pantalla existe (DEC-121). -->
+        <a class="boton boton--primario boton--sm" routerLink="/mi-ficha/solicitar">
+          Solicitar actualización
+        </a>
+      </div>
+      <p class="micro secundario">
+        Sus datos solo cambian por una solicitud aprobada (RN-02): la que pida usted o la que el
+        administrador habilite.
+      </p>
+
+      @if (cargandoSolicitudes()) {
+        <p class="peq secundario">Cargando…</p>
+      } @else if (errorSolicitudes()) {
+        <p class="aviso aviso--error" role="alert">{{ errorSolicitudes() }}</p>
+      } @else if (solicitudes().length) {
+        <ul class="pila">
+          @for (s of solicitudes(); track s.id) {
+            <li class="mi-ficha__solicitud">
+              <div class="mi-ficha__solicitud-cab">
+                <span
+                  class="marca"
+                  [class.marca--info]="s.estado === 'VIGENTE'"
+                  [class.marca--advertencia]="s.estado === 'PENDIENTE_DE_APROBACION'"
+                  [class.marca--exito]="s.estado === 'ATENDIDA'"
+                  [class.marca--error]="s.estado === 'RECHAZADA'"
+                  [class.marca--neutro]="s.estado === 'CANCELADA_POR_RETIRO'"
+                >
+                  {{ etiquetaEstadoSolicitud[s.estado] }}
+                </span>
+                <span class="peq secundario">{{ s.creadaEn | date: 'dd/MM/yyyy' }}</span>
+              </div>
+              <p class="peq">{{ etiquetasDeCampos(s.campos) }}</p>
+              @if (s.motivoResolucion) {
+                <p class="peq secundario">Motivo del rechazo: {{ s.motivoResolucion }}</p>
+              }
+              <!--
+                CU-014 · una acción por cada solicitud vigente, no una sola para
+                «la» vigente: un empleado puede tener varias a la vez mientras no
+                compartan campo (DEC-117, DEC-098). Se añade ahora que la pantalla
+                existe, que es lo que DEC-121 dejó pendiente.
+              -->
+              @if (s.habilitaEdicion) {
+                <a
+                  class="boton boton--primario boton--sm"
+                  [routerLink]="['/mi-ficha/solicitudes', s.id]"
+                >
+                  Atender
+                </a>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="peq secundario">No tiene solicitudes registradas.</p>
+      }
+    </section>
+  }
+</main>

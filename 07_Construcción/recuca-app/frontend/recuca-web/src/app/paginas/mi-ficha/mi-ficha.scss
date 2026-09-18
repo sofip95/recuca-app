@@ -1,0 +1,69 @@
+@use '../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Más angosta que las páginas de ficha del administrador (1000px): es un
+// perfil personal, diseñado desde 390px (DEC-103), no una pantalla de RRHH.
+.mi-ficha {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.mi-ficha__cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-md);
+
+  @include t.en-movil {
+    flex-wrap: wrap;
+  }
+}
+
+.mi-ficha__cab-datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  min-width: 0;
+  margin-right: auto;
+}
+
+.mi-ficha__solicitud {
+  padding: var(--e-sm) 0;
+  border-bottom: 1px solid var(--borde-sutil);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  // «Atender» (CU-014) solo aparece en las vigentes, así que el hueco de arriba
+  // se pone en el botón y no en la fila: una fila sin acción no debe crecer.
+  .boton {
+    margin-top: var(--e-xs);
+  }
+}
+
+.mi-ficha__solicitud-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-sm);
+  margin-bottom: var(--e-2xs);
+}
+
+.mi-ficha__solicitudes-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-sm);
+}

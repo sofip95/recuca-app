@@ -1,0 +1,161 @@
+<main class="editar">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (id() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', id()]">Ficha</a>
+    }
+    · Editar
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando la ficha…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <p class="secundario">
+        No existe ningún empleado con ese identificador. Puede que la dirección se haya escrito a
+        mano, o que el registro nunca haya existido.
+      </p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    @if (!f.editable) {
+      <!-- RN-04 · un retirado no se edita ------------------------------------ -->
+      <div class="tarjeta estado-vacio">
+        <p class="t3">Este empleado está retirado</p>
+        <p class="secundario">
+          Su ficha es de consulta histórica y no admite edición (RN-04). Para reanudar el vínculo
+          corresponde el reingreso (CU-127), no la edición ordinaria.
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
+      </div>
+    } @else if (guardado(); as cambios) {
+      <!-- Paso 7 · confirmación de lo que cambió --------------------------- -->
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Ficha actualizada. Cada cambio quedó registrado en la auditoría con su valor anterior, el
+          nuevo, su autor y la fecha (RF-EMP-05, RN-07).
+        </p>
+        <h2 class="t3">
+          {{ cambios.length }}
+          {{ cambios.length === 1 ? 'campo modificado' : 'campos modificados' }}
+        </h2>
+        <ul class="cambios">
+          @for (c of cambios; track c.campo) {
+            <li class="cambios__fila">
+              <span class="cambios__campo">{{ etiquetaDeCampo(c.campo) }}</span>
+              <span class="cambios__valores">
+                <span class="cambios__antes">{{ valorDeCambio(c.valorAnterior) }}</span>
+                <span aria-hidden="true">→</span>
+                <span class="cambios__despues">{{ valorDeCambio(c.valorNuevo) }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+        <div class="editar__acciones">
+          <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Volver a la ficha</a>
+          <button class="boton boton--secundario" type="button" (click)="cargar()">
+            Seguir editando
+          </button>
+        </div>
+      </section>
+    } @else {
+      <!-- Encabezado ------------------------------------------------------- -->
+      <header class="editar__cab">
+        <span class="celda-persona__avatar celda-persona__avatar--lg">
+          {{ f.ficha.identidad.nombres.charAt(0) }}{{ f.ficha.identidad.apellidos.charAt(0) }}
+        </span>
+        <div class="editar__cab-datos">
+          <h1 class="t1">Editar ficha</h1>
+          <p class="peq secundario">
+            {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} ·
+            {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }}
+          </p>
+        </div>
+        <span class="marca marca--exito">Activo</span>
+      </header>
+
+      @if (sinCambios()) {
+        <p class="aviso aviso--info" role="status">
+          No se modificó ningún dato, de modo que no se registró nada en la bitácora. La ficha sigue
+          igual.
+        </p>
+      }
+      @if (errorEnvio()) {
+        <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+      }
+
+      <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()">
+        <!-- Documento · solo lectura (RN-01, FE-02) ---------------------- -->
+        <section class="tarjeta">
+          <h2 class="t3">Documento de identidad</h2>
+          <p class="dato">
+            <span class="dato__k">Documento</span>
+            <span class="dato__v">
+              {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }} · expedido el
+              {{ f.documento.fechaExpedicion | date: 'dd/MM/yyyy' }}
+            </span>
+          </p>
+          <p class="micro secundario">
+            La cédula es el identificador único del empleado y no se modifica aquí (RN-01, FE-02).
+            Un error en ella se corrige revisando el registro con el administrador.
+          </p>
+        </section>
+
+        <recuca-campos-de-ficha
+          [form]="form"
+          [cargos]="opcionesCargo()"
+          [catalogos]="opcionesCatalogo()"
+          [areaDerivada]="areaDerivada()"
+          [errorCampo]="errorCampo()"
+          [correoBloqueado]="correoBloqueado()"
+          [correoNota]="correoNota()"
+        />
+
+        <!-- Derivados · solo lectura (RN-21) --------------------------- -->
+        <section class="tarjeta">
+          <h2 class="t3">Datos derivados</h2>
+          <p class="micro secundario">No se editan aquí: se corrigen en su origen (RN-21).</p>
+          <div class="rejilla">
+            <div class="campo">
+              <span class="campo__etiqueta">Tipo de contrato vigente</span>
+              <p class="campo__lectura campo__lectura--pendiente">
+                @if (f.derivados?.tipoContratoVigente; as tc) {
+                  {{ etiquetaTipoContrato[tc] }}
+                } @else {
+                  Pendiente · el módulo de contratos (M04) no existe
+                }
+              </p>
+              <span class="campo__ayuda">
+                Se corrige en el contrato vigente (M04), no en la ficha.
+              </span>
+            </div>
+
+            <div class="campo">
+              <span class="campo__etiqueta">Fecha de ingreso</span>
+              <p class="campo__lectura">
+                {{ (f.derivados?.fechaIngreso | date: 'dd/MM/yyyy') ?? '—' }}
+              </p>
+              <span class="campo__ayuda">
+                Se corrige en el periodo laboral vigente (RN-21), no en la ficha.
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Acciones ------------------------------------------------ -->
+        <div class="editar__barra">
+          <a class="boton boton--sutil" [routerLink]="['/empleados', f.id]">Cancelar</a>
+          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Guardando…' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</main>

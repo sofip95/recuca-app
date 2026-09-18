@@ -1,0 +1,30 @@
+<recuca-marco-acceso
+  titulo="Recuperar el acceso"
+  subtitulo="Escriba su correo y le enviaremos un enlace para crear una contraseña nueva.">
+
+  @if (mensaje()) {
+    <p class="aviso aviso--marca" role="status">{{ mensaje() }}</p>
+  }
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  <form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <label class="campo">
+      <span class="campo__etiqueta">Correo electrónico</span>
+      <input class="campo__caja" type="email" formControlName="correo" autocomplete="username" />
+    </label>
+
+    <button class="boton boton--primario boton--ancho" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Enviando…' : 'Enviar enlace' }}
+    </button>
+  </form>
+
+  <a class="peq enlace centrado" routerLink="/acceso">Volver al inicio de sesión</a>
+
+  <p class="micro secundario">
+    El mensaje que verá es el mismo exista o no una cuenta con ese correo: esta pantalla
+    no sirve para averiguar quién trabaja en la empresa. El enlace caduca a los 30 minutos
+    y solo se puede usar una vez.
+  </p>
+</recuca-marco-acceso>

@@ -1,0 +1,51 @@
+<div class="armazon">
+  <!-- Encabezado móvil (DEC-104): fondo oscuro, traslada la presencia de marca. Oculto en anchura. -->
+  <header class="armazon__encabezado-movil">
+    <span class="armazon__marca">Recuca</span>
+    <button class="armazon__salir-movil" type="button" (click)="salir()">Salir</button>
+  </header>
+
+  <div class="armazon__cuerpo">
+    <!-- Barra lateral (>=768 px). Oculta en móvil. -->
+    <nav class="armazon__lateral" aria-label="Navegación principal">
+      <span class="armazon__marca">Recuca</span>
+
+      <ul class="armazon__entradas">
+        @for (entrada of entradas(); track entrada.ruta) {
+          <li>
+            <a
+              class="armazon__entrada"
+              [routerLink]="entrada.ruta"
+              routerLinkActive="armazon__entrada--activa"
+            >
+              {{ entrada.etiqueta }}
+            </a>
+          </li>
+        }
+      </ul>
+
+      <div class="armazon__usuario">
+        <span class="armazon__correo">{{ sesion()?.correo }}</span>
+        <button class="armazon__salir" type="button" (click)="salir()">Cerrar sesión</button>
+      </div>
+    </nav>
+
+    <main class="armazon__contenido">
+      <router-outlet />
+    </main>
+  </div>
+
+  <!-- Barra inferior (DEC-104), por debajo de 768 px. Solo rótulos de texto: el -->
+  <!-- sistema no tiene juego de iconos todavía; se añaden aquí cuando exista. -->
+  <nav class="armazon__inferior" aria-label="Navegación principal">
+    @for (entrada of entradas(); track entrada.ruta) {
+      <a
+        class="armazon__entrada-inferior"
+        [routerLink]="entrada.ruta"
+        routerLinkActive="armazon__entrada-inferior--activa"
+      >
+        {{ entrada.etiqueta }}
+      </a>
+    }
+  </nav>
+</div>

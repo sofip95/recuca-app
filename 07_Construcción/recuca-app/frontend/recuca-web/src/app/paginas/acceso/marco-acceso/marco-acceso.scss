@@ -1,0 +1,93 @@
+@use '../../../../estilos/tokens' as t;
+
+.acceso {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 600px 1fr;
+
+  @include t.en-movil {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+}
+
+.acceso__marca {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--e-lg);
+  padding: var(--e-2xl);
+  background: var(--fondo-lateral);
+  color: var(--texto-sobre-oscuro);
+
+  @include t.en-movil {
+    align-items: center;
+    text-align: center;
+    padding: var(--e-lg);
+    gap: var(--e-md);
+  }
+}
+
+.acceso__logo {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: var(--e-md);
+  background: var(--fondo-superficie);
+  border-radius: var(--r-md);
+
+  @include t.en-movil { align-self: center; padding: var(--e-xs); }
+}
+
+.acceso__titulo-marca {
+  color: inherit;
+
+  // A 390 px, 30/38 ocupa cuatro líneas y empuja el formulario fuera de la
+  // pantalla. En la banda superior el título baja un escalón de la escala.
+  @include t.en-movil {
+    font-size: var(--texto-lg);
+    line-height: var(--interlinea-holgada);
+  }
+}
+
+.acceso__lema {
+  opacity: 0.85;
+  margin: 0;
+  @include t.en-movil { display: none; }
+}
+
+.acceso__zona {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--e-lg);
+  background: var(--fondo-app);
+
+  @include t.en-movil { align-items: flex-start; background: var(--fondo-superficie); }
+}
+
+.acceso__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+  width: 100%;
+  max-width: 460px;
+  padding: var(--e-xl);
+  background: var(--fondo-superficie);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sombra-md);
+
+  // En móvil la tarjeta ya está sobre superficie: sin borde ni sombra encima.
+  @include t.en-movil {
+    border: 0;
+    box-shadow: none;
+    padding: var(--e-lg) 0;
+  }
+}
+
+.acceso__encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  p { margin: 0; }
+}

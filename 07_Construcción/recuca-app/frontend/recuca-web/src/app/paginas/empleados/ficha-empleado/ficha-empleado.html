@@ -1,0 +1,409 @@
+<main class="ficha">
+  <p class="etiqueta secundario"><a class="enlace" routerLink="/empleados">Empleados</a> · Ficha</p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando la ficha…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <p class="secundario">
+        No existe ningún empleado con ese identificador. Puede que la dirección se haya escrito a
+        mano, o que el registro nunca haya existido.
+      </p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    <!-- Encabezado --------------------------------------------------------- -->
+    <header class="ficha__cab">
+      <span class="celda-persona__avatar celda-persona__avatar--lg">{{ iniciales(f) }}</span>
+      <div class="ficha__cab-datos">
+        <h1 class="t1">{{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }}</h1>
+        <p class="peq secundario">
+          {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }} ·
+          {{ nombreDeCargo(f) }} · {{ f.edad }} años
+        </p>
+      </div>
+      <span
+        class="marca"
+        [class.marca--exito]="f.estado === 'ACTIVO'"
+        [class.marca--error]="f.estado === 'RETIRADO'"
+      >
+        {{ f.estado === 'ACTIVO' ? 'Activo' : 'Retirado' }}
+      </span>
+    </header>
+
+    @if (!f.editable) {
+      <p class="aviso aviso--advertencia" role="status">
+        Empleado retirado. La ficha se muestra en modo consulta, sin acciones de edición.
+        @if (periodoDeRetiro(); as p) {
+          <br />
+          <span>Retiro registrado el {{ p.fechaRetiro | date: 'dd/MM/yyyy' }}</span>
+          @if (p.motivoRetiro) {
+            <span>. Motivo: {{ etiquetaMotivo[p.motivoRetiro] }}</span>
+          }
+          @if (p.observaciones) {
+            <span>. Observaciones: {{ p.observaciones }}</span>
+          }
+        }
+      </p>
+      <p class="ficha__acciones">
+        <!-- CU-127 · un punto de entrada; el otro es CU-007 FA-02 (DEC-113). -->
+        <a class="boton boton--primario boton--sm" [routerLink]="['/empleados', f.id, 'reingreso']">
+          Registrar reingreso
+        </a>
+      </p>
+    } @else {
+      <p class="ficha__acciones">
+        <a class="boton boton--primario boton--sm" [routerLink]="['/empleados', f.id, 'editar']">
+          Editar ficha
+        </a>
+        <!-- CU-011 · solo con cuenta de acceso: sin ella no podría entrar a corregir nada (DEC-120). -->
+        @if (f.cuentaDeAcceso !== null) {
+          <a
+            class="boton boton--secundario boton--sm"
+            [routerLink]="['/empleados', f.id, 'solicitud-de-actualizacion']"
+          >
+            Solicitar actualización de datos
+          </a>
+        }
+        <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'retiro']">
+          Registrar retiro
+        </a>
+      </p>
+    }
+
+    <!-- Identidad --------------------------------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Identidad</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Nombres</dt>
+          <dd class="dato__v">{{ f.ficha.identidad.nombres }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Apellidos</dt>
+          <dd class="dato__v">{{ f.ficha.identidad.apellidos }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Tipo de documento</dt>
+          <dd class="dato__v">{{ etiquetaTipoDoc[f.documento.tipo] }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Número de documento</dt>
+          <dd class="dato__v">{{ f.documento.numero }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Fecha de expedición</dt>
+          <dd class="dato__v">{{ f.documento.fechaExpedicion | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Fecha de nacimiento</dt>
+          <dd class="dato__v">
+            {{ f.ficha.identidad.fechaNacimiento | date: 'dd/MM/yyyy' }} ({{ f.edad }} años)
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Correo electrónico</dt>
+          <dd class="dato__v">{{ f.ficha.identidad.correo }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Celular</dt>
+          <dd class="dato__v">{{ f.ficha.identidad.celular }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!--
+      Datos laborales · grupo `laboral` del Anexo D (categoría LABORAL). Los
+      campos de seguridad social de ese mismo grupo se muestran más abajo en una
+      sección propia; ver la nota en «Seguridad social».
+    -->
+    <section class="tarjeta">
+      <h2 class="t3">Datos laborales</h2>
+      <p class="dato__k">
+        Área, tipo de contrato y fecha de ingreso no se digitan: se derivan (RN-21).
+      </p>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Cargo</dt>
+          <dd class="dato__v">{{ nombreDeCargo(f) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Área o dependencia</dt>
+          <dd class="dato__v">{{ areaDependencia(f) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Turno</dt>
+          <dd class="dato__v">{{ nombreDeCatalogo('TURNO', f.ficha.laboral.turnoElementoId) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Fecha de ingreso</dt>
+          <dd class="dato__v">
+            {{ (f.derivados?.fechaIngreso | date: 'dd/MM/yyyy') ?? '—' }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Tipo de contrato vigente</dt>
+          <dd class="dato__v">
+            @if (f.derivados?.tipoContratoVigente; as tc) {
+              {{ etiquetaTipoContrato[tc] }}
+            } @else {
+              <span class="dato__v--pendiente"
+                >Pendiente · el módulo de contratos (M04) no existe</span
+              >
+            }
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Salario base</dt>
+          <dd class="dato__v">{{ moneda(f.ficha.laboral.salarioBase) }}</dd>
+        </div>
+        @if (f.periodoVigente; as p) {
+          <div class="dato">
+            <dt class="dato__k">Vínculo actual</dt>
+            <dd class="dato__v">
+              N.º {{ p.numeroVinculo }} · desde {{ p.fechaInicio | date: 'dd/MM/yyyy' }}
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <!--
+      Seguridad social · REAGRUPACIÓN VISUAL DEL FRONTEND, no un grupo del Anexo D.
+      En el backend estos cuatro campos (eps, arl, fondoPension, cajaCompensacion)
+      están dentro del grupo `laboral` de RespuestaDeFicha (categoría LABORAL). El
+      Anexo D define 6 grupos, no 7. Se muestran aparte solo por legibilidad;
+      CU-011 a CU-014 operarán sobre la categoría LABORAL real.
+    -->
+    <section class="tarjeta">
+      <h2 class="t3">Seguridad social</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">EPS</dt>
+          <dd class="dato__v">{{ f.ficha.laboral.eps }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">ARL</dt>
+          <dd class="dato__v">{{ f.ficha.laboral.arl }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Fondo de pensión</dt>
+          <dd class="dato__v">{{ f.ficha.laboral.fondoPension }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Caja de compensación</dt>
+          <dd class="dato__v">{{ f.ficha.laboral.cajaCompensacion }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Datos médicos y de emergencia ----------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Datos médicos y de emergencia</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Grupo sanguíneo</dt>
+          <dd class="dato__v">{{ f.ficha.medica.grupoSanguineo }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Contacto de emergencia</dt>
+          <dd class="dato__v">{{ f.ficha.medica.contactoNombre }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Teléfono del contacto</dt>
+          <dd class="dato__v">{{ f.ficha.medica.contactoTelefono }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Parentesco</dt>
+          <dd class="dato__v">{{ f.ficha.medica.parentesco }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Perfil social --------------------------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Perfil social</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Género</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('GENERO', f.ficha.social.generoElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Etnia</dt>
+          <dd class="dato__v">{{ nombreDeCatalogo('ETNIA', f.ficha.social.etniaElementoId) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Discapacidad</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('DISCAPACIDAD', f.ficha.social.discapacidadElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Estado civil</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('ESTADO_CIVIL', f.ficha.social.estadoCivilElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Tipo de vivienda</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('TIPO_VIVIENDA', f.ficha.social.tipoViviendaElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Medio de transporte habitual</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('MEDIO_TRANSPORTE', f.ficha.social.medioTransporteElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Nivel de escolaridad</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('NIVEL_ESCOLARIDAD', f.ficha.social.nivelEscolaridadElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Nivel Sisbén</dt>
+          <dd class="dato__v">
+            {{ nombreDeCatalogo('NIVEL_SISBEN', f.ficha.social.nivelSisbenElementoId) }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Ciudad de residencia</dt>
+          <dd class="dato__v">{{ f.ficha.social.ciudadResidencia }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Profesión</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.social.profesion) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Personas a cargo</dt>
+          <dd class="dato__v">{{ f.ficha.social.personasACargo }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Ingresos adicionales</dt>
+          <dd class="dato__v">{{ moneda(f.ficha.social.ingresosAdicionales) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">¿Cabeza de familia?</dt>
+          <dd class="dato__v">{{ siNo(f.ficha.social.esCabezaDeFamilia) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Información de vida --------------------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Información de vida</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Hábitos de vida y salud</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.informacionDeVida.habitosVidaSalud) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Desplazamiento casa – trabajo</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.informacionDeVida.desplazamientoCasaTrabajo) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Pasatiempo</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.informacionDeVida.hobby) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Tallas -------------------------------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Tallas</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Superior</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.tallas.superior) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Inferior</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.tallas.inferior) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Calzado</dt>
+          <dd class="dato__v">{{ oGuion(f.ficha.tallas.calzado) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!--
+      Cuenta de acceso · el puerto `AccesoDelEmpleado` (lo resuelve
+      `AccesoDelEmpleadoJdbc`) devuelve solo `estado` y `yaInicioSesion`. El rol
+      y el estado de bloqueo NO están en el contrato de CU-009: no hay decisión
+      documentada que los excluya a propósito, es una limitación del contrato
+      actual. (DEC-066 trata de otro puerto, `EstadoDelEmpleado`, de CU-003/CU-130.)
+    -->
+    <section class="tarjeta">
+      <h2 class="t3">Cuenta de acceso</h2>
+      @if (f.cuentaDeAcceso; as c) {
+        <dl class="datos-grid">
+          <div class="dato">
+            <dt class="dato__k">Estado</dt>
+            <dd class="dato__v">
+              <span
+                class="marca"
+                [class.marca--exito]="c.estado === 'HABILITADA'"
+                [class.marca--neutro]="c.estado === 'DESHABILITADA'"
+              >
+                {{ c.estado === 'HABILITADA' ? 'Habilitada' : 'Deshabilitada' }}
+              </span>
+            </dd>
+          </div>
+          <div class="dato">
+            <dt class="dato__k">¿Ya inició sesión?</dt>
+            <dd class="dato__v">{{ siNo(c.yaInicioSesion) }}</dd>
+          </div>
+        </dl>
+        <p class="micro secundario">
+          El identificador de acceso es el correo. El puerto que CU-009 usa para este bloque no
+          expone el rol ni el estado de bloqueo — es una limitación del contrato actual, no una
+          exclusión documentada.
+        </p>
+      } @else {
+        <p class="dato__v--pendiente">
+          Este empleado no tiene cuenta de acceso. La cuenta se crea aparte, con CU-003 (DEC-017).
+        </p>
+      }
+    </section>
+
+    <!-- Bloques de otros módulos, aún no construidos ---------------- -->
+    @for (entrada of f.bloquesPendientesDeConstruir; track entrada) {
+      @let bloque = bloquePendiente(entrada);
+      <section class="tarjeta tarjeta--pendiente">
+        <h2 class="t3">{{ bloque.titulo }}</h2>
+        <p class="secundario">
+          Módulo pendiente de construcción
+          @if (bloque.modulo) {
+            · {{ bloque.modulo }}
+          }
+          . La ficha lo nombra para no dar a entender que este empleado no tiene
+          {{ bloque.titulo.toLowerCase() }}.
+        </p>
+      </section>
+    }
+
+    <!-- FA-02 · periodos laborales anteriores (CU-018, pendiente) --- -->
+    @if (tieneVinculosAnteriores()) {
+      <section class="tarjeta tarjeta--pendiente">
+        <h2 class="t3">Periodos laborales anteriores</h2>
+        <p class="secundario">
+          Este empleado reingresó: tiene {{ f.periodosCerrados.length }}
+          {{ f.periodosCerrados.length === 1 ? 'vínculo cerrado' : 'vínculos cerrados' }}. Arriba se
+          muestra solo el vínculo vigente (RN-13); la consulta de los periodos cerrados y sus
+          bloques es CU-018, pendiente de construcción.
+        </p>
+      </section>
+    }
+  }
+</main>

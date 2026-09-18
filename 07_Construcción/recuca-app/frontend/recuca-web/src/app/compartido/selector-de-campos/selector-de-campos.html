@@ -1,0 +1,32 @@
+<div class="selector" [class.selector--invalido]="invalido()">
+  @for (g of grupos(); track g.grupo) {
+    <fieldset class="selector__grupo" [disabled]="deshabilitado()">
+      <legend class="peq-fuerte selector__titulo">{{ g.titulo }}</legend>
+      <ul class="selector__lista">
+        @for (c of g.campos; track c.codigo) {
+          <li>
+            <label
+              class="selector__opcion"
+              [class.selector__opcion--marcada]="estaMarcado(c.codigo)"
+              [class.selector__opcion--conflicto]="estaEnConflicto(c.codigo)"
+              [attr.for]="prefijo + '-' + c.codigo"
+            >
+              <input
+                type="checkbox"
+                [id]="prefijo + '-' + c.codigo"
+                [checked]="estaMarcado(c.codigo)"
+                (change)="alternar(c.codigo)"
+              />
+              <span class="peq">{{ c.nombre }}</span>
+              @if (estaEnConflicto(c.codigo)) {
+                <span class="marca marca--advertencia">En otra solicitud</span>
+              }
+            </label>
+          </li>
+        }
+      </ul>
+    </fieldset>
+  } @empty {
+    <p class="peq secundario">No hay campos habilitables en el catálogo.</p>
+  }
+</div>

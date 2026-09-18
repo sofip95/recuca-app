@@ -1,0 +1,46 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Solo la disposición de la página. Las secciones usan `.tarjeta` y la retícula
+// `.datos-grid` de `_base.scss`.
+.ficha {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.ficha__cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-md);
+
+  @include t.en-movil {
+    flex-wrap: wrap;
+  }
+}
+
+.ficha__cab-datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  min-width: 0;
+  margin-right: auto;
+}
+
+.ficha__acciones {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-sm);
+}

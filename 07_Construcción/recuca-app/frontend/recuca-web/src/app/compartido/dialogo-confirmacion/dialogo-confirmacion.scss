@@ -1,0 +1,60 @@
+@use '../../../estilos/tokens' as t;
+
+:host {
+  display: contents;
+}
+
+.dialogo__superposicion {
+  position: fixed;
+  inset: 0;
+  // El sistema no tiene una escala de z-index (no es una de las 78 variables
+  // generadas por DEC-107, es mecánica de apilado, no un token de diseño) ni
+  // otro elemento del frontend usa la propiedad todavía; un valor alto y fijo
+  // basta mientras esto sea el único overlay de la aplicación.
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: var(--e-md);
+  // No hay token de superposición (DEC-107 no generó ninguno todavía: sus 78
+  // variables cubren color, espaciado, radios, tipografía y puntos de corte,
+  // ninguna es un scrim). En vez de un literal nuevo, se deriva de un token
+  // de color ya existente con transparencia (DEC-114) — sigue sin declarar un
+  // hexadecimal propio.
+  background: color-mix(in srgb, var(--texto-principal) 45%, transparent);
+}
+
+.dialogo__caja {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - var(--e-xl));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-md);
+  padding: var(--e-lg);
+  background: var(--fondo-superficie);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sombra-lg);
+}
+
+.dialogo__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-sm);
+  font-size: var(--texto-sm);
+  color: var(--texto-principal);
+}
+
+.dialogo__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-sm);
+
+  @include t.en-movil {
+    flex-direction: column-reverse;
+
+    .boton {
+      width: 100%;
+    }
+  }
+}

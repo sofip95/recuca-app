@@ -1,0 +1,72 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Disposición de la página. Las secciones usan `.tarjeta`; los campos, `.campo`
+// de `_base.scss`.
+.editar {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.editar__cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-md);
+
+  @include t.en-movil {
+    flex-wrap: wrap;
+  }
+}
+
+.editar__cab-datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  min-width: 0;
+  margin-right: auto;
+}
+
+// `.rejilla`, `.campo__lectura` y `.campo__caja--area` viven en `_base.scss`:
+// los comparten este formulario, el de CU-007 y el subcomponente `CamposDeLaFicha`.
+
+// Barra de acciones del formulario, fija al pie en pantallas altas.
+.editar__barra {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-sm);
+  padding: var(--e-md);
+  background: var(--fondo-app);
+  border-top: 1px solid var(--borde-sutil);
+
+  @include t.en-movil {
+    flex-direction: column-reverse;
+
+    .boton {
+      width: 100%;
+    }
+  }
+}
+
+.editar__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-sm);
+  margin-top: var(--e-md);
+}
+
+// `.cambios` (la lista de la confirmación del paso 7) vive en _base.scss: la
+// reutiliza también la confirmación del reingreso (CU-127).

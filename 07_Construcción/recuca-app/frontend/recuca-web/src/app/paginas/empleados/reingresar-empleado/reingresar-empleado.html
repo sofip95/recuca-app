@@ -1,0 +1,151 @@
+<main class="reingresar">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (id() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', id()]">Ficha</a>
+    }
+    · Registrar reingreso
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando la ficha…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <p class="secundario">
+        No existe ningún empleado con ese identificador. Puede que la dirección se haya escrito a
+        mano, o que el registro nunca haya existido.
+      </p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    @if (f.estado === 'ACTIVO') {
+      <!-- FE-01 · la cédula es de un empleado activo ----------------------- -->
+      <div class="tarjeta estado-vacio">
+        <p class="t3">Este empleado ya está activo</p>
+        <p class="secundario">
+          No procede el reingreso: su vínculo laboral sigue vigente. Si necesita corregir algún
+          dato de su ficha, use «Editar ficha» desde la ficha vigente.
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha vigente</a>
+      </div>
+    } @else if (resultado(); as r) {
+      <!-- Paso 9 · confirmación ------------------------------------------- -->
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Reingreso registrado. Se abrió el vínculo laboral n.º {{ r.vinculoNuevo.numeroVinculo }}
+          desde el {{ r.vinculoNuevo.fechaInicio | date: 'dd/MM/yyyy' }}. El periodo anterior quedó
+          archivado y solo se consulta en el histórico (RN-13, CU-018).
+        </p>
+        <p class="cuerpo">{{ r.aviso }}</p>
+
+        @if (r.obligacionesPendientesDeConstruir.length) {
+          <p class="peq secundario">
+            Documentación que debe cargarse desde cero (paso 6), pendiente de módulos aún no
+            construidos:
+          </p>
+          <ul class="pila">
+            @for (m of r.obligacionesPendientesDeConstruir; track m) {
+              <li class="peq secundario">{{ m }}</li>
+            }
+          </ul>
+        }
+
+        @if (r.camposActualizados.length) {
+          <h2 class="t3">
+            {{ r.camposActualizados.length }}
+            {{ r.camposActualizados.length === 1 ? 'campo actualizado' : 'campos actualizados' }}
+            respecto a la ficha anterior
+          </h2>
+          <ul class="cambios">
+            @for (c of r.camposActualizados; track c.campo) {
+              <li class="cambios__fila">
+                <span class="cambios__campo">{{ etiquetaDeCampo(c.campo) }}</span>
+                <span class="cambios__valores">
+                  <span class="cambios__antes">{{ valorDeCambio(c.valorAnterior) }}</span>
+                  <span aria-hidden="true">→</span>
+                  <span class="cambios__despues">{{ valorDeCambio(c.valorNuevo) }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="peq secundario">Ningún dato de la ficha cambió respecto al periodo anterior.</p>
+        }
+
+        <div class="reingresar__acciones">
+          <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
+          <a class="boton boton--secundario" routerLink="/empleados">Volver al listado</a>
+        </div>
+      </section>
+    } @else {
+      <!-- Encabezado --------------------------------------------------------- -->
+      <header class="reingresar__cab">
+        <span class="celda-persona__avatar celda-persona__avatar--lg">
+          {{ f.ficha.identidad.nombres.charAt(0) }}{{ f.ficha.identidad.apellidos.charAt(0) }}
+        </span>
+        <div class="reingresar__cab-datos">
+          <h1 class="t1">Registrar reingreso</h1>
+          <p class="peq secundario">
+            {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} ·
+            {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }}
+          </p>
+        </div>
+        <span class="marca marca--error">Retirado</span>
+      </header>
+
+      <p class="secundario">
+        La cédula es única (RN-01): esto no crea un registro nuevo, reactiva a esta persona con un
+        vínculo laboral nuevo. Confirme y actualice los datos del Anexo D con lo que tenga vigente
+        hoy (paso 3) — casi siempre cambió el teléfono, la EPS o el cargo.
+      </p>
+
+      @if (errorEnvio()) {
+        <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+      }
+
+      <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()">
+        <section class="tarjeta">
+          <h2 class="t3">Vínculo laboral</h2>
+          <div class="rejilla">
+            <label class="campo" [class.campo--error]="marcadoFecha('fechaDeReingreso')">
+              <span class="campo__etiqueta">
+                Fecha de reingreso <span class="secundario">(opcional)</span>
+              </span>
+              <input class="campo__caja" type="date" formControlName="fechaDeReingreso" />
+              @if (ayudaFecha('fechaDeReingreso'); as m) {
+                <span class="campo__ayuda">{{ m }}</span>
+              } @else {
+                <span class="campo__ayuda">
+                  Vacío = hoy. No puede ser anterior a la fecha del retiro anterior (DEC-095).
+                </span>
+              }
+            </label>
+          </div>
+        </section>
+
+        <recuca-campos-de-ficha
+          [form]="form.controls.ficha"
+          [cargos]="opcionesCargo()"
+          [catalogos]="opcionesCatalogo()"
+          [areaDerivada]="areaDerivada()"
+          [errorCampo]="errorCampoFicha()"
+          [correoBloqueado]="correoBloqueado()"
+          [correoNota]="correoNota()"
+        />
+
+        <div class="reingresar__barra">
+          <a class="boton boton--sutil" [routerLink]="['/empleados', f.id]">Cancelar</a>
+          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Registrando…' : 'Registrar reingreso' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</main>

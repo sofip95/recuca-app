@@ -1,0 +1,311 @@
+# Índice de decisiones
+
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 18 de septiembre de 2026
+· **Total: 134 decisiones**, de las cuales 130 vigentes, 3 sustituidas o anuladas
+y 1 sustituida parcialmente.
+
+> **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
+> de septiembre de 2026.** Ese nombre caducaba en cada tanda —ya declaraba
+> «110» con 114 decisiones registradas—, que es la misma clase de defecto que
+> este índice existe para evitar (números que se pierden de vista porque nadie
+> mira un solo sitio). Se renombró sin el rango: **el nombre no vuelve a
+> caducar, y no hay que tocarlo en cada tanda nueva.** Los documentos que lo
+> citaban por su nombre anterior se corrigieron en el mismo acto
+> (`Decisiones_DEC-103_a_DEC-110` §1, `Decisiones_DEC-111_a_DEC-114`,
+> `Estado_M02_cerrado_y_estado_del_frontend`, `recuca-app/LEEME.md`).
+
+## Para qué existe este documento
+
+El registro consolidado `Decisiones.md` contiene el texto íntegro de las
+decisiones **DEC-001 a DEC-081** y se dejó de actualizar el 21 de agosto de 2026.
+A partir de esa fecha las decisiones se documentaron en extractos por tanda, que
+es una práctica razonable —cada tanda entrega su propio documento— pero dejó al
+proyecto **sin ningún lugar donde consten todas**.
+
+Eso tuvo una consecuencia concreta y no teórica: el 14 de septiembre se
+descubrieron **cuatro números asignados dos veces** (DEC-097 a DEC-100), porque
+dos frentes de trabajo simultáneos —el backend de M02 y el diseño en Figma—
+tomaban el número siguiente del último documento que cada uno tenía a la vista, y
+ninguno veía al otro. La resolución de ese choque está en
+`Decisiones_DEC-103_a_DEC-110`.
+
+> **Regla operativa a partir de ahora: el número de una decisión nueva se toma de
+> este índice, no del último extracto que uno tenga abierto.** Quien cree una
+> decisión añade aquí su fila en el mismo acto.
+
+## Dónde vive el texto completo
+
+| Rango | Documento | Formato |
+|---|---|---|
+| DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md` (y su `.docx`) | Registro consolidado |
+| DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
+| DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
+| DEC-073 a DEC-078 | `Extractos_por_tanda/Decisiones_DEC-073_a_DEC-078` | Extracto |
+| DEC-079 a DEC-081 | `Extractos_por_tanda/Decisiones_DEC-079_a_DEC-081` | Extracto |
+| DEC-082 a DEC-087 | `Extractos_por_tanda/Decisiones_DEC-082_a_DEC-087` | Extracto |
+| DEC-088 a DEC-091 | `Extractos_por_tanda/Decisiones_DEC-088_a_DEC-091` | Extracto |
+| DEC-092 a DEC-096 | `Extractos_por_tanda/Decisiones_DEC-092_a_DEC-096` | Extracto |
+| DEC-097 a DEC-099 | `Extractos_por_tanda/Decisiones_DEC-097_a_DEC-099.docx` | Extracto |
+| DEC-100 a DEC-101 | `Extractos_por_tanda/Decisiones_DEC-100_a_DEC-101` | Extracto |
+| DEC-102 | `Extractos_por_tanda/Decisiones_DEC-102` | Extracto |
+| DEC-103 a DEC-110 | `06_Decisiones/Decisiones_DEC-103_a_DEC-110.md` | Extracto |
+| DEC-111 a DEC-114 | `06_Decisiones/Decisiones_DEC-111_a_DEC-114.md` | Extracto |
+| DEC-115 a DEC-121 | `06_Decisiones/Decisiones_DEC-115_a_DEC-121.md` | Extracto |
+| DEC-122 a DEC-126 | `06_Decisiones/Decisiones_DEC-122_a_DEC-126.md` | Extracto |
+| DEC-127 a DEC-131 | `06_Decisiones/Decisiones_DEC-127_a_DEC-131.md` | Extracto |
+| DEC-132 a DEC-134 | `06_Decisiones/Decisiones_DEC-132_a_DEC-134.md` | Extracto |
+
+**Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
+DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
+decisiones ya escritas, que es donde se introducen errores de copia. Mientras
+tanto, este índice es la fuente autorizada de **qué decisiones existen**; los
+documentos de la tabla anterior lo son de **qué dicen**.
+
+---
+
+## Bloque 1 · Análisis y alcance (DEC-001 a DEC-040)
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 001 | El identificador único del empleado es la cédula | 16 jul | Aceptada |
+| 002 | Los contratos no se sobrescriben | 16 jul | Aceptada |
+| 003 | Edición tipo hoja de cálculo con el dato en base de datos propia | 23 jul | Aceptada |
+| 004 | QR y quiz de capacitaciones nativos, no Google Forms | 23 jul | Aceptada |
+| 005 | El ciclo de vida de la cuenta de acceso deriva del estado del empleado | 30 jul | Aceptada |
+| 006 | Registro manual de la duración y el saldo de las novedades | 30 jul | Aceptada |
+| 007 | El retiro se bloquea si existen firmas pendientes | 30 jul | **Sustituida por DEC-009** |
+| 008 | Política de credenciales y sesiones alineada a OWASP | 30 jul | Aceptada |
+| 009 | Retiro sin precondiciones y reingreso con ficha activa desde cero | 31 jul | Aceptada |
+| 010 | El sistema registra la asistencia, no evalúa cumplimiento | 31 jul | Aceptada |
+| 011 | Unificación en el módulo «Novedades y Tiempos» | 31 jul | Aceptada |
+| 012 | Consolidación del documento en la versión 3.0 | 31 jul | Aceptada |
+| 013 | Vencimientos digitados, alertas uniformes y QR autenticado | 31 jul | Aceptada |
+| 014 | Conservación indefinida: el sistema no borra nada | 31 jul | Aceptada |
+| 015 | Correo como identificador, cédula como credencial inicial, cuenta de respaldo | 31 jul | Aceptada |
+| 016 | Sin cierre remoto de sesiones concurrentes | 31 jul | Aceptada |
+| 017 | Creación de cuenta como paso independiente y correo inmutable | 31 jul | Aceptada |
+| 018 | Catálogo administrable de cargos y corrección de vencimientos | 31 jul | Aceptada |
+| 019 | Sin editor de documentos en línea; exportación única reimportable | 31 jul | Aceptada |
+| 020 | Extensibilidad funcional: alcance actual y fase posterior | 31 jul | Aceptada |
+| 021 | El área pertenece al cargo; tipo de contrato y fecha de ingreso se derivan | 4 ago | Aceptada |
+| 022 | El salario base permanece en la ficha del empleado | 4 ago | Aceptada |
+| 023 | El periodo laboral se eleva a concepto del sistema | 4 ago | Aceptada |
+| 024 | Catálogo administrable de turnos | 4 ago | Aceptada |
+| 025 | Aprovisionamiento y recuperación de las cuentas administradoras | 4 ago | Aceptada |
+| 026 | La política de contraseñas prohíbe reutilizar las cinco anteriores | 4 ago | Aceptada |
+| 027 | Catálogos administrables para el perfil sociodemográfico | 4 ago | Aceptada |
+| 028 | Catálogo de acciones auditables y persistencia de los hitos de alerta | 4 ago | Aceptada |
+| 029 | El catálogo de campos del empleado reside en metadatos | 4 ago | Aceptada |
+| 030 | Lista cerrada de formatos de archivo admitidos | 4 ago | Aceptada |
+| 031 | «Vencido» es un indicador derivado, no un estado almacenado | 4 ago | Aceptada |
+| 032 | La solicitud de ausentismo y la novedad son una sola entidad | 5 ago | Aceptada |
+| 033 | El calendario y el consolidado son proyecciones, no entidades | 5 ago | Aceptada |
+| 034 | El administrador selecciona los empleados de cada planilla PILA | 5 ago | Aceptada |
+| 035 | Precisiones de cálculo derivadas de requisitos vigentes | 5 ago | Aceptada |
+| 036 | Las filas de las matrices se almacenan de forma genérica | 6 ago | Aceptada |
+| 037 | El acceso del empleado a una biblioteca se concede por solicitud | 6 ago | **Sustituida por DEC-039** |
+| 038 | Tres precisiones del Bloque 3 | 6 ago | Aceptada |
+| 039 | Las bibliotecas documentales son exclusivas del administrador | 6 ago | Aceptada |
+| 040 | Cinco precisiones de ubicación del dato en el Bloque 4 | 6 ago | Aceptada |
+
+## Bloque 2 · Stack, despliegue y modelo físico (DEC-041 a DEC-056)
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 041 | Stack tecnológico | 18 ago | Aceptada · **1.ª consecuencia sustituida por DEC-044** |
+| 042 | Hosting: Railway, plan Hobby, región US East | 18 ago | Aceptada |
+| 043 | Estrategia de respaldo local | 18 ago | Aceptada |
+| 044 | El valor de cada celda de matriz se almacena tipado, no en JSONB | 19 ago | Aceptada |
+| 045 | Se crea el esquema `compartido` | 19 ago | Aceptada |
+| 046 | Tipos físicos y longitudes concretas | 19 ago | Aceptada |
+| 047 | La bitácora se particiona por año y es de solo inserción | 19 ago | Aceptada |
+| 048 | El núcleo compartido lo forman `empleados`, `seguridad` y `compartido` | 19 ago | Aceptada |
+| 049 | Dependencias reales entre módulos que Arquitectura.md no listaba | 19 ago | Aceptada |
+| 050 | El traslape de contratos vigentes lo impide el motor | 19 ago | Aceptada |
+| 051 | Las enumeraciones se aplican con `CHECK` | 19 ago | Aceptada |
+| 052 | El proceso diario de vencimientos registra su ejecución | 19 ago | Aceptada |
+| 053 | El proceso del SG-SST se marca en la biblioteca, y no al revés | 19 ago | Aceptada |
+| 054 | Se amplía la lista de tipos de columna de una matriz | 19 ago | Aceptada |
+| 055 | Tres roles de base de datos y tres excepciones al no borrado | 19 ago | Aceptada |
+| 056 | Correcciones de trazabilidad del modelo físico | 19 ago | Aceptada |
+
+## Bloque 3 · Construcción de M01 · Seguridad (DEC-057 a DEC-081)
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 057 | Maven multimódulo, un módulo por contexto delimitado | 20 ago | Aceptada |
+| 058 | Las reglas de arquitectura se prueban, no se enuncian | 20 ago | Aceptada |
+| 059 | Token de sesión opaco con huella almacenada, no JWT | 20 ago | Aceptada |
+| 060 | La bitácora se escribe en transacción propia | 20 ago | Aceptada |
+| 061 | Entidades JPA separadas de los agregados de dominio | 20 ago | Aceptada |
+| 062 | Tipo JDBC propio para las columnas `citext` | 20 ago | Aceptada |
+| 063 | El cambio de contraseña cierra todas las sesiones | 20 ago | **Anulada por DEC-065** |
+| 064 | La política de contraseñas no exige mezclar tipos de carácter | 20 ago | Aceptada |
+| 065 | Se anula DEC-063: el cambio propio NO cierra las demás sesiones | 20 ago | Aceptada |
+| 066 | El puerto hacia empleados devuelve tres campos, no la ficha | 20 ago | Aceptada |
+| 067 | Toda consulta de la bitácora exige rango de fechas, tope de un año | 20 ago | Aceptada |
+| 068 | Consultar la bitácora es en sí mismo un hecho auditable | 20 ago | Aceptada |
+| 069 | La matriz de permisos vive en el código, no en una tabla | 20 ago | Aceptada |
+| 070 | Las pruebas de integración limpian la base al empezar | 20 ago | Aceptada |
+| 071 | CU-133 recibe la credencial de respaldo en lugar de generarla | 20 ago | Aceptada |
+| 072 | Dos precisiones sobre el ensayo de credenciales | 20 ago | Aceptada |
+| 073 | El Anexo H es la fuente autorizada de los literales de auditoría | 21 ago | Aceptada |
+| 074 | Ocho catálogos precargados; el de turnos, deliberadamente vacío | 21 ago | Aceptada |
+| 075 | Entre literal específico y genérico del Anexo H, manda el específico | 21 ago | Aceptada |
+| 076 | El periodo laboral lo abre CU-007, lo cierra CU-017, lo sucede CU-127 | 21 ago | Aceptada |
+| 077 | Solo el fallo del suscriptor de seguridad revierte el retiro | 21 ago | Aceptada |
+| 078 | La puesta en marcha tiene un paso previo fuera de la aplicación | 21 ago | Aceptada |
+| 079 | Los catálogos admiten reactivar, y se audita como modificación | 21 ago | Aceptada |
+| 080 | CU-132 administra los diez catálogos de la tabla, no nueve | 21 ago | Aceptada |
+| 081 | La aplicación habla HTTP detrás del proxy y lee las cabeceras reenviadas | 24 ago | Aceptada |
+
+## Bloque 4 · Construcción de M02 · Gestión de empleados (DEC-082 a DEC-102)
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 082 | Banda de edad admisible al registrar un empleado: 15 a 100 años | 24 ago | Aceptada · confirmada por el cliente el 24 ago |
+| 083 | La fecha de ingreso se captura, y es opcional | 24 ago | Aceptada |
+| 084 | Dos modos de auditoría: en transacción propia y con la operación | 24 ago | Aceptada |
+| 085 | Los hábitos de vida y salud no se vuelcan en la bitácora | 24 ago | Aceptada |
+| 086 | La pertenencia de un valor a su catálogo se comprueba en la aplicación | 24 ago | Aceptada |
+| 087 | La ficha se persiste con JDBC; la clave de cifrado no tiene valor por omisión | 24 ago | Aceptada |
+| 088 | CU-016 y CU-018 son el mismo mecanismo | 24 ago | Aceptada |
+| 089 | La ficha propia es un tipo distinto; el empleado sale de la sesión | 24 ago | Aceptada |
+| 090 | Un puerto de lectura separado del repositorio | 24 ago | Aceptada |
+| 091 | Las consultas de M02 no se auditan | 24 ago | Aceptada |
+| 092 | El asiento de CU-004 se escribe dentro de la transacción del retiro | 25 ago | Aceptada |
+| 093 | El fallo del suscriptor de seguridad revierte también el reingreso | 25 ago | Aceptada |
+| 094 | La cancelación por retiro se reparte entre M02 y M03 | 25 ago | Aceptada |
+| 095 | El reingreso no puede ser anterior al retiro anterior | 25 ago | Aceptada |
+| 096 | El reingreso rehabilita el acceso que había; no lo concede | 25 ago | Aceptada |
+| 097 | El alcance de la práctica se recorta a 8 módulos y 67 casos de uso | 26 ago | Aceptada |
+| 098 | Dos solicitudes en curso no pueden compartir un campo | 26 ago | Aceptada |
+| 099 | El asiento de CU-012 se escribe sin origen del cambio | 26 ago | Aceptada |
+| 100 | Con filtro por empleado, la consulta de la bitácora no exige rango | 26 ago | Aceptada |
+| 101 | La exportación de CU-019 no pagina; el aviso legal viaja en el archivo | 26 ago | Aceptada |
+| 102 | Se admiten adolescentes de 15 a 17 sin exigir autorización del inspector | 1 sep | Aceptada |
+
+> **Atención.** Los números 097 a 100 de este bloque son los **válidos**. Cualquier
+> documento de diseño o de frontend que cite DEC-097 a DEC-100 se refiere a la
+> serie renumerada del bloque siguiente; ver la tabla de correspondencia en
+> `Decisiones_DEC-103_a_DEC-110` §1.
+
+## Bloque 5 · Diseño y frontend Angular (DEC-103 a DEC-110)
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 103 | El rol empleado se diseña para móvil; una sola app responsive | 3 sep | Aceptada · renumerada desde DEC-097 |
+| 104 | Por debajo de 768 px, barra inferior en lugar de barra lateral | 3 sep | Aceptada · renumerada desde DEC-098 |
+| 105 | Los enlaces van sobre superficie blanca | 3 sep | **Sustituida parcialmente por DEC-106** · renumerada desde DEC-099 |
+| 106 | Las variantes «-texto» se recalculan contra el fondo más oscuro | 3 sep | Aceptada · registrada el 14 sep |
+| 107 | Los tokens del frontend se generan desde Figma | 4 sep | Aceptada · renumerada desde DEC-100 |
+| 108 | El token de sesión vive solo en memoria | 4 sep | Aceptada · registrada el 14 sep |
+| 109 | La sesión restringida se corta también en el cliente | 4 sep | Aceptada · registrada el 14 sep |
+| 110 | Los mensajes de error los redacta el servidor | 4 sep | Aceptada · registrada el 14 sep |
+
+## Bloque 6 · Frontend Angular de CU-017 y CU-127 (DEC-111 a DEC-114)
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 111 | La plantilla garantiza el tipo de un control; el mapeo es defensa en profundidad | 14 sep | Aceptada |
+| 112 | El retiro no ofrece carga de documentos: aviso de módulo pendiente, no cargador | 14 sep | Aceptada |
+| 113 | El reingreso tiene dos puntos de entrada y una sola pantalla | 14 sep | Aceptada |
+| 114 | El diálogo de confirmación deriva su superposición de un token existente | 14 sep | Aceptada |
+
+## Bloque 7 · Armazón por rol y CU-010 (DEC-115 a DEC-121)
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 115 | El armazón de navegación se construye incremental, por rutas existentes | 16 sep | Aceptada · construida |
+| 116 | RUTA_DE_CAMPO: snake_case del backend ↔ camelCase del formulario, con guardia | 16 sep | Aceptada · construida |
+| 117 | Varias solicitudes vigentes a la vez se tratan como lista, no como caso único | 16 sep | Aceptada · construida (CU-014 el 18 sep) |
+| 118 | CU-014 filtra su solicitud en el cliente desde /solicitudes/propias | 16 sep | Aceptada · construida el 18 sep |
+| 119 | Un componente «elegir campos» compartido por CU-011 y CU-012 | 16 sep | Aceptada · construida (DEC-122) |
+| 120 | La acción de CU-011 vive en la ficha, condicionada a activo y con cuenta | 16 sep | Aceptada · construida (DEC-123) |
+| 121 | «Mis solicitudes» no pinta acciones hacia pantallas que no existen | 16 sep | Aceptada · construida |
+
+## Bloque 8 · Frontend Angular de CU-011, CU-012 y CU-013 (DEC-122 a DEC-126)
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 122 | El selector de campos vive en `compartido/`; un grupo desconocido no se descarta | 16 sep | Aceptada · construida |
+| 123 | CU-011 comprueba sus precondiciones en su pantalla; su FE-01 enlaza a CU-013 | 16 sep | Aceptada · construida |
+| 124 | CU-013: aprobar y rechazar con diálogo; motivo dentro del diálogo; acciones solo si pendiente | 16 sep | Aceptada · construida |
+| 125 | La bandeja resuelve el nombre con la ficha de cada empleado distinto | 16 sep | Aceptada · construida |
+| 126 | El FE-01 de CU-012 remite a «Mis solicitudes» | 16 sep | Aceptada · construida |
+
+## Bloque 9 · Frontend Angular de CU-014 (DEC-127 a DEC-131)
+
+Con esta tanda el ciclo de solicitudes de actualización (CU-011 a CU-014) queda
+cerrado en el cliente. **Tres de las cinco corrigen defectos que compilaban sin
+quejarse**, encontrados al renderizar las pantallas y no al leer el código.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 127 | El rol empleado lee `seleccionables`, nunca `valores` (que es solo de administrador) | 18 sep | Aceptada · construida · corrige un defecto de CU-010 |
+| 128 | CU-014 conserva el valor actual de un `<select>` que `seleccionables` no trae | 18 sep | Aceptada · construida, con pruebas |
+| 129 | CU-014 presenta la ficha entera; lo que está en consulta son controles deshabilitados | 18 sep | Aceptada · construida, con pruebas |
+| 130 | El armazón es el dueño del desplazamiento; `subirAlPrincipio()` sustituye a `window.scrollTo` | 18 sep | Aceptada · construida · cierra el defecto del 16 sep |
+| 131 | Una pantalla con `:id` lee `paramMap`, no `snapshot` | 18 sep | Aceptada · construida en CU-014; deuda declarada en otras seis |
+
+## Bloque 10 · Corrección de persistencia en CU-013/CU-014, backend real (DEC-132 a DEC-134)
+
+Al fin ejercer CU-013 y CU-014 con cambios contra Postgres con los privilegios
+reales de `recuca_app`, las tres vías fallaban con 500. La causa, el arreglo y
+lo que revela sobre cómo se prueba el sistema:
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 132 | `SolicitudAdaptador.guardar()` fija los campos solo al crear; el privilegio no se toca | 18 sep | Aceptada · construida y verificada |
+| 133 | Las pruebas de integración conectan como `recuca_migracion`; cada módulo que escriba necesita una prueba como `recuca_app` | 18 sep | Aceptada · criterio; prueba pendiente (bloqueada por el entorno, no por diseño) |
+| 134 | `EMPLEADO_RETIRADO` en `ActualizarDatosPropios` es inalcanzable por HTTP (el retiro cierra la sesión antes) | 18 sep | Aceptada · documental, sin cambio de código |
+
+---
+
+## Decisiones no vigentes, en un solo sitio
+
+| # | Decisión | Qué pasó |
+|---|---|---|
+| 007 | El retiro se bloquea si hay firmas pendientes | Sustituida por **DEC-009**: contradecía RN-14 |
+| 037 | Acceso del empleado a biblioteca por solicitud | Sustituida por **DEC-039**: la premisa era falsa, el empleado no accede |
+| 063 | El cambio de contraseña cierra todas las sesiones | Anulada por **DEC-065**: se decidió sobre algo que CU-129 ya había resuelto |
+| 041 | Stack tecnológico | Vigente, salvo su 1.ª consecuencia (JSONB), sustituida por **DEC-044** |
+| 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
+
+Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,
+conforme a la regla de inmutabilidad declarada en la cabecera de `Decisiones.md`.
+
+## Decisiones pendientes de tomar
+
+Las tres siguen siendo dependencias externas, no puntos de diseño abiertos.
+
+| Tema | Bloquea | Referencia |
+|---|---|---|
+| Proveedor y costos de firma digital (Viafirma) | M15 | RF-FIR-03 |
+| Modelo de API de Hikvision, autenticación y mapeo de identidad | M07 | RF-ASI-03 |
+| Firma formal de aceptación del alcance del módulo SST | M10 | PreguntasPendientes §1.2 |
+
+**Cuestión abierta añadida el 14 de septiembre de 2026, cerrada el mismo día:**
+dónde vive el contrato de tipos entre las plantillas de formulario y el mapeo de
+la ficha en el frontend. Resuelta como **DEC-111**: la plantilla garantiza el
+tipo (sin `type="number"` en los controles de la ficha); el ayudante de mapeo
+queda como defensa en profundidad, no como la garantía principal.
+
+**Cuestiones abiertas añadidas el 16 de septiembre de 2026** (detalle en
+`Decisiones_DEC-122_a_DEC-126`). Eran tres; **una se cerró el 18 de
+septiembre**:
+
+1. Si `campos-habilitables` ofrece el correo a un empleado que ya inició sesión
+   (CU-011 paso 2). **Abierta.** Se responde leyendo
+   `CamposHabilitables.disponibles()`.
+2. Los valores posibles de `accionSugerida` en el 409 `SOLICITUD_EN_CURSO`.
+   **Abierta.** Se responde leyendo el manejador de ese 409.
+3. Cómo fijar la barra inferior del armazón a 390 px (defecto frente a
+   DEC-104). **Cerrada como DEC-130:** no era la barra, era `min-height: 100vh`
+   en el contenedor del armazón, que crecía con el contenido y dejaba a
+   `.armazon__contenido` sin nada que recortar.
+
+**Nota de archivo.** `Decisiones_DEC-122_a_DEC-126.md` estuvo guardado en
+`07_Construcción/recuca-app/frontend/recuca-web/Claude outputs/` en lugar de en
+`06_Decisiones/`. Se copió a su sitio el 18 de septiembre; la copia de «Claude
+outputs» quedó como duplicado y puede borrarse.

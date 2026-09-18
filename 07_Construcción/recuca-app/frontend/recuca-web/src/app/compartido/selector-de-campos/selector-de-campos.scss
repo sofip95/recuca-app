@@ -1,0 +1,68 @@
+@use '../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+  margin-top: var(--e-sm);
+}
+
+.selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-md);
+}
+
+.selector__grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.selector__titulo {
+  padding: 0;
+  margin-bottom: var(--e-xs);
+}
+
+.selector--invalido .selector__titulo {
+  color: var(--texto-error);
+}
+
+.selector__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--e-xs);
+
+  @include t.en-movil {
+    grid-template-columns: 1fr;
+  }
+}
+
+// La casilla entera es la zona de toque (44 px en móvil, DEC-103), no solo el
+// cuadrito. «Marcada» se distingue por borde y peso además del color.
+.selector__opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--e-xs);
+  min-height: 44px;
+  padding: var(--e-2xs) var(--e-sm);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+
+  &--marcada {
+    border-color: var(--borde-foco);
+    background: var(--fondo-marca-sutil);
+    font-weight: 600;
+  }
+
+  // Sin token de borde de advertencia en el sistema (DEC-107: no se inventa un
+  // hexadecimal): el trazo discontinuo marca la opción y la etiqueta
+  // «En otra solicitud» lleva el significado.
+  &--conflicto {
+    border-style: dashed;
+    border-color: var(--borde-fuerte);
+  }
+}

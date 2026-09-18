@@ -1,0 +1,126 @@
+// =============================================================================
+// Tokens del sistema de diseño de Recuca
+//
+// GENERADO desde las variables del archivo de Figma
+// «Recuca — Sistema de RRHH y SST» (fileKey 3f8mZHl4QfI2va7SeJhi6M).
+//
+// No editar a mano: si un valor cambia, cambia primero en Figma y se vuelve a
+// exportar. La regla del sistema de diseño es que ningún componente declara un
+// color literal; si un valor no está aquí, la pregunta correcta no es qué
+// hexadecimal usar sino qué token falta.
+//
+// Exportado el 4 de septiembre de 2026.
+// =============================================================================
+
+:root {
+  // ---------------------------------------------------------------------------
+  // Color · fondos
+  // ---------------------------------------------------------------------------
+  --fondo-app:               #F6FAF9;  // neutro/50
+  --fondo-superficie:        #FFFFFF;  // neutro/0    · tarjetas, tablas, diálogos
+  --fondo-sutil:             #EDF3F1;  // neutro/100  · filas alternas
+  --fondo-lateral:           #0C2C21;  // verde/800   · navegación lateral
+  --fondo-lateral-activo:    #3B836B;  // verde/600
+  --fondo-primario:          #3B836B;  // verde/600   · botón principal
+  --fondo-primario-activo:   #0C2C21;  // verde/800
+  --fondo-marca-sutil:       #E3F7F0;  // verde/50    · avisos informativos
+  --fondo-peligro:           #E00000;  // estado/rojo-texto · acciones destructivas
+
+  // Rellenos de estado. Llevan SIEMPRE texto oscuro encima
+  // (--texto-sobre-estado): ninguno alcanza 4.5:1 como texto sobre fondo claro.
+  --fondo-estado-exito:      #50E671;
+  --fondo-estado-advertencia:#FFD166;
+  --fondo-estado-error:      #FF4A4A;
+  --fondo-estado-info:       #619CFA;
+  --fondo-estado-neutro:     #DBE5E2;
+
+  // ---------------------------------------------------------------------------
+  // Color · textos
+  // ---------------------------------------------------------------------------
+  --texto-principal:      #05120D;  // verde/900        · 19.1:1 sobre blanco
+  --texto-secundario:     #5C6B66;  // neutro/600       · 5.6:1
+  --texto-tenue:          #7E908B;  // neutro/500       · 3.4:1 — DECORATIVO, nunca para leer
+  --texto-sobre-oscuro:   #FFFFFF;  // neutro/0
+  --texto-sobre-estado:   #05120D;  // verde/900        · el que va sobre los rellenos de estado
+  --texto-marca:          #377B64;  // verde/700-texto  · verde de marca PARA TEXTO
+  --texto-error:          #E00000;
+  --texto-exito:          #11802A;
+  --texto-advertencia:    #936600;
+  --texto-enlace:         #1567E9;
+
+  // ---------------------------------------------------------------------------
+  // Color · bordes
+  // ---------------------------------------------------------------------------
+  --borde-sutil:  #DBE5E2;  // neutro/200 · separadores y campos en reposo
+  --borde-fuerte: #C2D0CC;  // neutro/300
+  --borde-foco:   #3B836B;  // verde/600  · anillo de foco del teclado
+  --borde-error:  #E00000;
+
+  // ---------------------------------------------------------------------------
+  // Espaciado · escala de 4, siete valores para toda la interfaz
+  // ---------------------------------------------------------------------------
+  --e-2xs: 4px;
+  --e-xs:  8px;
+  --e-sm:  12px;
+  --e-md:  16px;
+  --e-lg:  24px;
+  --e-xl:  32px;
+  --e-2xl: 48px;
+
+  // ---------------------------------------------------------------------------
+  // Radios
+  // ---------------------------------------------------------------------------
+  --r-ninguno:  0;
+  --r-sm:       4px;
+  --r-md:       8px;
+  --r-lg:       12px;
+  --r-completo: 999px;
+
+  // ---------------------------------------------------------------------------
+  // Tipografía
+  // ---------------------------------------------------------------------------
+  --fuente: 'Open Sans', 'Segoe UI', system-ui, sans-serif;
+
+  --texto-2xs: 11px;
+  --texto-xs:  12px;
+  --texto-sm:  14px;   // el tamaño más frecuente: estas pantallas son densas
+  --texto-md:  16px;
+  --texto-lg:  20px;
+  --texto-xl:  24px;
+  --texto-2xl: 30px;
+
+  --interlinea-ajustada: 16px;
+  --interlinea-normal:   20px;
+  --interlinea-comoda:   24px;
+  --interlinea-holgada:  28px;
+  --interlinea-amplia:   32px;
+  --interlinea-titulo:   38px;
+
+  // ---------------------------------------------------------------------------
+  // Sombras · verde oscuro, no negro: una sombra negra sobre fondo verdoso se
+  // ve sucia
+  // ---------------------------------------------------------------------------
+  --sombra-sm: 0 1px 2px  rgba(5, 18, 13, 0.06);
+  --sombra-md: 0 4px 8px  rgba(5, 18, 13, 0.08);
+  --sombra-lg: 0 12px 28px rgba(5, 18, 13, 0.12);
+
+  // ---------------------------------------------------------------------------
+  // Medidas de la estructura
+  // ---------------------------------------------------------------------------
+  --ancho-lateral: 280px;
+  --alto-encabezado-movil: 56px;
+  --alto-barra-inferior: 65px;
+}
+
+// =============================================================================
+// Puntos de corte · DEC-098
+//
+// Van como variables de Sass y no como custom properties porque una media query
+// no puede leer var(): es una limitación de CSS, no una decisión.
+// =============================================================================
+$corte-movil:      390px;
+$corte-tableta:    768px;   // por debajo de aquí, la barra lateral pasa a inferior
+$corte-escritorio: 1440px;
+
+@mixin en-movil    { @media (max-width: #{$corte-tableta - 1px}) { @content; } }
+@mixin en-anchura  { @media (min-width: #{$corte-tableta})       { @content; } }

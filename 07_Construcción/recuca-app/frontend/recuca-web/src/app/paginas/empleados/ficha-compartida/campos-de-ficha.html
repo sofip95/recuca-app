@@ -1,0 +1,317 @@
+<div class="campos-ficha" [formGroup]="form()">
+  <!-- Identidad ------------------------------------------------------- -->
+  <section class="tarjeta" formGroupName="identidad">
+    <h2 class="t3">Identidad</h2>
+    <div class="rejilla">
+      <label class="campo" [class.campo--error]="marcado('identidad.nombres')">
+        <span class="campo__etiqueta">Nombres</span>
+        <input class="campo__caja" type="text" formControlName="nombres" maxlength="120" />
+        @if (ayuda('identidad.nombres'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('identidad.apellidos')">
+        <span class="campo__etiqueta">Apellidos</span>
+        <input class="campo__caja" type="text" formControlName="apellidos" maxlength="120" />
+        @if (ayuda('identidad.apellidos'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('identidad.fechaNacimiento')">
+        <span class="campo__etiqueta">Fecha de nacimiento</span>
+        <input class="campo__caja" type="date" formControlName="fechaNacimiento" />
+        @if (ayuda('identidad.fechaNacimiento'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('identidad.correo')">
+        <span class="campo__etiqueta">Correo electrónico</span>
+        <input
+          class="campo__caja"
+          type="email"
+          formControlName="correo"
+          maxlength="254"
+          autocomplete="off"
+        />
+        @if (ayuda('identidad.correo'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        } @else if (correoNota(); as nota) {
+          <span class="campo__ayuda">{{ nota }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('identidad.celular')">
+        <span class="campo__etiqueta">Celular</span>
+        <input class="campo__caja" type="tel" formControlName="celular" maxlength="25" />
+        @if (ayuda('identidad.celular'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+    </div>
+  </section>
+
+  <!-- Datos laborales + seguridad social · grupo LABORAL del Anexo D -->
+  <ng-container formGroupName="laboral">
+    <section class="tarjeta">
+      <h2 class="t3">Datos laborales</h2>
+      <p class="micro secundario">
+        El área o dependencia, el tipo de contrato y la fecha de ingreso no se digitan aquí: el área
+        se deriva del cargo (RN-21) y los otros dos viven en otras entidades.
+      </p>
+
+      <div class="rejilla">
+        <label class="campo" [class.campo--error]="marcado('laboral.cargoId')">
+          <span class="campo__etiqueta">Cargo</span>
+          <select class="campo__caja" formControlName="cargoId">
+            <option value="" disabled>Seleccione…</option>
+            @for (c of cargos(); track c.id) {
+              <option [value]="c.id">
+                {{ c.nombre }}
+                @if (c.estado !== 'ACTIVO') {
+                  (desactivado)
+                }
+              </option>
+            }
+          </select>
+          @if (ayuda('laboral.cargoId'); as m) {
+            <span class="campo__ayuda">{{ m }}</span>
+          }
+        </label>
+
+        <div class="campo">
+          <span class="campo__etiqueta">Área o dependencia</span>
+          <p class="campo__lectura">{{ areaDerivada() }}</p>
+          <span class="campo__ayuda"
+            >Se deriva del cargo (RN-21). Cambia al elegir otro cargo.</span
+          >
+        </div>
+
+        <label class="campo" [class.campo--error]="marcado('laboral.turnoElementoId')">
+          <span class="campo__etiqueta">Turno</span>
+          <select class="campo__caja" formControlName="turnoElementoId">
+            <option value="" disabled>Seleccione…</option>
+            @for (v of opciones('TURNO'); track v.id) {
+              <option [value]="v.id">
+                {{ v.nombre }}
+                @if (v.estado !== 'ACTIVO') {
+                  (desactivado)
+                }
+              </option>
+            }
+          </select>
+          @if (ayuda('laboral.turnoElementoId'); as m) {
+            <span class="campo__ayuda">{{ m }}</span>
+          }
+        </label>
+
+        <label class="campo" [class.campo--error]="marcado('laboral.salarioBase')">
+          <span class="campo__etiqueta">Salario base (COP)</span>
+          <input
+            class="campo__caja"
+            type="text"
+            inputmode="numeric"
+            formControlName="salarioBase"
+          />
+          @if (ayuda('laboral.salarioBase'); as m) {
+            <span class="campo__ayuda">{{ m }}</span>
+          }
+        </label>
+      </div>
+    </section>
+
+    <!--
+      Seguridad social · REAGRUPACIÓN VISUAL. Estos cuatro campos son del grupo
+      LABORAL del Anexo D (por eso siguen dentro de `formGroupName` «laboral»); se
+      muestran en su propia tarjeta solo por legibilidad, igual que en la ficha.
+    -->
+    <section class="tarjeta">
+      <h2 class="t3">Seguridad social</h2>
+      <div class="rejilla">
+        @for (campo of camposSeguridadSocial; track campo.control) {
+          <label class="campo" [class.campo--error]="marcado('laboral.' + campo.control)">
+            <span class="campo__etiqueta">{{ campo.etiqueta }}</span>
+            <input
+              class="campo__caja"
+              type="text"
+              [formControlName]="campo.control"
+              maxlength="120"
+            />
+            @if (ayuda('laboral.' + campo.control); as m) {
+              <span class="campo__ayuda">{{ m }}</span>
+            }
+          </label>
+        }
+      </div>
+    </section>
+  </ng-container>
+
+  <!-- Datos médicos y de emergencia ------------------------------- -->
+  <section class="tarjeta" formGroupName="medica">
+    <h2 class="t3">Datos médicos y de emergencia</h2>
+    <div class="rejilla">
+      <label class="campo" [class.campo--error]="marcado('medica.grupoSanguineo')">
+        <span class="campo__etiqueta">Grupo sanguíneo</span>
+        <select class="campo__caja" formControlName="grupoSanguineo">
+          <option value="" disabled>Seleccione…</option>
+          @for (g of gruposSanguineos; track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+        @if (ayuda('medica.grupoSanguineo'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('medica.contactoNombre')">
+        <span class="campo__etiqueta">Contacto de emergencia</span>
+        <input class="campo__caja" type="text" formControlName="contactoNombre" maxlength="160" />
+        @if (ayuda('medica.contactoNombre'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('medica.contactoTelefono')">
+        <span class="campo__etiqueta">Teléfono del contacto</span>
+        <input class="campo__caja" type="tel" formControlName="contactoTelefono" maxlength="25" />
+        @if (ayuda('medica.contactoTelefono'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('medica.parentesco')">
+        <span class="campo__etiqueta">Parentesco</span>
+        <input class="campo__caja" type="text" formControlName="parentesco" maxlength="60" />
+        @if (ayuda('medica.parentesco'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+    </div>
+  </section>
+
+  <!-- Perfil social ---------------------------------------------- -->
+  <section class="tarjeta" formGroupName="social">
+    <h2 class="t3">Perfil social</h2>
+    <div class="rejilla">
+      @for (campo of camposSociales; track campo.control) {
+        <label class="campo" [class.campo--error]="marcado('social.' + campo.control)">
+          <span class="campo__etiqueta">
+            {{ campo.etiqueta }}
+            @if (campo.opcional) {
+              <span class="secundario">(opcional)</span>
+            }
+          </span>
+          <select class="campo__caja" [formControlName]="campo.control">
+            <option value="">{{ campo.opcional ? 'Sin especificar' : 'Seleccione…' }}</option>
+            @for (v of opciones(campo.catalogo); track v.id) {
+              <option [value]="v.id">
+                {{ v.nombre }}
+                @if (v.estado !== 'ACTIVO') {
+                  (desactivado)
+                }
+              </option>
+            }
+          </select>
+          @if (ayuda('social.' + campo.control); as m) {
+            <span class="campo__ayuda">{{ m }}</span>
+          }
+        </label>
+      }
+
+      <label class="campo" [class.campo--error]="marcado('social.ciudadResidencia')">
+        <span class="campo__etiqueta">Ciudad de residencia</span>
+        <input class="campo__caja" type="text" formControlName="ciudadResidencia" maxlength="120" />
+        @if (ayuda('social.ciudadResidencia'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('social.profesion')">
+        <span class="campo__etiqueta">Profesión <span class="secundario">(opcional)</span></span>
+        <input class="campo__caja" type="text" formControlName="profesion" maxlength="160" />
+        @if (ayuda('social.profesion'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('social.personasACargo')">
+        <span class="campo__etiqueta">Personas a cargo</span>
+        <input
+          class="campo__caja"
+          type="text"
+          inputmode="numeric"
+          formControlName="personasACargo"
+        />
+        @if (ayuda('social.personasACargo'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="campo" [class.campo--error]="marcado('social.ingresosAdicionales')">
+        <span class="campo__etiqueta">
+          Ingresos adicionales (COP) <span class="secundario">(opcional)</span>
+        </span>
+        <input
+          class="campo__caja"
+          type="text"
+          inputmode="numeric"
+          formControlName="ingresosAdicionales"
+        />
+        @if (ayuda('social.ingresosAdicionales'); as m) {
+          <span class="campo__ayuda">{{ m }}</span>
+        }
+      </label>
+
+      <label class="interruptor">
+        <input type="checkbox" formControlName="esCabezaDeFamilia" />
+        ¿Es cabeza de familia?
+      </label>
+    </div>
+  </section>
+
+  <!-- Información de vida --------------------------------------- -->
+  <section class="tarjeta" formGroupName="informacionDeVida">
+    <h2 class="t3">Información de vida</h2>
+    <p class="micro secundario">
+      Los tres campos son opcionales. Los hábitos de vida y salud se guardan cifrados y su contenido
+      no se refleja en la bitácora (Ley 1581 de 2012).
+    </p>
+    <div class="rejilla rejilla--textos">
+      @for (campo of camposVida; track campo.control) {
+        <label class="campo" [class.campo--error]="marcado('informacionDeVida.' + campo.control)">
+          <span class="campo__etiqueta">
+            {{ campo.etiqueta }} <span class="secundario">(opcional)</span>
+          </span>
+          <textarea
+            class="campo__caja campo__caja--area"
+            rows="2"
+            [formControlName]="campo.control"
+          ></textarea>
+          @if (ayuda('informacionDeVida.' + campo.control); as m) {
+            <span class="campo__ayuda">{{ m }}</span>
+          }
+        </label>
+      }
+    </div>
+  </section>
+
+  <!-- Tallas ------------------------------------------------- -->
+  <section class="tarjeta" formGroupName="tallas">
+    <h2 class="t3">Tallas</h2>
+    <div class="rejilla">
+      @for (campo of camposTallas; track campo.control) {
+        <label class="campo" [class.campo--error]="marcado('tallas.' + campo.control)">
+          <span class="campo__etiqueta">
+            {{ campo.etiqueta }} <span class="secundario">(opcional)</span>
+          </span>
+          <input class="campo__caja" type="text" [formControlName]="campo.control" maxlength="20" />
+          @if (ayuda('tallas.' + campo.control); as m) {
+            <span class="campo__ayuda">{{ m }}</span>
+          }
+        </label>
+      }
+    </div>
+  </section>
+</div>

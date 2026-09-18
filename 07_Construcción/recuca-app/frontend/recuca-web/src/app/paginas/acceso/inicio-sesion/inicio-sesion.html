@@ -1,0 +1,33 @@
+<recuca-marco-acceso
+  titulo="Iniciar sesión"
+  subtitulo="Use el correo con el que fue registrado en el sistema.">
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  <form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <label class="campo">
+      <span class="campo__etiqueta">Correo electrónico</span>
+      <input class="campo__caja" type="email" formControlName="correo"
+             autocomplete="username" placeholder="nombre@recuca.com.co" />
+    </label>
+
+    <label class="campo">
+      <span class="campo__etiqueta">Contraseña</span>
+      <input class="campo__caja" type="password" formControlName="contrasena"
+             autocomplete="current-password" />
+    </label>
+
+    <button class="boton boton--primario boton--ancho" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Entrando…' : 'Iniciar sesión' }}
+    </button>
+  </form>
+
+  <a class="peq enlace centrado" routerLink="/acceso/recuperar">¿Olvidó su contraseña?</a>
+
+  <p class="micro secundario">
+    Tras cinco intentos fallidos la cuenta se bloquea 15 minutos y se avisa al administrador.
+    La sesión se cierra tras 30 minutos de inactividad.
+  </p>
+</recuca-marco-acceso>

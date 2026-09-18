@@ -1,0 +1,70 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Disposición de la página (mismo patrón que retirar-empleado). Las secciones usan `.tarjeta`; los campos, `.campo`
+// de `_base.scss`.
+.solicitar {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.solicitar__cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-md);
+
+  @include t.en-movil {
+    flex-wrap: wrap;
+  }
+}
+
+.solicitar__cab-datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  min-width: 0;
+  margin-right: auto;
+}
+
+// Barra de acciones del formulario, fija al pie en pantallas altas.
+.solicitar__barra {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-sm);
+  padding: var(--e-md);
+  background: var(--fondo-app);
+  border-top: 1px solid var(--borde-sutil);
+
+  @include t.en-movil {
+    flex-direction: column-reverse;
+
+    .boton {
+      width: 100%;
+    }
+  }
+}
+
+.solicitar__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-sm);
+  margin-top: var(--e-md);
+}
+
+.solicitar__parrafo {
+  margin: 0 0 var(--e-xs);
+}

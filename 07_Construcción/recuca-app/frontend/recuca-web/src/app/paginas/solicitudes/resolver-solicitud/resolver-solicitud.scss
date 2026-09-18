@@ -1,0 +1,68 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.resolver {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.resolver__cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-md);
+
+  @include t.en-movil {
+    flex-wrap: wrap;
+  }
+}
+
+.resolver__cab-datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  min-width: 0;
+  margin-right: auto;
+}
+
+.resolver__campos {
+  margin: 0 0 var(--e-md);
+  padding-left: var(--e-lg);
+}
+
+.resolver__subtitulo {
+  margin: var(--e-md) 0 var(--e-2xs);
+}
+
+// El motivo y la observación son texto libre del usuario: se respetan sus
+// saltos de línea y se parten palabras largas en vez de desbordar.
+.resolver__texto {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.resolver__barra {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-sm);
+
+  @include t.en-movil {
+    flex-direction: column-reverse;
+
+    .boton {
+      width: 100%;
+    }
+  }
+}

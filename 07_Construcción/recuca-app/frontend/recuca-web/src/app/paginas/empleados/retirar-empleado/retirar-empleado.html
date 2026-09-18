@@ -1,0 +1,198 @@
+<main class="retirar">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (id() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', id()]">Ficha</a>
+    }
+    · Registrar retiro
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando la ficha…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <p class="secundario">
+        No existe ningún empleado con ese identificador. Puede que la dirección se haya escrito a
+        mano, o que el registro nunca haya existido.
+      </p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    @if (f.estado !== 'ACTIVO') {
+      <!-- FE-01 · el vínculo ya está terminado ----------------------------- -->
+      <div class="tarjeta estado-vacio">
+        <p class="t3">Este empleado ya está retirado</p>
+        <p class="secundario">
+          Su vínculo ya está terminado; no se puede registrar otro retiro. La fecha y el motivo del
+          retiro se consultan en la ficha, y el histórico completo está disponible activando
+          «Incluir retirados» en el listado (CU-018).
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
+      </div>
+    } @else if (resultado(); as r) {
+      <!-- Paso 9 · confirmación ------------------------------------------- -->
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Retiro registrado. El vínculo laboral n.º {{ r.vinculoCerrado.numeroVinculo }} quedó
+          cerrado el {{ r.vinculoCerrado.fechaRetiro | date: 'dd/MM/yyyy' }} (RN-07).
+        </p>
+        <p class="cuerpo">{{ r.aviso }}</p>
+
+        <h2 class="t3">Cancelaciones</h2>
+        <p class="peq secundario">
+          @if (r.solicitudesCanceladas > 0) {
+            {{ r.solicitudesCanceladas }}
+            {{ r.solicitudesCanceladas === 1 ? 'solicitud de actualización de datos cancelada' : 'solicitudes de actualización de datos canceladas' }}.
+          } @else {
+            No había solicitudes de actualización de datos en curso.
+          }
+        </p>
+        @if (r.cancelacionesPendientesDeConstruir.length) {
+          <p class="peq secundario">
+            Los siguientes procesos también deberían cancelarse y sus módulos aún no existen; no se
+            dan por cancelados, se nombran para no dar a entender que no hay nada pendiente ahí:
+          </p>
+          <ul class="pila">
+            @for (m of r.cancelacionesPendientesDeConstruir; track m) {
+              <li class="peq secundario">{{ m }}</li>
+            }
+          </ul>
+        }
+
+        <div class="retirar__acciones">
+          <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Volver a la ficha</a>
+          <a class="boton boton--secundario" routerLink="/empleados">Volver al listado</a>
+        </div>
+      </section>
+    } @else {
+      <!-- Encabezado --------------------------------------------------------- -->
+      <header class="retirar__cab">
+        <span class="celda-persona__avatar celda-persona__avatar--lg">
+          {{ f.ficha.identidad.nombres.charAt(0) }}{{ f.ficha.identidad.apellidos.charAt(0) }}
+        </span>
+        <div class="retirar__cab-datos">
+          <h1 class="t1">Registrar retiro</h1>
+          <p class="peq secundario">
+            {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} ·
+            {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }}
+          </p>
+        </div>
+        <span class="marca marca--exito">Activo</span>
+      </header>
+
+      @if (errorEnvio()) {
+        <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+      }
+
+      <form class="formulario" (ngSubmit)="continuar()" [formGroup]="form">
+        <section class="tarjeta">
+          <h2 class="t3">Retiro</h2>
+          <p class="micro secundario">
+            Sin precondiciones bloqueantes (RN-14): el retiro se registra existan o no solicitudes,
+            aprobaciones o firmas pendientes.
+          </p>
+          <div class="rejilla">
+            <label class="campo" [class.campo--error]="marcado('fechaDeRetiro')">
+              <span class="campo__etiqueta">Fecha de retiro</span>
+              <input class="campo__caja" type="date" formControlName="fechaDeRetiro" />
+              @if (ayuda('fechaDeRetiro'); as m) {
+                <span class="campo__ayuda">{{ m }}</span>
+              } @else {
+                <span class="campo__ayuda">Vacío = hoy.</span>
+              }
+            </label>
+
+            <label class="campo" [class.campo--error]="marcado('motivo')">
+              <span class="campo__etiqueta">Motivo</span>
+              <select class="campo__caja" formControlName="motivo">
+                <option value="" disabled>Seleccione…</option>
+                @for (m of motivos; track m) {
+                  <option [value]="m">{{ etiquetaMotivo[m] }}</option>
+                }
+              </select>
+              @if (ayuda('motivo'); as m) {
+                <span class="campo__ayuda">{{ m }}</span>
+              }
+            </label>
+          </div>
+
+          <div class="rejilla rejilla--textos">
+            <label class="campo" [class.campo--error]="marcado('observaciones')">
+              <span class="campo__etiqueta">
+                Observaciones <span class="secundario">(opcional)</span>
+              </span>
+              <textarea
+                class="campo__caja campo__caja--area"
+                rows="3"
+                formControlName="observaciones"
+                maxlength="500"
+              ></textarea>
+              @if (ayuda('observaciones'); as m) {
+                <span class="campo__ayuda">{{ m }}</span>
+              }
+            </label>
+          </div>
+        </section>
+
+        <section class="tarjeta tarjeta--pendiente">
+          <h2 class="t3">Documentos del retiro</h2>
+          <p class="secundario">
+            La carta y la liquidación se cargan aparte, contra el vínculo ya cerrado, con CU-021 —
+            módulo pendiente de construcción (M03). No hace falta tenerlos para registrar el retiro
+            (FA-01): la documentación pendiente no lo bloquea.
+          </p>
+        </section>
+
+        <div class="retirar__barra">
+          <a class="boton boton--sutil" [routerLink]="['/empleados', f.id]">Cancelar</a>
+          <button
+            class="boton boton--primario"
+            type="submit"
+            [disabled]="cargandoPrevisualizacion()"
+          >
+            {{ cargandoPrevisualizacion() ? 'Comprobando…' : 'Continuar' }}
+          </button>
+        </div>
+      </form>
+
+      <recuca-dialogo-confirmacion
+        [abierto]="dialogoAbierto()"
+        titulo="Confirmar el retiro"
+        textoConfirmar="Confirmar retiro"
+        variante="peligro"
+        [deshabilitado]="enviando()"
+        (cancelado)="cancelarDialogo()"
+        (confirmado)="confirmar()"
+      >
+        <p>
+          Va a registrar el retiro de <strong>{{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }}</strong>
+          por <strong>{{ etiquetaDelMotivoElegido() }}</strong>.
+          Su cuenta de acceso quedará deshabilitada de inmediato (RN-11).
+        </p>
+        @if (procesos(); as p) {
+          @if (p.hayAlgoQueCancelar) {
+            <p>
+              Se cancelarán <strong>{{ p.solicitudesDeActualizacionEnCurso }}</strong>
+              {{ p.solicitudesDeActualizacionEnCurso === 1 ? 'solicitud de actualización de datos en curso' : 'solicitudes de actualización de datos en curso' }}.
+            </p>
+          } @else {
+            <p>No hay solicitudes de actualización de datos en curso para cancelar.</p>
+          }
+          @if (p.pendientesDeConstruir.length) {
+            <p class="peq secundario">
+              Estos módulos también deberían cancelar procesos propios y todavía no existen:
+              {{ p.pendientesDeConstruir.join(', ') }}.
+            </p>
+          }
+        }
+        <p class="peq secundario">Esta acción no se puede deshacer desde la interfaz.</p>
+      </recuca-dialogo-confirmacion>
+    }
+  }
+</main>

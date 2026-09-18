@@ -1,0 +1,205 @@
+<main class="pagina-empleados">
+  <header class="encabezado">
+    <div class="encabezado__texto">
+      <p class="etiqueta secundario">Inicio · Empleados</p>
+      <h1 class="t1">Empleados</h1>
+      <p class="peq secundario">
+        @if (resultado(); as r) {
+          {{ r.total }}
+          {{ r.incluyeRetirados ? 'empleados (incluye retirados)' : 'empleados activos' }}
+        } @else {
+          Cargando…
+        }
+      </p>
+    </div>
+    <a class="boton boton--primario" routerLink="/empleados/nuevo">Registrar empleado</a>
+  </header>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="panel">
+    <form class="panel__barra" [formGroup]="filtros" (ngSubmit)="$event.preventDefault()">
+      <label class="campo campo--ancho">
+        <span class="campo__etiqueta">Buscar</span>
+        <input
+          class="campo__caja"
+          type="search"
+          formControlName="busqueda"
+          placeholder="Cédula, nombre o apellido"
+          autocomplete="off"
+        />
+      </label>
+
+      <label class="campo">
+        <span class="campo__etiqueta">Área o dependencia</span>
+        <select class="campo__caja" formControlName="area">
+          <option value="">Todas</option>
+          @for (a of areas(); track a) {
+            <option [value]="a">{{ a }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="campo">
+        <span class="campo__etiqueta">Cargo</span>
+        <select class="campo__caja" formControlName="cargoId">
+          <option value="">Todos</option>
+          @for (c of cargos(); track c.id) {
+            <option [value]="c.id">{{ c.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="campo">
+        <span class="campo__etiqueta">Turno</span>
+        <select class="campo__caja" formControlName="turnoId">
+          <option value="">Todos</option>
+          @for (t of turnos(); track t.id) {
+            <option [value]="t.id">{{ t.nombre }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="campo">
+        <span class="campo__etiqueta">Tipo de contrato</span>
+        <select class="campo__caja" formControlName="tipoContrato">
+          <option value="">Todos</option>
+          @for (tc of tiposDeContrato; track tc) {
+            <option [value]="tc">{{ etiquetaTipoContrato[tc] }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="interruptor">
+        <input type="checkbox" formControlName="incluirRetirados" />
+        Incluir retirados
+      </label>
+
+      <button
+        class="boton boton--sutil"
+        type="button"
+        (click)="limpiar()"
+        [disabled]="!hayFiltros()"
+      >
+        Limpiar
+      </button>
+    </form>
+
+    @if (cargando()) {
+      <p class="estado-vacio">Buscando empleados…</p>
+    } @else if (resultado(); as r) {
+      @if (r.contenido.length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Cargo</th>
+                <th>Área</th>
+                <th>Turno</th>
+                <th>Contrato</th>
+                <th>Ingreso</th>
+                <th>Estado</th>
+                <th class="tabla__numero">Ficha</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of r.contenido; track fila.id) {
+                <tr>
+                  <td>
+                    <span class="celda-persona">
+                      <span class="celda-persona__avatar">{{ iniciales(fila) }}</span>
+                      <span class="celda-persona__texto">
+                        <span>{{ fila.apellidos }}, {{ fila.nombres }}</span>
+                        <span class="celda-persona__sub"
+                          >{{ fila.tipoDocumento }} {{ fila.numeroDocumento }}</span
+                        >
+                      </span>
+                    </span>
+                  </td>
+                  <td>{{ fila.cargo }}</td>
+                  <td>{{ fila.areaDependencia }}</td>
+                  <td>{{ fila.turno }}</td>
+                  <td>
+                    {{
+                      fila.tipoContratoVigente
+                        ? etiquetaTipoContrato[fila.tipoContratoVigente]
+                        : '—'
+                    }}
+                  </td>
+                  <td>{{ (fila.fechaIngreso | date: 'dd/MM/yyyy') ?? '—' }}</td>
+                  <td>
+                    @if (fila.retirado) {
+                      <span class="marca marca--error">Retirado</span>
+                      <span class="celda-persona__sub">
+                        {{ fila.fechaRetiro | date: 'dd/MM/yyyy' }}
+                        @if (fila.motivoRetiro) {
+                          · {{ etiquetaMotivo[fila.motivoRetiro] }}
+                        }
+                      </span>
+                    } @else {
+                      <span class="marca marca--exito">Activo</span>
+                    }
+                  </td>
+                  <td class="tabla__numero">
+                    <a
+                      class="boton boton--secundario boton--sm"
+                      [routerLink]="['/empleados', fila.id]"
+                    >
+                      Ver ficha
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel__pie">
+          <span class="paginacion__info">
+            @if (rango(); as g) {
+              Mostrando {{ g.desde }}–{{ g.hasta }} de {{ g.total }}
+            }
+          </span>
+
+          @if (paginasVisibles().length) {
+            <span class="paginacion__paginas">
+              <button
+                class="pagina"
+                type="button"
+                (click)="irAPagina(r.pagina - 1)"
+                [disabled]="r.pagina === 0"
+                aria-label="Página anterior"
+              >
+                ‹
+              </button>
+              @for (p of paginasVisibles(); track p) {
+                <button
+                  class="pagina"
+                  type="button"
+                  (click)="irAPagina(p)"
+                  [attr.aria-current]="p === r.pagina ? 'page' : null"
+                >
+                  {{ p + 1 }}
+                </button>
+              }
+              <button
+                class="pagina"
+                type="button"
+                (click)="irAPagina(r.pagina + 1)"
+                [disabled]="r.pagina >= r.paginas - 1"
+                aria-label="Página siguiente"
+              >
+                ›
+              </button>
+            </span>
+          }
+        </div>
+      } @else {
+        <p class="estado-vacio">{{ r.sugerencia ?? 'Ningún empleado cumple los criterios.' }}</p>
+      }
+    }
+  </div>
+</main>

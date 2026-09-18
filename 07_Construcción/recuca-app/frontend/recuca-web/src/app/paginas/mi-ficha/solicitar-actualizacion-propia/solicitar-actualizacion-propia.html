@@ -1,0 +1,89 @@
+<main class="propia">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/mi-ficha">Mi ficha</a> · Solicitar actualización
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (resultado(); as r) {
+    <!-- Paso 4 · pendiente de aprobación: todavía no se edita nada (RN-02) -->
+    <section class="tarjeta">
+      <p class="aviso aviso--marca" role="status">
+        Solicitud enviada. Queda «{{ etiquetaEstado[r.estado] }}»: el administrador debe aprobarla
+        antes de que pueda cambiar estos datos.
+      </p>
+      <h2 class="t3">Campos solicitados</h2>
+      <p class="peq">{{ etiquetasDeCampos(r.campos) }}</p>
+      @if (r.motivoEmpleado) {
+        <p class="peq secundario">Motivo: {{ r.motivoEmpleado }}</p>
+      }
+      <div class="propia__acciones">
+        <a class="boton boton--primario" routerLink="/mi-ficha">Volver a mi ficha</a>
+      </div>
+    </section>
+  } @else {
+    <header>
+      <h1 class="t1">Solicitar actualización de datos</h1>
+      <p class="peq secundario">
+        Sus datos solo cambian por una solicitud aprobada (RN-02). Marque qué quiere corregir y
+        explique el motivo; el administrador la revisará.
+      </p>
+    </header>
+
+    @if (conflicto(); as c) {
+      <!-- FE-01 · ya hay una solicitud en curso sobre alguno de esos campos -->
+      <div class="aviso aviso--advertencia" role="alert">
+        <p class="propia__parrafo">{{ c.mensaje }}</p>
+        <p class="propia__parrafo">
+          Campos que ya están en otra solicitud «{{
+            etiquetaEstado[c.estadoDeLaSolicitud] ?? c.estadoDeLaSolicitud
+          }}»: {{ etiquetasDeCampos(c.camposEnConflicto) }}. Puede consultarla en «Mis solicitudes».
+        </p>
+        <a class="boton boton--secundario boton--sm" routerLink="/mi-ficha">
+          Ver mis solicitudes
+        </a>
+      </div>
+    } @else if (errorEnvio()) {
+      <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+    }
+
+    <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+      <section class="tarjeta">
+        <h2 class="t3">¿Qué datos quiere corregir?</h2>
+        <recuca-selector-de-campos
+          [campos]="catalogo()"
+          [seleccionados]="seleccion()"
+          (seleccionadosChange)="cambiarSeleccion($event)"
+          [enConflicto]="conflicto()?.camposEnConflicto ?? []"
+          [deshabilitado]="enviando()"
+          [invalido]="sinCampos()"
+        />
+      </section>
+
+      <section class="tarjeta">
+        <label class="campo" [class.campo--error]="motivoMarcado()">
+          <span class="campo__etiqueta">Motivo</span>
+          <textarea
+            class="campo__caja campo__caja--area"
+            rows="4"
+            formControlName="motivo"
+            maxlength="500"
+          ></textarea>
+          <span class="campo__ayuda">{{ ayudaMotivo() }}</span>
+        </label>
+      </section>
+
+      <div class="propia__barra">
+        <a class="boton boton--sutil" routerLink="/mi-ficha">Cancelar</a>
+        <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
+        </button>
+      </div>
+    </form>
+  }
+</main>

@@ -1,0 +1,219 @@
+<main class="crear">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a> · Registrar
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando catálogos…</p>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (resultado(); as r) {
+    <!-- Paso 9 · confirmación ---------------------------------------------- -->
+    <section class="tarjeta">
+      <p class="aviso aviso--marca" role="status">
+        Empleado registrado en estado activo, con el vínculo laboral n.º {{ r.numeroVinculo }}
+        abierto. El alta quedó en la auditoría (RN-07).
+      </p>
+      <h2 class="t3">{{ r.nombres }} {{ r.apellidos }}</h2>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Documento</dt>
+          <dd class="dato__v">{{ etiquetaTipoDoc[r.tipoDocumento] }} {{ r.numeroDocumento }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Correo</dt>
+          <dd class="dato__v">{{ r.correo }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Edad</dt>
+          <dd class="dato__v">{{ r.edad }} años</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Fecha de ingreso</dt>
+          <dd class="dato__v">{{ r.fechaIngreso | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+      </dl>
+
+      <p class="aviso aviso--advertencia" role="status">
+        {{ r.aviso }} La creación de cuentas de acceso (CU-003) todavía no está disponible en esta
+        versión: el empleado aún no puede iniciar sesión.
+      </p>
+
+      @if (pendientesSst().length) {
+        <p class="micro secundario">
+          Quedaron sin diligenciar: {{ pendientesSst().join(', ') }}. No bloquean el registro
+          (FA-01), pero hacen falta para los procesos de SST; se completan luego con «Editar ficha»
+          (CU-008).
+        </p>
+      }
+
+      <div class="crear__acciones">
+        <button class="boton boton--primario" type="button" (click)="irAFicha()">
+          Ver la ficha
+        </button>
+        <button class="boton boton--secundario" type="button" (click)="registrarOtro()">
+          Registrar otro empleado
+        </button>
+        <a class="boton boton--sutil" routerLink="/empleados">Volver al listado</a>
+      </div>
+    </section>
+  } @else if (enElHistorico(); as h) {
+    <!-- FA-02 · la cédula es de un empleado retirado -------------------- -->
+    <section class="tarjeta estado-vacio">
+      <p class="t3">Esa cédula ya existe en el histórico</p>
+      <p class="secundario">{{ h.mensaje }}</p>
+      <p class="secundario">
+        No se crea un registro nuevo: la cédula es única (RN-01). Lo que corresponde es reactivar a
+        esa persona con un vínculo laboral nuevo (CU-127).
+      </p>
+      <div class="crear__acciones">
+        @if (h.empleadoId !== null) {
+          <a
+            class="boton boton--primario"
+            [routerLink]="['/empleados', h.empleadoId, 'reingreso']"
+          >
+            Registrar reingreso
+          </a>
+          <a class="boton boton--secundario" [routerLink]="['/empleados', h.empleadoId]">
+            Ver la ficha del retirado
+          </a>
+        }
+        <button class="boton boton--sutil" type="button" (click)="registrarOtro()">
+          Corregir la cédula
+        </button>
+      </div>
+    </section>
+  } @else if (faltaCatalogo()) {
+    <!-- FE-04 · catálogo de cargos o de turnos vacío ------------------- -->
+    <section class="tarjeta estado-vacio">
+      <p class="t3">Faltan datos para poder registrar</p>
+      <p class="secundario">
+        El cargo y el turno son obligatorios en la ficha, y no hay ninguno activo para elegir
+        @if (sinCargos() && sinTurnos()) {
+          (ni cargos ni turnos).
+        } @else if (sinCargos()) {
+          (no hay cargos).
+        } @else {
+          (no hay turnos).
+        }
+      </p>
+      <p class="secundario">
+        Hay que crear al menos un cargo (CU-131) y al menos un turno (CU-132) antes de registrar
+        empleados. Ninguno de los dos viene precargado (DEC-074), y esas pantallas de administración
+        de catálogos aún no están construidas en esta versión.
+      </p>
+      <a class="boton boton--secundario" routerLink="/empleados">Volver al listado</a>
+    </section>
+  } @else {
+    <header class="crear__cab">
+      <h1 class="t1">Registrar empleado</h1>
+      <p class="peq secundario">
+        Los campos obligatorios bastan para guardar (FA-01); el resto se completa luego con CU-008.
+        La cuenta de acceso se crea aparte (CU-003).
+      </p>
+    </header>
+
+    @if (errorEnvio()) {
+      <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+    }
+
+    <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()">
+      <!-- Documento · SÍ se digita en el alta (RN-01, CU-008 FE-02) ----- -->
+      <section class="tarjeta">
+        <h2 class="t3">Documento de identidad</h2>
+        <p class="micro secundario">
+          La cédula identifica al empleado: única e inmutable una vez registrada (RN-01). El número
+          solo admite letras, dígitos y guiones, sin puntos ni espacios.
+        </p>
+        <div class="rejilla">
+          <label class="campo" [class.campo--error]="marcadoDoc('tipoDocumento')">
+            <span class="campo__etiqueta">Tipo de documento</span>
+            <select class="campo__caja" formControlName="tipoDocumento">
+              <option value="" disabled>Seleccione…</option>
+              @for (td of tiposDeDocumento; track td) {
+                <option [value]="td">{{ etiquetaTipoDoc[td] }}</option>
+              }
+            </select>
+            @if (ayudaDoc('tipoDocumento'); as m) {
+              <span class="campo__ayuda">{{ m }}</span>
+            }
+          </label>
+
+          <label class="campo" [class.campo--error]="marcadoDoc('numeroDocumento')">
+            <span class="campo__etiqueta">Número de documento</span>
+            <input
+              class="campo__caja"
+              type="text"
+              formControlName="numeroDocumento"
+              maxlength="40"
+              autocomplete="off"
+            />
+            @if (ayudaDoc('numeroDocumento'); as m) {
+              <span class="campo__ayuda">{{ m }}</span>
+            }
+          </label>
+
+          <label class="campo" [class.campo--error]="marcadoDoc('fechaExpedicionDocumento')">
+            <span class="campo__etiqueta">Fecha de expedición</span>
+            <input class="campo__caja" type="date" formControlName="fechaExpedicionDocumento" />
+            @if (ayudaDoc('fechaExpedicionDocumento'); as m) {
+              <span class="campo__ayuda">{{ m }}</span>
+            }
+          </label>
+        </div>
+      </section>
+
+      <!-- Vínculo laboral · fecha de ingreso (no es un campo de la ficha) -->
+      <section class="tarjeta">
+        <h2 class="t3">Vínculo laboral</h2>
+        <p class="micro secundario">
+          La fecha de ingreso abre el primer periodo laboral (DEC-076, criterio 8); no es un dato de
+          la ficha. Si se deja vacía, el vínculo empieza hoy. Una fecha pasada es válida —el caso de
+          quien ya venía vinculado—. El tipo de contrato se deriva del contrato vigente.
+        </p>
+        <div class="rejilla">
+          <label class="campo" [class.campo--error]="marcadoDoc('fechaIngreso')">
+            <span class="campo__etiqueta">
+              Fecha de ingreso <span class="secundario">(opcional)</span>
+            </span>
+            <input class="campo__caja" type="date" formControlName="fechaIngreso" />
+            @if (ayudaDoc('fechaIngreso'); as m) {
+              <span class="campo__ayuda">{{ m }}</span>
+            } @else {
+              <span class="campo__ayuda">Vacío = hoy.</span>
+            }
+          </label>
+
+          <div class="campo">
+            <span class="campo__etiqueta">Tipo de contrato</span>
+            <p class="campo__lectura campo__lectura--pendiente">
+              Pendiente · el módulo de contratos (M04) no existe
+            </p>
+            <span class="campo__ayuda"
+              >Se derivará del contrato vigente (RN-21), no se digita.</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <recuca-campos-de-ficha
+        [form]="form.controls.ficha"
+        [cargos]="cargosActivos()"
+        [catalogos]="opcionesCatalogo()"
+        [areaDerivada]="areaDerivada()"
+        [errorCampo]="errorCampoFicha()"
+        correoNota="Será el identificador de acceso cuando se cree la cuenta (CU-003, paso aparte)."
+      />
+
+      <div class="crear__barra">
+        <a class="boton boton--sutil" routerLink="/empleados">Cancelar</a>
+        <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Registrando…' : 'Registrar empleado' }}
+        </button>
+      </div>
+    </form>
+  }
+</main>

@@ -1,26 +1,341 @@
-# Frontend — pendiente
+# Frontend
 
-Aquí va la aplicación Angular 22 (DEC-041). Todavía no está creada: esta entrega
-cubre el backend y las migraciones.
-
-## Cuando toque crearla
+La aplicación Angular 22 vive en **`recuca-web/`**. Creada el 4 de septiembre de
+2026; cubre el frente de acceso de M01 y el núcleo de la ficha de M02.
 
 ```bash
-npm install -g @angular/cli@22
-cd frontend
-ng new recuca-web --routing --style=scss --standalone
-npm install ag-grid-angular ag-grid-community      # licencia MIT (DEC-041)
+cd recuca-web
+npm install
+npm start          # http://localhost:4200
 ```
 
-## Dos cosas que conviene fijar antes de escribir la primera pantalla
+El detalle está en `recuca-web/README.md`. Lo esencial:
 
-**El token de sesión no va en `localStorage`.** Cualquier script inyectado en la
-página puede leerlo de ahí. Va en memoria del servicio de autenticación, y la
-sesión se recupera al recargar volviendo a pedir credenciales. Es menos cómodo y
-es lo que corresponde a un sistema que maneja datos de salud bajo la Ley 1581.
+- **Angular 22.1, sin zone.js.** El andamiaje lo generó `ng new`, así que las
+  versiones están resueltas y `package-lock.json` viene incluido.
+- **El proxy evita CORS en desarrollo.** `proxy.conf.json` reenvía `/api` al
+  backend en el 8080, de modo que el navegador no cruza orígenes.
+- **El token vive solo en memoria** (DEC-108): nada en `localStorage`. Al
+  recargar la página hay que volver a autenticarse; no es un defecto.
+- **La sesión restringida se corta en el cliente** (DEC-109), con la guarda
+  `exigeSesionPlena` (RN-20).
+- **Los mensajes de error los pone el servidor** (DEC-110): el cliente muestra
+  el `ProblemDetail` que llega y solo redacta texto propio cuando no hay
+  respuesta.
+- **Los estilos salen de Figma** (DEC-107). `src/estilos/_tokens.scss` se generó
+  desde las variables del archivo de diseño. No se edita a mano.
+- **Los patrones de tabla y de ficha viven en `_base.scss`.** El listado de
+  empleados (CU-016) trae `.panel` / `.tabla` / `.marca` / `.paginacion`; la
+  ficha (CU-009) trae `.datos-grid` / `.dato` / `.tarjeta--pendiente`; CU-014
+  trae `.ficha--por-solicitud`. Son clases base para que las pantallas que
+  siguen no copien nada.
+- **Los formularios comparten componente.** `paginas/empleados/ficha-compartida/`
+  contiene `campos-de-ficha` (los campos del Anexo D), `ficha-form` (el mapeo
+  entre formulario y petición, las tablas `RUTA_FICHA_POR_CODIGO` /
+  `RUTA_FICHA_POR_RESTRICCION` de errores del servidor, `RUTA_DE_CAMPO` y
+  `habilitarSoloLosCampos`) y `ficha-de-prueba` (la ficha del Anexo D que
+  comparten las dos suites que la necesitan). Los usan crear, editar,
+  reingresar y atender.
+- **Ningún control de la ficha usa `type="number"`** (DEC-111): la plantilla
+  garantiza que el tipo declarado (`string`) sea real en tiempo de ejecución,
+  en vez de confiar en que el mapeo tolere lo que llegue.
+- **El diálogo de confirmación es un componente propio**, no `confirm()` del
+  navegador: `compartido/dialogo-confirmacion/` (DEC-114).
+- **El armazón de navegación** (`compartido/armazon/`, DEC-115) es el segundo
+  componente fuera de `paginas/`: barra lateral o inferior según ancho, con
+  solo las rutas que existen hoy. Reemplaza el `<router-outlet>` suelto que
+  tenía `App` hasta el 16 de septiembre.
+- **El armazón es el dueño del desplazamiento** (DEC-130). Tiene altura
+  definida y `overflow: hidden`, así que la página **no** se desplaza: lo hace
+  `.armazon__contenido`. Ninguna pantalla debe llamar a `window.scrollTo`; para
+  subir tras un envío existe `subirAlPrincipio()` en
+  `compartido/armazon/desplazamiento.ts`.
+- **Las solicitudes de actualización tienen servicio propio**,
+  `nucleo/solicitudes.ts`, espejo de `SolicitudControlador`: no cuelga de
+  `Empleados` porque `/api/solicitudes` es un recurso REST distinto de
+  `/api/empleados`. La lectura del 409 `SOLICITUD_EN_CURSO` también vive ahí
+  (`conflictoDeSolicitud()`). `GET` y `PUT /mi-ficha` (CU-010, CU-014) siguen
+  en `Empleados`, que es donde vive ese recurso.
+- **El selector de campos de las solicitudes** (`compartido/selector-de-campos/`,
+  DEC-119, DEC-122) es el tercer componente fuera de `paginas/`: lo usan CU-011
+  y CU-012, agrupado por las seis categorías reales del Anexo D.
+- **El rol empleado lee `seleccionables`, nunca `valores`** (DEC-127).
+  `/catalogos/{codigo}/valores` y `/cargos` son **solo de administrador**; a un
+  empleado le responden 403. Los métodos de `Empleados` lo dicen en su Javadoc,
+  porque el nombre no lo delata.
 
-**La sesión restringida se respeta también en el cliente.** Cuando
-`POST /api/seguridad/sesiones` responde con `debeCambiarContrasena: true`, la
-aplicación debe llevar al usuario a la pantalla de cambio y no ofrecer ninguna
-otra. El servidor ya rechaza el resto (RN-20), pero una interfaz que muestre
-menús que fallan al pulsarlos es una interfaz rota.
+## Estado
+
+| Pantalla | Caso de uso | Estado |
+|---|---|---|
+| Inicio de sesión | CU-001 | Construida |
+| Cambio obligatorio de contraseña | CU-129, RN-20 | Construida |
+| Recuperar contraseña | CU-128 | Construida |
+| Listado de empleados | CU-016 · CU-018 | Construida |
+| Ficha del empleado | CU-009 | Construida |
+| Crear empleado | CU-007 | Construida |
+| Editar empleado | CU-008 | Construida |
+| Registrar retiro | CU-017 | Construida |
+| Registrar reingreso | CU-127 | Construida |
+| Mi ficha | CU-010 | Construida · verificada visualmente el 18 sep |
+| Generar solicitud de actualización | CU-011 | Construida |
+| Solicitar actualización de datos propios | CU-012 | Construida |
+| Bandeja y resolución de solicitudes | CU-013 | Construida · **estuvo bloqueada contra el backend real hasta el 18 sep, 2.ª tanda** |
+| Actualizar los datos habilitados | CU-014 | Construida · verificada visualmente el 18 sep · **guardar con cambios estuvo bloqueado contra el backend real hasta el 18 sep, 2.ª tanda** |
+
+**El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
+el cliente el 18 de septiembre, y en el sistema completo unas horas después,
+en una segunda tanda ese mismo día.** No es la misma afirmación: «cerrado en el
+cliente» era cierto del código Angular y, sin la segunda tanda, habría sido
+falso leído como «cerrado» a secas — `POST /aprobacion`, `POST /rechazo`
+(CU-013) y `PUT /mi-ficha` con cambios (CU-014) fallaban con 500 contra
+Postgres con los privilegios reales de `recuca_app` (un defecto real de
+persistencia, no del modelo de privilegios; corregido y verificado en
+`Decisiones_DEC-132_a_DEC-134`, DEC-132). Quedan fuera, con backend ya probado:
+historial (CU-015), descarga del perfil sociodemográfico (CU-019),
+administración de cargos y catálogos (CU-131, CU-132) y la gestión de cuentas
+de acceso (CU-003, CU-130, CU-006, CU-005). El orden recomendado está en
+`Estado_M02_cerrado_y_estado_del_frontend`.
+
+`ng build` y `ng test` compilan y pasan sin errores ni avisos: **50 pruebas en 4
+archivos** (`ficha-form.spec.ts` 18, `atender-solicitud.spec.ts` 15,
+`compartido/selector-de-campos/agrupacion.spec.ts` 10,
+`nucleo/solicitudes.spec.ts` 7).
+
+### Sobre la verificación visual (leer antes de fiarse de ella)
+
+**El 18 de septiembre hubo verificación visual por fin, y encontró tres
+defectos.** Van tres tandas —retiro/reingreso el 14, CU-011 a CU-013 el 16— en
+las que el conector de Chrome no conectó; el 18 tampoco. Lo que funcionó fue
+otra vía: **renderizar la aplicación compilada en Chromium sin interfaz, con
+sesión de empleado real** —se llena el formulario de CU-001, porque el token
+vive en memoria y no hay atajo por almacenamiento— **y `/api/**` interceptado
+con datos ficticios con la forma de los tipos de `nucleo/`**.
+
+Se renderizaron a 1440 y 390 px: el armazón, «Mi ficha», y los cuatro estados de
+CU-014 (solicitud vigente, FE-01 no vigente, no encontrada, y la confirmación
+del paso 7). Cero errores de consola. Se comprobó además, midiendo en el DOM, que
+de los 35 campos del Anexo D quedan editables **exactamente** los de la
+solicitud y los otros 30 deshabilitados.
+
+**Qué NO demuestra esta primera vuelta.** Los contratos contra el backend real:
+aquí `/api/**` estaba interceptado con datos ficticios. Ver la segunda vuelta,
+más abajo.
+
+**Los tres defectos que encontró**, detallados en
+`Decisiones_DEC-127_a_DEC-131`:
+
+1. **CU-010 mostraba `#3` en lugar de «Soltero»** en los nueve campos de
+   catálogo, desde que se construyó: pedía la vía de administrador y el 403 se
+   descartaba en silencio (DEC-127).
+2. **La barra inferior no quedaba fija a 390 px** (el defecto anotado el 16 de
+   septiembre). La causa era `min-height: 100vh` en el armazón, no la barra
+   (DEC-130).
+3. **`window.scrollTo` dejó de funcionar en siete pantallas** al corregir el
+   punto 2, sin error ni aviso: tras guardar, el usuario se quedaba mirando la
+   mitad del formulario (DEC-130).
+
+A eso se suma un cuarto, propio de la tanda y encontrado igual: **CU-014 no
+recargaba al cambiar de solicitud** porque leía el `snapshot` de la ruta
+(DEC-131).
+
+Los tres primeros compilaban y ninguno lanzaba un error. Es la moraleja que
+conviene no perder: en este proyecto, **compilar y pasar las pruebas no es haber
+mirado la pantalla**.
+
+### La segunda vuelta: contra el backend real (18 de septiembre, 2.ª tanda)
+
+Con el empleado de prueba (id 3, cuenta activa; **nunca el id 2, que es una
+persona real**), se ejercieron de verdad `POST /aprobacion`, `POST /rechazo` y
+`PUT /mi-ficha` con cambios — lo que la primera vuelta no había podido tocar.
+**Las tres fallaban con 500** (`permission denied for table solicitud_campo`):
+un defecto real de persistencia en `SolicitudAdaptador.guardar()`, corregido y
+reverificado la misma tanda — detalle completo, con el porqué y las dos
+salidas que deliberadamente no se tomaron, en `Decisiones_DEC-132_a_DEC-134`
+(DEC-132). Tras el arreglo, las tres responden 200 y las filas de
+`solicitud_campo` quedan con el mismo `ctid`/`xmin` de antes: cero escrituras
+de más, no un permiso nuevo.
+
+De paso, esta segunda vuelta volvió a pasar por Chromium sin interfaz —el
+conector de Chrome no conectó por cuarta tanda seguida— pero esta vez con
+`puppeteer-core` apuntando al Edge ya instalado en la máquina
+(`C:\Program Files (x86)\Microsoft\Edge\...`), sin descargar un Chromium
+propio, para reconfirmar DEC-127 y DEC-129 con datos reales del servidor (no
+simulados): los nueve campos de catálogo de «Mi ficha» siguen mostrando nombre,
+y en «Atender solicitud» exactamente los campos habilitados de una solicitud
+real quedan sin `disabled`. **Un tropiezo que vale la pena dejar escrito,
+porque ya costó dos tandas seguidas**: tras el login, que ya deja al empleado
+en `/mi-ficha`, un `page.goto()` de más hacia esa misma ruta **recarga la SPA
+entera** y con ella se pierde el token —vive solo en memoria, DEC-108—; la
+página vuelve a verse "vacía" sin ningún error que lo explique. La regla es
+navegar **solo** dentro de la SPA una vez iniciada la sesión —clics en enlaces
+reales, o esperar a que el propio login redirija— y nunca con `page.goto()`
+salvo la primera carga de `/acceso`.
+
+También se confirmó, ejerciéndolo y no solo leyéndolo, que `EMPLEADO_RETIRADO`
+de `ActualizarDatosPropios` es inalcanzable por HTTP: retirar al empleado de
+prueba y reusar su token dio **401**, no 409 — el cierre de sesión de CU-004
+llega primero. Documentado como DEC-134 para que nadie vuelva a intentar
+reproducirlo por esta vía.
+
+**Lo que esta segunda vuelta no pudo cerrar: una prueba de integración conectada
+como `recuca_app`.** Las 282 pruebas del backend corren como `recuca_migracion`
+(`GRANT ALL`), que es por lo que este defecto nunca había aparecido en la
+suite — ver DEC-133. Construir esa prueba necesita Docker (no disponible en
+esta sesión) o la contraseña del superusuario `postgres` para crear una base
+`recuca_prueba` aislada (`GUIA_DESDE_CERO.md` §B.1); ninguna de las dos estaba
+al alcance. Queda como la primera tarea de quien retome esto.
+
+---
+
+El listado (`/empleados`) abre solo con activos (RN-04); la casilla «Incluir
+retirados» activa CU-018. Los filtros de RF-EMP-06 —cargo, área, turno y tipo de
+contrato— se combinan y rebuscan solos. El filtro por tipo de contrato queda sin
+efecto hasta que M04 (contratos) exista: `tipoContratoVigente` llega nulo en
+cada fila. Contra un backend apagado, la pantalla muestra el aviso de siempre.
+
+La ficha (`/empleados/:id`) muestra el catálogo completo del Anexo D. Los id de
+catálogo (turno y los ocho sociales) se resuelven a nombre con
+`/catalogos/{codigo}/valores` —que incluye los desactivados, a diferencia de
+`seleccionables`, y que esta pantalla sí puede pedir porque es de
+administrador— y el cargo con `/cargos`; todo se cachea por sesión. Los bloques
+de documentos, contratos, novedades y capacitaciones se dibujan como secciones
+«pendiente de construcción» a partir de `bloquesPendientesDeConstruir` del
+propio backend. Retirado → modo consulta con fecha y motivo (FA-01);
+reingresado → solo el vínculo vigente, con nota a CU-018 (FA-02); id inexistente
+→ «no encontrado», no un error técnico (FE-01).
+
+El retiro (`/empleados/:id/retiro`, solo si el empleado está activo) sigue los
+pasos de CU-017 al pie de la letra: fecha y motivo → `GET
+/retiro/previsualizacion` (paso 4, no decorativo) → diálogo de confirmación
+propio, con lo que se va a cancelar → `POST /retiro` → resultado con el
+detalle de las cancelaciones. No ofrece cargar documentos: `PeticionDeRetiro`
+no los acepta, son de M03 y se cargan después con CU-021 contra el vínculo ya
+cerrado (DEC-112); la pantalla lo dice, no lo oculta.
+
+El reingreso (`/empleados/:id/reingreso`, solo si está retirado) reutiliza el
+formulario completo de la ficha —`PeticionDeReingreso.ficha` es obligatoria,
+paso 3: «actualiza los datos de registro»— precargado con lo que la persona
+tenía antes de retirarse. Dos puntos de entrada, la misma pantalla (DEC-113):
+la acción en la ficha del retirado, y el panel de CU-007 FA-02 cuando el alta
+detecta que la cédula ya existe en el histórico.
+
+## El ciclo de solicitudes de actualización (CU-011 a CU-014)
+
+Sigue el criterio de DEC-116 a DEC-121, lo que la construcción del 16 de
+septiembre añadió en DEC-122 a DEC-126, y lo que la del 18 añadió en
+DEC-127 a DEC-131.
+
+**CU-011** (`/empleados/:id/solicitud-de-actualizacion`) se abre desde la ficha
+solo si el empleado está activo y tiene cuenta, y lo vuelve a comprobar al
+cargar; su FE-01 resalta los campos en conflicto y enlaza la solicitud
+existente.
+
+**CU-012** (`/mi-ficha/solicitar`) pide campos y motivo, y deja claro que la
+solicitud nace pendiente y todavía no habilita nada.
+
+**CU-013** es una bandeja (`/solicitudes`, entrada del armazón del
+administrador) y una pantalla por solicitud (`/solicitudes/:id`) que aprueba o
+rechaza con el diálogo propio; una solicitud que no está pendiente se muestra en
+modo consulta.
+
+**CU-014** (`/mi-ficha/solicitudes/:id`) es la única vía por la que el empleado
+modifica su ficha (RN-02). Cuatro cosas que conviene tener claras antes de
+tocarla:
+
+- **La solicitud se resuelve filtrando `GET /solicitudes/propias` en el
+  cliente** (DEC-118): `GET /api/solicitudes/{id}` exige rol administrador y no
+  existe ninguna ruta por la que el empleado consulte una propia por id. Una
+  solicitud ajena y una inexistente dan lo mismo —«no encontrada»—, igual que
+  responde el servidor, y por el mismo motivo: nadie averigua qué solicitudes
+  existen probando identificadores.
+- **Se envía la ficha entera, no solo lo habilitado.** El servidor calcula el
+  diferencial y comprueba que todo lo cambiado esté habilitado (FE-02). De ahí
+  que los campos en consulta sean controles **deshabilitados** —`getRawValue()`
+  los incluye— y no marcado distinto (DEC-129).
+- **El valor actual de un `<select>` se conserva aunque `seleccionables` no lo
+  traiga** (DEC-128). Sin eso, un valor desactivado se enviaría como `null`, el
+  servidor lo leería como un cambio, y rechazaría la petición con
+  `CAMPO_NO_HABILITADO` sobre un campo que el empleado tiene en consulta.
+- **Guardar sin cambiar nada no consume la solicitud.** Lo decide el servidor
+  —abrir el formulario y pulsar guardar es un accidente frecuente, no una
+  actualización— y manda el texto en `aviso`; la pantalla lo muestra tal cual
+  (DEC-110).
+
+«Mi ficha» (`/mi-ficha`) es la primera pantalla del rol empleado y la primera
+diseñada desde 390 px (DEC-103). Es de solo lectura por completo (RN-02): el
+mismo Anexo D de `ficha-empleado`, con `FichaPropia` —un tipo distinto de
+`FichaCompleta` (DEC-089), sin periodos cerrados ni cuenta de acceso—, más una
+sección «Mis solicitudes» con el historial de `GET /solicitudes/propias`, la
+acción «Solicitar actualización» (CU-012) y **«Atender» en cada solicitud
+vigente** (CU-014). Las dos acciones se añadieron al existir su pantalla, no
+antes (DEC-121). «Atender» va **por solicitud** y no una vez en la sección: un
+empleado puede tener varias vigentes a la vez mientras no compartan campo
+(DEC-117).
+
+Dos puntos de trazabilidad que conviene tener claros:
+
+- **«Seguridad social» es una reagrupación visual del frontend, no un grupo del
+  Anexo D.** El Anexo D define 6 grupos (`IDENTIDAD`, `MEDICA_EMERGENCIA`,
+  `LABORAL`, `SOCIAL`, `INFORMACION_DE_VIDA`, `TALLAS`) y `RespuestaDeFicha` los
+  respeta. EPS, ARL, fondo de pensión y caja de compensación están dentro de
+  `LABORAL`; la pantalla los muestra en una sección propia solo por
+  legibilidad. CU-011 a CU-014 operan sobre la categoría `LABORAL` real.
+- **El bloque de cuenta de acceso muestra `estado` y `yaInicioSesion`, y nada
+  más, porque es todo lo que expone el puerto `AccesoDelEmpleado`.** El rol y el
+  estado de bloqueo no están en ese contrato. No hay ninguna decisión
+  documentada que los excluya a propósito de CU-009: es una limitación del
+  contrato actual.
+
+De los 42 campos del Anexo D, **23 son habilitables por solicitud**. No lo son
+el número de documento (RN-01), el correo (RF-USR-01), los cuatro derivados de
+RN-21, ni —esto sorprende— cargo, turno, género, etnia y discapacidad. Cinco de
+los 23 sí son `<select>` de catálogo, y ahí vive DEC-128.
+
+## Preguntas resueltas
+
+**¿Dónde vive el contrato de tipos entre plantilla y mapeo?** El 14 de
+septiembre, CU-007 fallaba con `TypeError: s.trim is not a function`: un ayudante
+de `ficha-form` asumía que todo campo llega como texto y recibía un número. La
+excepción ocurría antes de la petición, así que la pantalla quedaba muda.
+Resuelto como **DEC-111**: la plantilla garantiza el tipo (ningún control de la
+ficha usa `type="number"`); el ayudante de mapeo queda como defensa en
+profundidad. Protegido desde el 16 de septiembre por `ficha-form.spec.ts`.
+
+**¿Cómo se fija la barra inferior a 390 px?** Cuestión abierta del 16 de
+septiembre, resuelta como **DEC-130**: no era la barra, era `min-height: 100vh`
+en el armazón. El contenedor pasa a tener altura definida y el desplazamiento
+vive en el contenido.
+
+**¿Por qué `aprobar`, `rechazar` y guardar con cambios respondían 500 contra el
+backend real?** Resuelto como **DEC-132**: `SolicitudAdaptador.guardar()`
+reasignaba los campos de la solicitud en cada guardado, también cuando no
+cambiaban; Hibernate programaba un `DELETE` sobre `solicitud_campo` que
+`recuca_app` no tiene por RN-19/criterio C6. Se corrigió asignando los campos
+solo al crear, con una guardia que falla fuerte si alguna vez se intentara
+cambiar el alcance de una solicitud existente.
+
+**¿Es alcanzable `EMPLEADO_RETIRADO` en CU-014 por HTTP?** No — **DEC-134**: el
+cierre de sesión del retiro (CU-004, RN-11) responde 401 antes de que la
+petición llegue al caso de uso. Comprobación defensiva, documentada para que
+nadie la busque de nuevo sin salida.
+
+## Lo que sigue
+
+1. **Una prueba de integración conectada como `recuca_app`** (DEC-133): las 282
+   pruebas del backend corren como `recuca_migracion` (`GRANT ALL`), que es por
+   lo que el defecto de DEC-132 nunca apareció en la suite. Necesita Docker
+   (Testcontainers, la vía normal de `BaseDeDatosDePruebas`) o la contraseña del
+   superusuario `postgres` para crear `recuca_prueba` (`GUIA_DESDE_CERO.md`
+   §B.1) — ninguna de las dos estuvo disponible el 18 de septiembre.
+2. **CU-015** — historial de auditoría de un empleado. «Include» CU-005.
+3. **CU-019** — perfil sociodemográfico en Excel.
+4. **La deuda de DEC-131**: seis pantallas con `:id` siguen leyendo el
+   `snapshot` de la ruta. Hoy no se manifiesta porque se llega a todas desde un
+   listado; el cambio es mecánico y el riesgo crece en cuanto exista un enlace
+   directo entre dos entidades del mismo tipo.
+5. **Las dos cuestiones abiertas de `Decisiones_DEC-122_a_DEC-126`**, que
+   siguen sin resolver: si `campos-habilitables` ofrece el correo a un empleado
+   que ya inició sesión (CU-011 paso 2) y los valores posibles de
+   `accionSugerida` en el 409 `SOLICITUD_EN_CURSO`. Las dos se responden leyendo
+   `CamposHabilitables.disponibles()` y el manejador del 409 en el backend.

@@ -1,0 +1,136 @@
+<main class="solicitar">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (id() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', id()]">Ficha</a>
+    }
+    · Solicitar actualización de datos
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <p class="secundario">
+        No existe ningún empleado con ese identificador. Puede que la dirección se haya escrito a
+        mano, o que el registro nunca haya existido.
+      </p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    @if (!cumplePrecondiciones()) {
+      <!-- Precondición de CU-011: activo y con cuenta (DEC-120) ------------- -->
+      <div class="tarjeta estado-vacio">
+        <p class="t3">No se puede solicitar una actualización a este empleado</p>
+        <p class="secundario">
+          @if (!f.editable) {
+            El empleado está retirado. Solo a un empleado activo se le puede habilitar la
+            actualización de sus datos (RN-11).
+          } @else {
+            El empleado no tiene cuenta de acceso: no podría entrar a corregir nada. Primero hay que
+            crearle la cuenta (CU-003).
+          }
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
+      </div>
+    } @else if (resultado(); as r) {
+      <!-- Paso 4 · la solicitud nació vigente ------------------------------ -->
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Solicitud creada en estado «{{ etiquetaEstado[r.estado] }}».
+          {{ f.ficha.identidad.nombres }} ya puede actualizar estos campos desde «Mi ficha».
+        </p>
+        <h2 class="t3">Campos habilitados</h2>
+        <p class="peq">{{ etiquetasDeCampos(r.campos) }}</p>
+        @if (r.observacion) {
+          <p class="peq secundario">Observación: {{ r.observacion }}</p>
+        }
+        <div class="solicitar__acciones">
+          <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Volver a la ficha</a>
+          <a class="boton boton--secundario" [routerLink]="['/solicitudes', r.id]"
+            >Ver la solicitud</a
+          >
+        </div>
+      </section>
+    } @else {
+      <header class="solicitar__cab">
+        <span class="celda-persona__avatar celda-persona__avatar--lg">
+          {{ f.ficha.identidad.nombres.charAt(0) }}{{ f.ficha.identidad.apellidos.charAt(0) }}
+        </span>
+        <div class="solicitar__cab-datos">
+          <h1 class="t1">Solicitar actualización de datos</h1>
+          <p class="peq secundario">
+            {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} ·
+            {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }}
+          </p>
+        </div>
+      </header>
+
+      @if (conflicto(); as c) {
+        <!-- FE-01 · ya hay una solicitud en curso sobre alguno de esos campos -->
+        <div class="aviso aviso--advertencia" role="alert">
+          <p class="solicitar__parrafo">{{ c.mensaje }}</p>
+          <p class="solicitar__parrafo">
+            Solicitud n.º {{ c.solicitudId }} ({{
+              etiquetaEstado[c.estadoDeLaSolicitud] ?? c.estadoDeLaSolicitud
+            }}) · campos compartidos: {{ etiquetasDeCampos(c.camposEnConflicto) }}.
+          </p>
+          <a
+            class="boton boton--secundario boton--sm"
+            [routerLink]="['/solicitudes', c.solicitudId]"
+          >
+            Consultar esa solicitud
+          </a>
+        </div>
+      } @else if (errorEnvio()) {
+        <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+      }
+
+      <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+        <section class="tarjeta">
+          <h2 class="t3">Campos que se habilitan</h2>
+          <p class="micro secundario">
+            El empleado podrá modificar solo los campos que marque (RN-02). Se ofrecen los que el
+            catálogo de campos declara habilitables (RF-EMP-14).
+          </p>
+          <recuca-selector-de-campos
+            [campos]="catalogo()"
+            [seleccionados]="seleccion()"
+            (seleccionadosChange)="cambiarSeleccion($event)"
+            [enConflicto]="conflicto()?.camposEnConflicto ?? []"
+            [deshabilitado]="enviando()"
+            [invalido]="sinCampos()"
+          />
+        </section>
+
+        <section class="tarjeta">
+          <label class="campo" [class.campo--error]="form.controls.observacion.invalid">
+            <span class="campo__etiqueta">
+              Observación para el empleado <span class="secundario">(opcional)</span>
+            </span>
+            <textarea
+              class="campo__caja campo__caja--area"
+              rows="3"
+              formControlName="observacion"
+              maxlength="500"
+            ></textarea>
+            <span class="campo__ayuda">Hasta 500 caracteres.</span>
+          </label>
+        </section>
+
+        <div class="solicitar__barra">
+          <a class="boton boton--sutil" [routerLink]="['/empleados', f.id]">Cancelar</a>
+          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Creando…' : 'Crear solicitud' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</main>

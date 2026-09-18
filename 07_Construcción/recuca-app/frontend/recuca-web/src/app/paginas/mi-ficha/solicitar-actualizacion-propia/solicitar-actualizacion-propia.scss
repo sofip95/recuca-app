@@ -1,0 +1,52 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Mismo ancho que «Mi ficha» (720 px): es una pantalla del rol empleado,
+// diseñada desde 390 px (DEC-103).
+.propia {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.propia__parrafo {
+  margin: 0 0 var(--e-xs);
+}
+
+// Barra de acciones, fija al pie (mismo patrón que retirar-empleado).
+.propia__barra {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-sm);
+  padding: var(--e-md);
+  background: var(--fondo-app);
+  border-top: 1px solid var(--borde-sutil);
+
+  @include t.en-movil {
+    flex-direction: column-reverse;
+
+    .boton {
+      width: 100%;
+    }
+  }
+}
+
+.propia__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-sm);
+  margin-top: var(--e-md);
+}

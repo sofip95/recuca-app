@@ -1,0 +1,24 @@
+<div class="acceso">
+  <aside class="acceso__marca">
+    <div class="acceso__logo">
+      <img src="logo-recuca.png" alt="Recuca" width="180" height="80" />
+    </div>
+    <h1 class="t1 acceso__titulo-marca">Sistema de gestión de<br />Recursos Humanos y SST</h1>
+    <p class="cuerpo acceso__lema">
+      Recuca · Recorrido de la Cultura Cafetera. Una sola herramienta para la hoja de vida,
+      los contratos, los documentos y la seguridad y salud en el trabajo.
+    </p>
+  </aside>
+
+  <main class="acceso__zona">
+    <section class="acceso__tarjeta">
+      <header class="acceso__encabezado">
+        <h2 class="t2">{{ titulo() }}</h2>
+        @if (subtitulo()) {
+          <p class="peq secundario">{{ subtitulo() }}</p>
+        }
+      </header>
+      <ng-content />
+    </section>
+  </main>
+</div>

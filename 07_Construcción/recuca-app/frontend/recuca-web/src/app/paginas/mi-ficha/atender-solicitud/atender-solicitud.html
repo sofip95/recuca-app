@@ -1,0 +1,181 @@
+<main class="atender">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/mi-ficha">Mi ficha</a> · Atender solicitud
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando la solicitud…</p>
+  } @else if (noEncontrada()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Solicitud no encontrada</p>
+      <p class="secundario">
+        Ninguna de sus solicitudes tiene ese identificador. Puede que la dirección se haya escrito a
+        mano, o que la solicitud sea de otra persona.
+      </p>
+      <a class="boton boton--primario" routerLink="/mi-ficha">Volver a mi ficha</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (solicitud(); as s) {
+    <!-- Cabecera de la solicitud ---------------------------------------- -->
+    <section class="tarjeta">
+      <div class="atender__cab">
+        <h1 class="t2">Actualizar mis datos</h1>
+        <span
+          class="marca"
+          [class.marca--info]="s.estado === 'VIGENTE'"
+          [class.marca--advertencia]="s.estado === 'PENDIENTE_DE_APROBACION'"
+          [class.marca--exito]="s.estado === 'ATENDIDA'"
+          [class.marca--error]="s.estado === 'RECHAZADA'"
+          [class.marca--neutro]="s.estado === 'CANCELADA_POR_RETIRO'"
+        >
+          {{ etiquetaEstado[s.estado] }}
+        </span>
+      </div>
+      <p class="peq secundario">
+        Solicitada el {{ s.creadaEn | date: 'dd/MM/yyyy' }}
+        @if (s.origen === 'ADMINISTRADOR') {
+          por el administrador
+        } @else {
+          por usted
+        }
+        @if (s.resueltaEn) {
+          · resuelta el {{ s.resueltaEn | date: 'dd/MM/yyyy' }}
+        }
+      </p>
+
+      @if (s.observacion) {
+        <p class="peq">Observación del administrador: {{ s.observacion }}</p>
+      }
+      @if (s.motivoEmpleado) {
+        <p class="peq secundario">Su motivo: {{ s.motivoEmpleado }}</p>
+      }
+      @if (s.motivoResolucion) {
+        <p class="peq secundario">Motivo de la resolución: {{ s.motivoResolucion }}</p>
+      }
+    </section>
+
+    @if (!habilitaEdicion() && !guardado()) {
+      <!-- FE-01 · no está vigente: no habilita nada ---------------------- -->
+      <div class="tarjeta estado-vacio">
+        <p class="t3">Esta solicitud no habilita edición</p>
+        <p class="secundario">
+          Está {{ etiquetaEstado[s.estado] | lowercase }} y solo una solicitud vigente permite
+          modificar datos (RN-02). Si necesita corregir algo, pida una solicitud nueva.
+        </p>
+        <div class="atender__acciones">
+          <a class="boton boton--primario" routerLink="/mi-ficha/solicitar">
+            Solicitar actualización
+          </a>
+          <a class="boton boton--sutil" routerLink="/mi-ficha">Volver a mi ficha</a>
+        </div>
+      </div>
+    }
+
+    @if (guardado(); as cambios) {
+      <!-- Paso 7 · confirmación de lo que cambió ------------------------- -->
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Sus datos quedaron actualizados y la solicitud se cerró: deja de habilitar nuevas
+          ediciones. Cada cambio quedó registrado en la auditoría, marcado como hecho por usted
+          bajo esta solicitud (RF-EMP-05, RN-07).
+        </p>
+        <h2 class="t3">
+          {{ cambios.length }}
+          {{ cambios.length === 1 ? 'campo actualizado' : 'campos actualizados' }}
+        </h2>
+        <ul class="cambios">
+          @for (c of cambios; track c.campo) {
+            <li class="cambios__fila">
+              <span class="cambios__campo">{{ etiquetaDeCampo(c.campo) }}</span>
+              <span class="cambios__valores">
+                <span class="cambios__antes">{{ valorDeCambio(c.valorAnterior) }}</span>
+                <span aria-hidden="true">→</span>
+                <span class="cambios__despues">{{ valorDeCambio(c.valorNuevo) }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+        <div class="atender__acciones">
+          <a class="boton boton--primario" routerLink="/mi-ficha">Volver a mi ficha</a>
+        </div>
+      </section>
+    }
+
+    @if (ficha(); as f) {
+      @if (habilitaEdicion() || guardado()) {
+        <form class="atender__form" [formGroup]="form" (ngSubmit)="guardar()">
+          @if (!guardado()) {
+            <!-- Paso 2 · qué se puede tocar, dicho antes de los 35 campos -->
+            <section class="tarjeta">
+              <h2 class="t3">Lo que esta solicitud le habilita</h2>
+              <ul class="atender__habilitados">
+                @for (etiqueta of etiquetasHabilitadas(); track etiqueta) {
+                  <li class="marca marca--info">{{ etiqueta }}</li>
+                }
+              </ul>
+              <p class="micro secundario">
+                Abajo está su ficha completa. Solo estos campos se pueden editar —aparecen con el
+                borde resaltado y la palabra «habilitado»—; el resto se muestra para que tenga el
+                contexto delante, en modo consulta. Al guardar, la solicitud se cierra.
+              </p>
+
+              @if (camposSinRuta().length) {
+                <p class="aviso aviso--error" role="alert">
+                  La solicitud habilita
+                  {{ camposSinRuta().length === 1 ? 'un campo' : 'unos campos' }} que esta pantalla
+                  no sabe mostrar ({{ camposSinRuta().join(', ') }}). Avise al administrador: es un
+                  desajuste de la aplicación, no un error suyo.
+                </p>
+              }
+            </section>
+          }
+
+          @if (aviso(); as texto) {
+            <p class="aviso aviso--marca" role="status">{{ texto }}</p>
+          }
+          @if (errorEnvio(); as mensaje) {
+            <p class="aviso aviso--error" role="alert">{{ mensaje }}</p>
+          }
+
+          <!-- Documento · inmutable (RN-01), como contexto ---------------- -->
+          <section class="tarjeta">
+            <h2 class="t3">Identificación</h2>
+            <div class="rejilla">
+              <div class="campo">
+                <span class="campo__etiqueta">Documento</span>
+                <p class="campo__lectura">{{ f.documento.numero }}</p>
+                <span class="campo__ayuda">
+                  El número de documento no se modifica por ninguna vía (RN-01).
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- La ficha entera: habilitados editables, resto en consulta --- -->
+          <div class="ficha--por-solicitud">
+            <recuca-campos-de-ficha
+              [form]="form"
+              [cargos]="opcionesCargo()"
+              [catalogos]="opcionesCatalogo()"
+              [areaDerivada]="areaDerivada()"
+              [errorCampo]="errorCampo()"
+            />
+          </div>
+
+          @if (!guardado()) {
+            <div class="atender__barra">
+              <a class="boton boton--sutil" routerLink="/mi-ficha">Cancelar</a>
+              <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+                {{ enviando() ? 'Guardando…' : 'Guardar y cerrar la solicitud' }}
+              </button>
+            </div>
+          }
+        </form>
+      }
+    }
+  }
+</main>

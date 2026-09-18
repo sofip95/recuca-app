@@ -1,0 +1,660 @@
+// =============================================================================
+// Base y tipografía
+//
+// Los nueve estilos de texto del sistema de diseño, como clases. Una escala
+// corta obliga a decidir la jerarquía en vez de inventar un tamaño por pantalla.
+// =============================================================================
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo-app);
+  color: var(--texto-principal);
+  font-family: var(--fuente);
+  font-size: var(--texto-sm);
+  line-height: var(--interlinea-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+// Foco visible siempre. Quitarlo sin sustituto deja el teclado sin saber dónde
+// está, y el sistema tiene pantallas que se recorren tabulando.
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--borde-foco);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+// --- Los nueve estilos de texto -----------------------------------------------
+.t1 {
+  font-size: var(--texto-2xl);
+  line-height: var(--interlinea-titulo);
+  font-weight: 700;
+  margin: 0;
+}
+.t2 {
+  font-size: var(--texto-xl);
+  line-height: var(--interlinea-amplia);
+  font-weight: 600;
+  margin: 0;
+}
+.t3 {
+  font-size: var(--texto-lg);
+  line-height: var(--interlinea-holgada);
+  font-weight: 600;
+  margin: 0;
+}
+
+.cuerpo {
+  font-size: var(--texto-md);
+  line-height: var(--interlinea-comoda);
+  font-weight: 400;
+}
+.cuerpo-fuerte {
+  font-size: var(--texto-md);
+  line-height: var(--interlinea-comoda);
+  font-weight: 600;
+}
+.peq {
+  font-size: var(--texto-sm);
+  line-height: var(--interlinea-normal);
+  font-weight: 400;
+}
+.peq-fuerte {
+  font-size: var(--texto-sm);
+  line-height: var(--interlinea-normal);
+  font-weight: 600;
+}
+.etiqueta {
+  font-size: var(--texto-xs);
+  line-height: var(--interlinea-ajustada);
+  font-weight: 600;
+}
+.micro {
+  font-size: var(--texto-2xs);
+  line-height: var(--interlinea-ajustada);
+  font-weight: 400;
+}
+
+.secundario {
+  color: var(--texto-secundario);
+}
+.enlace {
+  color: var(--texto-enlace);
+  text-decoration: none;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// --- Superficies ---------------------------------------------------------------
+.tarjeta {
+  background: var(--fondo-superficie);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-md);
+  padding: var(--e-lg);
+}
+
+// --- Avisos --------------------------------------------------------------------
+// El relleno lleva el color; el texto va oscuro encima. Nunca al revés.
+.aviso {
+  border-radius: var(--r-md);
+  padding: var(--e-md);
+  color: var(--texto-sobre-estado);
+  font-size: var(--texto-sm);
+  line-height: var(--interlinea-normal);
+
+  &--marca {
+    background: var(--fondo-marca-sutil);
+  }
+  &--advertencia {
+    background: var(--fondo-estado-advertencia);
+  }
+  &--error {
+    background: var(--fondo-estado-error);
+  }
+  &--info {
+    background: var(--fondo-estado-info);
+  }
+}
+
+// --- Botones -------------------------------------------------------------------
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-xs);
+  min-height: 44px; // objetivo táctil mínimo
+  padding: 0 var(--e-md);
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  cursor: pointer;
+
+  &--primario {
+    background: var(--fondo-primario);
+    color: var(--texto-sobre-oscuro);
+    &:hover:not(:disabled) {
+      background: var(--fondo-primario-activo);
+    }
+  }
+  &--secundario {
+    background: var(--fondo-superficie);
+    border-color: var(--borde-sutil);
+    color: var(--texto-principal);
+    &:hover:not(:disabled) {
+      border-color: var(--borde-fuerte);
+    }
+  }
+  &--sutil {
+    background: transparent;
+    color: var(--texto-marca);
+  }
+  &--peligro {
+    background: var(--fondo-peligro);
+    color: var(--texto-sobre-oscuro);
+  }
+  &--ancho {
+    width: 100%;
+  }
+  &--sm {
+    min-height: 32px;
+    padding: 0 var(--e-sm);
+    font-size: var(--texto-xs);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// --- Campos --------------------------------------------------------------------
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+
+  &__etiqueta {
+    font-size: var(--texto-sm);
+    font-weight: 400;
+    color: var(--texto-principal);
+  }
+
+  &__caja {
+    min-height: 48px;
+    padding: 0 var(--e-sm);
+    background: var(--fondo-superficie);
+    border: 1px solid var(--borde-sutil);
+    border-radius: var(--r-md);
+    font-family: inherit;
+    font-size: var(--texto-sm);
+    color: var(--texto-principal);
+
+    &::placeholder {
+      color: var(--texto-secundario);
+    }
+    &:focus {
+      border-color: var(--borde-foco);
+    }
+    &[readonly] {
+      background: var(--fondo-sutil);
+    }
+  }
+
+  &__ayuda {
+    font-size: var(--texto-2xs);
+    line-height: var(--interlinea-ajustada);
+    color: var(--texto-secundario);
+  }
+
+  &--error {
+    .campo__caja {
+      border-color: var(--borde-error);
+    }
+    .campo__ayuda {
+      color: var(--texto-error);
+    }
+  }
+
+  // Valor de solo lectura de un dato que no se digita en este formulario
+  // (el documento, o un derivado de RN-21). No es un `<input readonly>`: no se
+  // edita en ninguna circunstancia.
+  &__lectura {
+    margin: 0;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--e-sm);
+    background: var(--fondo-sutil);
+    border: 1px solid var(--borde-sutil);
+    border-radius: var(--r-md);
+    font-size: var(--texto-sm);
+    color: var(--texto-principal);
+
+    &--pendiente {
+      color: var(--texto-secundario);
+      font-style: italic;
+    }
+  }
+
+  &__caja--area {
+    min-height: 64px;
+    padding: var(--e-xs) var(--e-sm);
+    line-height: var(--interlinea-normal);
+    resize: vertical;
+  }
+}
+
+// --- Disposiciones menudas -----------------------------------------------------
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-md);
+}
+
+// Retícula de campos dentro de una tarjeta de formulario: tantas columnas como
+// quepan, mínimo 240 px. El patrón de los formularios de ficha (CU-007, CU-008).
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--e-md) var(--e-lg);
+  margin-top: var(--e-md);
+
+  &--textos {
+    grid-template-columns: 1fr;
+  }
+}
+
+.centrado {
+  text-align: center;
+}
+
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-sm);
+}
+
+// =============================================================================
+// Panel con tabla · el patrón de CU-016, pensado para reutilizarse en las
+// pantallas de listado que siguen (empleados, cargos, catálogos, contratos,
+// bitácora…). Una barra de filtros arriba, la tabla en medio, la paginación
+// en el pie. Todo con tokens; ningún color literal.
+// =============================================================================
+.panel {
+  background: var(--fondo-superficie);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-md);
+  box-shadow: var(--sombra-sm);
+  overflow: hidden; // recorta las esquinas de la tabla y las barras
+}
+
+// --- Barra de filtros --------------------------------------------------------
+.panel__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-md);
+  padding: var(--e-lg);
+  border-bottom: 1px solid var(--borde-sutil);
+
+  .campo {
+    flex: 0 1 190px;
+  }
+  .campo--ancho {
+    flex: 1 1 260px;
+  }
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: var(--e-xs);
+  min-height: 48px; // alineado con .campo__caja de la misma barra
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--texto-principal);
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--fondo-primario);
+  }
+}
+
+// --- Tabla -----------------------------------------------------------------
+// El único desplazamiento horizontal de la pantalla vive aquí dentro: el body
+// nunca se desborda.
+.tabla-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+
+  th {
+    padding: var(--e-sm) var(--e-md);
+    background: var(--fondo-sutil);
+    border-bottom: 1px solid var(--borde-sutil);
+    text-align: left;
+    font-size: var(--texto-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texto-secundario);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: var(--e-sm) var(--e-md);
+    border-bottom: 1px solid var(--borde-sutil);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background: var(--fondo-sutil);
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  &__numero {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.celda-persona {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-sm);
+  min-width: 0;
+
+  &__avatar {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-completo);
+    display: grid;
+    place-items: center;
+    background: var(--fondo-sutil);
+    border: 1px solid var(--borde-sutil);
+    font-size: var(--texto-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--texto-secundario);
+  }
+
+  &__texto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  &__sub {
+    font-size: var(--texto-xs);
+    color: var(--texto-secundario);
+  }
+}
+
+// --- Marca de estado · el relleno lleva el color, el texto va oscuro encima ---
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2xs);
+  padding: 2px var(--e-xs);
+  border-radius: var(--r-completo);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--texto-sobre-estado);
+
+  &--exito {
+    background: var(--fondo-estado-exito);
+  }
+  &--error {
+    background: var(--fondo-estado-error);
+  }
+  &--advertencia {
+    background: var(--fondo-estado-advertencia);
+  }
+  &--info {
+    background: var(--fondo-estado-info);
+  }
+  &--neutro {
+    background: var(--fondo-estado-neutro);
+  }
+}
+
+// --- Paginación ------------------------------------------------------------
+.panel__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-md);
+  padding: var(--e-sm) var(--e-lg);
+  border-top: 1px solid var(--borde-sutil);
+}
+
+.paginacion__info {
+  font-size: var(--texto-sm);
+  color: var(--texto-secundario);
+}
+.paginacion__paginas {
+  display: flex;
+  gap: var(--e-2xs);
+}
+
+.pagina {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--e-xs);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-sm);
+  background: var(--fondo-superficie);
+  font-family: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--texto-secundario);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--borde-fuerte);
+  }
+  &[aria-current='page'] {
+    background: var(--fondo-primario);
+    border-color: var(--fondo-primario);
+    color: var(--texto-sobre-oscuro);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// --- Estado vacío / cargando de un panel ---------------------------------
+.estado-vacio {
+  margin: 0;
+  padding: var(--e-2xl) var(--e-lg);
+  text-align: center;
+  color: var(--texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+// =============================================================================
+// Ficha de detalle · el patrón de CU-009, reutilizable en toda pantalla que
+// muestre los datos de una entidad en secciones de clave/valor (la ficha del
+// empleado, el detalle de un contrato, de un documento…).
+// =============================================================================
+
+// Retícula de datos: tantas columnas como quepan, mínimo 220 px.
+.datos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--e-md) var(--e-lg);
+  margin: var(--e-md) 0 0;
+}
+
+.dato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  min-width: 0;
+
+  &__k {
+    margin: 0;
+    font-size: var(--texto-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texto-secundario);
+  }
+
+  &__v {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--texto-principal);
+    overflow-wrap: anywhere;
+
+    // Un dato que todavía no existe porque su módulo no está construido: se
+    // dice, no se deja en blanco.
+    &--pendiente {
+      color: var(--texto-secundario);
+      font-style: italic;
+    }
+  }
+}
+
+// Sección cuyo contenido pertenece a un módulo aún no construido.
+.tarjeta--pendiente {
+  border-style: dashed;
+  background: var(--fondo-sutil);
+}
+
+// =============================================================================
+// Lista de cambios · confirmación de una edición que sustituye datos previos
+// (CU-008 paso 7, CU-127 paso 9: qué cambió el reingreso respecto a la ficha
+// que la persona tenía antes de retirarse).
+// =============================================================================
+.cambios {
+  list-style: none;
+  margin: var(--e-md) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+}
+
+.cambios__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2xs) var(--e-md);
+  padding: var(--e-xs) 0;
+  border-bottom: 1px solid var(--borde-sutil);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.cambios__campo {
+  flex: 0 0 200px;
+  font-weight: 600;
+  font-size: var(--texto-sm);
+}
+
+.cambios__valores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e-xs);
+  font-size: var(--texto-sm);
+  color: var(--texto-secundario);
+}
+
+.cambios__antes {
+  text-decoration: line-through;
+}
+
+.cambios__despues {
+  color: var(--texto-principal);
+  font-weight: 600;
+}
+
+// Avatar grande, para el encabezado de una ficha.
+.celda-persona__avatar--lg {
+  width: 56px;
+  height: 56px;
+  font-size: var(--texto-lg);
+}
+
+// --- La ficha habilitada por una solicitud (CU-014) ------------------------
+//
+// El empleado tiene delante la ficha entera: lo que su solicitud habilita se
+// edita, el resto queda en modo consulta (CU-014 paso 2). Y la ficha entera se
+// envía, porque el servidor calcula el diferencial —de ahí que los campos en
+// consulta sean controles deshabilitados y no marcado distinto: `getRawValue()`
+// sí los incluye.
+//
+// Las reglas se cuelgan de `:disabled` / `:enabled`, que es donde el estado ya
+// vive —lo pone Angular al deshabilitar los controles—, en vez de una clase por
+// campo. Así `campos-de-ficha.html` no gana 35 enlaces de clase para una sola
+// pantalla, y no hay un segundo sitio donde la habilitación pueda desincronizarse
+// del formulario, que es la autoridad.
+//
+// Vive aquí y no en el SCSS de la pantalla por la encapsulación de estilos de
+// Angular: los campos los pinta `recuca-campos-de-ficha`, un componente hijo, y
+// desde el padre no se alcanzan sin `::ng-deep`, que está en desuso.
+.ficha--por-solicitud {
+  .campo__caja:disabled,
+  .interruptor input:disabled {
+    background: var(--fondo-sutil);
+    color: var(--texto-secundario);
+    cursor: not-allowed;
+  }
+
+  // Tres señales a la vez para el campo editable, no solo el color: borde de
+  // marca, etiqueta en negrita y el distintivo de texto. Es el mismo criterio
+  // que DEC-104 exige para el indicador de navegación activa, y por la misma
+  // razón — quien no distingue el verde del gris tiene que poder ver cuál de
+  // los treinta y cinco campos puede tocar.
+  .campo:has(.campo__caja:enabled) {
+    .campo__caja {
+      border-color: var(--borde-foco);
+      background: var(--fondo-superficie);
+    }
+
+    .campo__etiqueta {
+      font-weight: 600;
+      color: var(--texto-marca);
+
+      &::after {
+        content: ' · habilitado';
+        font-size: var(--texto-2xs);
+        font-weight: 400;
+      }
+    }
+  }
+
+  .interruptor:has(input:enabled) {
+    font-weight: 600;
+    color: var(--texto-marca);
+  }
+}

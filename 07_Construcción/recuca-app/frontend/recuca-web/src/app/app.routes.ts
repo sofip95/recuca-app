@@ -1,0 +1,182 @@
+import { Routes } from '@angular/router';
+import { exigeAdministrador, exigeSesion, exigeSesionPlena, soloSinSesion } from './nucleo/guardas';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+
+  // --- Acceso (sin sesión, o con sesión restringida) --------------------------
+  // Fuera del armazón (DEC-115) a propósito: son pantallas de pre-sesión o de
+  // sesión restringida, y un menú de navegación ahí no llevaría a ninguna parte.
+  {
+    path: 'acceso',
+    canActivate: [soloSinSesion],
+    loadComponent: () =>
+      import('./paginas/acceso/inicio-sesion/inicio-sesion').then((m) => m.InicioSesion),
+  },
+  {
+    path: 'acceso/recuperar',
+    canActivate: [soloSinSesion],
+    loadComponent: () => import('./paginas/acceso/recuperar/recuperar').then((m) => m.Recuperar),
+  },
+  {
+    // Aquí NO va soloSinSesion: se entra precisamente con sesión restringida.
+    path: 'acceso/cambiar-contrasena',
+    canActivate: [exigeSesion],
+    loadComponent: () =>
+      import('./paginas/acceso/cambiar-contrasena/cambiar-contrasena').then(
+        (m) => m.CambiarContrasena,
+      ),
+  },
+
+  // ==============================================================================
+  // Con armazón (DEC-115): barra lateral / inferior según ancho, encabezado con
+  // la sesión y cerrar sesión. exigeSesion aquí evita que el armazón llegue a
+  // montarse sin sesión; cada ruta hija conserva además su propia guarda, sin
+  // cambios respecto a antes de esta tanda.
+  // ==============================================================================
+  {
+    path: '',
+    canActivate: [exigeSesion],
+    loadComponent: () => import('./compartido/armazon/armazon').then((m) => m.Armazon),
+    children: [
+      // --- Administrador ------------------------------------------------------
+      {
+        path: 'inicio',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () => import('./paginas/inicio/inicio').then((m) => m.Inicio),
+      },
+      {
+        // CU-016 · buscar y filtrar empleados. CU-018 es este mismo listado con
+        // «Incluir retirados» activado.
+        path: 'empleados',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/listado-empleados/listado-empleados').then(
+            (m) => m.ListadoEmpleados,
+          ),
+      },
+      {
+        // CU-007 · registrar nuevo empleado. Antes de `empleados/:id` para que la
+        // ruta literal gane a la variable.
+        path: 'empleados/nuevo',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/crear-empleado/crear-empleado').then(
+            (m) => m.CrearEmpleado,
+          ),
+      },
+      {
+        // CU-009 · ficha completa.
+        path: 'empleados/:id',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/ficha-empleado/ficha-empleado').then(
+            (m) => m.FichaEmpleado,
+          ),
+      },
+      {
+        // CU-008 · editar la ficha. Solo administrador; el backend además exige que el
+        // empleado esté activo (RN-04) y devuelve la pantalla a modo consulta si no.
+        path: 'empleados/:id/editar',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/editar-empleado/editar-empleado').then(
+            (m) => m.EditarEmpleado,
+          ),
+      },
+      {
+        // CU-017 · registrar el retiro. Acción en la ficha, visible solo si el
+        // empleado está activo; el backend vuelve a exigirlo (FE-01).
+        path: 'empleados/:id/retiro',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/retirar-empleado/retirar-empleado').then(
+            (m) => m.RetirarEmpleado,
+          ),
+      },
+      {
+        // CU-127 · registrar el reingreso. Dos entradas, la misma ruta (DEC-113):
+        // la acción en la ficha del retirado y el aviso de CU-007 FA-02.
+        path: 'empleados/:id/reingreso',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/reingresar-empleado/reingresar-empleado').then(
+            (m) => m.ReingresarEmpleado,
+          ),
+      },
+
+      {
+        // CU-011 · habilitar campos para que el empleado los actualice. Acción en la
+        // ficha, visible solo si está activo y tiene cuenta (DEC-120); la pantalla
+        // lo vuelve a comprobar y el backend también (EMPLEADO_SIN_CUENTA).
+        path: 'empleados/:id/solicitud-de-actualizacion',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/solicitar-actualizacion/solicitar-actualizacion').then(
+            (m) => m.SolicitarActualizacion,
+          ),
+      },
+      {
+        // CU-013 paso 1 · bandeja de solicitudes pendientes de aprobación.
+        path: 'solicitudes',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/solicitudes/bandeja-solicitudes/bandeja-solicitudes').then(
+            (m) => m.BandejaSolicitudes,
+          ),
+      },
+      {
+        // CU-013 · revisar, aprobar o rechazar. `GET /solicitudes/{id}` es solo de
+        // administrador en el backend (DEC-118).
+        path: 'solicitudes/:id',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/solicitudes/resolver-solicitud/resolver-solicitud').then(
+            (m) => m.ResolverSolicitud,
+          ),
+      },
+
+      // --- Empleado -------------------------------------------------------------
+      {
+        // CU-010 · información propia. Sin restricción de rol: un administrador
+        // también es un empleado con ficha (DEC-089).
+        path: 'mi-ficha',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () => import('./paginas/mi-ficha/mi-ficha').then((m) => m.MiFicha),
+      },
+      {
+        // CU-012 · pedir la actualización de datos propios. Sin id: el empleado sale
+        // de la sesión (DEC-089). Sin restricción de rol, igual que `mi-ficha`.
+        path: 'mi-ficha/solicitar',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import(
+            './paginas/mi-ficha/solicitar-actualizacion-propia/solicitar-actualizacion-propia'
+          ).then((m) => m.SolicitarActualizacionPropia),
+      },
+      {
+        // CU-014 · atender una solicitud vigente y actualizar los datos que
+        // habilita. Sin restricción de rol, igual que `mi-ficha`: un
+        // administrador con una solicitud a su nombre también pasa por aquí
+        // —RN-02 no hace excepciones por rol, y editarse a sí mismo por CU-008
+        // sería exactamente la excepción que no existe—.
+        //
+        // El `:id` es de la solicitud, no del empleado, y la pantalla la
+        // resuelve filtrando `GET /solicitudes/propias` en el cliente: no hay
+        // ruta de servidor para que un empleado consulte una solicitud propia
+        // por identificador (DEC-118). Un id ajeno o inexistente acaba en «no
+        // encontrada», que es lo mismo que responde el backend al guardar, y
+        // por el mismo motivo: nadie averigua qué solicitudes existen probando
+        // identificadores.
+        path: 'mi-ficha/solicitudes/:id',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import('./paginas/mi-ficha/atender-solicitud/atender-solicitud').then(
+            (m) => m.AtenderSolicitud,
+          ),
+      },
+    ],
+  },
+
+  { path: '**', redirectTo: 'inicio' },
+];

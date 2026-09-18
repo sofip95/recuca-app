@@ -1,0 +1,61 @@
+.atender {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-md);
+  padding: var(--e-md);
+  max-width: 900px;
+  margin: 0 auto;
+
+  &__cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-sm);
+    flex-wrap: wrap;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-md);
+  }
+
+  // El resumen de lo habilitado. Es una lista, no una frase: son hasta
+  // veintitrés campos y DEC-117 recuerda que una solicitud no es un campo.
+  &__habilitados {
+    list-style: none;
+    margin: 0 0 var(--e-sm);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2xs);
+  }
+
+  &__acciones,
+  &__barra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-xs);
+  }
+
+  &__barra {
+    justify-content: flex-end;
+    // A 390 px la barra inferior del armazón tapa el final del documento; este
+    // hueco deja el botón de guardar alcanzable (DEC-104).
+    padding-bottom: var(--e-md);
+  }
+}
+
+@media (max-width: 767px) {
+  .atender {
+    padding: var(--e-sm);
+
+    &__barra {
+      justify-content: stretch;
+
+      .boton {
+        flex: 1;
+      }
+    }
+  }
+}
