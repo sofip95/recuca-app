@@ -57,6 +57,7 @@ public class SolicitudAdaptador implements SolicitudRepositorio {
 
     @Override
     public SolicitudDeActualizacion guardar(SolicitudDeActualizacion solicitud) {
+        boolean esNueva = solicitud.id().isEmpty();
         SolicitudHabilitacionEntidad e = solicitud.id()
                 .flatMap(id -> jpa.findById(id.valor()))
                 .orElseGet(SolicitudHabilitacionEntidad::new);
@@ -71,7 +72,34 @@ public class SolicitudAdaptador implements SolicitudRepositorio {
         e.setCreadaEn(solicitud.creadaEn());
         e.setResueltaEn(solicitud.resueltaEn().orElse(null));
         e.setAtendidaEn(solicitud.atendidaEn().orElse(null));
-        e.setCamposIds(identificadoresDe(solicitud.campos()));
+
+        // Los campos se fijan SOLO al crear (DEC-132). `campos` es un Set<String>
+        // final sin mutadores en el agregado: aprobar(), rechazar() y atender()
+        // cambian estado, motivo y marcas de tiempo, nunca el alcance —DEC-098
+        // depende de que el alcance de una solicitud ya creada sea fijo—. Volver a
+        // asignar la colección aquí en cada guardado, también sobre una solicitud
+        // existente cuyo contenido es idéntico, es lo que hacía que Hibernate
+        // programara un `DELETE FROM solicitud_campo` antes de reinsertar: no
+        // puede saber que la colección nueva es la misma que la que ya tiene
+        // cargada, y `recuca_app` no tiene —ni debe tener (RN-19, criterio C6,
+        // V12)— privilegio DELETE en una tabla de registro de negocio. El defecto
+        // se manifestaba como 500 en CU-013 (aprobar, rechazar) y en CU-014 con
+        // cambios; el guardado sin cambios no lo tocaba porque ni siquiera llega
+        // a guardar() (ActualizarDatosPropios retorna antes).
+        if (esNueva) {
+            e.setCamposIds(identificadoresDe(solicitud.campos()));
+        } else if (!e.getCamposIds().equals(identificadoresDe(solicitud.campos()))) {
+            // Guardia que falla fuerte, no en silencio (DEC-132): si algún día un
+            // caso de uso intentara cambiar el alcance de una solicitud ya creada,
+            // mejor un error claro aquí que una colección que se queda desincronizada
+            // sin que nadie lo note —la misma familia de fallo mudo de DEC-127/128/130.
+            throw new IllegalStateException(
+                    "Una solicitud existente no puede cambiar los campos que habilita "
+                    + "(id " + e.getId() + "). Los campos son fijos desde que se crea "
+                    + "(DEC-098, DEC-132); si esto se disparó, algo intentó reabrir el "
+                    + "alcance de una solicitud, y eso es un error de programación, no "
+                    + "un caso de negocio válido.");
+        }
 
         // saveAndFlush y no save: sin el vaciado, la violación de
         // ck_solicitud_origen_estado —una solicitud del administrador en espera de
