@@ -15,6 +15,7 @@ import co.recuca.empleados.aplicacion.puerto.AccesoDelEmpleado;
 import co.recuca.empleados.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.empleados.aplicacion.puerto.CargoRepositorio;
 import co.recuca.empleados.aplicacion.puerto.CatalogoParametricoRepositorio;
+import co.recuca.empleados.aplicacion.puerto.CorreccionDeCorreoDeAcceso;
 import co.recuca.empleados.aplicacion.puerto.EmpleadoRepositorio;
 import co.recuca.empleados.aplicacion.puerto.PeriodoLaboralRepositorio;
 import co.recuca.empleados.dominio.CampoModificado;
@@ -53,8 +54,11 @@ import java.util.List;
  *       dónde enviarla. {@link DatosDeLaFicha} no la contiene y {@link Empleado}
  *       no tiene operación que la reemplace.</li>
  *   <li><b>El correo, tras el primer inicio de sesión</b> (FE-01, RF-USR-01). Que
- *       el empleado haya entrado alguna vez lo sabe M01; llega por el puerto
- *       {@link AccesoDelEmpleado}, no consultando su tabla (DEC-066).</li>
+ *       el empleado haya entrado alguna vez lo sabe M01; llega por un puerto
+ *       pequeño entre contextos ({@link AccesoDelEmpleado}), no consultando su
+ *       tabla. Ese principio de «puerto diminuto» es el que DEC-066 aplica a otro
+ *       puerto —{@code EstadoDelEmpleado}, de CU-003 y CU-130—; aquí se sigue por
+ *       analogía, no porque DEC-066 lo decida.</li>
  *   <li><b>Área, tipo de contrato y fecha de ingreso</b> (paso 2, RN-21): son
  *       derivados y no tienen columna. Se corrigen en su origen —el cargo, el
  *       contrato vigente y el periodo laboral—.</li>
@@ -66,12 +70,28 @@ import java.util.List;
  * cada una de esas veces llenaría la bitácora de ruido con valor anterior igual
  * al nuevo, y CU-015 —que existe para responder «quién cambió qué»— se volvería
  * ilegible justo cuando más falta hace, que es cuando hay muchos registros.</p>
+ *
+ * <h2>FA-01 · corregir el correo antes del primer ingreso</h2>
+ *
+ * <p>Si el correo cambió y el empleado <b>no</b> ha iniciado sesión —el único
+ * caso en que {@link Empleado#editar} lo permite—, y además tiene cuenta creada,
+ * el cambio tiene que arrastrar a esa cuenta: el aviso anterior fue a un buzón
+ * ajeno. Eso lo hace el mecanismo de CU-003 FA-01 —cambiar el identificador,
+ * reemitir la credencial inicial con fecha nueva, reenviar el aviso—, disparado
+ * por el puerto {@link CorreccionDeCorreoDeAcceso}; aquí no se reimplementa nada.</p>
+ *
+ * <p>Va dentro de la misma transacción a propósito: si el correo nuevo ya
+ * pertenece a otra cuenta, el rechazo ({@code CORREO_YA_ASOCIADO}) revierte
+ * también la edición de la ficha. El correo no puede quedar aplicado aquí y
+ * rechazado en la cuenta. El asiento de la corrección se <b>suma</b> al
+ * {@code EMPLEADO_MODIFICADO} de esta edición, no lo reemplaza.</p>
  */
 public class EditarEmpleado {
 
     private final EmpleadoRepositorio empleados;
     private final PeriodoLaboralRepositorio periodos;
     private final AccesoDelEmpleado acceso;
+    private final CorreccionDeCorreoDeAcceso correccionDeCorreo;
     private final SeleccionesDeLaFicha selecciones;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
@@ -80,6 +100,7 @@ public class EditarEmpleado {
     public EditarEmpleado(EmpleadoRepositorio empleados,
                           PeriodoLaboralRepositorio periodos,
                           AccesoDelEmpleado acceso,
+                          CorreccionDeCorreoDeAcceso correccionDeCorreo,
                           CargoRepositorio cargos,
                           CatalogoParametricoRepositorio catalogos,
                           Auditor auditor,
@@ -88,6 +109,7 @@ public class EditarEmpleado {
         this.empleados = empleados;
         this.periodos = periodos;
         this.acceso = acceso;
+        this.correccionDeCorreo = correccionDeCorreo;
         this.selecciones = new SeleccionesDeLaFicha(cargos, catalogos);
         this.auditor = auditor;
         this.transacciones = transacciones;
@@ -115,6 +137,7 @@ public class EditarEmpleado {
                     CambiosDeLaFicha.cambioAlgunaSeleccion(empleado, ficha));
 
             String habitosAntes = empleado.informacionDeVida().habitosVidaSalud();
+            String correoAntes = empleado.identidad().correo();
 
             List<CampoModificado> cambios = new ArrayList<>(empleado.editar(
                     ficha.identidad(),
@@ -135,6 +158,18 @@ public class EditarEmpleado {
 
             Empleado guardado = empleados.guardar(empleado);
             auditar(guardado, cambios, actor);
+
+            // FA-01 · el correo cambió y —por haber llegado hasta aquí—
+            // Empleado.editar lo permitió, es decir el empleado no ha iniciado
+            // sesión. Si tiene cuenta, arrastra el cambio (identificador nuevo,
+            // credencial reemitida con fecha nueva, aviso reenviado); si no la
+            // tiene, el puerto no hace nada. Dentro de esta transacción: un
+            // CORREO_YA_ASOCIADO revierte también la edición de la ficha.
+            String correoNuevo = guardado.identidad().correo();
+            if (!correoAntes.equalsIgnoreCase(correoNuevo)) {
+                correccionDeCorreo.corregirCorreoAntesDelPrimerIngreso(id, correoNuevo, actor);
+            }
+
             return new Resultado(guardado, List.copyOf(cambios));
         });
     }

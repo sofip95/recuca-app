@@ -393,6 +393,114 @@ class EmpleadosDeM02Test extends BaseDeDatosDePruebas {
         assertThat(periodos.de(id).get(0).estado()).isEqualTo(EstadoDelPeriodo.CERRADO);
     }
 
+    // ------------------------------------------------------------------
+    // CU-008 FA-01 · corregir el correo antes del primer ingreso
+    // ------------------------------------------------------------------
+
+    @Test @Order(16)
+    @DisplayName("CU-008 FA-01 · corregir el correo antes del primer ingreso arrastra la cuenta")
+    void correoCorregidoAntesDelPrimerIngresoArrastraLaCuenta() {
+        EmpleadoId id = idDe(CEDULA);
+
+        // El empleado tiene cuenta creada (CU-003) y NO ha iniciado sesión:
+        // primer_ingreso_en queda NULL. La credencial se emitió hace veinte días.
+        jdbc.update("""
+                INSERT INTO seguridad.cuenta_acceso
+                    (empleado_id, identificador_acceso, contrasena_hash, rol,
+                     credencial_inicial_emitida_en, credencial_inicial_caduca_el)
+                VALUES (?, 'laura.restrepo@recuca.com', '{noop}x', 'EMPLEADO',
+                        now() - interval '20 days', now() - interval '10 days')
+                """, id.valor());
+        long cuentaId = jdbc.queryForObject(
+                "SELECT id FROM seguridad.cuenta_acceso WHERE empleado_id = ?", Long.class, id.valor());
+        int modificacionesAntes = asientosDeModificacion(id);
+
+        try {
+            EditarEmpleado.Resultado r = editar.ejecutar(id,
+                    ficha("laura.nueva@recuca.com", "Laura Sofía", InformacionDeVida.VACIA), ACTOR);
+            assertThat(r.cambios()).extracting(CampoModificado::codigo).contains("correo");
+
+            // El identificador de acceso siguió al correo; la credencial se
+            // reemitió con caducidad nueva (RN-20: el plazo vuelve a contar) y el
+            // cambio obligatorio quedó pendiente otra vez.
+            var cuenta = jdbc.queryForMap("""
+                    SELECT identificador_acceso::text                              AS ident,
+                           cambio_obligatorio_pendiente                            AS pendiente,
+                           credencial_inicial_caduca_el > now() + interval '25 days' AS caducidad_nueva
+                      FROM seguridad.cuenta_acceso WHERE id = ?
+                    """, cuentaId);
+            assertThat(cuenta.get("ident")).isEqualTo("laura.nueva@recuca.com");
+            assertThat(cuenta.get("pendiente")).isEqualTo(true);
+            assertThat(cuenta.get("caducidad_nueva")).isEqualTo(true);
+
+            // La ficha refleja el correo nuevo.
+            assertThat(jdbc.queryForObject(
+                    "SELECT correo::text FROM empleados.empleado WHERE id = ?", String.class, id.valor()))
+                    .isEqualTo("laura.nueva@recuca.com");
+
+            // El asiento de la corrección se SUMA al EMPLEADO_MODIFICADO, no lo
+            // reemplaza: la edición deja dos rastros, uno por contexto.
+            assertThat(asientosDeModificacion(id)).isEqualTo(modificacionesAntes + 1);
+            var correccion = jdbc.queryForMap("""
+                    SELECT motivo, entidad_tipo::text AS tipo
+                      FROM compartido.registro_auditoria
+                     WHERE accion = 'IDENTIFICADOR_CORREGIDO' AND entidad_id = ?
+                     ORDER BY ocurrido_en DESC LIMIT 1
+                    """, cuentaId);
+            assertThat(correccion.get("tipo")).isEqualTo("cuenta_acceso");
+            assertThat(correccion.get("motivo").toString()).contains("laura.restrepo@recuca.com");
+        } finally {
+            jdbc.update("UPDATE empleados.empleado SET correo = 'laura.restrepo@recuca.com' WHERE id = ?",
+                    id.valor());
+            jdbc.update("DELETE FROM compartido.registro_auditoria "
+                    + "WHERE entidad_tipo = 'cuenta_acceso' AND entidad_id = ?", cuentaId);
+            jdbc.update("DELETE FROM seguridad.cuenta_acceso WHERE id = ?", cuentaId);
+        }
+    }
+
+    @Test @Order(17)
+    @DisplayName("CU-008 FA-01 · si el correo nuevo ya es de otra cuenta, se revierte la edición entera")
+    void correoEnConflictoRevierteLaEdicionEntera() {
+        EmpleadoId id = idDe(CEDULA);
+        EmpleadoId otro = idDe("8800110033");
+
+        // Otra cuenta ya ocupa el correo de destino (uq_cuenta_identificador).
+        jdbc.update("""
+                INSERT INTO seguridad.cuenta_acceso (empleado_id, identificador_acceso, contrasena_hash, rol)
+                VALUES (?, 'ocupado.fa01@recuca.com', '{noop}x', 'EMPLEADO')
+                """, otro.valor());
+        // La cuenta del empleado que se va a editar, sin primer ingreso.
+        jdbc.update("""
+                INSERT INTO seguridad.cuenta_acceso (empleado_id, identificador_acceso, contrasena_hash, rol)
+                VALUES (?, 'laura.restrepo@recuca.com', '{noop}x', 'EMPLEADO')
+                """, id.valor());
+        int modificacionesAntes = asientosDeModificacion(id);
+
+        try {
+            assertThatThrownBy(() -> editar.ejecutar(id,
+                    ficha("ocupado.fa01@recuca.com", "Laura Marcela", InformacionDeVida.VACIA), ACTOR))
+                    .hasMessageContaining("otra cuenta");
+
+            // La ficha no cambió: ni el correo ni el nombre que iba en la misma
+            // edición. El correo no puede quedar aplicado aquí y rechazado allá.
+            var ficha = jdbc.queryForMap(
+                    "SELECT correo::text AS correo, nombres::text AS nombres "
+                    + "FROM empleados.empleado WHERE id = ?", id.valor());
+            assertThat(ficha.get("correo")).isEqualTo("laura.restrepo@recuca.com");
+            assertThat(ficha.get("nombres")).isEqualTo("Laura Sofía");   // el que dejó la prueba 10
+
+            // El identificador de la cuenta tampoco, y no se auditó ninguna
+            // modificación: el asiento va en la misma transacción que se revirtió.
+            assertThat(jdbc.queryForObject(
+                    "SELECT identificador_acceso::text FROM seguridad.cuenta_acceso WHERE empleado_id = ?",
+                    String.class, id.valor())).isEqualTo("laura.restrepo@recuca.com");
+            assertThat(asientosDeModificacion(id)).isEqualTo(modificacionesAntes);
+        } finally {
+            jdbc.update("DELETE FROM seguridad.cuenta_acceso WHERE empleado_id IN (?, ?)",
+                    id.valor(), otro.valor());
+        }
+    }
+
     private EmpleadoId idDe(String cedula) {
         return EmpleadoId.de(jdbc.queryForObject(
                 "SELECT id FROM empleados.empleado WHERE identidad_numero = ?::citext",

@@ -165,6 +165,19 @@ public class CrearCuentaDeEmpleado {
      * flujo: si el correo estaba mal, el aviso anterior fue a un buzón ajeno, y
      * la ventana de treinta días debe empezar a contar desde el aviso que sí
      * llegó a su destinatario.</p>
+     *
+     * <p><b>El asiento va con {@code registrarConLaOperacion} y no con
+     * {@code registrar}.</b> Este método se invoca por dos vías: directa (CU-003,
+     * sin transacción envolvente) y desde CU-008 FA-01, <b>dentro</b> de la
+     * transacción de {@code EditarEmpleado}. En esa segunda vía la fila de
+     * {@code empleados.empleado} ya está modificada y bloqueada por la
+     * transacción externa; un asiento en {@code REQUIRES_NEW} —otra transacción,
+     * otra conexión— se queda esperando la clave foránea {@code empleado_id}
+     * sobre esa fila, mientras la externa espera a que este método vuelva:
+     * bloqueo mutuo que PostgreSQL no ve como <i>deadlock</i> porque solo un lado
+     * espera en la base. {@code REQUIRED} se une a la transacción que haya —o
+     * abre una si no hay ninguna— y el problema desaparece; además, si la edición
+     * se revierte, la corrección se revierte con ella, que es lo correcto.</p>
      */
     public Respuesta corregirCorreo(CuentaAccesoId cuentaId, String correoNuevo, CuentaAccesoId ejecutadaPor) {
         Instant ahora = reloj.ahora();
@@ -188,8 +201,9 @@ public class CrearCuentaDeEmpleado {
         });
 
         CuentaAcceso persistida = cuentas.guardar(cuenta);
-        auditor.registrar(asiento(AccionAuditable.IDENTIFICADOR_CORREGIDO, ResultadoDeLaAccion.EXITOSO,
-                persistida, ejecutadaPor, "Corrección antes del primer ingreso; anterior: " + anterior));
+        auditor.registrarConLaOperacion(asiento(AccionAuditable.IDENTIFICADOR_CORREGIDO,
+                ResultadoDeLaAccion.EXITOSO, persistida, ejecutadaPor,
+                "Corrección antes del primer ingreso; anterior: " + anterior));
         notificador.credencialInicialEmitida(persistida);
 
         return new Respuesta(persistida.id().orElseThrow(), persistida.identificador().valor(),

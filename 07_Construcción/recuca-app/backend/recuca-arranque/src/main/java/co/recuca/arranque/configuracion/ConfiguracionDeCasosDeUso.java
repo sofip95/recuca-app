@@ -20,6 +20,7 @@ import co.recuca.empleados.aplicacion.casodeuso.RegistrarReingreso;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarRetiro;
 import co.recuca.empleados.aplicacion.puerto.AccesoDelEmpleado;
 import co.recuca.empleados.aplicacion.puerto.CamposDelEmpleado;
+import co.recuca.empleados.aplicacion.puerto.CorreccionDeCorreoDeAcceso;
 import co.recuca.empleados.aplicacion.puerto.PerfilSociodemografico;
 import co.recuca.empleados.aplicacion.puerto.SolicitudRepositorio;
 import co.recuca.empleados.aplicacion.puerto.CargoRepositorio;
@@ -189,20 +190,25 @@ public class ConfiguracionDeCasosDeUso {
     }
 
     /**
-     * CU-008. {@link AccesoDelEmpleado} es el puerto diminuto de DEC-066 por el
-     * que M02 se entera de si el empleado ya usó su cuenta, sin depender de M01:
-     * de ahí depende que el correo sea editable o no (FE-01, RF-USR-01).
+     * CU-008. Dos puertos pequeños hacia M01, sin que M02 dependa de él:
+     * {@link AccesoDelEmpleado} —consulta— dice si el empleado ya usó su cuenta,
+     * de lo que depende que el correo sea editable (FE-01, RF-USR-01);
+     * {@link CorreccionDeCorreoDeAcceso} —orden— dispara CU-003 FA-01 cuando el
+     * correo se corrige antes del primer ingreso. El principio de «puerto
+     * diminuto entre contextos» lo aplica DEC-066 a otro puerto
+     * ({@code EstadoDelEmpleado}, CU-003/CU-130); aquí se sigue por analogía.
      */
     @Bean
     public EditarEmpleado editarEmpleado(EmpleadoRepositorio empleados,
                                          PeriodoLaboralRepositorio periodos,
                                          AccesoDelEmpleado acceso,
+                                         CorreccionDeCorreoDeAcceso correccionDeCorreo,
                                          CargoRepositorio cargos,
                                          CatalogoParametricoRepositorio catalogos,
                                          Auditor auditor,
                                          GestorDeTransacciones transacciones,
                                          Reloj reloj) {
-        return new EditarEmpleado(empleados, periodos, acceso, cargos, catalogos,
+        return new EditarEmpleado(empleados, periodos, acceso, correccionDeCorreo, cargos, catalogos,
                 auditor, transacciones, reloj);
     }
 
