@@ -1,0 +1,113 @@
+package co.recuca.arranque.soporte;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+/**
+ * Como {@link BaseDeDatosDePruebas}, pero la aplicación se conecta como
+ * {@code recuca_app} —el rol restringido de RN-19/criterio C6, solo con
+ * SELECT, INSERT y UPDATE— y no como {@code recuca_migracion}.
+ *
+ * <p>Nace de DEC-132/DEC-133: las 282 pruebas que ya existían corren como
+ * {@code recuca_migracion}, que tiene GRANT ALL, así que ninguna hubiera
+ * atrapado el bug de {@code SolicitudAdaptador.guardar()} —un DELETE que
+ * solo falla contra el rol de verdad—. Todo módulo de escritura debe cerrar
+ * con al menos una prueba que extienda ESTA base, no {@link BaseDeDatosDePruebas}.
+ *
+ * <p>Reproduce el arranque documentado en {@code GUIA_DESDE_CERO.md §B.1}: el
+ * rol recibe {@code LOGIN} y contraseña ANTES de que Flyway corra, para que
+ * la migración V12 —que solo crea el rol si falta— respete la credencial y
+ * se limite a otorgar privilegios, exactamente como en producción. Flyway
+ * sigue migrando como el superusuario del contenedor (equivalente a
+ * {@code recuca_migracion}); solo el datasource de la aplicación —JPA,
+ * JdbcTemplate, Hikari— cambia a {@code recuca_app}.
+ *
+ * <p>Usa un contenedor propio, independiente del de {@link BaseDeDatosDePruebas}:
+ * comparten diseño pero no estado, para que el orden en que JUnit elija
+ * ejecutar las clases de prueba no importe.</p>
+ *
+ * <p>A diferencia de la clase hermana, esta NO tiene el escape
+ * {@code RECUCA_TEST_JDBC_URL} para CI sin Docker: ese camino exigiría que la
+ * base externa ya tuviera aprovisionado {@code recuca_app} con una
+ * credencial conocida, y eso no se ha verificado. Se omite en vez de
+ * afirmarlo sin haberlo probado.</p>
+ */
+@SpringBootTest
+@ActiveProfiles("prueba")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+public abstract class BaseDeDatosDePruebasComoAplicacion {
+
+    private static final String CLAVE_APP = "prueba_recuca_app";
+
+    private static PostgreSQLContainer<?> contenedor;
+
+    @DynamicPropertySource
+    static void configurar(DynamicPropertyRegistry registro) {
+        if (contenedor == null) {
+            contenedor = new PostgreSQLContainer<>("postgres:18-alpine")
+                    .withDatabaseName("recuca_prueba_app")
+                    .withUsername("recuca_migracion")
+                    .withPassword("prueba");
+            contenedor.start();   // sin stop(): el hilo de cierre de Ryuk lo retira
+
+            // El contenedor es nuevo: recuca_app todavía no existe. Se crea aquí,
+            // con LOGIN y contraseña, ANTES de que Flyway corra V12 —igual que en
+            // producción (GUIA_DESDE_CERO.md §B.1)—. Así V12 encuentra el rol ya
+            // creado y su IF NOT EXISTS se limita a otorgarle privilegios, sin
+            // tocar la credencial.
+            try (Connection comoSuperusuario = contenedor.createConnection("");
+                 Statement sentencia = comoSuperusuario.createStatement()) {
+                sentencia.execute("CREATE ROLE recuca_app LOGIN PASSWORD '" + CLAVE_APP + "'");
+            } catch (SQLException ex) {
+                throw new IllegalStateException(
+                        "No se pudo preparar el rol recuca_app en el contenedor de pruebas", ex);
+            }
+        }
+
+        // @DynamicPropertySource tiene la mayor precedencia: estas dos claves
+        // ganan sobre application-prueba.yml, que por omisión hace que Flyway use
+        // el mismo usuario que el datasource de la aplicación.
+        registro.add("spring.flyway.user", contenedor::getUsername);
+        registro.add("spring.flyway.password", contenedor::getPassword);
+        registro.add("spring.datasource.url", contenedor::getJdbcUrl);
+        registro.add("spring.datasource.username", () -> "recuca_app");
+        registro.add("spring.datasource.password", () -> CLAVE_APP);
+    }
+
+    /**
+     * A propósito NO usa el {@code JdbcTemplate} inyectado: ese va conectado
+     * como {@code recuca_app}, que por RN-19/criterio C6 no tiene DELETE en
+     * ninguna de estas tablas —ni siquiera para limpiar entre clases de
+     * prueba—. La limpieza corre con el superusuario del contenedor, igual
+     * que en {@link BaseDeDatosDePruebas}, pero por una conexión JDBC aparte
+     * en vez del datasource de Spring, que aquí está deliberadamente acotado.
+     */
+    @BeforeAll
+    void limpiarDatosDePruebasAnteriores() throws SQLException {
+        try (Connection comoSuperusuario = contenedor.createConnection("");
+             Statement sentencia = comoSuperusuario.createStatement()) {
+            sentencia.execute("DELETE FROM compartido.registro_auditoria");
+            sentencia.execute("DELETE FROM seguridad.sesion");
+            sentencia.execute("DELETE FROM seguridad.token_recuperacion");
+            sentencia.execute("DELETE FROM seguridad.contrasena_anterior");
+            sentencia.execute("DELETE FROM seguridad.cuenta_acceso");
+            sentencia.execute("DELETE FROM empleados.solicitud_campo");
+            sentencia.execute("DELETE FROM empleados.solicitud_habilitacion");
+            sentencia.execute("DELETE FROM empleados.periodo_laboral");
+            sentencia.execute("DELETE FROM empleados.empleado");
+            sentencia.execute("DELETE FROM empleados.cargo");
+            sentencia.execute(
+                    "DELETE FROM empleados.elemento_catalogo e USING empleados.catalogo_parametrico p "
+                  + "WHERE p.id = e.catalogo_parametrico_id AND p.codigo = 'TURNO'");
+        }
+    }
+}

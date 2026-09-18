@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 18 de septiembre de 2026
-· **Total: 134 decisiones**, de las cuales 130 vigentes, 3 sustituidas o anuladas
+· **Total: 135 decisiones**, de las cuales 131 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -54,6 +54,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-122 a DEC-126 | `06_Decisiones/Decisiones_DEC-122_a_DEC-126.md` | Extracto |
 | DEC-127 a DEC-131 | `06_Decisiones/Decisiones_DEC-127_a_DEC-131.md` | Extracto |
 | DEC-132 a DEC-134 | `06_Decisiones/Decisiones_DEC-132_a_DEC-134.md` | Extracto |
+| DEC-135 | `06_Decisiones/Decisiones_DEC-135.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -257,8 +258,9 @@ lo que revela sobre cómo se prueba el sistema:
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 132 | `SolicitudAdaptador.guardar()` fija los campos solo al crear; el privilegio no se toca | 18 sep | Aceptada · construida y verificada |
-| 133 | Las pruebas de integración conectan como `recuca_migracion`; cada módulo que escriba necesita una prueba como `recuca_app` | 18 sep | Aceptada · criterio; prueba pendiente (bloqueada por el entorno, no por diseño) |
+| 133 | Las pruebas de integración conectan como `recuca_migracion`; cada módulo que escriba necesita una prueba como `recuca_app` | 18 sep | Aceptada · criterio; primera prueba construida en DEC-135 |
 | 134 | `EMPLEADO_RETIRADO` en `ActualizarDatosPropios` es inalcanzable por HTTP (el retiro cierra la sesión antes) | 18 sep | Aceptada · documental, sin cambio de código |
+| 135 | Primera prueba de integración conectada como `recuca_app`, construida y en verde (213/213) | 18 sep | Aceptada · construida y verificada |
 
 ---
 

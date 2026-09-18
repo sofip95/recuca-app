@@ -184,7 +184,30 @@ como `recuca_app`.** Las 282 pruebas del backend corren como `recuca_migracion`
 suite — ver DEC-133. Construir esa prueba necesita Docker (no disponible en
 esta sesión) o la contraseña del superusuario `postgres` para crear una base
 `recuca_prueba` aislada (`GUIA_DESDE_CERO.md` §B.1); ninguna de las dos estaba
-al alcance. Queda como la primera tarea de quien retome esto.
+al alcance en esa sesión.
+
+### La tercera vuelta: la prueba conectada como `recuca_app` (18 de septiembre, 3.ª tanda)
+
+Con Docker ya disponible, se construyó lo que DEC-133 había dejado diseñado
+pero bloqueado: `BaseDeDatosDePruebasComoAplicacion` (contenedor propio de
+Testcontainers, que crea `recuca_app` con `LOGIN` y contraseña ANTES de que
+Flyway corra — el mismo paso que `GUIA_DESDE_CERO.md §B.1` documenta para
+producción) y `SolicitudesComoAplicacionTest`, que repite bajo `recuca_app`
+real las tres vías que DEC-132 corrigió —aprobar, rechazar, atender con
+cambios— y comprueba en cada una que las filas de `solicitud_campo`
+conservan su `ctid`. **3/3 en verde**, y la suite completa del backend queda
+en **213/213**, sin fallos. Detalle completo en DEC-135.
+
+Un detalle que costó un intento: la limpieza entre pruebas no puede usar el
+`JdbcTemplate` inyectado —va conectado como `recuca_app`, que no tiene
+`DELETE` en la bitácora ni en las tablas de solicitud por RN-19/C6, así que
+intentarlo con él falla con el mismo `permission denied` que la prueba existe
+para ejercer—. La limpieza corre por una conexión JDBC aparte, con el
+superusuario del contenedor.
+
+El criterio de DEC-133 —cada módulo de escritura cierra con una prueba
+`recuca_app`— sigue abierto para los módulos que vengan; esta vuelta cierra
+el *cómo*, con un patrón ya probado, no la obligación de repetirlo cada vez.
 
 ---
 
@@ -322,12 +345,11 @@ nadie la busque de nuevo sin salida.
 
 ## Lo que sigue
 
-1. **Una prueba de integración conectada como `recuca_app`** (DEC-133): las 282
-   pruebas del backend corren como `recuca_migracion` (`GRANT ALL`), que es por
-   lo que el defecto de DEC-132 nunca apareció en la suite. Necesita Docker
-   (Testcontainers, la vía normal de `BaseDeDatosDePruebas`) o la contraseña del
-   superusuario `postgres` para crear `recuca_prueba` (`GUIA_DESDE_CERO.md`
-   §B.1) — ninguna de las dos estuvo disponible el 18 de septiembre.
+1. ~~Una prueba de integración conectada como `recuca_app`~~ — **hecho el 18 de
+   septiembre, 3.ª tanda**: `BaseDeDatosDePruebasComoAplicacion` y
+   `SolicitudesComoAplicacionTest`, 3/3 en verde, suite completa 213/213. Ver
+   DEC-135. El criterio de DEC-133 —cada módulo de escritura, no solo
+   M02— sigue abierto para los módulos que vengan.
 2. **CU-015** — historial de auditoría de un empleado. «Include» CU-005.
 3. **CU-019** — perfil sociodemográfico en Excel.
 4. **La deuda de DEC-131**: seis pantallas con `:id` siguen leyendo el
