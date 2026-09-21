@@ -12,8 +12,19 @@
         }
       </p>
     </div>
-    <a class="boton boton--primario" routerLink="/empleados/nuevo">Registrar empleado</a>
+    <div class="encabezado__acciones">
+      <button class="boton boton--secundario" type="button" (click)="abrirDescarga()">
+        Descargar perfil
+      </button>
+      <a class="boton boton--primario" routerLink="/empleados/nuevo">Registrar empleado</a>
+    </div>
   </header>
+
+  @if (archivoDescargado(); as nombre) {
+    <p class="aviso aviso--info" role="status">
+      Se descargó «{{ nombre }}». La descarga quedó registrada en la bitácora.
+    </p>
+  }
 
   @if (error()) {
     <p class="aviso aviso--error" role="alert">{{ error() }}</p>
@@ -202,4 +213,11 @@
       }
     }
   </div>
+
+  <recuca-descargar-perfil
+    [abierto]="descargaAbierta()"
+    [criterios]="criteriosDeDescarga()"
+    (cerrado)="descargaAbierta.set(false)"
+    (descargado)="archivoDescargado.set($event)"
+  />
 </main>

@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, forkJoin, map, shareReplay } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
+import { NOMBRE_POR_OMISION, nombreDeArchivo } from './descargas';
 // El estado de la solicitud viaja en la respuesta de CU-014 (`PUT /mi-ficha`),
 // que vive en este recurso. El tipo es de `solicitudes.ts`, que es donde el
 // resto del ciclo de vida de la solicitud está modelado; se importa en vez de
@@ -99,6 +100,65 @@ export interface CriteriosDeBusqueda {
   incluirRetirados: boolean;
   pagina: number;
   tamano: number;
+}
+
+/**
+ * Los filtros de CU-016 que también acotan la exportación de CU-019: los
+ * «filtros vigentes de CU-016» del paso 2. Sin paginación (la exportación no
+ * pagina) y **sin `incluirRetirados`**, que en CU-019 se elige aparte (FA-01,
+ * DEC-142).
+ */
+export type CriteriosDeExportacion = Pick<
+  CriteriosDeBusqueda,
+  'busqueda' | 'cargoId' | 'area' | 'turnoId' | 'tipoContrato'
+>;
+
+/**
+ * Los filtros del formulario del listado, con la misma limpieza que hace la
+ * búsqueda: texto recortado, selects vacíos = sin filtro, ids como número.
+ * Es una función aparte para que listado y exportación no puedan discrepar.
+ */
+export function criteriosDeExportacion(
+  f: Partial<Record<'busqueda' | 'area' | 'cargoId' | 'turnoId' | 'tipoContrato', string>>,
+): CriteriosDeExportacion {
+  return {
+    busqueda: (f.busqueda ?? '').trim() || undefined,
+    area: f.area || undefined,
+    cargoId: f.cargoId ? Number(f.cargoId) : undefined,
+    turnoId: f.turnoId ? Number(f.turnoId) : undefined,
+    tipoContrato: f.tipoContrato ? (f.tipoContrato as TipoContrato) : undefined,
+  };
+}
+
+/**
+ * Parámetros de `GET /api/empleados/perfil-sociodemografico`.
+ *
+ * **Los nombres no son los del listado**: la exportación recibe `cargo` y
+ * `turno` donde la búsqueda recibe `cargoId` y `turnoId`
+ * (`EmpleadoControlador.perfilSociodemografico`). Enviar los del listado no da
+ * error: el servidor los ignora y exporta a todos, con un archivo mayor que el
+ * que el administrador vio en pantalla. Por eso hay una función y una prueba.
+ */
+export function parametrosDePerfil(c: CriteriosDeExportacion, incluirRetirados: boolean): HttpParams {
+  let params = new HttpParams().set('incluirRetirados', incluirRetirados);
+  if (c.busqueda) params = params.set('busqueda', c.busqueda);
+  if (c.cargoId != null) params = params.set('cargo', c.cargoId);
+  if (c.area) params = params.set('area', c.area);
+  if (c.turnoId != null) params = params.set('turno', c.turnoId);
+  if (c.tipoContrato) params = params.set('tipoContrato', c.tipoContrato);
+  return params;
+}
+
+/** El archivo de CU-019 con el nombre que le puso el servidor. */
+export interface PerfilDescargado {
+  archivo: Blob;
+  nombre: string;
+}
+
+/** Cuántos empleados tiene cada alcance posible, con los filtros dados. */
+export interface ConteoDeAlcances {
+  activos: number;
+  conRetirados: number;
 }
 
 /** Un cargo seleccionable. Coincide con `CargoControlador.RespuestaCargo`. */
@@ -712,6 +772,39 @@ export class Empleados {
     if (criterios.tipoContrato) params = params.set('tipoContrato', criterios.tipoContrato);
 
     return this.http.get<ResultadoDeBusqueda>(this.base, { params });
+  }
+
+  /**
+   * CU-019 paso 2 · cuántos empleados entran en cada alcance con los filtros
+   * vigentes, para que el administrador vea qué va a descargar antes de
+   * confirmar. Son dos búsquedas de una fila (solo importa `total`); el
+   * listado no se audita (DEC-091), así que no ensucian la bitácora.
+   */
+  contarAlcances(criterios: CriteriosDeExportacion): Observable<ConteoDeAlcances> {
+    const una = (incluirRetirados: boolean) =>
+      this.buscar({ ...criterios, incluirRetirados, pagina: 0, tamano: 1 }).pipe(map((r) => r.total));
+    return forkJoin({ activos: una(false), conRetirados: una(true) });
+  }
+
+  /**
+   * CU-019 · el perfil sociodemográfico en `.xlsx`. Solo administrador; queda
+   * auditado en el servidor (`PERFIL_SOCIODEMOGRAFICO_DESCARGADO`). 409
+   * `SIN_EMPLEADOS_EN_EL_ALCANCE` si ningún empleado cumple los criterios: el
+   * cuerpo del error llega como binario, y `interceptorDeErrores` lo lee (DEC-143).
+   */
+  descargarPerfil(criterios: CriteriosDeExportacion, incluirRetirados: boolean): Observable<PerfilDescargado> {
+    return this.http
+      .get(`${this.base}/perfil-sociodemografico`, {
+        params: parametrosDePerfil(criterios, incluirRetirados),
+        observe: 'response',
+        responseType: 'blob',
+      })
+      .pipe(
+        map((r) => ({
+          archivo: r.body as Blob,
+          nombre: nombreDeArchivo(r.headers.get('Content-Disposition'), `${NOMBRE_POR_OMISION}.xlsx`),
+        })),
+      );
   }
 
   /** Las áreas existentes, para el filtro. Salen del cargo, no de los empleados (RN-21). */
