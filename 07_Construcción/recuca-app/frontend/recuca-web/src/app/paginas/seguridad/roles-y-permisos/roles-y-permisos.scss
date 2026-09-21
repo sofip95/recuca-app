@@ -1,0 +1,26 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Solo la disposición de la página; tarjetas, tabla y marcas son de `_base.scss`.
+.pagina-roles {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+}

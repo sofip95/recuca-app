@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ErrorDeApi } from '../../../nucleo/interceptores';
+import { AccionesDeCuenta } from './acciones-de-cuenta';
 import {
   CODIGOS_DE_CATALOGO,
   CodigoCatalogo,
@@ -44,7 +45,7 @@ import {
  */
 @Component({
   selector: 'recuca-ficha-empleado',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, AccionesDeCuenta],
   templateUrl: './ficha-empleado.html',
   styleUrl: './ficha-empleado.scss',
 })
@@ -118,6 +119,17 @@ export class FichaEmpleado implements OnInit {
         }
       },
     });
+  }
+
+  /**
+   * Vuelve a leer la ficha **sin vaciarla**: tras crear o restablecer una cuenta la
+   * tarjeta debe reflejarlo, pero `cargar()` deja la ficha en `null` y eso
+   * destruiría el componente de acciones con el mensaje que acaba de mostrar.
+   */
+  refrescarCuenta(): void {
+    const id = this.id();
+    if (id === null) return;
+    this.api.ficha(id).subscribe({ next: (f) => this.ficha.set(f), error: () => undefined });
   }
 
   /** Los nombres de cargo y de catálogo son un lujo: si fallan, la ficha se muestra igual. */
