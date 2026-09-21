@@ -33,12 +33,27 @@ Flyway sin errores y que el endpoint exige autenticación (401 sin token).
 Después **Sofía revisó la pantalla a mano en su navegador contra su base local,
 como administrador**, y la dio por buena: escritorio y 390 px, el rango de
 fechas y el aviso de rango invertido (la fecha inicial debe ir antes que la
-final). **Lo que esta revisión NO dejó comprobado por Claude:** no se ejecutó
-ninguna petición autenticada a la base local desde la sesión (no hay credencial
-de administrador disponible para ella), así que la forma exacta del JSON contra
-esa base se apoya en `HistorialComoAplicacionTest` (DEC-140), y de los casos
-del listado de verificación —«solo Desde», paginación de más de 100, id
-inexistente— la revisión manual no los detalló uno a uno.
+final).
+
+**Comprobación por API contra la base local (21 sep, más tarde).** Con la
+cuenta de respaldo (administrador, sesión plena) que Sofía autorizó usar,
+Claude ejecutó peticiones autenticadas a `GET /api/empleados/3/historial` sobre
+el backend local, con el empleado de prueba id 3 y nada más. Resultado: 200 con
+`total` 44 y las 16 claves de asiento que declara `nucleo/historial.ts`;
+`valorAnterior`/`valorNuevo` llegan como texto; **solo «desde» 200, solo
+«hasta» 200, de 2020 a 2030 (más de un año) 200**; rango invertido **409
+`RANGO_DE_FECHAS_INVALIDO`**; id inexistente **404** («El empleado no
+existe»); paginación con `tamanoPagina=1` devuelve filas distintas en las
+páginas 0 y 1; filtro por `accion` (`SESION_INICIADA`) 200 con 13 filas. Las 15
+acciones que aparecieron están todas en `GRUPOS_DE_ACCIONES`, y las 29 claves
+de los valores tienen etiqueta (las 10 de la ficha, verificadas con una
+búsqueda textual en `ETIQUETAS_CAMPO_EMPLEADO`, que es aproximada).
+
+**Lo que sigue sin comprobar:** la paginación de **más de 100** filas (el
+empleado 3 tiene 44; solo se comprobó que la paginación funciona con páginas de
+1), y el **mensaje que muestra la pantalla** ante un id inexistente (por API se
+vio el 404, no el texto de la interfaz). Cada consulta dejó un asiento
+`BITACORA_CONSULTADA`, como está previsto (DEC-068).
 
 **Un hallazgo de esa revisión, ya resuelto (ver DEC-141).** Sofía probó un
 rango de más de un año y el servidor respondió `409` «El rango no puede superar

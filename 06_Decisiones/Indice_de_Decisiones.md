@@ -270,9 +270,12 @@ Antes de escribir la pantalla se leyó el endpoint y se reportaron ocho
 ambigüedades; Sofía las decidió el 21 de septiembre. Verificado en un entorno
 aislado contra PostgreSQL 18 real con `recuca_app` y, el mismo 21 de septiembre,
 **revisado a mano por Sofía en su navegador contra su base local** (escritorio y
-390 px, rango de fechas y aviso de rango invertido, sin defectos). No se ejecutó
-ninguna petición autenticada desde la sesión de Claude contra esa base; el
-detalle de lo cubierto y lo no detallado está en `Decisiones_DEC-136_a_DEC-140`.
+390 px, rango de fechas y aviso de rango invertido, sin defectos). Claude
+comprobó además por API contra esa base, con el empleado 3, la forma del JSON,
+«solo desde/hasta», más de un año, rango invertido (409), id inexistente (404),
+paginación con páginas de 1 y filtro por acción. Sin comprobar: paginación de
+más de 100 filas y el texto de la pantalla ante un id inexistente; detalle en
+`Decisiones_DEC-136_a_DEC-140`.
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|

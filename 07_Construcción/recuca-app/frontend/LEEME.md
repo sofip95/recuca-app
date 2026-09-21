@@ -82,7 +82,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Solicitar actualización de datos propios | CU-012 | Construida |
 | Bandeja y resolución de solicitudes | CU-013 | Construida · **estuvo bloqueada contra el backend real hasta el 18 sep, 2.ª tanda** |
 | Actualizar los datos habilitados | CU-014 | Construida · verificada visualmente el 18 sep · **guardar con cambios estuvo bloqueado contra el backend real hasta el 18 sep, 2.ª tanda** |
-| Historial de cambios del empleado | CU-015 | Construida el 21 sep · verificada visualmente (1366 y 390 px) en un entorno aislado contra PostgreSQL 18 real con `recuca_app` · **revisada a mano por Sofía contra su base local el 21 sep** (escritorio, 390 px, rango y rango invertido) · ninguna petición autenticada corrida por Claude contra esa base (DEC-136 a DEC-140) |
+| Historial de cambios del empleado | CU-015 | Construida el 21 sep · verificada visualmente (1366 y 390 px) en un entorno aislado contra PostgreSQL 18 real con `recuca_app` · **revisada a mano por Sofía contra su base local el 21 sep** (escritorio, 390 px, rango y rango invertido) · comprobada además por API contra esa base por Claude (empleado 3); sin comprobar: más de 100 filas y el texto de «id inexistente» en pantalla (DEC-136 a DEC-140) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -376,8 +376,11 @@ nadie la busque de nuevo sin salida.
    en un entorno aislado y **revisado a mano por Sofía contra su base local el
    mismo día**. Su hallazgo del «tope de un año» en el rango era un backend que
    cargaba un jar viejo (DEC-141), no un defecto de CU-015: resuelto, y
-   repetida la prueba con más de un año carga sin error. Casos no detallados en
-   la revisión manual: «solo Desde», paginación de más de 100 e id inexistente.
+   repetida la prueba con más de un año carga sin error. Además Claude lo
+   comprobó por API contra la base local con el empleado 3 (forma del JSON,
+   «solo desde/hasta», más de un año, rango invertido 409, id inexistente 404,
+   paginación y filtro por acción). Sin comprobar: paginación de más de 100
+   filas y el texto de la pantalla ante un id inexistente.
 3. **CU-019** — perfil sociodemográfico en Excel.
 4. **La deuda de DEC-131**: **queda una pantalla**, no seis —verificado con
    `grep` el 21 sep—. `editar-empleado.ts` lee `route.snapshot.paramMap`; las
