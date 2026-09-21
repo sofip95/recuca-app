@@ -609,7 +609,9 @@ public class EmpleadoControlador {
      * el historial completo, que es lo que FA-01 describe para un empleado con
      * varios periodos laborales: la fecha del reingreso puede estar a años del
      * ingreso original y pedirlo por tramos de un año convertiría una consulta en
-     * cinco.</p>
+     * cinco. Por la misma razón puede ir <b>una sola</b> de las dos fechas, o un
+     * tramo de más de un año (DEC-136); solo se rechaza un rango invertido
+     * ({@code RANGO_DE_FECHAS_INVALIDO}).</p>
      *
      * <p>Cada asiento trae {@code periodoLaboralId}, que es lo que permite
      * «distinguir a cuál pertenece cada registro» (RN-13). Los asientos que no

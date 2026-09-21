@@ -67,25 +67,42 @@ public class ConsultarBitacora {
      * haría que CU-015 FA-01, «el historial cubre todos los periodos», se pidiera
      * por tramos de un año, que es justo lo que ese flujo alternativo evita al
      * hablar de un empleado que reingresó años después.</p>
+     *
+     * <p><b>Y con el filtro por empleado, el rango puede ir incompleto o superar
+     * el año</b> (DEC-136). DEC-100 solo cubría el caso «sin ninguna fecha»: con
+     * una sola fecha la consulta caía en {@code RANGO_DE_FECHAS_OBLIGATORIO}, y
+     * con las dos separadas más de un año, en {@code RANGO_DE_FECHAS_DEMASIADO_AMPLIO}.
+     * Las dos cosas contradecían el propio argumento de DEC-100 —el volumen lo
+     * acota la persona, no el rango—: pedir «desde el reingreso» o «los dos
+     * últimos años» de alguien es un subconjunto del historial completo, que ya
+     * se permitía. Lo único que se sigue validando es el orden de las fechas,
+     * porque un rango invertido no es un recorte sino un error de quien consulta.</p>
      */
     private void exigirVentanaAcotada(ConsultaDeBitacora.Filtro filtro) {
         Instant desde = filtro.desde();
         Instant hasta = filtro.hasta();
-        if (filtro.empleadoId() != null && desde == null && hasta == null) {
-            return;    // CU-015 · el historial completo de una persona
+        if (filtro.empleadoId() != null) {
+            // CU-015 · el historial de una persona: completo, desde, hasta o un
+            // tramo de cualquier longitud (DEC-100, DEC-136).
+            exigirOrden(desde, hasta);
+            return;
         }
         if (desde == null || hasta == null) {
             throw new ReglaDeNegocioViolada("RANGO_DE_FECHAS_OBLIGATORIO",
                     "Indique el rango de fechas de la consulta. La bitácora conserva registros "
                             + "de forma indefinida y una consulta sin acotar no es viable.");
         }
-        if (hasta.isBefore(desde)) {
-            throw new ReglaDeNegocioViolada("RANGO_DE_FECHAS_INVALIDO",
-                    "La fecha final no puede ser anterior a la inicial.");
-        }
+        exigirOrden(desde, hasta);
         if (Duration.between(desde, hasta).compareTo(VENTANA_MAXIMA) > 0) {
             throw new ReglaDeNegocioViolada("RANGO_DE_FECHAS_DEMASIADO_AMPLIO",
                     "El rango no puede superar un año. Consulte por tramos.");
+        }
+    }
+
+    private static void exigirOrden(Instant desde, Instant hasta) {
+        if (desde != null && hasta != null && hasta.isBefore(desde)) {
+            throw new ReglaDeNegocioViolada("RANGO_DE_FECHAS_INVALIDO",
+                    "La fecha final no puede ser anterior a la inicial.");
         }
     }
 }

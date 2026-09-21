@@ -1,0 +1,189 @@
+<main class="historial">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a> ·
+    @if (id(); as i) {
+      <a class="enlace" [routerLink]="['/empleados', i]">Ficha</a> ·
+    }
+    Historial
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando el historial…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <p class="secundario">
+        No existe ningún empleado con ese identificador, así que no hay historial que mostrar.
+      </p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    <header class="historial__cab">
+      <div class="historial__cab-texto">
+        <h1 class="t1">Historial de cambios</h1>
+        <p class="peq secundario">
+          {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} · {{ f.documento.tipo }}
+          {{ f.documento.numero }}
+          @if (f.estado === 'RETIRADO') {
+            · <span class="marca marca--error">Retirado</span>
+          }
+        </p>
+      </div>
+      <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id]">
+        Volver a la ficha
+      </a>
+    </header>
+
+    <p class="aviso aviso--info" role="note">
+      Registro de auditoría de solo lectura: no se puede editar ni eliminar (RN-19). Consultarlo
+      queda a su vez registrado.
+    </p>
+
+    <div class="panel">
+      <form class="panel__barra" [formGroup]="filtros" (ngSubmit)="aplicar()">
+        <label class="campo">
+          <span class="campo__etiqueta">Desde</span>
+          <input class="campo__caja" type="date" formControlName="desde" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Hasta</span>
+          <input class="campo__caja" type="date" formControlName="hasta" />
+        </label>
+        <label class="campo campo--ancho">
+          <span class="campo__etiqueta">Tipo de cambio</span>
+          <select class="campo__caja" formControlName="accion">
+            <option value="">Todos</option>
+            @for (g of gruposDeAcciones; track g.grupo) {
+              <optgroup [label]="g.grupo">
+                @for (a of g.acciones; track a) {
+                  <option [value]="a">{{ etiquetaDeAccion(a) }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </label>
+        <button class="boton boton--primario boton--sm" type="submit" [disabled]="consultando()">
+          Aplicar
+        </button>
+        <button class="boton boton--sutil boton--sm" type="button" (click)="limpiar()">
+          Limpiar
+        </button>
+      </form>
+
+      @if (errorFiltro()) {
+        <p class="aviso aviso--error historial__aviso-filtro" role="alert">{{ errorFiltro() }}</p>
+      }
+
+      @if (consultando() && !resultado()) {
+        <p class="estado-vacio">Consultando…</p>
+      } @else if (resultado(); as r) {
+        @if (entradas().length) {
+          <ol class="asientos" [class.asientos--consultando]="consultando()">
+            @for (e of entradas(); track e.asiento.id) {
+              <li class="asiento">
+                <div class="asiento__cab">
+                  <span class="asiento__accion">{{ e.accion }}</span>
+                  @if (e.fallido) {
+                    <span class="marca marca--error">Fallido</span>
+                  }
+                  <span class="marca marca--neutro">{{ e.vinculo }}</span>
+                </div>
+                <p class="peq secundario asiento__meta">
+                  <time [attr.datetime]="e.asiento.ocurridoEn">{{
+                    e.asiento.ocurridoEn | date: 'dd/MM/yyyy HH:mm:ss'
+                  }}</time>
+                  · {{ e.actor }}
+                </p>
+                @if (e.asiento.motivo) {
+                  <p class="peq asiento__motivo">{{ e.asiento.motivo }}</p>
+                }
+                @if (e.cambios.length) {
+                  <ul class="cambios asiento__cambios">
+                    @for (c of e.cambios; track c.clave) {
+                      <li class="cambios__fila">
+                        <span class="cambios__campo">{{ c.etiqueta }}</span>
+                        <span class="cambios__valores">
+                          @if (c.sinAntes) {
+                            <span class="cambios__despues">{{ c.despues }}</span>
+                          } @else {
+                            <span class="cambios__antes">{{ c.antes }}</span>
+                            <span aria-hidden="true">→</span>
+                            <span class="cambios__despues">{{ c.despues }}</span>
+                          }
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </li>
+            }
+          </ol>
+
+          @if (muestraNombresActuales()) {
+            <p class="micro secundario historial__nota">
+              Los cargos y los valores de catálogo se muestran con su nombre actual. Si alguno se
+              renombró después del cambio, el nombre no es el que tenía entonces; el registro guarda
+              su identificador, que no cambia.
+            </p>
+          }
+
+          <div class="panel__pie">
+            <span class="paginacion__info">
+              @if (rango(); as g) {
+                Mostrando {{ g.desde }}–{{ g.hasta }} de {{ g.total }}
+              }
+            </span>
+            @if (paginasVisibles().length) {
+              <span class="paginacion__paginas">
+                <button
+                  class="pagina"
+                  type="button"
+                  (click)="irAPagina(r.pagina - 1)"
+                  [disabled]="r.pagina === 0 || consultando()"
+                  aria-label="Página anterior"
+                >
+                  ‹
+                </button>
+                @for (p of paginasVisibles(); track p) {
+                  <button
+                    class="pagina"
+                    type="button"
+                    (click)="irAPagina(p)"
+                    [disabled]="consultando()"
+                    [attr.aria-current]="p === r.pagina ? 'page' : null"
+                  >
+                    {{ p + 1 }}
+                  </button>
+                }
+                <button
+                  class="pagina"
+                  type="button"
+                  (click)="irAPagina(r.pagina + 1)"
+                  [disabled]="r.pagina >= paginas() - 1 || consultando()"
+                  aria-label="Página siguiente"
+                >
+                  ›
+                </button>
+              </span>
+            }
+          </div>
+        } @else {
+          <!-- CU-005 FE-01 · sin resultados: se informa y se ofrece ampliar. -->
+          <p class="estado-vacio">
+            @if (hayFiltrosAplicados()) {
+              Ningún registro cumple los filtros. Amplíe el rango de fechas o elija «Todos» en el
+              tipo de cambio.
+            } @else {
+              Este empleado no tiene registros en la auditoría.
+            }
+          </p>
+        }
+      }
+    </div>
+  }
+</main>

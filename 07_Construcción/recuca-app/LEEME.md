@@ -182,6 +182,12 @@ mvn test
 
 280 pruebas en tres niveles:
 
+> **Recuento medido el 21 sep 2026: 293 pruebas, 0 fallos** (núcleo compartido 4 ·
+> M01 26 · M02 67 · arranque 196). La tabla de niveles que sigue es anterior y no
+> se ha recalculado; las 13 de diferencia son las 3 de `SolicitudesComoAplicacionTest`
+> (DEC-135) y las 8 de `HistorialComoAplicacionTest` (DEC-140), más 2 que la tabla ya
+> no contaba el 14 sep (el encabezado decía 282). Ver DEC-140 sobre el «213».
+
 | Nivel | Cuántas | Qué comprueba |
 |---|---:|---|
 | Dominio y aplicación | 101 | Reglas de M01 y M02, el Anexo H, los criterios de búsqueda, la máquina de estados de la solicitud y el libro de cálculo de CU-019, sin base de datos ni Spring |
@@ -431,6 +437,14 @@ una de las dos acabara sin filtro o sin auditar.
 es lo que FA-01 describe para alguien que reingresó años después: pedirlo por tramos de un
 año convertiría una consulta en cinco. Sin filtro por empleado, en cambio, el tope de un
 año de CU-005 sigue vigente y el rango sigue siendo obligatorio.
+
+**Con el filtro por empleado basta una de las dos fechas, y el tramo puede pasar del año**
+(DEC-136, 21 de septiembre). DEC-100 solo había liberado el caso «sin ninguna fecha»: con
+una sola, la consulta respondía `RANGO_DE_FECHAS_OBLIGATORIO`, y con dos separadas más de
+un año, `RANGO_DE_FECHAS_DEMASIADO_AMPLIO` —las dos cosas contra el argumento de la propia
+DEC-100—. Sigue rechazándose un rango invertido (409 `RANGO_DE_FECHAS_INVALIDO`). La
+consulta general de CU-005 no cambia. Cubierto por `HistorialComoAplicacionTest`, que
+además es la primera prueba HTTP de esta ruta y corre conectada como `recuca_app` (DEC-140).
 
 **Cada asiento trae ahora `valorAnterior`, `valorNuevo` y `periodoLaboralId`.** Los dos
 primeros son lo que el paso 3 exige mostrar; el tercero es lo que permite distinguir a qué

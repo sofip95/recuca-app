@@ -106,6 +106,18 @@ export const routes: Routes = [
       },
 
       {
+        // CU-015 · historial de auditoría del empleado. Solo administrador, igual
+        // que en el backend. También para un retirado: la auditoría se conserva y
+        // se consulta incluidos los periodos cerrados (RN-19, criterio 2).
+        path: 'empleados/:id/historial',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/historial-empleado/historial-empleado').then(
+            (m) => m.HistorialEmpleado,
+          ),
+      },
+
+      {
         // CU-011 · habilitar campos para que el empleado los actualice. Acción en la
         // ficha, visible solo si está activo y tiene cuenta (DEC-120); la pantalla
         // lo vuelve a comprobar y el backend también (EMPLEADO_SIN_CUENTA).

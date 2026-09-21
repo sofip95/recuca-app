@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 18 de septiembre de 2026
-· **Total: 135 decisiones**, de las cuales 131 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
+· **Total: 140 decisiones**, de las cuales 136 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -55,6 +55,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-127 a DEC-131 | `06_Decisiones/Decisiones_DEC-127_a_DEC-131.md` | Extracto |
 | DEC-132 a DEC-134 | `06_Decisiones/Decisiones_DEC-132_a_DEC-134.md` | Extracto |
 | DEC-135 | `06_Decisiones/Decisiones_DEC-135.md` | Extracto |
+| DEC-136 a DEC-140 | `06_Decisiones/Decisiones_DEC-136_a_DEC-140.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -247,7 +248,7 @@ quejarse**, encontrados al renderizar las pantallas y no al leer el código.
 | 128 | CU-014 conserva el valor actual de un `<select>` que `seleccionables` no trae | 18 sep | Aceptada · construida, con pruebas |
 | 129 | CU-014 presenta la ficha entera; lo que está en consulta son controles deshabilitados | 18 sep | Aceptada · construida, con pruebas |
 | 130 | El armazón es el dueño del desplazamiento; `subirAlPrincipio()` sustituye a `window.scrollTo` | 18 sep | Aceptada · construida · cierra el defecto del 16 sep |
-| 131 | Una pantalla con `:id` lee `paramMap`, no `snapshot` | 18 sep | Aceptada · construida en CU-014; deuda declarada en otras seis |
+| 131 | Una pantalla con `:id` lee `paramMap`, no `snapshot` | 18 sep | Aceptada · construida en CU-014; deuda declarada en otras seis. **Estado real verificado el 21 sep: queda una** (`editar-empleado`); las otras cinco ya leen `paramMap` en `cab1de1` |
 
 ## Bloque 10 · Corrección de persistencia en CU-013/CU-014, backend real (DEC-132 a DEC-134)
 
@@ -260,7 +261,25 @@ lo que revela sobre cómo se prueba el sistema:
 | 132 | `SolicitudAdaptador.guardar()` fija los campos solo al crear; el privilegio no se toca | 18 sep | Aceptada · construida y verificada |
 | 133 | Las pruebas de integración conectan como `recuca_migracion`; cada módulo que escriba necesita una prueba como `recuca_app` | 18 sep | Aceptada · criterio; primera prueba construida en DEC-135 |
 | 134 | `EMPLEADO_RETIRADO` en `ActualizarDatosPropios` es inalcanzable por HTTP (el retiro cierra la sesión antes) | 18 sep | Aceptada · documental, sin cambio de código |
-| 135 | Primera prueba de integración conectada como `recuca_app`, construida y en verde (213/213) | 18 sep | Aceptada · construida y verificada |
+| 135 | Primera prueba de integración conectada como `recuca_app`, construida y en verde (213/213) | 18 sep | Aceptada · construida y verificada. El «213» no se reproduce: la suite medida el 21 sep sobre `5991ad6` da 285 (ver DEC-140) |
+
+## Bloque 11 · Frontend Angular de CU-015 y ajuste del rango del historial (DEC-136 a DEC-140)
+
+Antes de escribir la pantalla se leyó el endpoint y se reportaron ocho
+ambigüedades; Sofía las decidió el 21 de septiembre. Verificado en un entorno
+aislado contra PostgreSQL 18 real con `recuca_app` y, el mismo 21 de septiembre,
+**revisado a mano por Sofía en su navegador contra su base local** (escritorio y
+390 px, rango de fechas y aviso de rango invertido, sin defectos). No se ejecutó
+ninguna petición autenticada desde la sesión de Claude contra esa base; el
+detalle de lo cubierto y lo no detallado está en `Decisiones_DEC-136_a_DEC-140`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 136 | Con filtro por empleado, el rango de fechas puede ir incompleto o superar el año; solo se rechaza invertido | 21 sep | Aceptada · construida y verificada por HTTP como `recuca_app` · corrige una contradicción con DEC-100 |
+| 137 | Los id de cargo y de catálogo del historial se muestran con su nombre actual, con advertencia visible | 21 sep | Aceptada · construida, con pruebas |
+| 138 | «Usuario que ejecutó» por rol, cuenta de respaldo y origen, sin nombre (RN-06) | 21 sep | Aceptada · construida, con pruebas sobre asientos reales |
+| 139 | Historial: un elemento por asiento, todas las claves ordenadas, marca de vínculo, filtros al pulsar «Aplicar», páginas de 100 | 21 sep | Aceptada · construida · verificada visualmente a 1366 y 390 px en el entorno aislado · revisada a mano por Sofía contra su base local el 21 sep |
+| 140 | CU-015 cierra con una prueba HTTP como `recuca_app` que fija el contrato JSON (8/8); suite 293/293 | 21 sep | Aceptada · construida y verificada |
 
 ---
 

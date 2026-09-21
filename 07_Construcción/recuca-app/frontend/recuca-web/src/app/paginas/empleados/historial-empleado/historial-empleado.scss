@@ -1,0 +1,93 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Solo la disposición de la página. Panel, marca, aviso, paginación y la lista
+// `.cambios` (la misma de la confirmación de CU-008) son de `_base.scss`.
+.historial {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.historial__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-md);
+}
+
+.historial__cab-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  min-width: 0;
+}
+
+.historial__aviso-filtro,
+.historial__nota {
+  margin: var(--e-sm) var(--e-md) 0;
+}
+
+// Un asiento por elemento, en columna: los cambios de cada uno tienen un número
+// variable de filas, y una tabla ancha no cabe en 390 px (DEC-104).
+.asientos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  &--consultando {
+    opacity: 0.6;
+  }
+}
+
+.asiento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  padding: var(--e-md);
+  border-bottom: 1px solid var(--borde-sutil);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.asiento__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-xs);
+}
+
+.asiento__accion {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.asiento__meta,
+.asiento__motivo {
+  margin: 0;
+}
+
+.asiento__cambios {
+  margin-top: var(--e-xs);
+}
+
+// La columna del campo de `.cambios` mide 200 px; en móvil ocupa la fila entera.
+@include t.en-movil {
+  .asiento .cambios__campo {
+    flex-basis: 100%;
+  }
+}

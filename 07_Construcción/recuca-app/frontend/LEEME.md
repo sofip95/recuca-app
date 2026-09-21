@@ -82,6 +82,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Solicitar actualización de datos propios | CU-012 | Construida |
 | Bandeja y resolución de solicitudes | CU-013 | Construida · **estuvo bloqueada contra el backend real hasta el 18 sep, 2.ª tanda** |
 | Actualizar los datos habilitados | CU-014 | Construida · verificada visualmente el 18 sep · **guardar con cambios estuvo bloqueado contra el backend real hasta el 18 sep, 2.ª tanda** |
+| Historial de cambios del empleado | CU-015 | Construida el 21 sep · verificada visualmente (1366 y 390 px) en un entorno aislado contra PostgreSQL 18 real con `recuca_app` · **revisada a mano por Sofía contra su base local el 21 sep** (escritorio, 390 px, rango y rango invertido) · ninguna petición autenticada corrida por Claude contra esa base (DEC-136 a DEC-140) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -92,15 +93,36 @@ falso leído como «cerrado» a secas — `POST /aprobacion`, `POST /rechazo`
 Postgres con los privilegios reales de `recuca_app` (un defecto real de
 persistencia, no del modelo de privilegios; corregido y verificado en
 `Decisiones_DEC-132_a_DEC-134`, DEC-132). Quedan fuera, con backend ya probado:
-historial (CU-015), descarga del perfil sociodemográfico (CU-019),
+descarga del perfil sociodemográfico (CU-019),
 administración de cargos y catálogos (CU-131, CU-132) y la gestión de cuentas
 de acceso (CU-003, CU-130, CU-006, CU-005). El orden recomendado está en
 `Estado_M02_cerrado_y_estado_del_frontend`.
 
-`ng build` y `ng test` compilan y pasan sin errores ni avisos: **50 pruebas en 4
-archivos** (`ficha-form.spec.ts` 18, `atender-solicitud.spec.ts` 15,
-`compartido/selector-de-campos/agrupacion.spec.ts` 10,
-`nucleo/solicitudes.spec.ts` 7).
+`ng build` y `ng test` compilan y pasan sin errores ni avisos: **67 pruebas en 5
+archivos** (`ficha-form.spec.ts` 18, `nucleo/historial.spec.ts` 17,
+`atender-solicitud.spec.ts` 15, `compartido/selector-de-campos/agrupacion.spec.ts`
+10, `nucleo/solicitudes.spec.ts` 7). Medido el 21 sep.
+
+### CU-015 · historial de cambios (21 sep)
+
+Botón «Historial de cambios» en la ficha —también en la de un retirado— →
+`empleados/:id/historial`. La forma del JSON **no se supuso** (DEC-065): se fijó
+con `HistorialComoAplicacionTest`, por HTTP y como `recuca_app` (DEC-140), y los
+asientos de `nucleo/historial.spec.ts` están copiados de su respuesta real. Lo
+que conviene saber antes de tocarla:
+
+- `valorAnterior`/`valorNuevo` llegan como **texto con JSON** y sus claves
+  dependen de la acción; `jsonb` las reordena. `cambiosDe()` las une y las
+  ordena para leerlas (DEC-139).
+- El historial trae también los asientos de **cuenta y acceso** de la persona
+  (inicios de sesión, cambio de contraseña, accesos rechazados). No se ocultan;
+  el filtro por tipo de cambio los aísla (DEC-139).
+- Cargo y catálogos: **nombre actual**, con nota al pie (DEC-137). Quién actuó:
+  por rol, respaldo y origen, sin nombre (DEC-138).
+- Los filtros se aplican al pulsar «Aplicar» porque **cada consulta queda
+  auditada** (DEC-068); página de 100. `hasta` se envía como el inicio del día
+  siguiente (el backend lo trata como exclusivo). Con empleado basta una fecha
+  (DEC-136).
 
 ### Sobre la verificación visual (leer antes de fiarse de ella)
 
@@ -350,12 +372,19 @@ nadie la busque de nuevo sin salida.
    `SolicitudesComoAplicacionTest`, 3/3 en verde, suite completa 213/213. Ver
    DEC-135. El criterio de DEC-133 —cada módulo de escritura, no solo
    M02— sigue abierto para los módulos que vengan.
-2. **CU-015** — historial de auditoría de un empleado. «Include» CU-005.
+2. ~~**CU-015**~~ — **construido el 21 sep** (DEC-136 a DEC-140), verificado
+   en un entorno aislado y **revisado a mano por Sofía contra su base local el
+   mismo día**. Sigue sin aclararse su mención de un «tope de un año» en el
+   rango: el código no lo tiene con filtro por empleado (DEC-136). Casos no
+   detallados en la revisión manual: «solo Desde», paginación de más de 100 e
+   id inexistente.
 3. **CU-019** — perfil sociodemográfico en Excel.
-4. **La deuda de DEC-131**: seis pantallas con `:id` siguen leyendo el
-   `snapshot` de la ruta. Hoy no se manifiesta porque se llega a todas desde un
-   listado; el cambio es mecánico y el riesgo crece en cuanto exista un enlace
-   directo entre dos entidades del mismo tipo.
+4. **La deuda de DEC-131**: **queda una pantalla**, no seis —verificado con
+   `grep` el 21 sep—. `editar-empleado.ts` lee `route.snapshot.paramMap`; las
+   otras cinco (`ficha-empleado`, `reingresar-empleado`, `retirar-empleado`,
+   `solicitar-actualizacion`, `resolver-solicitud`) ya se suscriben a
+   `paramMap` desde `cab1de1`. Hoy no se manifiesta porque se llega a la
+   edición desde la ficha; el cambio es mecánico.
 5. **Las dos cuestiones abiertas de `Decisiones_DEC-122_a_DEC-126`**, que
    siguen sin resolver: si `campos-habilitables` ofrece el correo a un empleado
    que ya inició sesión (CU-011 paso 2) y los valores posibles de

@@ -56,6 +56,10 @@
         <a class="boton boton--primario boton--sm" [routerLink]="['/empleados', f.id, 'reingreso']">
           Registrar reingreso
         </a>
+        <!-- CU-015 paso 1 · también en un retirado: su historial sigue consultable (criterio 2). -->
+        <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'historial']">
+          Historial de cambios
+        </a>
       </p>
     } @else {
       <p class="ficha__acciones">
@@ -71,6 +75,9 @@
             Solicitar actualización de datos
           </a>
         }
+        <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'historial']">
+          Historial de cambios
+        </a>
         <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'retiro']">
           Registrar retiro
         </a>
