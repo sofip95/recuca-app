@@ -109,7 +109,7 @@ desde el 4 de septiembre. Angular 22.1 sin zone.js, tokens generados desde Figma
 | Descarga del perfil sociodemográfico | CU-019 | ✅ construida el 21 sep en `feature/cu-019` · comprobada por API contra la base local y en pantalla con la API simulada; **falta abrir el archivo en Excel** (DEC-142, DEC-143) |
 | Administración de cargos | CU-131 | ❌ |
 | Administración de catálogos | CU-132 | ❌ |
-| Gestión de cuentas de acceso | CU-003 · CU-130 · CU-006 | ❌ |
+| Gestión de cuentas de acceso | CU-003 · CU-130 · CU-006 | ✅ construida el 21 sep · comprobada por API contra el backend real y en pantalla con API simulada · **revisada a mano por Sofía en el navegador contra el backend real** (DEC-145, DEC-146) |
 | Consulta de la bitácora | CU-005 | ❌ |
 
 ¹ El conector de Chrome no se conectó en ninguna de las dos sesiones que lo

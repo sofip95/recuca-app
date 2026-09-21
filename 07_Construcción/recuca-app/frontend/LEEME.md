@@ -84,6 +84,8 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Actualizar los datos habilitados | CU-014 | Construida · verificada visualmente el 18 sep · **guardar con cambios estuvo bloqueado contra el backend real hasta el 18 sep, 2.ª tanda** |
 | Historial de cambios del empleado | CU-015 | Construida el 21 sep · verificada visualmente (1366 y 390 px) en un entorno aislado contra PostgreSQL 18 real con `recuca_app` · **revisada a mano por Sofía contra su base local el 21 sep** (escritorio, 390 px, rango y rango invertido) · comprobada además por API contra esa base por Claude (empleado 3); sin comprobar: más de 100 filas y el texto de «id inexistente» en pantalla (DEC-136 a DEC-140) |
 | Descargar el perfil sociodemográfico | CU-019 | Construida el 21 sep · comprobada por API contra la base local (200, `.xlsx` válido, nombre, conteo, 409, auditoría) y en pantalla a 1366 y 390 px **con la API simulada** · **sin abrir el archivo en Excel** · sin datos que distingan los dos alcances (DEC-142, DEC-143) |
+| Cuenta de acceso: crear y restablecer contraseña | CU-003 · CU-130 | Construida el 21 sep, como acciones de la tarjeta de la ficha · comprobada por API contra el backend real (empleado ficticio) y en pantalla a 1366 y 390 px **con la API simulada** · **revisada a mano por Sofía en el navegador contra el backend real el 21 sep** · el correo se corrige por CU-008 (DEC-145, DEC-146) |
+| Roles y permisos | CU-006 | Construida el 21 sep · solo consulta · comprobada en pantalla con la API simulada y contra la respuesta real de roles · revisada a mano por Sofía contra el backend real (DEC-146) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -98,13 +100,12 @@ administración de cargos y catálogos (CU-131, CU-132) y la gestión de cuentas
 de acceso (CU-003, CU-130, CU-006, CU-005). El orden recomendado está en
 `Estado_M02_cerrado_y_estado_del_frontend`.
 
-`ng build` y `ng test` compilan y pasan sin errores ni avisos: **92 pruebas en 9
+`ng build` y `ng test` compilan y pasan sin errores ni avisos: **99 pruebas en 10
 archivos** (`ficha-form.spec.ts` 18, `nucleo/historial.spec.ts` 17,
 `atender-solicitud.spec.ts` 15, `compartido/selector-de-campos/agrupacion.spec.ts`
 10, `nucleo/solicitudes.spec.ts` 7, `nucleo/interceptores.spec.ts` 7,
 `nucleo/descargas.spec.ts` 7, `nucleo/perfil-sociodemografico.spec.ts` 6,
-`listado-empleados/descargar-perfil.spec.ts` 5). Medido el 21 sep, en la rama
-`feature/cu-019`.
+`listado-empleados/descargar-perfil.spec.ts` 5, `nucleo/cuentas.spec.ts` 7). Medido el 21 sep, en `develop`.
 
 ### CU-015 · historial de cambios (21 sep)
 
@@ -369,6 +370,13 @@ petición llegue al caso de uso. Comprobación defensiva, documentada para que
 nadie la busque de nuevo sin salida.
 
 ## Lo que sigue
+
+0. ~~**Gestión de cuentas de acceso**~~ (CU-003, CU-130, CU-006) — **construida el 21 sep**
+   (DEC-145 y DEC-146). Comprobada por API contra el backend real y en pantalla con la API
+   simulada; **revisada a mano por Sofía en el navegador contra el backend real el 21 sep** (sin defectos; no detalló los casos). Ojo: el backend responde
+   `avisoEnviado: true` aunque no se envíe ningún correo (M14), y la pantalla no se fía de
+   él. Quedan sin pantalla en M01 y M02: la bitácora (CU-005) y los cargos y catálogos
+   (CU-131 y CU-132).
 
 1. ~~Una prueba de integración conectada como `recuca_app`~~ — **hecho el 18 de
    septiembre, 3.ª tanda**: `BaseDeDatosDePruebasComoAplicacion` y

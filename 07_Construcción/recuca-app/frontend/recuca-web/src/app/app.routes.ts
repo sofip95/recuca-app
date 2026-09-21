@@ -129,6 +129,16 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-006 · roles y permisos (solo consulta). Solo administrador, igual que
+        // `GET /api/seguridad/cuentas/roles` en el backend.
+        path: 'seguridad/roles',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/seguridad/roles-y-permisos/roles-y-permisos').then(
+            (m) => m.RolesYPermisosPagina,
+          ),
+      },
+      {
         // CU-013 paso 1 · bandeja de solicitudes pendientes de aprobación.
         path: 'solicitudes',
         canActivate: [exigeSesionPlena, exigeAdministrador],

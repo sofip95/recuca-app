@@ -382,6 +382,17 @@
           Este empleado no tiene cuenta de acceso. La cuenta se crea aparte, con CU-003 (DEC-017).
         </p>
       }
+
+      <!-- CU-003 y CU-130 (DEC-146). Vive dentro de la tarjeta, no en una pantalla aparte:
+           no hay endpoint que liste cuentas, y la ficha ya sabe si el empleado tiene una. -->
+      <recuca-acciones-de-cuenta
+        [empleadoId]="f.id"
+        [nombre]="f.ficha.identidad.nombres + ' ' + f.ficha.identidad.apellidos"
+        [correo]="f.ficha.identidad.correo"
+        [estado]="f.estado"
+        [cuenta]="f.cuentaDeAcceso"
+        (cambio)="refrescarCuenta()"
+      />
     </section>
 
     <!-- Bloques de otros módulos, aún no construidos ---------------- -->
