@@ -17,6 +17,7 @@ const ENTRADAS_ADMINISTRADOR: readonly EntradaDeNavegacion[] = [
   { etiqueta: 'Empleados', ruta: '/empleados' },
   { etiqueta: 'Solicitudes', ruta: '/solicitudes' },
   { etiqueta: 'Roles', ruta: '/seguridad/roles' },
+  { etiqueta: 'Bitácora', ruta: '/seguridad/bitacora' },
 ];
 const ENTRADAS_EMPLEADO: readonly EntradaDeNavegacion[] = [
   { etiqueta: 'Mi ficha', ruta: '/mi-ficha' },

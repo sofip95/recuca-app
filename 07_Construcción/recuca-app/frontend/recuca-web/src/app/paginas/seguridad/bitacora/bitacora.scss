@@ -1,0 +1,148 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Solo la disposición de la página. Panel, marca, aviso, paginación y la lista
+// `.cambios` son de `_base.scss`; la lista de asientos sigue la de CU-015.
+.bitacora {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.bitacora__cab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+}
+
+.bitacora__usuario,
+.bitacora__aviso,
+.bitacora__nota {
+  margin: var(--e-sm) var(--e-md) 0;
+}
+
+.bitacora__quitar {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0 var(--e-2xs);
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+// Un asiento por elemento, en columna: el detalle tiene un número variable de filas y
+// una tabla ancha no cabe en 390 px (DEC-104).
+.asientos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  &--consultando {
+    opacity: 0.6;
+  }
+}
+
+.asiento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  padding: var(--e-md);
+  border-bottom: 1px solid var(--borde-sutil);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.asiento__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-xs);
+}
+
+.asiento__accion {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.asiento__meta {
+  margin: 0;
+}
+
+.asiento__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-xs);
+}
+
+.detalle {
+  margin-top: var(--e-xs);
+  padding: var(--e-md);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-sm);
+}
+
+.detalle__lista {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+}
+
+.detalle__fila {
+  display: flex;
+  gap: var(--e-md);
+
+  dt {
+    flex: 0 0 180px;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @include t.en-movil {
+    flex-direction: column;
+    gap: 0;
+
+    dt {
+      flex-basis: auto;
+    }
+  }
+}
+
+.detalle__titulo {
+  margin: 0;
+}
+
+// La columna del campo de `.cambios` mide 200 px; en móvil ocupa la fila entera.
+@include t.en-movil {
+  .detalle .cambios__campo {
+    flex-basis: 100%;
+  }
+}
