@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
-· **Total: 146 decisiones**, de las cuales 142 vigentes, 3 sustituidas o anuladas
+· **Total: 147 decisiones**, de las cuales 143 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -60,6 +60,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-142 a DEC-143 | `06_Decisiones/Decisiones_DEC-142_a_DEC-143.md` | Extracto |
 | DEC-144 | `06_Decisiones/Decisiones_DEC-144.md` | Extracto |
 | DEC-145 a DEC-146 | `06_Decisiones/Decisiones_DEC-145_a_DEC-146.md` | Extracto |
+| DEC-147 | `06_Decisiones/Decisiones_DEC-147.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -321,6 +322,14 @@ CU-003, CU-130 y CU-006. Antes de escribir código se leyeron la especificación
 |---|---|---|---|
 | 145 | `avisoEnviado` no es fiable mientras M14 no exista (vale `true` aunque no se envíe nada): la pantalla advierte siempre que el empleado no fue avisado | 21 sep | Aceptada · construida · defecto comprobado contra el backend real · revisada a mano por Sofía · **revisar al construir M14** |
 | 146 | Las acciones de cuenta viven en la tarjeta de la ficha; el correo se corrige por CU-008; «Roles» es una pantalla de consulta; el contrato de la ficha no se amplía | 21 sep | Aceptada · construida · comprobada por API y en pantalla con API simulada · revisada a mano por Sofía en el navegador contra el backend real · el botón «Restablecer» aparece también para el administrador (el servidor lo rechaza) |
+
+## Bloque 16 · Alcance del ciclo (DEC-147)
+
+Sofía habló de «terminar todo el sistema»; se le preguntó si mantenía el recorte de DEC-097 o lo reabría, y el 21 de septiembre decidió mantenerlo. Detalle en `Decisiones_DEC-147`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 147 | Se mantiene el alcance de DEC-097: ocho módulos y 67 casos de uso; lo aplazado sigue aplazado | 21 sep | Aceptada · documental, sin cambio de código |
 
 ---
 
