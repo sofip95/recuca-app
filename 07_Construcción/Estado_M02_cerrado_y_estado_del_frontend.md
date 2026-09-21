@@ -106,7 +106,7 @@ desde el 4 de septiembre. Angular 22.1 sin zone.js, tokens generados desde Figma
 | Mi ficha | CU-010 | ✅ · sin verificación visual¹ |
 | Solicitudes de actualización | CU-011 a CU-014 | ❌ · criterio acordado² |
 | Historial de auditoría | CU-015 | ✅ construida el 21 sep · verificada en entorno aislado y **revisada a mano por Sofía contra su base local el 21 sep** (escritorio y 390 px, rango, rango invertido); comprobada además por API contra esa base por Claude (empleado 3); sin comprobar: más de 100 filas y el texto de «id inexistente» en pantalla (DEC-136 a DEC-140) |
-| Descarga del perfil sociodemográfico | CU-019 | ❌ |
+| Descarga del perfil sociodemográfico | CU-019 | ✅ construida el 21 sep en `feature/cu-019` · comprobada por API contra la base local y en pantalla con la API simulada; **falta abrir el archivo en Excel** (DEC-142, DEC-143) |
 | Administración de cargos | CU-131 | ❌ |
 | Administración de catálogos | CU-132 | ❌ |
 | Gestión de cuentas de acceso | CU-003 · CU-130 · CU-006 | ❌ |

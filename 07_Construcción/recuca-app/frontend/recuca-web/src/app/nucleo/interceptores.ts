@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { Observable, catchError, from, map, of, switchMap, throwError } from 'rxjs';
 import { Autenticacion } from './autenticacion';
 import { ProblemDetail } from './sesion';
 
@@ -30,10 +30,48 @@ export const interceptorDeErrores: HttpInterceptorFn = (peticion, siguiente) => 
         autenticacion.olvidar();
         void router.navigate(['/acceso'], { queryParams: { expirada: 1 } });
       }
-      return throwError(() => new ErrorDeApi(error));
+      return conCuerpoLegible(error).pipe(
+        switchMap((legible) => throwError(() => new ErrorDeApi(legible))),
+      );
     }),
   );
 };
+
+/**
+ * Una petición con `responseType: 'blob'` —la descarga de un archivo, CU-019—
+ * recibe también el cuerpo de un error como `Blob`, no como objeto. Sin leerlo,
+ * `ErrorDeApi` tomaría el `Blob` por un `ProblemDetail` (es un objeto), no
+ * encontraría `detail` ni `title` y mostraría «Ocurrió un error inesperado» donde
+ * el servidor dijo qué pasó (DEC-143).
+ *
+ * Si el texto es JSON, se devuelve el mismo error con ese JSON como cuerpo. Si no
+ * lo es, o no se puede leer, con el cuerpo vacío: cae al mensaje genérico por
+ * estado, que es lo honesto cuando no hay un mensaje del servidor que mostrar.
+ * Un error con cuerpo que no es `Blob` pasa sin tocarse.
+ */
+export function conCuerpoLegible(error: HttpErrorResponse): Observable<HttpErrorResponse> {
+  if (!(error.error instanceof Blob)) return of(error);
+
+  const conCuerpo = (cuerpo: unknown) =>
+    new HttpErrorResponse({
+      error: cuerpo,
+      headers: error.headers,
+      status: error.status,
+      statusText: error.statusText,
+      url: error.url ?? undefined,
+    });
+
+  return from(error.error.text()).pipe(
+    map((texto) => {
+      try {
+        return conCuerpo(JSON.parse(texto) as unknown);
+      } catch {
+        return conCuerpo(null);
+      }
+    }),
+    catchError(() => of(conCuerpo(null))),
+  );
+}
 
 /** Error de la API con el mensaje ya extraído del ProblemDetail. */
 export class ErrorDeApi extends Error {

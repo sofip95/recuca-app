@@ -83,6 +83,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Bandeja y resolución de solicitudes | CU-013 | Construida · **estuvo bloqueada contra el backend real hasta el 18 sep, 2.ª tanda** |
 | Actualizar los datos habilitados | CU-014 | Construida · verificada visualmente el 18 sep · **guardar con cambios estuvo bloqueado contra el backend real hasta el 18 sep, 2.ª tanda** |
 | Historial de cambios del empleado | CU-015 | Construida el 21 sep · verificada visualmente (1366 y 390 px) en un entorno aislado contra PostgreSQL 18 real con `recuca_app` · **revisada a mano por Sofía contra su base local el 21 sep** (escritorio, 390 px, rango y rango invertido) · comprobada además por API contra esa base por Claude (empleado 3); sin comprobar: más de 100 filas y el texto de «id inexistente» en pantalla (DEC-136 a DEC-140) |
+| Descargar el perfil sociodemográfico | CU-019 | Construida el 21 sep · comprobada por API contra la base local (200, `.xlsx` válido, nombre, conteo, 409, auditoría) y en pantalla a 1366 y 390 px **con la API simulada** · **sin abrir el archivo en Excel** · sin datos que distingan los dos alcances (DEC-142, DEC-143) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -93,15 +94,17 @@ falso leído como «cerrado» a secas — `POST /aprobacion`, `POST /rechazo`
 Postgres con los privilegios reales de `recuca_app` (un defecto real de
 persistencia, no del modelo de privilegios; corregido y verificado en
 `Decisiones_DEC-132_a_DEC-134`, DEC-132). Quedan fuera, con backend ya probado:
-descarga del perfil sociodemográfico (CU-019),
 administración de cargos y catálogos (CU-131, CU-132) y la gestión de cuentas
 de acceso (CU-003, CU-130, CU-006, CU-005). El orden recomendado está en
 `Estado_M02_cerrado_y_estado_del_frontend`.
 
-`ng build` y `ng test` compilan y pasan sin errores ni avisos: **67 pruebas en 5
+`ng build` y `ng test` compilan y pasan sin errores ni avisos: **92 pruebas en 9
 archivos** (`ficha-form.spec.ts` 18, `nucleo/historial.spec.ts` 17,
 `atender-solicitud.spec.ts` 15, `compartido/selector-de-campos/agrupacion.spec.ts`
-10, `nucleo/solicitudes.spec.ts` 7). Medido el 21 sep.
+10, `nucleo/solicitudes.spec.ts` 7, `nucleo/interceptores.spec.ts` 7,
+`nucleo/descargas.spec.ts` 7, `nucleo/perfil-sociodemografico.spec.ts` 6,
+`listado-empleados/descargar-perfil.spec.ts` 5). Medido el 21 sep, en la rama
+`feature/cu-019`.
 
 ### CU-015 · historial de cambios (21 sep)
 
@@ -381,7 +384,11 @@ nadie la busque de nuevo sin salida.
    «solo desde/hasta», más de un año, rango invertido 409, id inexistente 404,
    paginación y filtro por acción). Sin comprobar: paginación de más de 100
    filas y el texto de la pantalla ante un id inexistente.
-3. **CU-019** — perfil sociodemográfico en Excel.
+3. ~~**CU-019**~~ — **construido el 21 sep** en la rama `feature/cu-019` (DEC-142 y
+   DEC-143). Comprobado por API contra la base local y en pantalla con la API
+   simulada; **falta abrir el archivo descargado en Excel** (lo hace Sofía) y
+   comprobarlo con datos que distingan los dos alcances (la base local tiene 3
+   empleados, ninguno retirado).
 4. **La deuda de DEC-131**: **queda una pantalla**, no seis —verificado con
    `grep` el 21 sep—. `editar-empleado.ts` lee `route.snapshot.paramMap`; las
    otras cinco (`ficha-empleado`, `reingresar-empleado`, `retirar-empleado`,

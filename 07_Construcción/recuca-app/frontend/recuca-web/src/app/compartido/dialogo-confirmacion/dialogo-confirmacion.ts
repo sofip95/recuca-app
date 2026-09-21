@@ -33,6 +33,12 @@ export class DialogoConfirmacion {
   readonly variante = input<'normal' | 'peligro'>('normal');
   /** Mientras el envío está en curso: los botones se deshabilitan, no desaparecen. */
   readonly deshabilitado = input(false);
+  /**
+   * Deshabilita solo «Confirmar», sin bloquear «Cancelar»: para cuando todavía
+   * no hay nada que confirmar (CU-019 calcula el alcance al abrirse) y quien
+   * abrió el diálogo debe poder salir de él.
+   */
+  readonly confirmarDeshabilitado = input(false);
 
   readonly confirmado = output<void>();
   readonly cancelado = output<void>();
@@ -97,6 +103,6 @@ export class DialogoConfirmacion {
   }
 
   onConfirmar(): void {
-    if (!this.deshabilitado()) this.confirmado.emit();
+    if (!this.deshabilitado() && !this.confirmarDeshabilitado()) this.confirmado.emit();
   }
 }

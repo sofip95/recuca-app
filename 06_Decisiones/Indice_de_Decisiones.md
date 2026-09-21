@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
-· **Total: 141 decisiones**, de las cuales 137 vigentes, 3 sustituidas o anuladas
+· **Total: 143 decisiones**, de las cuales 139 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -57,6 +57,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-135 | `06_Decisiones/Decisiones_DEC-135.md` | Extracto |
 | DEC-136 a DEC-140 | `06_Decisiones/Decisiones_DEC-136_a_DEC-140.md` | Extracto |
 | DEC-141 | `06_Decisiones/Decisiones_DEC-141.md` | Extracto |
+| DEC-142 a DEC-143 | `06_Decisiones/Decisiones_DEC-142_a_DEC-143.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -292,6 +293,15 @@ Hallazgo de la revisión manual de CU-015: un backend arrancado con `spring-boot
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 141 | `arrancar_backend.ps1` instala los módulos hermanos antes de arrancar; `spring-boot:run -pl backend/recuca-arranque` los toma de `~/.m2`, no del código editado | 21 sep | Aceptada · construida y verificada (Sofía repitió la prueba y cargó sin error) |
+
+## Bloque 13 · Frontend de CU-019, descarga del perfil sociodemográfico (DEC-142 a DEC-143)
+
+Antes de escribir código se leyeron el endpoint, la especificación y el diseño, y se reportaron cuatro ambigüedades; Sofía las decidió el 21 de septiembre. Construido y comprobado por API contra la base local y en pantalla con la API simulada; **sin abrir el archivo en Excel** y sin datos que distingan los dos alcances (la base local tiene 3 empleados, ninguno retirado). Detalle en `Decisiones_DEC-142_a_DEC-143`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 142 | El diálogo de descarga propone «solo activos», muestra el conteo de cada alcance y envía los filtros del listado con los nombres que el servidor espera (`cargo`, `turno`) | 21 sep | Aceptada · construida · comprobada por API contra la base local y en pantalla con API simulada · pendiente: abrir el archivo en Excel |
+| 143 | `interceptorDeErrores` lee los errores cuyo cuerpo llega como `Blob`, para que FE-01 muestre el mensaje del servidor | 21 sep | Aceptada · construida y verificada (prueba del defecto y del arreglo; 409 real leído en el navegador) |
 
 ---
 

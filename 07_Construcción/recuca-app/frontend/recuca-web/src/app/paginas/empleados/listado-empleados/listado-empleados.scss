@@ -32,4 +32,10 @@
     flex-direction: column;
     gap: var(--e-2xs);
   }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-sm);
+  }
 }
