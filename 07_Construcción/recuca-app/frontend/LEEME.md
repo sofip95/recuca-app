@@ -395,8 +395,8 @@ nadie la busque de nuevo sin salida.
    `solicitar-actualizacion`, `resolver-solicitud`) ya se suscriben a
    `paramMap` desde `cab1de1`. Hoy no se manifiesta porque se llega a la
    edición desde la ficha; el cambio es mecánico.
-5. **Las dos cuestiones abiertas de `Decisiones_DEC-122_a_DEC-126`**, que
-   siguen sin resolver: si `campos-habilitables` ofrece el correo a un empleado
-   que ya inició sesión (CU-011 paso 2) y los valores posibles de
-   `accionSugerida` en el 409 `SOLICITUD_EN_CURSO`. Las dos se responden leyendo
-   `CamposHabilitables.disponibles()` y el manejador del 409 en el backend.
+5. ~~Las dos cuestiones abiertas de `Decisiones_DEC-122_a_DEC-126`~~ — **respondidas
+   el 21 sep**, leyendo el backend: `campos-habilitables` **nunca** ofrece el correo
+   (es `habilitable_por_solicitud = false`, y el servidor rechaza pedirlo a mano con
+   409 `CAMPO_NO_HABILITABLE`, comprobado en vivo), y `accionSugerida` tiene un solo
+   valor, `CONSULTAR_SOLICITUD` (leído del código, no provocado en vivo).
