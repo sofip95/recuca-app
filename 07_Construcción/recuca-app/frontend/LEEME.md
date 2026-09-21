@@ -389,12 +389,12 @@ nadie la busque de nuevo sin salida.
    simulada; **falta abrir el archivo descargado en Excel** (lo hace Sofía) y
    comprobarlo con datos que distingan los dos alcances (la base local tiene 3
    empleados, ninguno retirado).
-4. **La deuda de DEC-131**: **queda una pantalla**, no seis —verificado con
-   `grep` el 21 sep—. `editar-empleado.ts` lee `route.snapshot.paramMap`; las
-   otras cinco (`ficha-empleado`, `reingresar-empleado`, `retirar-empleado`,
-   `solicitar-actualizacion`, `resolver-solicitud`) ya se suscriben a
-   `paramMap` desde `cab1de1`. Hoy no se manifiesta porque se llega a la
-   edición desde la ficha; el cambio es mecánico.
+4. ~~**La deuda de DEC-131**~~ — **cerrada el 21 sep**. Quedaba una sola pantalla,
+   `editar-empleado`, y ya se suscribe a `paramMap` como las otras cinco. Comprobada
+   en el navegador con una API simulada y dos empleados ficticios: con el código
+   anterior, al cambiar de `:id` el formulario seguía mostrando al primer empleado y
+   «Guardar» enviaba el `PUT` al primero. Sin prueba automatizada (el proyecto no
+   usa `TestBed`) ni contra el backend real.
 5. ~~Las dos cuestiones abiertas de `Decisiones_DEC-122_a_DEC-126`~~ — **respondidas
    el 21 sep**, leyendo el backend: `campos-habilitables` **nunca** ofrece el correo
    (es `habilitable_por_solicitud = false`, y el servidor rechaza pedirlo a mano con
