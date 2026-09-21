@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
-· **Total: 143 decisiones**, de las cuales 139 vigentes, 3 sustituidas o anuladas
+· **Total: 144 decisiones**, de las cuales 140 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -58,6 +58,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-136 a DEC-140 | `06_Decisiones/Decisiones_DEC-136_a_DEC-140.md` | Extracto |
 | DEC-141 | `06_Decisiones/Decisiones_DEC-141.md` | Extracto |
 | DEC-142 a DEC-143 | `06_Decisiones/Decisiones_DEC-142_a_DEC-143.md` | Extracto |
+| DEC-144 | `06_Decisiones/Decisiones_DEC-144.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -302,6 +303,14 @@ Antes de escribir código se leyeron el endpoint, la especificación y el diseñ
 |---|---|---|---|
 | 142 | El diálogo de descarga propone «solo activos», muestra el conteo de cada alcance y envía los filtros del listado con los nombres que el servidor espera (`cargo`, `turno`) | 21 sep | Aceptada · construida · comprobada por API contra la base local y en pantalla con API simulada · pendiente: abrir el archivo en Excel |
 | 143 | `interceptorDeErrores` lee los errores cuyo cuerpo llega como `Blob`, para que FE-01 muestre el mensaje del servidor | 21 sep | Aceptada · construida y verificada (prueba del defecto y del arreglo; 409 real leído en el navegador) |
+
+## Bloque 14 · Flujo de trabajo del repositorio (DEC-144)
+
+Lo pidió Sofía el 21 de septiembre: el trabajo va por ramas, a `develop` cuando está bien, y a `main` solo al sacar a producción. Sin protección de ramas ni integración continua todavía. Versión operativa: `FLUJO_DE_RAMAS.md`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 144 | `main` es producción, `develop` es integración y todo el trabajo entra por ramas con `--no-ff`; todo push a `main` lo confirma Sofía | 21 sep | Aceptada · construida (ramas creadas y usadas con CU-019) · sin protección de ramas ni CI |
 
 ---
 
