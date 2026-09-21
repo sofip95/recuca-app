@@ -38,11 +38,15 @@ ninguna petición autenticada a la base local desde la sesión (no hay credencia
 de administrador disponible para ella), así que la forma exacta del JSON contra
 esa base se apoya en `HistorialComoAplicacionTest` (DEC-140), y de los casos
 del listado de verificación —«solo Desde», paginación de más de 100, id
-inexistente— la revisión manual no los detalló uno a uno. Sofía mencionó un
-tope de un año en el rango; **el código no lo tiene con filtro por empleado**
-(`ConsultarBitacora.exigirVentanaAcotada`, DEC-136; el tope de 366 días solo
-rige en la consulta general de bitácora, sin empleado), de modo que ese punto
-queda como **pendiente de aclarar**, no como comportamiento confirmado.
+inexistente— la revisión manual no los detalló uno a uno.
+
+**Un hallazgo de esa revisión, ya resuelto (ver DEC-141).** Sofía probó un
+rango de más de un año y el servidor respondió `409` «El rango no puede superar
+un año». El código de DEC-136 no lo produce con filtro por empleado
+(`ConsultarBitacora.exigirVentanaAcotada`), y la prueba HTTP lo confirmaba en
+verde: el backend en marcha cargaba `recuca-seguridad` desde un jar del 10 de
+septiembre, anterior a DEC-136. Se instalaron los módulos, se reinició el
+backend y Sofía repitió la prueba: **más de un año cargó sin error**.
 
 ---
 

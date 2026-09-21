@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
-· **Total: 140 decisiones**, de las cuales 136 vigentes, 3 sustituidas o anuladas
+· **Total: 141 decisiones**, de las cuales 137 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -56,6 +56,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-132 a DEC-134 | `06_Decisiones/Decisiones_DEC-132_a_DEC-134.md` | Extracto |
 | DEC-135 | `06_Decisiones/Decisiones_DEC-135.md` | Extracto |
 | DEC-136 a DEC-140 | `06_Decisiones/Decisiones_DEC-136_a_DEC-140.md` | Extracto |
+| DEC-141 | `06_Decisiones/Decisiones_DEC-141.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -280,6 +281,14 @@ detalle de lo cubierto y lo no detallado está en `Decisiones_DEC-136_a_DEC-140`
 | 138 | «Usuario que ejecutó» por rol, cuenta de respaldo y origen, sin nombre (RN-06) | 21 sep | Aceptada · construida, con pruebas sobre asientos reales |
 | 139 | Historial: un elemento por asiento, todas las claves ordenadas, marca de vínculo, filtros al pulsar «Aplicar», páginas de 100 | 21 sep | Aceptada · construida · verificada visualmente a 1366 y 390 px en el entorno aislado · revisada a mano por Sofía contra su base local el 21 sep |
 | 140 | CU-015 cierra con una prueba HTTP como `recuca_app` que fija el contrato JSON (8/8); suite 293/293 | 21 sep | Aceptada · construida y verificada |
+
+## Bloque 12 · Puesta en marcha (DEC-141)
+
+Hallazgo de la revisión manual de CU-015: un backend arrancado con `spring-boot:run -pl` corría jar viejos de los módulos hermanos.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 141 | `arrancar_backend.ps1` instala los módulos hermanos antes de arrancar; `spring-boot:run -pl backend/recuca-arranque` los toma de `~/.m2`, no del código editado | 21 sep | Aceptada · construida y verificada (Sofía repitió la prueba y cargó sin error) |
 
 ---
 

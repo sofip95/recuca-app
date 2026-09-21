@@ -120,6 +120,12 @@ mvn clean install
 mvn -pl backend/recuca-arranque spring-boot:run
 ```
 
+> **Cuidado (DEC-141).** `-pl backend/recuca-arranque` **no** recompila los
+> módulos hermanos: los toma de los jar de `~/.m2`. Si editó código en
+> `compartido`, `seguridad` o `empleados` y arranca sin haber hecho `install`,
+> corre la versión vieja sin avisar. `puesta_en_marcha\arrancar_backend.ps1`
+> ya instala antes de arrancar; úselo.
+
 Flyway aplica las doce migraciones al arrancar. La base queda con 15 esquemas y
 83 tablas, exactamente las del `Diccionario_Datos_Recuca_v2.0`.
 

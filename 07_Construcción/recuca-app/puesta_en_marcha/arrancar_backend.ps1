@@ -64,6 +64,15 @@ if ([string]::IsNullOrWhiteSpace($env:JAVA_HOME)) {
 
 Push-Location $raiz
 try {
+    # Sin este paso, spring-boot:run -pl backend/recuca-arranque toma los
+    # modulos hermanos (compartido, seguridad, empleados) de los jar que haya en
+    # ~/.m2, que pueden ser de dias atras, y NO del codigo que se acaba de
+    # editar. El backend arranca "bien" corriendo codigo viejo (DEC-141).
+    & .\mvnw.cmd -q -pl backend/recuca-arranque -am install -DskipTests
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Fallo la compilacion: no se arranca." -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
     & .\mvnw.cmd -pl backend/recuca-arranque spring-boot:run
 }
 finally {

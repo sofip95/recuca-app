@@ -374,10 +374,10 @@ nadie la busque de nuevo sin salida.
    M02— sigue abierto para los módulos que vengan.
 2. ~~**CU-015**~~ — **construido el 21 sep** (DEC-136 a DEC-140), verificado
    en un entorno aislado y **revisado a mano por Sofía contra su base local el
-   mismo día**. Sigue sin aclararse su mención de un «tope de un año» en el
-   rango: el código no lo tiene con filtro por empleado (DEC-136). Casos no
-   detallados en la revisión manual: «solo Desde», paginación de más de 100 e
-   id inexistente.
+   mismo día**. Su hallazgo del «tope de un año» en el rango era un backend que
+   cargaba un jar viejo (DEC-141), no un defecto de CU-015: resuelto, y
+   repetida la prueba con más de un año carga sin error. Casos no detallados en
+   la revisión manual: «solo Desde», paginación de más de 100 e id inexistente.
 3. **CU-019** — perfil sociodemográfico en Excel.
 4. **La deuda de DEC-131**: **queda una pantalla**, no seis —verificado con
    `grep` el 21 sep—. `editar-empleado.ts` lee `route.snapshot.paramMap`; las
