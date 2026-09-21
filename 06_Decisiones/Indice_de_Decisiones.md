@@ -315,12 +315,12 @@ Lo pidió Sofía el 21 de septiembre: el trabajo va por ramas, a `develop` cuand
 
 ## Bloque 15 · Frontend de la gestión de cuentas de acceso (DEC-145 a DEC-146)
 
-CU-003, CU-130 y CU-006. Antes de escribir código se leyeron la especificación, los endpoints y la respuesta real de roles y se reportaron cuatro ambigüedades; Sofía las decidió el 21 de septiembre. Sin diseño de Figma para estas pantallas. Comprobado contra el backend real (por API) y en pantalla con la API simulada; **sin prueba manual de Sofía en el navegador contra el backend real**. Detalle en `Decisiones_DEC-145_a_DEC-146`.
+CU-003, CU-130 y CU-006. Antes de escribir código se leyeron la especificación, los endpoints y la respuesta real de roles y se reportaron cuatro ambigüedades; Sofía las decidió el 21 de septiembre. Sin diseño de Figma para estas pantallas. Comprobado contra el backend real (por API) y en pantalla con la API simulada, y **revisado a mano por Sofía en el navegador contra el backend real el 21 sep** (sin defectos; no detalló los casos). Detalle en `Decisiones_DEC-145_a_DEC-146`.
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 145 | `avisoEnviado` no es fiable mientras M14 no exista (vale `true` aunque no se envíe nada): la pantalla advierte siempre que el empleado no fue avisado | 21 sep | Aceptada · construida · defecto comprobado contra el backend real · **revisar al construir M14** |
-| 146 | Las acciones de cuenta viven en la tarjeta de la ficha; el correo se corrige por CU-008; «Roles» es una pantalla de consulta; el contrato de la ficha no se amplía | 21 sep | Aceptada · construida · comprobada por API y en pantalla con API simulada · el botón «Restablecer» aparece también para el administrador (el servidor lo rechaza) |
+| 145 | `avisoEnviado` no es fiable mientras M14 no exista (vale `true` aunque no se envíe nada): la pantalla advierte siempre que el empleado no fue avisado | 21 sep | Aceptada · construida · defecto comprobado contra el backend real · revisada a mano por Sofía · **revisar al construir M14** |
+| 146 | Las acciones de cuenta viven en la tarjeta de la ficha; el correo se corrige por CU-008; «Roles» es una pantalla de consulta; el contrato de la ficha no se amplía | 21 sep | Aceptada · construida · comprobada por API y en pantalla con API simulada · revisada a mano por Sofía en el navegador contra el backend real · el botón «Restablecer» aparece también para el administrador (el servidor lo rechaza) |
 
 ---
 

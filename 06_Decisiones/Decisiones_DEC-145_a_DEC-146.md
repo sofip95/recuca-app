@@ -16,7 +16,7 @@ de roles): se siguieron los patrones ya construidos.
 
 **Estado:** Aceptada · **Fecha:** 21 de septiembre de 2026 · **Construida;
 comprobada contra el backend real (el defecto) y en pantalla con la API simulada
-(la advertencia).** · **Trazabilidad:** CU-003 paso 10 y FE-05, CU-130 paso 9 y FE-03,
+(la advertencia); revisada a mano por Sofía en el navegador contra el backend real.** · **Trazabilidad:** CU-003 paso 10 y FE-05, CU-130 paso 9 y FE-03,
 RF-USR-13, RF-USR-15, `NotificadorPorRegistro` · **Afecta a:**
 `nucleo/cuentas.ts` (`AVISO_SIN_CORREO`), `acciones-de-cuenta.*`. **No cambia el
 backend.**
@@ -62,8 +62,9 @@ un error.
 ## DEC-146 — Las acciones de cuenta viven en la tarjeta de la ficha; el correo se corrige por CU-008; «Roles» es una pantalla de consulta; el contrato de la ficha no se amplía
 
 **Estado:** Aceptada · **Fecha:** 21 de septiembre de 2026 · **Construida;
-comprobada contra el backend real y en pantalla con la API simulada — ver «Qué se
-comprobó y qué no».** · **Trazabilidad:** CU-003 (pasos 4 y 10, FA-01, FE-01 a FE-06),
+comprobada contra el backend real y en pantalla con la API simulada, y revisada a
+mano por Sofía en el navegador contra el backend real — ver «Qué se comprobó y qué
+no».** · **Trazabilidad:** CU-003 (pasos 4 y 10, FA-01, FE-01 a FE-06),
 CU-130, CU-006, RN-06, RN-11, RF-USR-01, RF-USR-14, DEC-017, DEC-114, DEC-115 ·
 **Afecta a:** `nucleo/cuentas.ts` (nuevo), `ficha-empleado/acciones-de-cuenta.*`
 (nuevos), `ficha-empleado.*`, `paginas/seguridad/roles-y-permisos/*` (nuevos),
@@ -114,11 +115,16 @@ responde que la ficha ya no es como se creía (`EMPLEADO_YA_TIENE_CUENTA`,
 | **Backend real, con un empleado ficticio nuevo (id 4)** | Crear → 201; la ficha pasa de «sin cuenta» a `HABILITADA, yaInicioSesion: false`; crear otra vez → 409 `EMPLEADO_YA_TIENE_CUENTA`; el empleado entra con su correo y su cédula → **sesión `RESTRINGIDA`, `debeCambiarContrasena: true`**, y la ficha pasa a `yaInicioSesion: true`; restablecer → 200 con `sesionesCerradas: 1`; roles: 2 y 2 cuentas; retiro → restablecer a un retirado → 409 `EMPLEADO_NO_ACTIVO`; restablecer al administrador (empleado 1) → 409 `ADMINISTRADOR_NO_SE_RESTABLECE` |
 | **Pantalla en Edge a 1366 y 390 px, con la API simulada** (empleados ficticios 201 a 205; la forma de la ficha y los catálogos se leyeron del backend local) | Sin cuenta → solo «Crear cuenta de acceso»; con cuenta sin ingreso → «Restablecer contraseña» y «Corregir el correo»; con cuenta ya usada → solo «Restablecer contraseña»; retirado → ningún botón y el texto de RN-11; el diálogo muestra las advertencias de la especificación; al confirmar, la tarjeta pasa a «Habilitada» y aparece el resultado con la advertencia de M14, **visible sin desplazarse**; el 409 sale con el mensaje del servidor dentro del diálogo; «Roles» aparece en el menú y la pantalla muestra los roles, el respaldo y la matriz |
 
+**Revisión manual de Sofía (21 de septiembre).** Sofía revisó las pantallas en el
+navegador contra el backend real y las dio por buenas, «todo súper bien»; no detalló
+caso por caso qué probó ni reportó defectos. Esa revisión sustituye a «solo API y
+API simulada» para la interfaz, pero no convierte en comprobado lo que sigue.
+
 **Lo que NO está comprobado, y conviene saberlo.**
 
-- **La pantalla contra el backend real en el navegador**: la revisión visual usó la API
-  simulada. Las llamadas reales se probaron por API, no desde la interfaz. La prueba
-  manual de Sofía queda pendiente.
+- **Qué casos concretos recorrió Sofía**: no se detallaron (crear la cuenta, restablecer,
+  el retirado, roles); lo que sí está comprobado caso por caso es lo de la tabla de
+  arriba, por API y con la API simulada.
 - **El botón «Restablecer contraseña» aparece también en la ficha del administrador**
   (empleado 1): la ficha no expone el rol, así que no puede saberlo. El servidor lo
   rechaza con un mensaje claro (`ADMINISTRADOR_NO_SE_RESTABLECE`), pero el botón no
