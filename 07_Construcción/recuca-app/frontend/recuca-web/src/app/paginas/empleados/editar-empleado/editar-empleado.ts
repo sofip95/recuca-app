@@ -121,9 +121,6 @@ export class EditarEmpleado implements OnInit {
   });
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.id.set(Number.isInteger(id) && id > 0 ? id : null);
-
     // Cualquier cambio en el formulario retira el señalamiento del servidor: lo
     // que se acaba de corregir deja de estar marcado (FE-03).
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -133,7 +130,15 @@ export class EditarEmpleado implements OnInit {
       }
     });
 
-    this.cargar();
+    // `paramMap` y no `snapshot` (DEC-131): Angular reutiliza este componente
+    // cuando solo cambia `:id`, y el `snapshot` se leería una sola vez. Con un
+    // enlace directo de una edición a otra, la pantalla habría seguido mostrando —y
+    // guardando— el empleado anterior bajo la URL del nuevo.
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametros) => {
+      const id = Number(parametros.get('id'));
+      this.id.set(Number.isInteger(id) && id > 0 ? id : null);
+      this.cargar();
+    });
   }
 
   cargar(): void {
@@ -143,6 +148,13 @@ export class EditarEmpleado implements OnInit {
     this.errorCarga.set(null);
     this.guardado.set(null);
     this.sinCambios.set(false);
+    // Nada de la edición anterior debe sobrevivir a un cambio de empleado: ni su
+    // ficha, ni los errores del servidor, ni el «tocado» del formulario.
+    this.ficha.set(null);
+    this.errorEnvio.set(null);
+    this.errorCampo.set(null);
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
 
     if (id === null) {
       this.cargando.set(false);

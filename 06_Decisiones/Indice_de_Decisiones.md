@@ -251,7 +251,7 @@ quejarse**, encontrados al renderizar las pantallas y no al leer el código.
 | 128 | CU-014 conserva el valor actual de un `<select>` que `seleccionables` no trae | 18 sep | Aceptada · construida, con pruebas |
 | 129 | CU-014 presenta la ficha entera; lo que está en consulta son controles deshabilitados | 18 sep | Aceptada · construida, con pruebas |
 | 130 | El armazón es el dueño del desplazamiento; `subirAlPrincipio()` sustituye a `window.scrollTo` | 18 sep | Aceptada · construida · cierra el defecto del 16 sep |
-| 131 | Una pantalla con `:id` lee `paramMap`, no `snapshot` | 18 sep | Aceptada · construida en CU-014; deuda declarada en otras seis. **Estado real verificado el 21 sep: queda una** (`editar-empleado`); las otras cinco ya leen `paramMap` en `cab1de1` |
+| 131 | Una pantalla con `:id` lee `paramMap`, no `snapshot` | 18 sep | Aceptada · construida en CU-014; deuda declarada en otras seis. **Estado real verificado el 21 sep: queda una** (`editar-empleado`); las otras cinco ya leen `paramMap` en `cab1de1`. **Cerrada el 21 sep** en `fix/dec-131-editar-empleado`: comprobada en navegador con API simulada (con el código anterior guardaba sobre el empleado equivocado); sin prueba automatizada ni contra el backend real |
 
 ## Bloque 10 · Corrección de persistencia en CU-013/CU-014, backend real (DEC-132 a DEC-134)
 
