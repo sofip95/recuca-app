@@ -343,6 +343,27 @@ class BitacoraComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
                 .isEqualTo(antes);
     }
 
+    @Test
+    @DisplayName("La pantalla fija «hasta» con la hora del servidor: /yo trae Date, cerca de now() de la base, y no deja asiento")
+    void elServidorInformaSuHora() {
+        Integer asientosAntes = jdbc.queryForObject("SELECT count(*) FROM compartido.registro_auditoria", Integer.class);
+        Instant baseAntes = jdbc.queryForObject("SELECT now()", java.sql.Timestamp.class).toInstant();
+
+        String cabecera = cabecera("/api/seguridad/yo", "Date", tokenAdmin);
+
+        Instant baseDespues = jdbc.queryForObject("SELECT now()", java.sql.Timestamp.class).toInstant();
+        System.out.println("CU-005 · Date de /yo = " + cabecera + " · now() de la base entre " + baseAntes + " y " + baseDespues);
+        assertThat(cabecera).isNotNull();
+        Instant delServidor = java.time.ZonedDateTime
+                .parse(cabecera, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant();
+        // La cabecera trunca a segundos: nunca es posterior a la hora real, y está a menos de
+        // un segundo (más la latencia) por detrás. Es el lado seguro para fijar «hasta».
+        assertThat(delServidor).isBeforeOrEqualTo(baseDespues);
+        assertThat(delServidor).isAfter(baseAntes.minusSeconds(2));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM compartido.registro_auditoria", Integer.class))
+                .as("/yo no audita").isEqualTo(asientosAntes);
+    }
+
     // ------------------------------------------------------------------
     // Autorización
     // ------------------------------------------------------------------
@@ -441,6 +462,13 @@ class BitacoraComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
     }
 
     private record Respuesta(int estado, String cuerpo) {}
+
+    private String cabecera(String ruta, String nombre, String token) {
+        return RestClient.builder().baseUrl("http://localhost:" + puerto).build()
+                .get().uri(ruta)
+                .header("Authorization", "Bearer " + token)
+                .exchange((pet, res) -> res.getHeaders().getFirst(nombre));
+    }
 
     private Respuesta get(String ruta, String token) {
         return enviar(HttpMethod.GET, ruta, token);
