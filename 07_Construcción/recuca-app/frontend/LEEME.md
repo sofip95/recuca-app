@@ -100,12 +100,34 @@ administración de cargos y catálogos (CU-131, CU-132) y la gestión de cuentas
 de acceso (CU-003, CU-130, CU-006, CU-005). El orden recomendado está en
 `Estado_M02_cerrado_y_estado_del_frontend`.
 
-`ng build` y `ng test` compilan y pasan sin errores ni avisos: **99 pruebas en 10
-archivos** (`ficha-form.spec.ts` 18, `nucleo/historial.spec.ts` 17,
+`ng build` y `ng test` compilan y pasan sin errores ni avisos: **129 pruebas en 11
+archivos** (`nucleo/bitacora.spec.ts` 30, `ficha-form.spec.ts` 18, `nucleo/historial.spec.ts` 17,
 `atender-solicitud.spec.ts` 15, `compartido/selector-de-campos/agrupacion.spec.ts`
 10, `nucleo/solicitudes.spec.ts` 7, `nucleo/interceptores.spec.ts` 7,
 `nucleo/descargas.spec.ts` 7, `nucleo/perfil-sociodemografico.spec.ts` 6,
-`listado-empleados/descargar-perfil.spec.ts` 5, `nucleo/cuentas.spec.ts` 7). Medido el 21 sep, en `develop`.
+`listado-empleados/descargar-perfil.spec.ts` 5, `nucleo/cuentas.spec.ts` 7). Medido el 21 sep, en Windows, con `bitacora.spec.ts` ya añadido (la rama `feature/cu-005-bitacora`).
+
+### CU-005 · bitácora de auditoría (21 sep)
+
+Entrada «Bitácora» del menú del administrador → `seguridad/bitacora` (DEC-148 a DEC-150).
+Sin diseño de Figma: sigue el patrón de CU-015 y usa sus mismos tipos (`AsientoDeHistorial`,
+`PaginaDeHistorial`). La forma y las reglas del endpoint **no se supusieron**: las fija
+`BitacoraComoAplicacionTest` (20 pruebas, por HTTP y como `recuca_app`), que antes no existía:
+ninguna prueba llamaba a la ruta. Lo que conviene saber antes de tocarla:
+
+- **Cada consulta escribe su propio asiento** (`BITACORA_CONSULTADA`), y lo hace después de
+  leer. Si `hasta` lo deja dentro del rango, desplaza las páginas. Por eso `hasta` se fija con la
+  **hora del servidor** (cabecera `Date` de `GET /api/seguridad/yo`), no con el reloj del
+  navegador: con el navegador 4 ms adelantado el asiento ya cayó dentro del rango (DEC-150).
+- Se abre con los últimos 7 días y admite hasta 366; un rango mayor, invertido o futuro **no se
+  consulta** (FE-02), porque cada consulta deja un asiento.
+- El «usuario» de un asiento es rol + número de cuenta, sin nombre (DEC-138); «Ver solo este
+  usuario» lo aplica como filtro (DEC-149). `SESION_INICIADA` se escribe sobre la entidad
+  `cuenta_acceso`, no `sesion`: el filtro «entidad» es la entidad afectada.
+- Las 37 acciones del backend y las 8 entidades están fijadas; `bitacora.spec.ts` falla si el
+  backend añade una acción sin etiqueta. **Exportar (FA-01) queda fuera** de este ciclo.
+- Verificada en pantalla **con la API simulada** (Edge headless, 1280 y 390 px, 37
+  comprobaciones). **Sin verificar contra el backend real en el navegador.**
 
 ### CU-015 · historial de cambios (21 sep)
 
@@ -375,8 +397,8 @@ nadie la busque de nuevo sin salida.
    (DEC-145 y DEC-146). Comprobada por API contra el backend real y en pantalla con la API
    simulada; **revisada a mano por Sofía en el navegador contra el backend real el 21 sep** (sin defectos; no detalló los casos). Ojo: el backend responde
    `avisoEnviado: true` aunque no se envíe ningún correo (M14), y la pantalla no se fía de
-   él. Quedan sin pantalla en M01 y M02: la bitácora (CU-005) y los cargos y catálogos
-   (CU-131 y CU-132).
+   él. Quedan sin pantalla en M01 y M02: los cargos y catálogos (CU-131 y CU-132). **La bitácora
+   (CU-005) se construyó el 21 sep** (DEC-148 a DEC-150): ver su sección más arriba.
 
 1. ~~Una prueba de integración conectada como `recuca_app`~~ — **hecho el 18 de
    septiembre, 3.ª tanda**: `BaseDeDatosDePruebasComoAplicacion` y

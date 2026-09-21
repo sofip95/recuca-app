@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
-· **Total: 147 decisiones**, de las cuales 143 vigentes, 3 sustituidas o anuladas
+· **Total: 150 decisiones**, de las cuales 146 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -61,6 +61,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-144 | `06_Decisiones/Decisiones_DEC-144.md` | Extracto |
 | DEC-145 a DEC-146 | `06_Decisiones/Decisiones_DEC-145_a_DEC-146.md` | Extracto |
 | DEC-147 | `06_Decisiones/Decisiones_DEC-147.md` | Extracto |
+| DEC-148 a DEC-150 | `06_Decisiones/Decisiones_DEC-148_a_DEC-150.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -330,6 +331,16 @@ Sofía habló de «terminar todo el sistema»; se le preguntó si mantenía el r
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 147 | Se mantiene el alcance de DEC-097: ocho módulos y 67 casos de uso; lo aplazado sigue aplazado | 21 sep | Aceptada · documental, sin cambio de código |
+
+## Bloque 17 · Frontend de la bitácora de auditoría, CU-005 (DEC-148 a DEC-150)
+
+Antes de escribir código se leyeron la especificación, el endpoint y la pantalla de CU-015, que consume la misma consulta; Sofía decidió el alcance y el filtro de usuario el 21 de septiembre y confirmó que exportar (FA-01) queda fuera. Sin diseño de Figma: sigue el patrón de CU-015. **DEC-150 no se previó**: salió de la verificación (el asiento que deja cada consulta desplaza las páginas). Detalle en `Decisiones_DEC-148_a_DEC-150`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 148 | CU-005 es una consulta general: últimos siete días al abrir y hasta 366, páginas de 100, filtros al pulsar «Aplicar», detalle armado con la fila y sin exportar (FA-01 fuera de este ciclo, confirmado por Sofía) | 21 sep | Aceptada · construida · comprobada por HTTP como `recuca_app` y en pantalla con API simulada · **sin verificar contra el backend real en el navegador** |
+| 149 | El filtro «usuario» se aplica desde cada asiento («Ver solo este usuario», con chip) y el usuario es el actor: rol y número de cuenta, sin nombre | 21 sep | Aceptada · construida · comprobada en pantalla con API simulada · el filtro por `cuentaAccesoId` comprobado por HTTP |
+| 150 | «hasta» se fija con la hora del servidor (cabecera `Date` de `/yo`) para que el asiento que deja la propia consulta no desplace las páginas | 21 sep | Aceptada · construida · premisa comprobada por HTTP contra PostgreSQL · corrección comprobada en pantalla con API simulada y reloj desfasado · **riesgo: la base y la aplicación deben tener el mismo reloj** |
 
 ---
 
