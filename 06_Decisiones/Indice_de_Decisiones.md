@@ -349,7 +349,7 @@ Antes de escribir código se leyeron la especificación, el endpoint y la pantal
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 151 | Cargos y catálogos: dos entradas de menú, diálogo propio para crear/editar, sin ampliar el contrato del backend | 22 sep | Aceptada · construida · comprobada por HTTP como `recuca_app` (21 pruebas) y en pantalla con API simulada · sin verificar contra el backend real |
+| 151 | Cargos y catálogos: dos entradas de menú, diálogo propio para crear/editar, sin ampliar el contrato del backend | 22 sep | Aceptada · construida · comprobada por HTTP como `recuca_app` (21 pruebas) y en pantalla con API simulada · revisada a mano por Sofía contra el backend real (sin detallar los casos) |
 | 152 | Corrección: son DIEZ catálogos, no nueve — DEC-080 ya lo había decidido; una prueba automática atrapó la recomendación equivocada antes de construir mal | 22 sep | Aceptada · construida y verificada |
 | 153 | La barra de navegación inferior se desplaza, no aplasta el texto, a partir de siete entradas | 22 sep | Aceptada · construida y verificada a 390 px |
 

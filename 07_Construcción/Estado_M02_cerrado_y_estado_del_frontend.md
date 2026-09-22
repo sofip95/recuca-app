@@ -107,8 +107,8 @@ desde el 4 de septiembre. Angular 22.1 sin zone.js, tokens generados desde Figma
 | Solicitudes de actualización | CU-011 a CU-014 | ❌ · criterio acordado² |
 | Historial de auditoría | CU-015 | ✅ construida el 21 sep · verificada en entorno aislado y **revisada a mano por Sofía contra su base local el 21 sep** (escritorio y 390 px, rango, rango invertido); comprobada además por API contra esa base por Claude (empleado 3); sin comprobar: más de 100 filas y el texto de «id inexistente» en pantalla (DEC-136 a DEC-140) |
 | Descarga del perfil sociodemográfico | CU-019 | ✅ construida el 21 sep en `feature/cu-019` · comprobada por API contra la base local y en pantalla con la API simulada; **falta abrir el archivo en Excel** (DEC-142, DEC-143) |
-| Administración de cargos | CU-131 | ✅ construida el 22 sep · comprobada por HTTP como `recuca_app` (21 pruebas) y en pantalla con API simulada · **sin verificar contra el backend real** (DEC-151) |
-| Administración de catálogos | CU-132 | ✅ construida el 22 sep, los **diez** catálogos de DEC-080, agrupados por módulo · comprobada por HTTP como `recuca_app` y en pantalla con API simulada · **sin verificar contra el backend real** (DEC-151, DEC-152) |
+| Administración de cargos | CU-131 | ✅ construida el 22 sep · comprobada por HTTP como `recuca_app` (21 pruebas) y en pantalla con API simulada · **revisada a mano por Sofía contra el backend real** (DEC-151) |
+| Administración de catálogos | CU-132 | ✅ construida el 22 sep, los **diez** catálogos de DEC-080, agrupados por módulo · comprobada por HTTP como `recuca_app` y en pantalla con API simulada · **revisada a mano por Sofía contra el backend real** (DEC-151, DEC-152) |
 | Gestión de cuentas de acceso | CU-003 · CU-130 · CU-006 | ✅ construida el 21 sep · comprobada por API contra el backend real y en pantalla con API simulada · **revisada a mano por Sofía en el navegador contra el backend real** (DEC-145, DEC-146) |
 | Consulta de la bitácora | CU-005 | ✅ construida el 21 sep en `feature/cu-005-bitacora` (DEC-148 a DEC-150) · comprobada por HTTP como `recuca_app` y en pantalla con API simulada · **revisada a mano por Sofía en el navegador contra el backend real el 22 sep** (confirmó el rechazo de rangos de más de un año y los filtros) · exportar (FA-01) fuera de este ciclo |
 
@@ -159,9 +159,9 @@ solicitudes cuyo criterio ya está decidido (nota ² arriba) pero sin pantalla.
    ya está decidido (DEC-116 a DEC-120, `Decisiones_DEC-115_a_DEC-121`); falta
    construir las cuatro pantallas. Es lo único que impide que un empleado
    corrija un dato de su ficha sin pasar por CU-008 del administrador (RN-02).
-4. ~~**Cargos y catálogos (CU-131, CU-132).**~~ Construidas el 22 sep
-   (DEC-151, DEC-152) — ver la tabla de arriba. Sin verificar contra el
-   backend real todavía.
+4. ~~**Cargos y catálogos (CU-131, CU-132).**~~ Construidas y revisadas a
+   mano por Sofía contra el backend real el 22 sep (DEC-151, DEC-152) — ver
+   la tabla de arriba.
 5. **Historial (CU-015) y descarga del perfil (CU-019).** Los dos son lectura y
    ninguno bloquea la operación diaria.
 

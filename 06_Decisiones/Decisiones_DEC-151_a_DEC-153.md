@@ -60,11 +60,20 @@ orden es `type="text" inputmode="numeric"`, con el mismo patrón que ya usa
 | **`CargosYCatalogosComoAplicacionTest`, por HTTP como `recuca_app`, 21 pruebas** | Crear, listar (con `empleadosAsignados`), duplicado (409 con la restricción traducida), renombrar, desactivar, reactivar, 403 para un empleado, 405 en `DELETE` — los dos casos de uso, cargo y valor de catálogo. FE-04 (advertencia sin bloquear) comprobado creando y desactivando un valor de ETNIA de verdad. DEC-075 comprobado leyendo el literal exacto que quedó en la bitácora (`TURNO_DESACTIVADO`, no el genérico) |
 | **Pantalla en Edge, a 1366 y 390 px, con la API simulada** | Crear, duplicado (mensaje del servidor dentro del diálogo), desactivar, reactivar; los chips agrupados por módulo; la advertencia de FE-04 visible tras desactivar un valor oficial; la nota de «otro módulo» visible al elegir el catálogo de SG-SST |
 
+**Revisión manual de Sofía (22 de septiembre).** Sofía revisó las dos pantallas
+en el navegador contra el backend real y las dio por buenas, «todo bien»; no
+detalló qué acciones concretas probó (crear, duplicado, desactivar, reactivar,
+los grupos de catálogos). Esa revisión cubre lo que la decisión 4 dejó
+deliberadamente sin comprobar por Claude —crear o desactivar contra la base
+real, que Claude evitó a propósito para no dejar datos de prueba en los
+desplegables (RN-19)—, pero no sustituye el detalle caso por caso de la tabla de
+arriba.
+
 **Lo que NO está comprobado, y conviene saberlo.**
 
-- **Contra el backend real, en el navegador o por API**: a propósito, por la
-  razón de la decisión 4. Nadie ha creado ni desactivado un cargo o un valor de
-  catálogo de verdad contra la base de Sofía.
+- **Qué acciones concretas recorrió Sofía**: no se detallaron. Lo comprobado
+  caso por caso, con evidencia, es lo de la tabla de arriba (HTTP como
+  `recuca_app` y pantalla con API simulada).
 - **Que el cambio se propague a un empleado real** (FA-02: renombrar un cargo se
   refleja en todos los que lo tienen asignado): la prueba automática no llega a
   crear un empleado con el cargo renombrado y comprobar su ficha; se confía en
