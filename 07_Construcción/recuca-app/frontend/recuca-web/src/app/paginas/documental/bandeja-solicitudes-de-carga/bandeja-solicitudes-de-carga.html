@@ -1,0 +1,65 @@
+<main class="bandeja">
+  <header class="bandeja__cab">
+    <p class="etiqueta secundario">Inicio · Documentos</p>
+    <h1 class="t1">Solicitudes de carga de documento</h1>
+    <p class="peq secundario">
+      @if (cargando()) {
+        Cargando…
+      } @else {
+        {{ solicitudes().length }}
+        {{ solicitudes().length === 1 ? 'solicitud pendiente de aprobación' : 'solicitudes pendientes de aprobación' }}
+      }
+    </p>
+  </header>
+
+  @if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!cargando()) {
+    <div class="panel">
+      @if (solicitudes().length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Tipo de documento</th>
+                <th>Motivo</th>
+                <th>Creada</th>
+                <th class="tabla__numero">Solicitud</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of solicitudes(); track s.id) {
+                <tr>
+                  <td>
+                    @if (persona(s.empleadoId); as p) {
+                      <span class="celda-persona__texto">
+                        <span>{{ p.nombre }}</span>
+                        <span class="celda-persona__sub">{{ p.documento }}</span>
+                      </span>
+                    } @else {
+                      <span class="secundario">Empleado n.º {{ s.empleadoId }}</span>
+                    }
+                  </td>
+                  <td>{{ nombreDeTipo(s.tipoDocumentoId) }}</td>
+                  <td><span class="bandeja__motivo">{{ s.motivoEmpleado ?? '—' }}</span></td>
+                  <td>{{ s.creadaEn | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="tabla__numero">
+                    <a class="boton boton--primario boton--sm" [routerLink]="['/documental/solicitudes-de-carga', s.id]">
+                      Revisar
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="estado-vacio">No hay solicitudes pendientes de aprobación.</p>
+      }
+    </div>
+  }
+</main>

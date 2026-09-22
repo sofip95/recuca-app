@@ -1,0 +1,74 @@
+<main class="atender">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/mi-ficha">Mi ficha</a> · Cargar documento
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrada()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Solicitud no encontrada</p>
+      <p class="secundario">No existe ninguna solicitud con ese identificador, o no le pertenece.</p>
+      <a class="boton boton--primario" routerLink="/mi-ficha">Volver a mi ficha</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (solicitud(); as s) {
+    @if (resultado(); as r) {
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Documento cargado: «{{ r.nombre }}». La solicitud queda atendida.
+        </p>
+        <div class="atender__acciones">
+          <a class="boton boton--primario" routerLink="/mi-ficha">Volver a mi ficha</a>
+        </div>
+      </section>
+    } @else {
+      <header>
+        <h1 class="t1">Cargar documento</h1>
+        <p class="peq secundario">{{ nombreDeTipo(s.tipoDocumentoId) }}</p>
+      </header>
+
+      @if (s.estado !== 'VIGENTE') {
+        <div class="tarjeta estado-vacio">
+          <p class="t3">Esta solicitud no admite carga</p>
+          <p class="secundario">
+            Está «{{ etiquetaEstado[s.estado] }}». Solo una solicitud vigente habilita la carga
+            (CU-023 FE-01).
+          </p>
+          <a class="boton boton--primario" routerLink="/mi-ficha">Volver a mi ficha</a>
+        </div>
+      } @else {
+        @if (s.observacion) {
+          <p class="aviso aviso--advertencia" role="status">
+            Observación del administrador: {{ s.observacion }}
+          </p>
+        }
+        @if (errorEnvio()) {
+          <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+        }
+
+        <section class="tarjeta">
+          <label class="campo">
+            <span class="campo__etiqueta">Archivo</span>
+            <input class="campo__caja" type="file" (change)="seleccionarArchivo($event)" />
+            <span class="campo__ayuda">
+              PDF, JPG, PNG, DOCX o XLSX (RF-DOC-05). El formato se comprueba por el contenido real
+              del archivo.
+            </span>
+          </label>
+        </section>
+
+        <div class="atender__barra">
+          <a class="boton boton--sutil" routerLink="/mi-ficha">Cancelar</a>
+          <button class="boton boton--primario" type="button" [disabled]="enviando()" (click)="enviar()">
+            {{ enviando() ? 'Cargando…' : 'Cargar documento' }}
+          </button>
+        </div>
+      }
+    }
+  }
+</main>

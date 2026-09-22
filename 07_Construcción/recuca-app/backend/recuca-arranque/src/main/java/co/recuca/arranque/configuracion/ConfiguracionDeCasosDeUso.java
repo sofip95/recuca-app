@@ -35,8 +35,13 @@ import co.recuca.seguridad.dominio.PoliticaContrasena;
 import co.recuca.compartido.dominio.AlmacenDeArchivos;
 import co.recuca.documental.aplicacion.casodeuso.AdministrarTiposDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoDeEmpleado;
+import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoSolicitado;
+import co.recuca.documental.aplicacion.casodeuso.GenerarSolicitudDeCargaDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.IniciarSolicitudDeCargaDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.ResolverSolicitudDeCarga;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
+import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
 import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -414,5 +419,43 @@ public class ConfiguracionDeCasosDeUso {
             PeriodoLaboralVigenteDelEmpleado periodoVigente, AlmacenDeArchivos almacen,
             Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
         return new CargarDocumentoDeEmpleado(documentos, tipos, periodoVigente, almacen, auditor, transacciones, reloj);
+    }
+
+    // ==================================================================
+    // M03 · CU-022 a CU-025 · solicitudes de carga de documento
+    // ==================================================================
+
+    @Bean
+    public GenerarSolicitudDeCargaDeDocumento generarSolicitudDeCargaDeDocumento(
+            SolicitudDeCargaRepositorio solicitudes, TipoDocumentoRepositorio tipos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new GenerarSolicitudDeCargaDeDocumento(solicitudes, tipos, periodoVigente, auditor, transacciones, reloj);
+    }
+
+    @Bean
+    public IniciarSolicitudDeCargaDeDocumento iniciarSolicitudDeCargaDeDocumento(
+            SolicitudDeCargaRepositorio solicitudes, TipoDocumentoRepositorio tipos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new IniciarSolicitudDeCargaDeDocumento(solicitudes, tipos, periodoVigente, auditor, transacciones, reloj);
+    }
+
+    @Bean
+    public ResolverSolicitudDeCarga resolverSolicitudDeCarga(SolicitudDeCargaRepositorio solicitudes,
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new ResolverSolicitudDeCarga(solicitudes, auditor, transacciones, reloj);
+    }
+
+    /**
+     * CU-023. Comparte {@link co.recuca.documental.aplicacion.casodeuso}
+     * internals con CU-021 a través de un colaborador que no se expone como
+     * bean (no abre transacción ni audita por sí mismo).
+     */
+    @Bean
+    public CargarDocumentoSolicitado cargarDocumentoSolicitado(SolicitudDeCargaRepositorio solicitudes,
+            DocumentoEmpleadoRepositorio documentos, TipoDocumentoRepositorio tipos, AlmacenDeArchivos almacen,
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new CargarDocumentoSolicitado(solicitudes, documentos, tipos, almacen, auditor, transacciones, reloj);
     }
 }

@@ -162,6 +162,34 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-022 · solicitar que el empleado cargue un documento (M03). Acción
+        // en la ficha, visible solo si está activo.
+        path: 'empleados/:id/solicitudes-de-carga/nueva',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/solicitar-documento/solicitar-documento').then(
+            (m) => m.SolicitarDocumento,
+          ),
+      },
+      {
+        // CU-025 paso 1 · bandeja de solicitudes de carga pendientes (M03).
+        path: 'documental/solicitudes-de-carga',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/documental/bandeja-solicitudes-de-carga/bandeja-solicitudes-de-carga').then(
+            (m) => m.BandejaSolicitudesDeCarga,
+          ),
+      },
+      {
+        // CU-025 · revisar, aprobar o rechazar una solicitud de carga (M03).
+        path: 'documental/solicitudes-de-carga/:id',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/documental/resolver-solicitud-de-carga/resolver-solicitud-de-carga').then(
+            (m) => m.ResolverSolicitudDeCarga,
+          ),
+      },
+      {
         // CU-006 · roles y permisos (solo consulta). Solo administrador, igual que
         // `GET /api/seguridad/cuentas/roles` en el backend.
         path: 'seguridad/roles',
@@ -236,6 +264,28 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./paginas/mi-ficha/atender-solicitud/atender-solicitud').then(
             (m) => m.AtenderSolicitud,
+          ),
+      },
+      {
+        // CU-024 · pedir la carga de un documento propio (M03). Sin id: el
+        // empleado sale de la sesión (DEC-089).
+        path: 'mi-ficha/solicitar-documento',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import('./paginas/mi-ficha/solicitar-documento-propio/solicitar-documento-propio').then(
+            (m) => m.SolicitarDocumentoPropio,
+          ),
+      },
+      {
+        // CU-023 · atender una solicitud de carga vigente. A diferencia de
+        // `mi-ficha/solicitudes/:id` (M02, DEC-118), aquí `GET
+        // /solicitudes-de-carga/{id}` sí admite al propio titular en el
+        // backend, así que no hace falta filtrar `propias()` en el cliente.
+        path: 'mi-ficha/solicitudes-de-carga/:id',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import('./paginas/mi-ficha/atender-solicitud-de-carga/atender-solicitud-de-carga').then(
+            (m) => m.AtenderSolicitudDeCarga,
           ),
       },
     ],

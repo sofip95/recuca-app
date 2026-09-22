@@ -85,6 +85,13 @@
         >
           Cargar documento
         </a>
+        <!-- CU-022 (M03) · pedirle al empleado que cargue uno él mismo, bajo solicitud. -->
+        <a
+          class="boton boton--secundario boton--sm"
+          [routerLink]="['/empleados', f.id, 'solicitudes-de-carga', 'nueva']"
+        >
+          Solicitar documento
+        </a>
         <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'retiro']">
           Registrar retiro
         </a>

@@ -314,5 +314,56 @@
         <p class="peq secundario">No tiene solicitudes registradas.</p>
       }
     </section>
+
+    <!-- Mis solicitudes de documentos (CU-024, CU-023 paso 1) ------------ -->
+    <section class="tarjeta">
+      <div class="mi-ficha__solicitudes-cab">
+        <h2 class="t3">Mis solicitudes de documentos</h2>
+        <a class="boton boton--primario boton--sm" routerLink="/mi-ficha/solicitar-documento">
+          Solicitar documento
+        </a>
+      </div>
+      <p class="micro secundario">
+        Usted no carga documentos sin autorización (RN-05): la que pida usted o la que el
+        administrador habilite.
+      </p>
+
+      @if (cargandoSolicitudesDeCarga()) {
+        <p class="peq secundario">Cargando…</p>
+      } @else if (errorSolicitudesDeCarga()) {
+        <p class="aviso aviso--error" role="alert">{{ errorSolicitudesDeCarga() }}</p>
+      } @else if (solicitudesDeCarga().length) {
+        <ul class="pila">
+          @for (s of solicitudesDeCarga(); track s.id) {
+            <li class="mi-ficha__solicitud">
+              <div class="mi-ficha__solicitud-cab">
+                <span
+                  class="marca"
+                  [class.marca--info]="s.estado === 'VIGENTE'"
+                  [class.marca--advertencia]="s.estado === 'PENDIENTE_DE_APROBACION'"
+                  [class.marca--exito]="s.estado === 'ATENDIDA'"
+                  [class.marca--error]="s.estado === 'RECHAZADA'"
+                  [class.marca--neutro]="s.estado === 'CANCELADA_POR_RETIRO'"
+                >
+                  {{ etiquetaEstadoSolicitudDeCarga[s.estado] }}
+                </span>
+                <span class="peq secundario">{{ s.creadaEn | date: 'dd/MM/yyyy' }}</span>
+              </div>
+              <p class="peq">{{ nombreDeTipoDeDocumento(s.tipoDocumentoId) }}</p>
+              @if (s.motivoResolucion) {
+                <p class="peq secundario">Motivo del rechazo: {{ s.motivoResolucion }}</p>
+              }
+              @if (s.estado === 'VIGENTE') {
+                <a class="boton boton--primario boton--sm" [routerLink]="['/mi-ficha/solicitudes-de-carga', s.id]">
+                  Atender
+                </a>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="peq secundario">No tiene solicitudes de documentos registradas.</p>
+      }
+    </section>
   }
 </main>

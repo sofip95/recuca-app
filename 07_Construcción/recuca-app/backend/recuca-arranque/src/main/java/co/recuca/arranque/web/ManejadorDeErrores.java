@@ -8,6 +8,7 @@ import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
 import co.recuca.compartido.dominio.ErrorDeDominio;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
+import co.recuca.documental.aplicacion.casodeuso.SolicitudDeCargaEnCurso;
 import co.recuca.empleados.aplicacion.casodeuso.EmpleadoEnElHistorico;
 import co.recuca.empleados.aplicacion.casodeuso.SolicitudEnCurso;
 import co.recuca.seguridad.dominio.CuentaAcceso;
@@ -185,6 +186,17 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
         p.setProperty("solicitudId", e.solicitudId().valor());
         p.setProperty("estadoDeLaSolicitud", e.estado().name());
         p.setProperty("camposEnConflicto", e.camposEnConflicto());
+        p.setProperty("accionSugerida", "CONSULTAR_SOLICITUD");
+        return p;
+    }
+
+    /** CU-022 FE-01, CU-024 FE-01 · el equivalente de {@link SolicitudEnCurso} en M03. */
+    @ExceptionHandler(SolicitudDeCargaEnCurso.class)
+    public ProblemDetail solicitudDeCargaEnCurso(SolicitudDeCargaEnCurso e) {
+        ProblemDetail p = detalle(HttpStatus.CONFLICT, e);
+        p.setProperty("solicitudId", e.solicitudId().valor());
+        p.setProperty("estadoDeLaSolicitud", e.estado().name());
+        p.setProperty("tipoDocumentoId", e.tipoDocumentoId().valor());
         p.setProperty("accionSugerida", "CONSULTAR_SOLICITUD");
         return p;
     }

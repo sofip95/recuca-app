@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 22 de septiembre de 2026
-· **Total: 158 decisiones**, de las cuales 154 vigentes, 3 sustituidas o anuladas
+· **Total: 159 decisiones**, de las cuales 155 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -67,6 +67,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-155 a DEC-156 | `06_Decisiones/Decisiones_DEC-155_a_DEC-156.md` | Extracto |
 | DEC-157 | `06_Decisiones/Decisiones_DEC-157.md` | Extracto |
 | DEC-158 | `06_Decisiones/Decisiones_DEC-158.md` | Extracto |
+| DEC-159 | `06_Decisiones/Decisiones_DEC-159.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -390,6 +391,14 @@ Primer caso de uso que mueve un archivo real. AlmacenDeArchivos/ArchivoAlmacenad
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 158 | CU-021 completo: cargar documento, AlmacenDeArchivos/ArchivoAlmacenado compartidos, detección de formato por contenido, corrección de char(64) y de la limpieza entre pruebas | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (9 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 23 · CU-022 a CU-025, cierre del ciclo de solicitudes de M03 (DEC-159)
+
+El ciclo completo de solicitudes de carga, espejo del de M02 (CU-011 a CU-014). CU-023 hace imposible por construcción el intento de cargar un tipo distinto al solicitado (FE-03), en vez de detectarlo. Tres defectos propios atrapados antes de mezclar: falta de @ResponseStatus(CREATED), verificación de titularidad ausente en /carga, y el colaborador compartido con CU-021 que habría borrado la clasificación de un documento al reemplazarlo desde CU-023.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 159 | CU-022 a CU-025 completos: ciclo de solicitudes de carga, GET /{id} admite al titular (a diferencia de M02), corrección de @ResponseStatus, titularidad y reclasificarSiExiste | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (16 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
 
 ---
 

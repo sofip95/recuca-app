@@ -11,6 +11,13 @@ import {
   FichaPropia,
 } from '../../nucleo/empleados';
 import { ETIQUETAS_ESTADO_SOLICITUD, Solicitud, Solicitudes } from '../../nucleo/solicitudes';
+import {
+  ETIQUETAS_ESTADO_SOLICITUD_DE_CARGA,
+  FilaDeTipoDocumento,
+  SolicitudDeCarga,
+  SolicitudesDeCarga,
+  TiposDeDocumentoAdmin,
+} from '../../nucleo/documental';
 
 /**
  * CU-010 · Consultar información propia. Diseñada para móvil (DEC-103): es la
@@ -45,9 +52,12 @@ import { ETIQUETAS_ESTADO_SOLICITUD, Solicitud, Solicitudes } from '../../nucleo
 export class MiFicha implements OnInit {
   private readonly api = inject(Empleados);
   private readonly solicitudesApi = inject(Solicitudes);
+  private readonly solicitudesDeCargaApi = inject(SolicitudesDeCarga);
+  private readonly tiposApi = inject(TiposDeDocumentoAdmin);
 
   readonly etiquetaTipoDoc = ETIQUETAS_TIPO_DOCUMENTO;
   readonly etiquetaEstadoSolicitud = ETIQUETAS_ESTADO_SOLICITUD;
+  readonly etiquetaEstadoSolicitudDeCarga = ETIQUETAS_ESTADO_SOLICITUD_DE_CARGA;
   readonly etiquetaCampo = ETIQUETAS_CAMPO_EMPLEADO;
 
   readonly cargando = signal(true);
@@ -58,12 +68,18 @@ export class MiFicha implements OnInit {
   readonly errorSolicitudes = signal<string | null>(null);
   readonly solicitudes = signal<Solicitud[]>([]);
 
+  readonly cargandoSolicitudesDeCarga = signal(true);
+  readonly errorSolicitudesDeCarga = signal<string | null>(null);
+  readonly solicitudesDeCarga = signal<SolicitudDeCarga[]>([]);
+  private readonly tiposDeDocumento = signal<Map<number, FilaDeTipoDocumento>>(new Map());
+
   /** id → nombre por catálogo. Vacío mientras se resuelven (mismo patrón que ficha-empleado). */
   private readonly catalogos = signal<Partial<Record<CodigoCatalogo, Map<number, string>>>>({});
 
   ngOnInit(): void {
     this.cargar();
     this.cargarSolicitudes();
+    this.cargarSolicitudesDeCarga();
   }
 
   cargar(): void {
@@ -143,6 +159,32 @@ export class MiFicha implements OnInit {
 
   etiquetasDeCampos(codigos: string[]): string {
     return codigos.map((c) => this.etiquetaCampo[c] ?? c).join(', ');
+  }
+
+  cargarSolicitudesDeCarga(): void {
+    this.cargandoSolicitudesDeCarga.set(true);
+    this.errorSolicitudesDeCarga.set(null);
+
+    this.solicitudesDeCargaApi.propias().subscribe({
+      next: (s) => {
+        this.solicitudesDeCarga.set(s);
+        this.cargandoSolicitudesDeCarga.set(false);
+      },
+      error: (e: unknown) => {
+        this.cargandoSolicitudesDeCarga.set(false);
+        this.errorSolicitudesDeCarga.set(
+          e instanceof Error ? e.message : 'No se pudieron cargar las solicitudes de documentos.',
+        );
+      },
+    });
+    this.tiposApi.seleccionables().subscribe({
+      next: (t) => this.tiposDeDocumento.set(new Map(t.map((x) => [x.id, x]))),
+      error: () => undefined,
+    });
+  }
+
+  nombreDeTipoDeDocumento(tipoDocumentoId: number): string {
+    return this.tiposDeDocumento().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
   }
 
   iniciales(f: FichaPropia): string {

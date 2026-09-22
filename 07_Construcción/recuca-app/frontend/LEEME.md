@@ -91,6 +91,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Catálogos paramétricos | CU-132 | Construida el 22 sep, los **diez** catálogos de DEC-080 agrupados por módulo (M02 / otros) · comprobada por HTTP como `recuca_app` y en pantalla con la API simulada · **revisada a mano por Sofía contra el backend real el 22 sep** (DEC-151, DEC-152) |
 | Tipos de documento (M03) | CU-020 | Construida el 22 sep, primera pantalla de M03 · comprobada por HTTP como `recuca_app` (12 pruebas, módulo `recuca-documental` nuevo) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (sin credencial de sesión disponible en esta conversación) (DEC-155 a DEC-157) |
 | Cargar documento (M03) | CU-021 | Construida el 22 sep, primer archivo real del sistema · formato validado por el contenido, no por el nombre (Arquitectura.md §6) · comprobada por HTTP como `recuca_app` (9 pruebas, subiendo bytes con firmas reales de PDF/JPG/PNG/DOCX) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-158) |
+| Solicitudes de carga de documento (M03) | CU-022 a CU-025 | Construidas el 22 sep, ciclo completo (habilitar, pedir, resolver, atender) espejo del de M02 · `GET /{id}` admite al propio titular, a diferencia de M02 (DEC-118) · comprobadas por HTTP como `recuca_app` (16 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-159) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -441,6 +442,10 @@ nadie la busque de nuevo sin salida.
    DEC-157): catálogo de tipos de documento, módulo backend `recuca-documental`
    nuevo. **CU-021 (cargar documento) construido el mismo día** (DEC-158):
    primer archivo real del sistema, `AlmacenDeArchivos` local (DEC-155),
-   formato validado por contenido (Arquitectura.md §6). Quedan CU-022 a CU-030
-   (solicitudes de carga, retiro de vista, consulta de versiones, corrección
-   de vencimiento, motor de vencimientos) para cerrar el módulo.
+   formato validado por contenido (Arquitectura.md §6). **CU-022 a CU-025
+   (ciclo de solicitudes de carga) construidos el mismo día** (DEC-159): espejo
+   del ciclo de M02, con `GET /{id}` accesible al propio titular (a diferencia
+   de M02, DEC-118) para que CU-023 no necesite el filtrado en el cliente que
+   CU-014 sí necesita. Quedan CU-026 a CU-030 (retiro de vista, consulta de
+   versiones, corrección de vencimiento, motor de vencimientos) para cerrar el
+   módulo.
