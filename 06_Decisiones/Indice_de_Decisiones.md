@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
-· **Total: 153 decisiones**, de las cuales 149 vigentes, 3 sustituidas o anuladas
+· **Total: 154 decisiones**, de las cuales 150 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -63,6 +63,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-147 | `06_Decisiones/Decisiones_DEC-147.md` | Extracto |
 | DEC-148 a DEC-150 | `06_Decisiones/Decisiones_DEC-148_a_DEC-150.md` | Extracto |
 | DEC-151 a DEC-153 | `06_Decisiones/Decisiones_DEC-151_a_DEC-153.md` | Extracto |
+| DEC-154 | `06_Decisiones/Decisiones_DEC-154.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -352,6 +353,12 @@ Antes de escribir código se leyeron la especificación, el endpoint y la pantal
 | 151 | Cargos y catálogos: dos entradas de menú, diálogo propio para crear/editar, sin ampliar el contrato del backend | 22 sep | Aceptada · construida · comprobada por HTTP como `recuca_app` (21 pruebas) y en pantalla con API simulada · revisada a mano por Sofía contra el backend real (sin detallar los casos) |
 | 152 | Corrección: son DIEZ catálogos, no nueve — DEC-080 ya lo había decidido; una prueba automática atrapó la recomendación equivocada antes de construir mal | 22 sep | Aceptada · construida y verificada |
 | 153 | La barra de navegación inferior se desplaza, no aplasta el texto, a partir de siete entradas | 22 sep | Aceptada · construida y verificada a 390 px |
+
+## Bloque 19 · Ritmo de lanzamientos (DEC-154)
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 154 | `main` no recibe nada hasta que los 8 módulos de DEC-097 estén completos; sin lanzamientos por pieza | 22 sep | Aceptada · decisión de Sofía, registrada |
 
 ---
 
