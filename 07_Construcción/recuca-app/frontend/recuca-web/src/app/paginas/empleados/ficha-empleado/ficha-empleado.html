@@ -78,6 +78,13 @@
         <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'historial']">
           Historial de cambios
         </a>
+        <!-- CU-021 (M03) · solo con empleado activo (RN-11, CU-021 FE-03). -->
+        <a
+          class="boton boton--secundario boton--sm"
+          [routerLink]="['/empleados', f.id, 'documentos', 'nuevo']"
+        >
+          Cargar documento
+        </a>
         <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'retiro']">
           Registrar retiro
         </a>

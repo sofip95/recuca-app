@@ -32,7 +32,11 @@ import co.recuca.empleados.aplicacion.puerto.SolicitudesDeActualizacion;
 import co.recuca.seguridad.aplicacion.casodeuso.*;
 import co.recuca.seguridad.aplicacion.puerto.*;
 import co.recuca.seguridad.dominio.PoliticaContrasena;
+import co.recuca.compartido.dominio.AlmacenDeArchivos;
 import co.recuca.documental.aplicacion.casodeuso.AdministrarTiposDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoDeEmpleado;
+import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
+import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -396,5 +400,19 @@ public class ConfiguracionDeCasosDeUso {
     public AdministrarTiposDeDocumento administrarTiposDeDocumento(
             TipoDocumentoRepositorio tipos, Auditor auditor, GestorDeTransacciones transacciones) {
         return new AdministrarTiposDeDocumento(tipos, auditor, transacciones);
+    }
+
+    /**
+     * CU-021. Recibe {@link AlmacenDeArchivos} (DEC-155: filesystem local en
+     * desarrollo, S3 en producción) y {@link PeriodoLaboralVigenteDelEmpleado},
+     * el puerto diminuto hacia M02 que resuelve FE-03 sin que este módulo
+     * dependa de {@code recuca-empleados}.
+     */
+    @Bean
+    public CargarDocumentoDeEmpleado cargarDocumentoDeEmpleado(
+            DocumentoEmpleadoRepositorio documentos, TipoDocumentoRepositorio tipos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, AlmacenDeArchivos almacen,
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new CargarDocumentoDeEmpleado(documentos, tipos, periodoVigente, almacen, auditor, transacciones, reloj);
     }
 }

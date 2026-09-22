@@ -68,3 +68,59 @@ export class TiposDeDocumentoAdmin {
     return this.http.post<FilaDeTipoDocumento>(`${this.base}/${id}/reactivacion`, {});
   }
 }
+
+/** Coincide con `DocumentoEmpleadoControlador.RespuestaVersion`. */
+export interface FilaDeVersion {
+  numero: number;
+  nombreOriginal: string;
+  formato: FormatoDeArchivo;
+  tamanoBytes: number;
+  origen: 'ADMINISTRADOR' | 'EMPLEADO_BAJO_SOLICITUD';
+}
+
+/** Coincide con `DocumentoEmpleadoControlador.RespuestaDocumento`. */
+export interface FilaDeDocumento {
+  id: number;
+  tipoDocumentoId: number;
+  nombre: string;
+  tieneVencimiento: boolean;
+  fechaVencimiento: string | null;
+  estado: string;
+  versionActual: FilaDeVersion;
+}
+
+/**
+ * CU-021 · cargar un documento a la ficha del empleado. Espejo de
+ * `DocumentoEmpleadoControlador`.
+ *
+ * **Sin campo «formato».** El servidor lo determina inspeccionando el
+ * contenido real del archivo (Arquitectura.md §6, DEC-030): declarar un
+ * formato aquí no cambiaría nada y daría a entender, equivocadamente, que el
+ * cliente decide el formato.
+ */
+@Injectable({ providedIn: 'root' })
+export class DocumentosDeEmpleadoAdmin {
+  private readonly http = inject(HttpClient);
+  private readonly base = `${entorno.baseApi}/api/documental/empleados`;
+
+  /**
+   * CU-021 pasos 2 a 9. FA-01: si ya hay un documento vigente de ese tipo, el
+   * servidor lo trata como reemplazo (misma respuesta, `versionActual.numero`
+   * mayor que 1) en vez de crear uno nuevo.
+   *
+   * Errores esperados: 409 `FORMATO_NO_RECONOCIDO` (el contenido no coincide
+   * con ningún formato admitido por el sistema), 409 `FORMATO_NO_ADMITIDO`
+   * (coincide con un formato, pero el tipo no lo admite), 409
+   * `EMPLEADO_NO_ACTIVO` (CU-021 FE-03), 404 si el tipo no existe.
+   */
+  cargar(empleadoId: number, tipoDocumentoId: number, nombre: string, tieneVencimiento: boolean,
+         fechaVencimiento: string | null, archivo: File): Observable<FilaDeDocumento> {
+    const datos = new FormData();
+    datos.set('tipoDocumentoId', String(tipoDocumentoId));
+    datos.set('nombre', nombre);
+    datos.set('tieneVencimiento', String(tieneVencimiento));
+    if (fechaVencimiento) datos.set('fechaVencimiento', fechaVencimiento);
+    datos.set('archivo', archivo, archivo.name);
+    return this.http.post<FilaDeDocumento>(`${this.base}/${empleadoId}/documentos`, datos);
+  }
+}

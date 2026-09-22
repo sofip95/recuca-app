@@ -1,0 +1,94 @@
+package co.recuca.arranque.web;
+
+import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoDeEmpleado;
+import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
+import co.recuca.documental.dominio.DocumentoEmpleado;
+import co.recuca.documental.dominio.TipoDocumentoId;
+import co.recuca.documental.dominio.VersionDocumento;
+import co.recuca.seguridad.dominio.CuentaAcceso;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.time.LocalDate;
+
+/**
+ * CU-021 · cargar un documento a la ficha del empleado.
+ *
+ * <p>Multipart, no JSON con el archivo en base64: un PDF o una imagen en
+ * base64 pesa un tercio más y obliga a decodificar en memoria antes de
+ * poder validar nada. {@code MultipartFile} es lo que Spring ya sabe
+ * recibir sin ese paso de más.</p>
+ */
+@RestController
+@RequestMapping("/api/documental/empleados")
+public class DocumentoEmpleadoControlador {
+
+    private final CargarDocumentoDeEmpleado cargarDocumento;
+
+    public DocumentoEmpleadoControlador(CargarDocumentoDeEmpleado cargarDocumento) {
+        this.cargarDocumento = cargarDocumento;
+    }
+
+    private static ActorDeLaOperacion actor(HttpServletRequest http) {
+        CuentaAcceso cuenta = (CuentaAcceso) http.getAttribute(FiltroDeSesion.ATRIBUTO_CUENTA);
+        return ActorDeLaOperacion.de(cuenta.id().orElseThrow(), cuenta.rol().name(), cuenta.esDeRespaldo());
+    }
+
+    public record RespuestaVersion(int numero, String nombreOriginal, String formato, long tamanoBytes,
+                                   String origen) {
+        static RespuestaVersion de(VersionDocumento v) {
+            return new RespuestaVersion(v.numero(), v.archivo().nombreOriginal(), v.archivo().formato(),
+                    v.archivo().tamanoBytes(), v.origen().name());
+        }
+    }
+
+    public record RespuestaDocumento(long id, long tipoDocumentoId, String nombre, boolean tieneVencimiento,
+                                     LocalDate fechaVencimiento, String estado, RespuestaVersion versionActual) {
+        static RespuestaDocumento de(DocumentoEmpleado d, VersionDocumento v) {
+            return new RespuestaDocumento(d.id().orElseThrow().valor(), d.tipoDocumentoId().valor(), d.nombre(),
+                    d.tieneVencimiento(), d.fechaVencimiento().orElse(null), d.estado().name(),
+                    RespuestaVersion.de(v));
+        }
+    }
+
+    /**
+     * CU-021 pasos 2 a 9. Formato validado por contenido, no por el nombre del
+     * archivo ni por ningún campo que el formulario declare (Arquitectura.md
+     * §6, DEC-030): por eso esta petición no lleva un campo «formato».
+     */
+    @PostMapping(value = "/{empleadoId}/documentos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public RespuestaDocumento cargar(@PathVariable long empleadoId,
+                                     @RequestParam long tipoDocumentoId,
+                                     @RequestParam String nombre,
+                                     @RequestParam boolean tieneVencimiento,
+                                     @RequestParam(required = false) LocalDate fechaVencimiento,
+                                     @RequestParam MultipartFile archivo,
+                                     HttpServletRequest http) {
+        byte[] contenido;
+        try {
+            contenido = archivo.getBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo leer el archivo recibido", e);
+        }
+
+        CargarDocumentoDeEmpleado.Resultado resultado = cargarDocumento.ejecutar(
+                EmpleadoId.de(empleadoId), TipoDocumentoId.de(tipoDocumentoId), nombre,
+                tieneVencimiento, fechaVencimiento, archivo.getOriginalFilename(), contenido, actor(http));
+
+        return RespuestaDocumento.de(resultado.documento(), resultado.version());
+    }
+}

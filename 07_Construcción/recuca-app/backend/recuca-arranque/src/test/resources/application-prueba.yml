@@ -16,6 +16,10 @@ spring:
 recuca:
   cifrado:
     clave-datos-sensibles: clave-solo-para-pruebas-no-es-un-secreto
+  # DEC-155: cada corrida escribe en su propia carpeta temporal del sistema,
+  # no en el repositorio ni en la carpeta de desarrollo compartida.
+  almacenamiento:
+    raiz: ${java.io.tmpdir}/recuca-pruebas-almacenamiento
 
 logging:
   level:

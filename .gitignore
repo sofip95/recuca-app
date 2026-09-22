@@ -27,6 +27,10 @@ application-local.properties
 application-local.yml
 application-local.yaml
 
+# --- Almacenamiento de archivos en desarrollo (DEC-155) ---------------------
+# Adaptador de filesystem local: sus archivos son datos de prueba, no código.
+almacenamiento-local/
+
 # --- Java y Maven -----------------------------------------------------------
 target/
 build/

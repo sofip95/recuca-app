@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 22 de septiembre de 2026
-· **Total: 157 decisiones**, de las cuales 153 vigentes, 3 sustituidas o anuladas
+· **Total: 158 decisiones**, de las cuales 154 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -66,6 +66,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-154 | `06_Decisiones/Decisiones_DEC-154.md` | Extracto |
 | DEC-155 a DEC-156 | `06_Decisiones/Decisiones_DEC-155_a_DEC-156.md` | Extracto |
 | DEC-157 | `06_Decisiones/Decisiones_DEC-157.md` | Extracto |
+| DEC-158 | `06_Decisiones/Decisiones_DEC-158.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -381,6 +382,14 @@ Módulo `recuca-documental` nuevo, privilegio DELETE añadido en V13 para las co
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 157 | CU-020 completo: catálogo de tipos de documento, módulo recuca-documental, V13 (DELETE en colecciones), corrección de rehidratar() | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (12 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 22 · CU-021, primer archivo real de M03 (DEC-158)
+
+Primer caso de uso que mueve un archivo real. AlmacenDeArchivos/ArchivoAlmacenado en recuca-compartido (DEC-155); formato validado por el contenido, nunca por el nombre (Arquitectura.md §6); reemplazo por FA-01 dentro del periodo laboral, no del empleado en general (RN-13). Dos defectos propios atrapados por la prueba: char(64) mapeado como varchar, y la limpieza compartida entre pruebas sin conocer las tablas nuevas de M03 (rompía otras cuatro clases de prueba).
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 158 | CU-021 completo: cargar documento, AlmacenDeArchivos/ArchivoAlmacenado compartidos, detección de formato por contenido, corrección de char(64) y de la limpieza entre pruebas | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (9 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
 
 ---
 

@@ -152,6 +152,16 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-021 · cargar documento a la ficha del empleado (M03). Acción en la
+        // ficha, visible solo si está activo (RN-11, CU-021 FE-03).
+        path: 'empleados/:id/documentos/nuevo',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/cargar-documento/cargar-documento').then(
+            (m) => m.CargarDocumento,
+          ),
+      },
+      {
         // CU-006 · roles y permisos (solo consulta). Solo administrador, igual que
         // `GET /api/seguridad/cuentas/roles` en el backend.
         path: 'seguridad/roles',

@@ -82,12 +82,28 @@ public abstract class BaseDeDatosDePruebas {
         jdbcDeLimpieza.execute("DELETE FROM seguridad.sesion");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.token_recuperacion");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.contrasena_anterior");
+        // M03 (DEC-157): version_documento referencia cuenta_acceso y
+        // documento_empleado; documento_empleado referencia empleado,
+        // periodo_laboral y tipo_documento. Mismo motivo que la nota de abajo
+        // sobre periodo_laboral: hay que limpiarlas antes de lo que referencian.
+        jdbcDeLimpieza.execute("DELETE FROM documental.version_documento");
+        jdbcDeLimpieza.execute("DELETE FROM documental.documento_empleado");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.cuenta_acceso");
         // Antes que el empleado: la clave foránea es ON DELETE RESTRICT, de modo
         // que en cuanto CU-007 abra periodos laborales, borrar el empleado sin
         // borrar antes su periodo haría fallar la limpieza de toda la suite.
         jdbcDeLimpieza.execute("DELETE FROM empleados.periodo_laboral");
         jdbcDeLimpieza.execute("DELETE FROM empleados.empleado");
+        // tipo_documento_cargo referencia empleados.cargo: antes de borrarlo.
+        // Solo los tipos que crean las pruebas (terminan en «HTTP»); los del
+        // catálogo inicial (V11) se conservan (DEC-157).
+        jdbcDeLimpieza.execute(
+                "DELETE FROM documental.tipo_documento_formato WHERE tipo_documento_id IN "
+              + "(SELECT id FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext)");
+        jdbcDeLimpieza.execute(
+                "DELETE FROM documental.tipo_documento_cargo WHERE tipo_documento_id IN "
+              + "(SELECT id FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext)");
+        jdbcDeLimpieza.execute("DELETE FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext");
         jdbcDeLimpieza.execute("DELETE FROM empleados.cargo");
         jdbcDeLimpieza.execute(
                 "DELETE FROM empleados.elemento_catalogo e USING empleados.catalogo_parametrico p "
