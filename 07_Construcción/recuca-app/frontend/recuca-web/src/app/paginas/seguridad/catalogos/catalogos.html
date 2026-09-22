@@ -1,0 +1,156 @@
+<main class="pagina-catalogos">
+  <header class="encabezado">
+    <div class="encabezado__texto">
+      <p class="etiqueta secundario">Inicio · Empleados</p>
+      <h1 class="t1">Catálogos paramétricos</h1>
+      <p class="peq secundario">
+        Diez catálogos · los valores no se eliminan, se desactivan y pueden reactivarse (CU-132, DEC-080).
+      </p>
+    </div>
+    @if (seleccionado()) {
+      <button class="boton boton--primario" type="button" (click)="abrirCreacion()">Añadir valor</button>
+    }
+  </header>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargandoCatalogos()) {
+    <p class="estado-vacio">Cargando catálogos…</p>
+  } @else {
+    <section class="tarjeta">
+      <div class="grupo-de-catalogos">
+        <p class="grupo-de-catalogos__titulo">M02 · Gestión de empleados</p>
+        <div class="chips">
+          @for (c of grupos().m02; track c.codigo) {
+            <button
+              type="button"
+              class="chip"
+              [class.chip--activo]="c.codigo === seleccionado()"
+              (click)="elegir(c.codigo)"
+            >
+              {{ c.nombre }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (grupos().otros.length) {
+        <div class="grupo-de-catalogos">
+          <p class="grupo-de-catalogos__titulo">Otros módulos del sistema</p>
+          <div class="chips">
+            @for (c of grupos().otros; track c.codigo) {
+              <button
+                type="button"
+                class="chip chip--otro-modulo"
+                [class.chip--activo]="c.codigo === seleccionado()"
+                (click)="elegir(c.codigo)"
+              >
+                {{ c.nombre }}
+              </button>
+            }
+          </div>
+          <p class="micro secundario">
+            Comparten el mecanismo de catálogos con M02 (DEC-080), pero pertenecen a otro módulo:
+            desactivar uno de sus valores puede afectar un flujo que esta pantalla no gobierna.
+          </p>
+        </div>
+      }
+    </section>
+
+    @if (catalogoActual(); as cat) {
+      <section class="tarjeta">
+        <h2 class="t3">{{ cat.nombre }}</h2>
+        <p class="peq secundario">
+          {{ cat.valoresActivos }} {{ cat.valoresActivos === 1 ? 'valor activo' : 'valores activos' }}
+          @if (cat.esClasificacionOficial) {
+            · clasificación oficial ({{ cat.fuenteOficial }})
+          }
+        </p>
+
+        @if (advertenciaDeLaUltimaAccion()) {
+          <p class="aviso aviso--advertencia" role="status">{{ advertenciaDeLaUltimaAccion() }}</p>
+        }
+
+        @if (cargandoValores()) {
+          <p class="estado-vacio">Cargando valores…</p>
+        } @else if (valores().length === 0) {
+          <p class="estado-vacio">
+            Este catálogo todavía no tiene valores. Añada el primero para poder usarlo en la ficha del
+            empleado (CU-007 FE-03).
+          </p>
+        } @else {
+          <div class="tabla-scroll">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th class="tabla__numero">Orden</th>
+                  <th>Valor</th>
+                  <th class="tabla__numero">Empleados</th>
+                  <th>Estado</th>
+                  <th class="tabla__numero">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (v of valores(); track v.id) {
+                  <tr>
+                    <td class="tabla__numero">{{ v.orden }}</td>
+                    <td>
+                      {{ v.nombre }}
+                      @if (v.esValorOficial) {
+                        <span class="micro secundario">· oficial</span>
+                      }
+                    </td>
+                    <td class="tabla__numero">{{ v.empleadosAsignados }}</td>
+                    <td>
+                      <span class="marca" [class.marca--exito]="v.estado === 'ACTIVO'" [class.marca--neutro]="v.estado !== 'ACTIVO'">
+                        {{ v.estado === 'ACTIVO' ? 'Activo' : 'Desactivado' }}
+                      </span>
+                    </td>
+                    <td class="tabla__numero">
+                      <div class="acciones-fila">
+                        <button class="boton boton--sutil" type="button" (click)="abrirEdicion(v)">Editar</button>
+                        <button class="boton boton--sutil" type="button" (click)="cambiarEstado(v)">
+                          {{ v.estado === 'ACTIVO' ? 'Desactivar' : 'Reactivar' }}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  }
+
+  <recuca-dialogo-confirmacion
+    [abierto]="dialogoAbierto()"
+    [titulo]="esCreacion() ? 'Añadir valor' : 'Editar valor'"
+    [textoConfirmar]="esCreacion() ? 'Crear' : 'Guardar'"
+    [deshabilitado]="enviando()"
+    (cancelado)="cerrarDialogo()"
+    (confirmado)="guardar()"
+  >
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <label class="campo">
+        <span class="campo__etiqueta">Nombre</span>
+        <input class="campo__caja" type="text" formControlName="nombre" maxlength="120" autocomplete="off" />
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Orden de presentación</span>
+        <input class="campo__caja" type="text" inputmode="numeric" formControlName="orden" />
+      </label>
+    </form>
+    @if (errorDelDialogo()) {
+      <p class="aviso aviso--error" role="alert">{{ errorDelDialogo() }}</p>
+    }
+    @if (!esCreacion()) {
+      <p class="micro secundario">
+        El cambio se refleja en todos los empleados que ya tienen este valor asignado (CU-132 FA-02).
+      </p>
+    }
+  </recuca-dialogo-confirmacion>
+</main>

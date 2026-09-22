@@ -1,0 +1,40 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Solo la disposición; tarjetas, tabla, marcas y campos son de `_base.scss`.
+.pagina-cargos {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-md);
+
+  &__texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2xs);
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-sm);
+}

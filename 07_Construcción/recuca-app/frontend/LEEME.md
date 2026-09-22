@@ -86,6 +86,9 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Descargar el perfil sociodemográfico | CU-019 | Construida el 21 sep · comprobada por API contra la base local (200, `.xlsx` válido, nombre, conteo, 409, auditoría) y en pantalla a 1366 y 390 px **con la API simulada** · **sin abrir el archivo en Excel** · sin datos que distingan los dos alcances (DEC-142, DEC-143) |
 | Cuenta de acceso: crear y restablecer contraseña | CU-003 · CU-130 | Construida el 21 sep, como acciones de la tarjeta de la ficha · comprobada por API contra el backend real (empleado ficticio) y en pantalla a 1366 y 390 px **con la API simulada** · **revisada a mano por Sofía en el navegador contra el backend real el 21 sep** · el correo se corrige por CU-008 (DEC-145, DEC-146) |
 | Roles y permisos | CU-006 | Construida el 21 sep · solo consulta · comprobada en pantalla con la API simulada y contra la respuesta real de roles · revisada a mano por Sofía contra el backend real (DEC-146) |
+| Bitácora de auditoría | CU-005 | Construida el 21 sep en `feature/cu-005-bitacora` · comprobada por HTTP como `recuca_app` (20 pruebas), por API contra la base local y en pantalla con la API simulada · **revisada a mano por Sofía en el navegador contra el backend real el 22 sep** (confirmó el rechazo de rangos de más de un año y los filtros) (DEC-148 a DEC-150) |
+| Cargos | CU-131 | Construida el 22 sep · comprobada por HTTP como `recuca_app` (21 pruebas, junto con catálogos) y en pantalla a 1366 y 390 px con la API simulada · **revisada a mano por Sofía contra el backend real el 22 sep** (DEC-151) |
+| Catálogos paramétricos | CU-132 | Construida el 22 sep, los **diez** catálogos de DEC-080 agrupados por módulo (M02 / otros) · comprobada por HTTP como `recuca_app` y en pantalla con la API simulada · **revisada a mano por Sofía contra el backend real el 22 sep** (DEC-151, DEC-152) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -96,9 +99,8 @@ falso leído como «cerrado» a secas — `POST /aprobacion`, `POST /rechazo`
 Postgres con los privilegios reales de `recuca_app` (un defecto real de
 persistencia, no del modelo de privilegios; corregido y verificado en
 `Decisiones_DEC-132_a_DEC-134`, DEC-132). Quedan fuera, con backend ya probado:
-administración de cargos y catálogos (CU-131, CU-132) y la gestión de cuentas
-de acceso (CU-003, CU-130, CU-006). El orden recomendado está en
-`Estado_M02_cerrado_y_estado_del_frontend`.
+**M01 y M02 quedan con frontend completo.** El orden en que se construyeron los
+últimos está en `Estado_M02_cerrado_y_estado_del_frontend`.
 
 `ng build` y `ng test` compilan y pasan sin errores ni avisos: **129 pruebas en 11
 archivos** (`nucleo/bitacora.spec.ts` 30, `ficha-form.spec.ts` 18, `nucleo/historial.spec.ts` 17,
@@ -393,12 +395,15 @@ nadie la busque de nuevo sin salida.
 
 ## Lo que sigue
 
-0. ~~**Gestión de cuentas de acceso**~~ (CU-003, CU-130, CU-006) — **construida el 21 sep**
-   (DEC-145 y DEC-146). Comprobada por API contra el backend real y en pantalla con la API
-   simulada; **revisada a mano por Sofía en el navegador contra el backend real el 21 sep** (sin defectos; no detalló los casos). Ojo: el backend responde
-   `avisoEnviado: true` aunque no se envíe ningún correo (M14), y la pantalla no se fía de
-   él. Quedan sin pantalla en M01 y M02: los cargos y catálogos (CU-131 y CU-132). **La bitácora
-   (CU-005) se construyó el 21 sep** (DEC-148 a DEC-150): ver su sección más arriba.
+0. ~~**M01 y M02, frontend completo**~~ — la última pieza, cargos y catálogos
+   (CU-131, CU-132), se construyó el 22 sep (DEC-151 a DEC-153), agrupando los
+   **diez** catálogos de DEC-080 por módulo. Comprobado por HTTP como `recuca_app`
+   y en pantalla con la API simulada; **revisada a mano por Sofía contra el
+   backend real el mismo día** (sin defectos; no detalló los casos).
+   Antes: cuentas de acceso (CU-003, CU-130, CU-006, DEC-145/146) y bitácora
+   (CU-005, DEC-148 a DEC-150), las dos revisadas a mano por Sofía contra el
+   backend real. Ojo: el backend responde `avisoEnviado: true` aunque no se
+   envíe ningún correo (M14), y la pantalla de cuentas no se fía de él.
 
 1. ~~Una prueba de integración conectada como `recuca_app`~~ — **hecho el 18 de
    septiembre, 3.ª tanda**: `BaseDeDatosDePruebasComoAplicacion` y

@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
-· **Total: 150 decisiones**, de las cuales 146 vigentes, 3 sustituidas o anuladas
+· **Total: 153 decisiones**, de las cuales 149 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -62,6 +62,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-145 a DEC-146 | `06_Decisiones/Decisiones_DEC-145_a_DEC-146.md` | Extracto |
 | DEC-147 | `06_Decisiones/Decisiones_DEC-147.md` | Extracto |
 | DEC-148 a DEC-150 | `06_Decisiones/Decisiones_DEC-148_a_DEC-150.md` | Extracto |
+| DEC-151 a DEC-153 | `06_Decisiones/Decisiones_DEC-151_a_DEC-153.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -341,6 +342,16 @@ Antes de escribir código se leyeron la especificación, el endpoint y la pantal
 | 148 | CU-005 es una consulta general: últimos siete días al abrir y hasta 366, páginas de 100, filtros al pulsar «Aplicar», detalle armado con la fila y sin exportar (FA-01 fuera de este ciclo, confirmado por Sofía) | 21-22 sep | Aceptada · construida · comprobada por HTTP como `recuca_app`, por API contra la base local y en pantalla con API simulada · revisada a mano por Sofía contra el backend real (confirmó el rechazo de rangos de más de un año y los filtros) |
 | 149 | El filtro «usuario» se aplica desde cada asiento («Ver solo este usuario», con chip) y el usuario es el actor: rol y número de cuenta, sin nombre | 21 sep | Aceptada · construida · comprobada en pantalla con API simulada · el filtro por `cuentaAccesoId` comprobado por HTTP |
 | 150 | «hasta» se fija con la hora del servidor (cabecera `Date` de `/yo`) para que el asiento que deja la propia consulta no desplace las páginas | 21 sep | Aceptada · construida · premisa comprobada por HTTP contra PostgreSQL · corrección comprobada en pantalla con API simulada y reloj desfasado · **riesgo: la base y la aplicación deben tener el mismo reloj** |
+
+## Bloque 18 · Frontend de cargos y catálogos, cierre de M01/M02 (DEC-151 a DEC-153)
+
+Última pieza de frontend de M01/M02. Una de las cuatro ambigüedades reportadas se resolvió mal (DEC-152 corrige una recomendación propia que contradecía DEC-080, atrapada por la prueba automática antes de construir). De paso, un defecto de la barra de navegación a 390 px con siete entradas (DEC-153).
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 151 | Cargos y catálogos: dos entradas de menú, diálogo propio para crear/editar, sin ampliar el contrato del backend | 22 sep | Aceptada · construida · comprobada por HTTP como `recuca_app` (21 pruebas) y en pantalla con API simulada · revisada a mano por Sofía contra el backend real (sin detallar los casos) |
+| 152 | Corrección: son DIEZ catálogos, no nueve — DEC-080 ya lo había decidido; una prueba automática atrapó la recomendación equivocada antes de construir mal | 22 sep | Aceptada · construida y verificada |
+| 153 | La barra de navegación inferior se desplaza, no aplasta el texto, a partir de siete entradas | 22 sep | Aceptada · construida y verificada a 390 px |
 
 ---
 
