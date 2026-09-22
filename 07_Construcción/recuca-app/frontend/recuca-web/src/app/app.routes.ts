@@ -162,6 +162,26 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-029 · corregir el vencimiento de un documento, sin recargar el
+        // archivo (M03). Enlace desde la tarjeta «Documentos» de la ficha.
+        path: 'empleados/:id/documentos/:documentoId/vencimiento',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/corregir-vencimiento-documento/corregir-vencimiento-documento').then(
+            (m) => m.CorregirVencimientoDocumento,
+          ),
+      },
+      {
+        // CU-028 · consultar y descargar las versiones históricas de un
+        // documento (M03). Enlace desde la tarjeta «Documentos» de la ficha.
+        path: 'empleados/:id/documentos/:documentoId/versiones',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/versiones-de-documento/versiones-de-documento').then(
+            (m) => m.VersionesDeDocumento,
+          ),
+      },
+      {
         // CU-022 · solicitar que el empleado cargue un documento (M03). Acción
         // en la ficha, visible solo si está activo.
         path: 'empleados/:id/solicitudes-de-carga/nueva',

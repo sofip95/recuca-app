@@ -92,6 +92,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Tipos de documento (M03) | CU-020 | Construida el 22 sep, primera pantalla de M03 · comprobada por HTTP como `recuca_app` (12 pruebas, módulo `recuca-documental` nuevo) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (sin credencial de sesión disponible en esta conversación) (DEC-155 a DEC-157) |
 | Cargar documento (M03) | CU-021 | Construida el 22 sep, primer archivo real del sistema · formato validado por el contenido, no por el nombre (Arquitectura.md §6) · comprobada por HTTP como `recuca_app` (9 pruebas, subiendo bytes con firmas reales de PDF/JPG/PNG/DOCX) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-158) |
 | Solicitudes de carga de documento (M03) | CU-022 a CU-025 | Construidas el 22 sep, ciclo completo (habilitar, pedir, resolver, atender) espejo del de M02 · `GET /{id}` admite al propio titular, a diferencia de M02 (DEC-118) · comprobadas por HTTP como `recuca_app` (16 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-159) |
+| Retirar, corregir vencimiento y consultar documentos (M03) | CU-026 a CU-029 | Construidas el 22 sep, cierra la gestión de documentos salvo el proceso programado (CU-030) · tarjeta «Documentos» en la ficha (retirar con motivo, enlaces a corregir vencimiento y versiones), sección «Mis documentos» en `mi-ficha` · nuevo puerto compartido `RegistroDeAvisosDeVencimiento` (CU-029 paso 6) · comprobadas por HTTP como `recuca_app` (21 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-160) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -446,6 +447,9 @@ nadie la busque de nuevo sin salida.
    (ciclo de solicitudes de carga) construidos el mismo día** (DEC-159): espejo
    del ciclo de M02, con `GET /{id}` accesible al propio titular (a diferencia
    de M02, DEC-118) para que CU-023 no necesite el filtrado en el cliente que
-   CU-014 sí necesita. Quedan CU-026 a CU-030 (retiro de vista, consulta de
-   versiones, corrección de vencimiento, motor de vencimientos) para cerrar el
-   módulo.
+   CU-014 sí necesita. **CU-026 a CU-029 (retirar, corregir vencimiento,
+   documentos propios, versiones históricas) construidos el mismo día**
+   (DEC-160): nuevo puerto compartido `RegistroDeAvisosDeVencimiento` para el
+   paso 6 de CU-029, listo para cuando exista CU-030. Queda **solo CU-030**
+   (el proceso programado que verifica vencimientos y alimenta M14) para
+   cerrar M03 del todo.

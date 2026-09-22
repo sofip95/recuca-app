@@ -315,6 +315,50 @@
       }
     </section>
 
+    <!-- Mis documentos (CU-027) ------------------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Mis documentos</h2>
+      <p class="micro secundario">
+        Los documentos vigentes de su vínculo actual. Las versiones anteriores y los documentos
+        retirados de la vista son consulta del administrador (CU-028).
+      </p>
+
+      @if (cargandoDocumentos()) {
+        <p class="peq secundario">Cargando…</p>
+      } @else if (errorDocumentos()) {
+        <p class="aviso aviso--error" role="alert">{{ errorDocumentos() }}</p>
+      } @else if (documentos().length) {
+        <ul class="pila">
+          @for (d of documentos(); track d.id) {
+            <li class="mi-ficha__solicitud">
+              <div class="mi-ficha__solicitud-cab">
+                <span class="peq">{{ nombreDeTipoDeDocumento(d.tipoDocumentoId) }}</span>
+                @if (d.tieneVencimiento) {
+                  <span class="peq secundario">Vence: {{ d.fechaVencimiento | date: 'dd/MM/yyyy' }}</span>
+                }
+              </div>
+              <p class="peq secundario">{{ d.nombre }}</p>
+              <button
+                class="boton boton--secundario boton--sm"
+                type="button"
+                [disabled]="descargandoDocumentoId() === d.id"
+                (click)="descargarDocumento(d.id)"
+              >
+                {{ descargandoDocumentoId() === d.id ? 'Descargando…' : 'Descargar' }}
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="peq secundario">
+          No tiene documentos cargados.
+          @if (solicitudesDeCarga().length) {
+            Revise «Mis solicitudes de documentos» más abajo.
+          }
+        </p>
+      }
+    </section>
+
     <!-- Mis solicitudes de documentos (CU-024, CU-023 paso 1) ------------ -->
     <section class="tarjeta">
       <div class="mi-ficha__solicitudes-cab">

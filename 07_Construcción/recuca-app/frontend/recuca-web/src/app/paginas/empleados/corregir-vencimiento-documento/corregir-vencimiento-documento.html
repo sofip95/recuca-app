@@ -1,0 +1,85 @@
+<main class="corregir-vencimiento">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (empleadoId() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', empleadoId()]">Ficha</a>
+    }
+    · Corregir vencimiento
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Documento no encontrado</p>
+      <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (documento(); as d) {
+    @if (d.estado === 'RETIRADO_DE_VISTA') {
+      <div class="tarjeta estado-vacio">
+        <p class="t3">No se puede corregir este documento</p>
+        <p class="secundario">
+          Está retirado de la vista activa. Solo se corrige el vencimiento de un documento en la
+          vista activa (CU-029).
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
+      </div>
+    } @else if (resultado(); as r) {
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Vencimiento corregido para «{{ nombreDeTipo(r.tipoDocumentoId) }}».
+        </p>
+        <p class="peq secundario">
+          @if (r.tieneVencimiento) {
+            Nueva fecha: {{ r.fechaVencimiento }}
+          } @else {
+            El documento quedó marcado como permanente: sus alertas pendientes se cancelaron.
+          }
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
+      </section>
+    } @else {
+      <header class="corregir-vencimiento__cab">
+        <h1 class="t1">Corregir vencimiento</h1>
+        <p class="peq secundario">{{ nombreDeTipo(d.tipoDocumentoId) }} · {{ d.nombre }}</p>
+      </header>
+
+      @if (errorEnvio()) {
+        <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+      }
+
+      <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+        <section class="tarjeta">
+          <label class="interruptor">
+            <input type="checkbox" formControlName="tieneVencimiento" />
+            Tiene fecha de vencimiento
+          </label>
+
+          @if (form.controls.tieneVencimiento.value) {
+            <label class="campo">
+              <span class="campo__etiqueta">Fecha de vencimiento</span>
+              <input class="campo__caja" type="date" formControlName="fechaVencimiento" />
+            </label>
+          } @else {
+            <p class="peq secundario">
+              Al guardar sin marcar el indicador, el documento queda permanente y se cancelan sus
+              alertas pendientes (FA-01).
+            </p>
+          }
+        </section>
+
+        <div class="corregir-vencimiento__barra">
+          <a class="boton boton--sutil" [routerLink]="['/empleados', empleadoId()]">Cancelar</a>
+          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Guardando…' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</main>

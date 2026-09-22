@@ -2,6 +2,7 @@ package co.recuca.arranque.web;
 
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoDeEmpleado;
+import co.recuca.documental.aplicacion.casodeuso.ConsultarDocumentosDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.documental.dominio.DocumentoEmpleado;
 import co.recuca.documental.dominio.TipoDocumentoId;
@@ -11,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * CU-021 · cargar un documento a la ficha del empleado.
@@ -36,9 +39,12 @@ import java.time.LocalDate;
 public class DocumentoEmpleadoControlador {
 
     private final CargarDocumentoDeEmpleado cargarDocumento;
+    private final ConsultarDocumentosDelEmpleado consultarDocumentos;
 
-    public DocumentoEmpleadoControlador(CargarDocumentoDeEmpleado cargarDocumento) {
+    public DocumentoEmpleadoControlador(CargarDocumentoDeEmpleado cargarDocumento,
+                                        ConsultarDocumentosDelEmpleado consultarDocumentos) {
         this.cargarDocumento = cargarDocumento;
+        this.consultarDocumentos = consultarDocumentos;
     }
 
     private static ActorDeLaOperacion actor(HttpServletRequest http) {
@@ -90,5 +96,19 @@ public class DocumentoEmpleadoControlador {
                 tieneVencimiento, fechaVencimiento, archivo.getOriginalFilename(), contenido, actor(http));
 
         return RespuestaDocumento.de(resultado.documento(), resultado.version());
+    }
+
+    /**
+     * Soporte de la ficha del administrador: los documentos del periodo
+     * vigente del empleado, vigentes y retirados de la vista (CU-026, CU-028
+     * FA-01, CU-029). Sin CU numerado propio, mismo criterio que
+     * {@code GET .../solicitudes-de-carga/propias} (DEC-159).
+     */
+    @GetMapping("/{empleadoId}/documentos")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public List<RespuestaDocumento> documentos(@PathVariable long empleadoId) {
+        return consultarDocumentos.documentosDe(EmpleadoId.de(empleadoId)).stream()
+                .map(c -> RespuestaDocumento.de(c.documento(), c.versionVigente()))
+                .toList();
     }
 }

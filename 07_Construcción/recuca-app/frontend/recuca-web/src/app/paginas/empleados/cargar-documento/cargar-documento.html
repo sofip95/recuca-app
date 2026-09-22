@@ -31,10 +31,11 @@
         <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
       </div>
     } @else if (resultado(); as r) {
+      @let v = r.versionActual!;
       <section class="tarjeta">
         <p class="aviso aviso--marca" role="status">
-          Documento cargado: «{{ r.nombre }}», versión {{ r.versionActual.numero }}
-          @if (r.versionActual.numero > 1) {
+          Documento cargado: «{{ r.nombre }}», versión {{ v.numero }}
+          @if (v.numero > 1) {
             (reemplaza la anterior; se conserva como versión histórica, RF-DOC-06)
           }
           .
@@ -43,7 +44,7 @@
           <div class="dato">
             <dt class="dato__k">Archivo</dt>
             <dd class="dato__v">
-              {{ r.versionActual.nombreOriginal }} · {{ r.versionActual.formato }}
+              {{ v.nombreOriginal }} · {{ v.formato }}
             </dd>
           </div>
           @if (r.tieneVencimiento) {

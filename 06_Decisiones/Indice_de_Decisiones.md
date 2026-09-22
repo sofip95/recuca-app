@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 22 de septiembre de 2026
-· **Total: 159 decisiones**, de las cuales 155 vigentes, 3 sustituidas o anuladas
+· **Total: 160 decisiones**, de las cuales 156 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -399,6 +399,14 @@ El ciclo completo de solicitudes de carga, espejo del de M02 (CU-011 a CU-014). 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 159 | CU-022 a CU-025 completos: ciclo de solicitudes de carga, GET /{id} admite al titular (a diferencia de M02), corrección de @ResponseStatus, titularidad y reclasificarSiExiste | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (16 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 24 · CU-026 a CU-029, cierre de la gestión de documentos de M03 (DEC-160)
+
+Retirar de la vista activa, corregir el vencimiento sin recargar el archivo, y las dos consultas —documentos propios del empleado (CU-027) y versiones históricas para el administrador (CU-028)—. Nuevo puerto compartido `RegistroDeAvisosDeVencimiento` (CU-029 paso 6, listo para cuando exista CU-030). Dos controladores en vez de uno, mismo criterio que DEC-159. Se retiró "documentos (M03)" de `BLOQUES_PENDIENTES` en M02: ya no era cierto.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 160 | CU-026 a CU-029 completos: retirar, corregir vencimiento, documentos propios y versiones históricas; RegistroDeAvisosDeVencimiento; DocumentoControlador separado; BLOQUES_PENDIENTES de M02 corregido | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (21 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
 
 ---
 

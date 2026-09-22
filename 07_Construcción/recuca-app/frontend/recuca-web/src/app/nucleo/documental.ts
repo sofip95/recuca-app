@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
+import { NOMBRE_POR_OMISION, nombreDeArchivo } from './descargas';
 import { ErrorDeApi } from './interceptores';
 
 /**
@@ -90,15 +91,33 @@ export interface FilaDeVersion {
   origen: 'ADMINISTRADOR' | 'EMPLEADO_BAJO_SOLICITUD';
 }
 
-/** Coincide con `DocumentoEmpleadoControlador.RespuestaDocumento`. */
+/**
+ * Coincide con `DocumentoEmpleadoControlador.RespuestaDocumento`.
+ *
+ * `versionActual` viaja nula en las respuestas de CU-026, CU-027 y CU-029: no
+ * son operaciones de carga y no tienen por qué resolver la versión vigente
+ * solo para completar un campo que esas pantallas no muestran.
+ */
 export interface FilaDeDocumento {
   id: number;
   tipoDocumentoId: number;
   nombre: string;
   tieneVencimiento: boolean;
   fechaVencimiento: string | null;
-  estado: string;
-  versionActual: FilaDeVersion;
+  estado: 'VIGENTE' | 'RETIRADO_DE_VISTA';
+  versionActual: FilaDeVersion | null;
+}
+
+/** Coincide con `DocumentoControlador.RespuestaVersionDetallada` (CU-028). */
+export interface FilaDeVersionDetallada {
+  numero: number;
+  nombreOriginal: string;
+  formato: FormatoDeArchivo;
+  tamanoBytes: number;
+  origen: 'ADMINISTRADOR' | 'EMPLEADO_BAJO_SOLICITUD';
+  fechaCarga: string;
+  cargadoPor: number | null;
+  solicitudHabilitacionId: number | null;
 }
 
 /**
@@ -134,6 +153,15 @@ export class DocumentosDeEmpleadoAdmin {
     if (fechaVencimiento) datos.set('fechaVencimiento', fechaVencimiento);
     datos.set('archivo', archivo, archivo.name);
     return this.http.post<FilaDeDocumento>(`${this.base}/${empleadoId}/documentos`, datos);
+  }
+
+  /**
+   * Soporte de la ficha del administrador: los documentos del periodo
+   * vigente del empleado, vigentes y retirados de la vista (CU-026, CU-028
+   * FA-01, CU-029). Sin CU numerado propio (DEC-159).
+   */
+  listar(empleadoId: number): Observable<FilaDeDocumento[]> {
+    return this.http.get<FilaDeDocumento[]>(`${this.base}/${empleadoId}/documentos`);
   }
 }
 
@@ -263,5 +291,93 @@ export class SolicitudesDeCarga {
     const datos = new FormData();
     datos.set('archivo', archivo, archivo.name);
     return this.http.post<FilaDeDocumento>(`${this.base}/${solicitudId}/carga`, datos);
+  }
+}
+
+// ============================================================================
+// CU-026 a CU-029 · lo que le pasa a un documento ya cargado
+// ============================================================================
+
+/** El archivo de una descarga (CU-027, CU-028), con el nombre que le puso el servidor. */
+export interface ArchivoDescargado {
+  archivo: Blob;
+  nombre: string;
+}
+
+/**
+ * CU-026 (retirar), CU-027 (documentos propios), CU-028 (versiones
+ * históricas) y CU-029 (corregir vencimiento). Espejo de `DocumentoControlador`
+ * — un solo servicio porque el controlador también mezcla rutas de
+ * administrador y de empleado bajo el mismo recurso `/documentos`.
+ */
+@Injectable({ providedIn: 'root' })
+export class Documentos {
+  private readonly http = inject(HttpClient);
+  private readonly base = `${entorno.baseApi}/api/documental/documentos`;
+
+  /**
+   * CU-026 pasos 3 a 7. 409 `DOCUMENTO_YA_RETIRADO` si ya estaba retirado.
+   * FE-01 (documento obligatorio) es una advertencia de interfaz: quien llama
+   * ya tiene la obligatoriedad del tipo por el catálogo de CU-020 y decide
+   * si la muestra antes de confirmar; el servidor no la comprueba.
+   */
+  retirar(id: number, motivo: string): Observable<FilaDeDocumento> {
+    return this.http.post<FilaDeDocumento>(`${this.base}/${id}/retiro`, { motivo });
+  }
+
+  /**
+   * CU-029 pasos 3 a 7. 409 `VENCIMIENTO_INCOHERENTE` (FE-01, indicador
+   * marcado sin fecha), 409 `DOCUMENTO_RETIRADO_DE_VISTA` (precondición: solo
+   * documentos en la vista activa). FE-02 (fecha ya vencida) es, otra vez,
+   * una advertencia de interfaz: el servidor no bloquea la corrección.
+   */
+  corregirVencimiento(id: number, tieneVencimiento: boolean, fechaVencimiento: string | null): Observable<FilaDeDocumento> {
+    return this.http.post<FilaDeDocumento>(`${this.base}/${id}/vencimiento`, { tieneVencimiento, fechaVencimiento });
+  }
+
+  /**
+   * El documento, sin `versionActual`: para prefigurar CU-028 y CU-029 sin
+   * depender de haber llegado desde el listado de la ficha. Solo administrador.
+   */
+  consultar(id: number): Observable<FilaDeDocumento> {
+    return this.http.get<FilaDeDocumento>(`${this.base}/${id}`);
+  }
+
+  /** CU-028 paso 2 · las versiones de un documento, de la más reciente a la más antigua. Solo administrador. */
+  versiones(id: number): Observable<FilaDeVersionDetallada[]> {
+    return this.http.get<FilaDeVersionDetallada[]>(`${this.base}/${id}/versiones`);
+  }
+
+  /** CU-028 pasos 3 y 4 · descargar una versión concreta, la vigente o una histórica. Solo administrador. */
+  descargarVersion(id: number, numero: number): Observable<ArchivoDescargado> {
+    return this.http
+      .get(`${this.base}/${id}/versiones/${numero}/descargar`, { observe: 'response', responseType: 'blob' })
+      .pipe(
+        map((r) => ({
+          archivo: r.body as Blob,
+          nombre: nombreDeArchivo(r.headers.get('Content-Disposition'), NOMBRE_POR_OMISION),
+        })),
+      );
+  }
+
+  /** CU-027 paso 2 · los documentos vigentes del empleado de la sesión, en su periodo laboral actual (RN-13). */
+  propios(): Observable<FilaDeDocumento[]> {
+    return this.http.get<FilaDeDocumento[]>(`${this.base}/propios`);
+  }
+
+  /**
+   * CU-027 pasos 3 y 4 · descargar un documento propio. FE-01 (documento de
+   * otro empleado, o fuera del periodo vigente, o retirado de la vista): 404,
+   * sin distinguir el motivo — el servidor no revela cuál de los tres fue.
+   */
+  descargarPropio(id: number): Observable<ArchivoDescargado> {
+    return this.http
+      .get(`${this.base}/${id}/descargar`, { observe: 'response', responseType: 'blob' })
+      .pipe(
+        map((r) => ({
+          archivo: r.body as Blob,
+          nombre: nombreDeArchivo(r.headers.get('Content-Disposition'), NOMBRE_POR_OMISION),
+        })),
+      );
   }
 }

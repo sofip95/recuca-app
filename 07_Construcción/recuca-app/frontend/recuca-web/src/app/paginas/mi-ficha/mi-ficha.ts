@@ -12,12 +12,15 @@ import {
 } from '../../nucleo/empleados';
 import { ETIQUETAS_ESTADO_SOLICITUD, Solicitud, Solicitudes } from '../../nucleo/solicitudes';
 import {
+  Documentos,
   ETIQUETAS_ESTADO_SOLICITUD_DE_CARGA,
+  FilaDeDocumento,
   FilaDeTipoDocumento,
   SolicitudDeCarga,
   SolicitudesDeCarga,
   TiposDeDocumentoAdmin,
 } from '../../nucleo/documental';
+import { guardarArchivo } from '../../nucleo/descargas';
 
 /**
  * CU-010 · Consultar información propia. Diseñada para móvil (DEC-103): es la
@@ -54,6 +57,7 @@ export class MiFicha implements OnInit {
   private readonly solicitudesApi = inject(Solicitudes);
   private readonly solicitudesDeCargaApi = inject(SolicitudesDeCarga);
   private readonly tiposApi = inject(TiposDeDocumentoAdmin);
+  private readonly documentosApi = inject(Documentos);
 
   readonly etiquetaTipoDoc = ETIQUETAS_TIPO_DOCUMENTO;
   readonly etiquetaEstadoSolicitud = ETIQUETAS_ESTADO_SOLICITUD;
@@ -73,6 +77,11 @@ export class MiFicha implements OnInit {
   readonly solicitudesDeCarga = signal<SolicitudDeCarga[]>([]);
   private readonly tiposDeDocumento = signal<Map<number, FilaDeTipoDocumento>>(new Map());
 
+  readonly cargandoDocumentos = signal(true);
+  readonly errorDocumentos = signal<string | null>(null);
+  readonly documentos = signal<FilaDeDocumento[]>([]);
+  readonly descargandoDocumentoId = signal<number | null>(null);
+
   /** id → nombre por catálogo. Vacío mientras se resuelven (mismo patrón que ficha-empleado). */
   private readonly catalogos = signal<Partial<Record<CodigoCatalogo, Map<number, string>>>>({});
 
@@ -80,6 +89,7 @@ export class MiFicha implements OnInit {
     this.cargar();
     this.cargarSolicitudes();
     this.cargarSolicitudesDeCarga();
+    this.cargarDocumentos();
   }
 
   cargar(): void {
@@ -185,6 +195,39 @@ export class MiFicha implements OnInit {
 
   nombreDeTipoDeDocumento(tipoDocumentoId: number): string {
     return this.tiposDeDocumento().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
+  }
+
+  /** CU-027 paso 2 · los documentos propios del periodo laboral vigente. */
+  cargarDocumentos(): void {
+    this.cargandoDocumentos.set(true);
+    this.errorDocumentos.set(null);
+
+    this.documentosApi.propios().subscribe({
+      next: (d) => {
+        this.documentos.set(d);
+        this.cargandoDocumentos.set(false);
+      },
+      error: (e: unknown) => {
+        this.cargandoDocumentos.set(false);
+        this.errorDocumentos.set(e instanceof Error ? e.message : 'No se pudieron cargar los documentos.');
+      },
+    });
+  }
+
+  /** CU-027 pasos 3 y 4. */
+  descargarDocumento(id: number): void {
+    if (this.descargandoDocumentoId() !== null) return;
+    this.descargandoDocumentoId.set(id);
+    this.documentosApi.descargarPropio(id).subscribe({
+      next: ({ archivo, nombre }) => {
+        this.descargandoDocumentoId.set(null);
+        guardarArchivo(archivo, nombre);
+      },
+      error: (e: unknown) => {
+        this.descargandoDocumentoId.set(null);
+        this.errorDocumentos.set(e instanceof Error ? e.message : 'No se pudo descargar el documento.');
+      },
+    });
   }
 
   iniciales(f: FichaPropia): string {

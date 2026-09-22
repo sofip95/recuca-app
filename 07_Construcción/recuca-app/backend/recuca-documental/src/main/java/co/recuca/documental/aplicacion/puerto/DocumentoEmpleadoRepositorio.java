@@ -6,6 +6,7 @@ import co.recuca.documental.dominio.DocumentoId;
 import co.recuca.documental.dominio.TipoDocumentoId;
 import co.recuca.documental.dominio.VersionDocumento;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -38,8 +39,19 @@ public interface DocumentoEmpleadoRepositorio {
      */
     Optional<DocumentoEmpleado> vigenteDe(PeriodoLaboralId periodoLaboralId, TipoDocumentoId tipoDocumentoId);
 
+    /**
+     * Todos los documentos del periodo —vigentes y retirados de la vista—,
+     * para la ficha del administrador (CU-026, CU-028 FA-01, CU-029) y para
+     * CU-027 filtrando por {@code estaVigente()}. Un solo método y no dos
+     * porque quien decide qué mostrar es cada caso de uso, no el repositorio.
+     */
+    List<DocumentoEmpleado> porPeriodo(PeriodoLaboralId periodoLaboralId);
+
     /** La versión vigente de un documento, si tiene alguna (para saber su número y marcarla). */
     Optional<VersionDocumento> versionVigenteDe(DocumentoId documentoId);
+
+    /** Todas las versiones de un documento, de la más reciente a la más antigua (CU-028). */
+    List<VersionDocumento> versionesDe(DocumentoId documentoId);
 
     /**
      * Inserta la versión y, si el documento ya tenía una versión vigente, la

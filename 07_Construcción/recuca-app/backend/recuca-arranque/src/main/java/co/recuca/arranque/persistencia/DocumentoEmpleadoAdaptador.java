@@ -15,6 +15,7 @@ import co.recuca.documental.dominio.VersionDocumentoId;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -68,8 +69,22 @@ public class DocumentoEmpleadoAdaptador implements DocumentoEmpleadoRepositorio 
 
     @Override
     @Transactional(readOnly = true)
+    public List<DocumentoEmpleado> porPeriodo(PeriodoLaboralId periodoLaboralId) {
+        return documentos.findByPeriodoLaboralIdOrderByNombre(periodoLaboralId.valor()).stream()
+                .map(this::aDominio).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<VersionDocumento> versionVigenteDe(DocumentoId documentoId) {
         return versiones.findByDocumentoEmpleadoIdAndVigenteTrue(documentoId.valor()).map(this::aDominioVersion);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VersionDocumento> versionesDe(DocumentoId documentoId) {
+        return versiones.findByDocumentoEmpleadoIdOrderByNumeroDesc(documentoId.valor()).stream()
+                .map(this::aDominioVersion).toList();
     }
 
     @Override

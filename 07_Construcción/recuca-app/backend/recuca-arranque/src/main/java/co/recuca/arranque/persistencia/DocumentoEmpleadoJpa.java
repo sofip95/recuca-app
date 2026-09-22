@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface DocumentoEmpleadoJpa extends JpaRepository<DocumentoEmpleadoEntidad, Long> {
@@ -20,4 +21,7 @@ public interface DocumentoEmpleadoJpa extends JpaRepository<DocumentoEmpleadoEnt
          + "and d.estado = 'VIGENTE'")
     Optional<DocumentoEmpleadoEntidad> vigenteDe(@Param("periodoLaboralId") long periodoLaboralId,
                                                   @Param("tipoDocumentoId") long tipoDocumentoId);
+
+    /** Todos los documentos del periodo, vigentes y retirados (CU-026 a CU-029). */
+    List<DocumentoEmpleadoEntidad> findByPeriodoLaboralIdOrderByNombre(long periodoLaboralId);
 }

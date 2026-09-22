@@ -33,12 +33,18 @@ import co.recuca.seguridad.aplicacion.casodeuso.*;
 import co.recuca.seguridad.aplicacion.puerto.*;
 import co.recuca.seguridad.dominio.PoliticaContrasena;
 import co.recuca.compartido.dominio.AlmacenDeArchivos;
+import co.recuca.compartido.dominio.RegistroDeAvisosDeVencimiento;
 import co.recuca.documental.aplicacion.casodeuso.AdministrarTiposDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoDeEmpleado;
 import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoSolicitado;
+import co.recuca.documental.aplicacion.casodeuso.ConsultarDocumentosDelEmpleado;
+import co.recuca.documental.aplicacion.casodeuso.ConsultarDocumentosPropios;
+import co.recuca.documental.aplicacion.casodeuso.ConsultarVersionesDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.CorregirVencimientoDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.GenerarSolicitudDeCargaDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.IniciarSolicitudDeCargaDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.ResolverSolicitudDeCarga;
+import co.recuca.documental.aplicacion.casodeuso.RetirarDocumentoDeVista;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
@@ -457,5 +463,51 @@ public class ConfiguracionDeCasosDeUso {
             DocumentoEmpleadoRepositorio documentos, TipoDocumentoRepositorio tipos, AlmacenDeArchivos almacen,
             Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
         return new CargarDocumentoSolicitado(solicitudes, documentos, tipos, almacen, auditor, transacciones, reloj);
+    }
+
+    // ==================================================================
+    // M03 · CU-026 a CU-029 · retirar, consultar y corregir documentos
+    // ==================================================================
+
+    @Bean
+    public RetirarDocumentoDeVista retirarDocumentoDeVista(DocumentoEmpleadoRepositorio documentos,
+            Auditor auditor, GestorDeTransacciones transacciones) {
+        return new RetirarDocumentoDeVista(documentos, auditor, transacciones);
+    }
+
+    /**
+     * CU-029. Recibe {@link RegistroDeAvisosDeVencimiento} (compartido con M04
+     * y M09/M10 el día que existan) para reiniciar los avisos ya emitidos
+     * sobre el valor anterior (paso 6).
+     */
+    @Bean
+    public CorregirVencimientoDeDocumento corregirVencimientoDeDocumento(DocumentoEmpleadoRepositorio documentos,
+            RegistroDeAvisosDeVencimiento avisos, Auditor auditor, GestorDeTransacciones transacciones) {
+        return new CorregirVencimientoDeDocumento(documentos, avisos, auditor, transacciones);
+    }
+
+    /** CU-027. Sin {@link GestorDeTransacciones}: no escribe nada, solo lee y descarga. */
+    @Bean
+    public ConsultarDocumentosPropios consultarDocumentosPropios(DocumentoEmpleadoRepositorio documentos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, AlmacenDeArchivos almacen, Auditor auditor) {
+        return new ConsultarDocumentosPropios(documentos, periodoVigente, almacen, auditor);
+    }
+
+    /** CU-028. */
+    @Bean
+    public ConsultarVersionesDeDocumento consultarVersionesDeDocumento(DocumentoEmpleadoRepositorio documentos,
+            AlmacenDeArchivos almacen, Auditor auditor) {
+        return new ConsultarVersionesDeDocumento(documentos, almacen, auditor);
+    }
+
+    /**
+     * Soporte de la ficha del administrador (documentos vigentes y retirados
+     * de un empleado), sin CU numerado propio — mismo criterio que
+     * {@code SolicitudesDeCargaEnCurso.misSolicitudes} (DEC-159).
+     */
+    @Bean
+    public ConsultarDocumentosDelEmpleado consultarDocumentosDelEmpleado(DocumentoEmpleadoRepositorio documentos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente) {
+        return new ConsultarDocumentosDelEmpleado(documentos, periodoVigente);
     }
 }
