@@ -1,0 +1,87 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Solo la disposición; tarjetas, tabla, marcas y campos son de `_base.scss`.
+.pagina-catalogos {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-md);
+
+  &__texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--e-2xs);
+  }
+}
+
+.grupo-de-catalogos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+
+  & + & {
+    margin-top: var(--e-md);
+    padding-top: var(--e-md);
+    border-top: 1px solid var(--borde-sutil);
+  }
+
+  &__titulo {
+    font-size: var(--texto-sm);
+    font-weight: 600;
+    color: var(--texto-secundario);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2xs);
+}
+
+// Botón de selección de catálogo: el mismo patrón visual que un filtro
+// activable, sin introducir un color nuevo (DEC-107 no generó ninguno para
+// esto; se deriva de los tokens existentes).
+.chip {
+  padding: var(--e-2xs) var(--e-sm);
+  border-radius: var(--r-completo);
+  border: 1px solid var(--borde-sutil);
+  background: var(--fondo-superficie);
+  color: var(--texto-principal);
+  font-size: var(--texto-sm);
+  cursor: pointer;
+
+  &--activo {
+    background: var(--fondo-marca-sutil);
+    border-color: var(--texto-marca);
+    font-weight: 600;
+  }
+
+  &--otro-modulo:not(.chip--activo) {
+    color: var(--texto-secundario);
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-sm);
+}

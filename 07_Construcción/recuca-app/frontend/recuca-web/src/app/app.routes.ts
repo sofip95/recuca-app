@@ -56,6 +56,20 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-131 · administrar el catálogo de cargos. Antes de `empleados/:id`
+        // para que la ruta literal gane a la variable.
+        path: 'empleados/cargos',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () => import('./paginas/seguridad/cargos/cargos').then((m) => m.Cargos),
+      },
+      {
+        // CU-132 · administrar los diez catálogos paramétricos (DEC-080).
+        path: 'empleados/catalogos',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/seguridad/catalogos/catalogos').then((m) => m.Catalogos),
+      },
+      {
         // CU-007 · registrar nuevo empleado. Antes de `empleados/:id` para que la
         // ruta literal gane a la variable.
         path: 'empleados/nuevo',

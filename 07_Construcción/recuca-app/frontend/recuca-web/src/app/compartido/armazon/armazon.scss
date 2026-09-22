@@ -157,6 +157,11 @@
   height: var(--alto-barra-inferior);
   background: var(--fondo-superficie);
   border-top: 1px solid var(--borde-sutil);
+  // Con siete entradas el texto se apretaba hasta solaparse (Cargos y
+  // Catálogos, 22 sep). Se desplaza en vez de aplastarse, como ya hace la
+  // barra lateral; DEC-104 avisaba que llegarían hasta nueve.
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 
   @include t.en-movil {
     display: flex;
@@ -164,7 +169,9 @@
 }
 
 .armazon__entrada-inferior {
-  flex: 1;
+  flex: 1 0 auto;
+  min-width: 64px;
+  padding: 0 var(--e-2xs);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -173,6 +180,7 @@
   font-size: var(--texto-xs);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 
   &--activa {
     border-top-color: var(--fondo-primario);
