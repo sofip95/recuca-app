@@ -139,6 +139,14 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-005 · bitácora de auditoría (solo lectura). Solo administrador, igual que
+        // `GET /api/seguridad/bitacora` en el backend.
+        path: 'seguridad/bitacora',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/seguridad/bitacora/bitacora').then((m) => m.BitacoraPagina),
+      },
+      {
         // CU-013 paso 1 · bandeja de solicitudes pendientes de aprobación.
         path: 'solicitudes',
         canActivate: [exigeSesionPlena, exigeAdministrador],

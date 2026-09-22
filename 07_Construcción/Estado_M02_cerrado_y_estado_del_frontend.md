@@ -110,7 +110,7 @@ desde el 4 de septiembre. Angular 22.1 sin zone.js, tokens generados desde Figma
 | Administración de cargos | CU-131 | ❌ |
 | Administración de catálogos | CU-132 | ❌ |
 | Gestión de cuentas de acceso | CU-003 · CU-130 · CU-006 | ✅ construida el 21 sep · comprobada por API contra el backend real y en pantalla con API simulada · **revisada a mano por Sofía en el navegador contra el backend real** (DEC-145, DEC-146) |
-| Consulta de la bitácora | CU-005 | ❌ |
+| Consulta de la bitácora | CU-005 | ✅ construida el 21 sep en `feature/cu-005-bitacora` (DEC-148 a DEC-150) · comprobada por HTTP como `recuca_app` y en pantalla con API simulada · **sin verificar contra el backend real en el navegador** · exportar (FA-01) fuera de este ciclo |
 
 ¹ El conector de Chrome no se conectó en ninguna de las dos sesiones que lo
 intentaron (14 y 16 de sep): nadie ha visto todavía el armazón ni «Mi ficha»
