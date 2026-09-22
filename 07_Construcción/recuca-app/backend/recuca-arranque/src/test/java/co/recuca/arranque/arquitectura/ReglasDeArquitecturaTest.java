@@ -45,11 +45,11 @@ class ReglasDeArquitecturaTest {
      * módulos están realmente presentes antes de creerse ningún resultado.</p>
      */
     @Test
-    @DisplayName("las reglas se aplican sobre algo: los cuatro módulos están importados")
+    @DisplayName("las reglas se aplican sobre algo: los cinco módulos están importados")
     void hayClasesQueComprobar() {
         assertThat(clases).isNotEmpty();
         for (String modulo : new String[]{"co.recuca.compartido", "co.recuca.seguridad",
-                "co.recuca.empleados", "co.recuca.arranque"}) {
+                "co.recuca.empleados", "co.recuca.documental", "co.recuca.arranque"}) {
             assertThat(clases.stream().anyMatch(c -> c.getPackageName().startsWith(modulo)))
                     .as("el módulo %s tiene que estar en el conjunto importado", modulo)
                     .isTrue();
@@ -80,6 +80,17 @@ class ReglasDeArquitecturaTest {
                 .should().dependOnClassesThat().resideInAPackage("co.recuca.empleados..")
                 .because("la frontera es simétrica: M01 tampoco puede depender de M02")
                 .check(clases);
+
+        noClasses().that().resideInAPackage("co.recuca.documental..")
+                .should().dependOnClassesThat().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..")
+                .because("M03 se comunica con M01 y M02 por los eventos de recuca-compartido o por puertos "
+                        + "pequeños que recuca-arranque implementa (Arquitectura.md §3, precedente DEC-066)")
+                .check(clases);
+
+        noClasses().that().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..")
+                .should().dependOnClassesThat().resideInAPackage("co.recuca.documental..")
+                .because("la frontera es simétrica: M01 y M02 tampoco pueden depender de M03")
+                .check(clases);
     }
 
     /**
@@ -94,7 +105,7 @@ class ReglasDeArquitecturaTest {
     @Test
     @DisplayName("los módulos de contexto solo tienen dominio y aplicación")
     void losModulosDeContextoTienenLaEstructuraEsperada() {
-        classes().that().resideInAnyPackage("co.recuca.seguridad..", "co.recuca.empleados..")
+        classes().that().resideInAnyPackage("co.recuca.seguridad..", "co.recuca.empleados..", "co.recuca.documental..")
                 .should().resideInAnyPackage("..dominio..", "..aplicacion..")
                 .because("crear un paquete nuevo dejaría la clase fuera del alcance de todas las demás reglas")
                 .check(clases);

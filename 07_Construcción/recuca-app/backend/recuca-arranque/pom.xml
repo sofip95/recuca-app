@@ -26,6 +26,10 @@
       <groupId>co.recuca</groupId>
       <artifactId>recuca-empleados</artifactId>
     </dependency>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-documental</artifactId>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>

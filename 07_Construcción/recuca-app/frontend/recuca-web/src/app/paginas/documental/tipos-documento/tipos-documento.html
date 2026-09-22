@@ -1,0 +1,138 @@
+<main class="pagina-tipos-documento">
+  <header class="encabezado">
+    <div class="encabezado__texto">
+      <p class="etiqueta secundario">Inicio · Documentos</p>
+      <h1 class="t1">Tipos de documento</h1>
+      <p class="peq secundario">
+        Los tipos no se eliminan, se desactivan y pueden reactivarse (CU-020, RN-19).
+      </p>
+    </div>
+    <button class="boton boton--primario" type="button" (click)="abrirCreacion()">Añadir tipo</button>
+  </header>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando tipos de documento…</p>
+  } @else if (tipos().length === 0) {
+    <p class="estado-vacio">Todavía no hay ningún tipo de documento configurado.</p>
+  } @else {
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Obligatoriedad</th>
+            <th>Formatos</th>
+            <th>Cargos que lo exigen</th>
+            <th>Estado</th>
+            <th class="tabla__numero">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of tipos(); track t.id) {
+            <tr>
+              <td>{{ t.nombre }}</td>
+              <td>
+                @switch (t.obligatoriedad) {
+                  @case ('OBLIGATORIO') { Obligatorio }
+                  @case ('OPCIONAL') { Opcional }
+                  @case ('CONDICIONADO_AL_CARGO') { Condicionado al cargo }
+                }
+              </td>
+              <td>{{ t.formatosAdmitidos.join(', ') }}</td>
+              <td>
+                @if (t.cargosQueExigen.length === 0) {
+                  <span class="secundario">—</span>
+                } @else {
+                  {{ t.cargosQueExigen.map(nombreDeCargo).join(', ') }}
+                }
+              </td>
+              <td>
+                <span class="marca" [class.marca--exito]="t.estado === 'ACTIVO'" [class.marca--neutro]="t.estado !== 'ACTIVO'">
+                  {{ t.estado === 'ACTIVO' ? 'Activo' : 'Desactivado' }}
+                </span>
+              </td>
+              <td class="tabla__numero">
+                <div class="acciones-fila">
+                  <button class="boton boton--sutil" type="button" (click)="abrirEdicion(t)">Editar</button>
+                  <button class="boton boton--sutil" type="button" (click)="cambiarEstado(t)">
+                    {{ t.estado === 'ACTIVO' ? 'Desactivar' : 'Reactivar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <recuca-dialogo-confirmacion
+    [abierto]="dialogoAbierto()"
+    [titulo]="esCreacion() ? 'Añadir tipo de documento' : 'Editar tipo de documento'"
+    [textoConfirmar]="esCreacion() ? 'Crear' : 'Guardar'"
+    [deshabilitado]="enviando()"
+    (cancelado)="cerrarDialogo()"
+    (confirmado)="guardar()"
+  >
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <label class="campo">
+        <span class="campo__etiqueta">Nombre</span>
+        <input class="campo__caja" type="text" formControlName="nombre" maxlength="160" autocomplete="off" />
+      </label>
+
+      <label class="campo">
+        <span class="campo__etiqueta">Obligatoriedad</span>
+        <select class="campo__caja" formControlName="obligatoriedad">
+          <option value="OBLIGATORIO">Obligatorio</option>
+          <option value="OPCIONAL">Opcional</option>
+          <option value="CONDICIONADO_AL_CARGO">Condicionado al cargo</option>
+        </select>
+      </label>
+
+      <fieldset class="campo">
+        <legend class="campo__etiqueta">Formatos admitidos</legend>
+        <div class="chips">
+          @for (f of formatos; track f) {
+            <label class="chip-caja">
+              <input type="checkbox" [checked]="formatosSeleccionados().has(f)" (change)="alternarFormato(f)" />
+              {{ f }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (esCondicionado()) {
+        <fieldset class="campo">
+          <legend class="campo__etiqueta">Cargos que exigen este documento (RF-EMP-11)</legend>
+          @if (cargos().length === 0) {
+            <p class="peq secundario">No hay cargos en el catálogo todavía.</p>
+          } @else {
+            <div class="lista-de-cargos">
+              @for (c of cargos(); track c.id) {
+                <label class="chip-caja">
+                  <input type="checkbox" [checked]="cargosSeleccionados().has(c.id)" (change)="alternarCargo(c.id)" />
+                  {{ c.nombre }}
+                  @if (c.estado !== 'ACTIVO') {
+                    <span class="micro secundario">· desactivado</span>
+                  }
+                </label>
+              }
+            </div>
+          }
+        </fieldset>
+      }
+    </form>
+    @if (errorDelDialogo()) {
+      <p class="aviso aviso--error" role="alert">{{ errorDelDialogo() }}</p>
+    }
+    @if (!esCreacion()) {
+      <p class="micro secundario">
+        El cambio aplica hacia adelante: no afecta los documentos ya cargados bajo este tipo (CU-020 FA-02).
+      </p>
+    }
+  </recuca-dialogo-confirmacion>
+</main>

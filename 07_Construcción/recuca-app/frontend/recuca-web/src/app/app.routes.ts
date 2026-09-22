@@ -70,6 +70,15 @@ export const routes: Routes = [
           import('./paginas/seguridad/catalogos/catalogos').then((m) => m.Catalogos),
       },
       {
+        // CU-020 · administrar el catálogo de tipos de documento (M03).
+        path: 'documental/tipos-documento',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/documental/tipos-documento/tipos-documento').then(
+            (m) => m.TiposDeDocumento,
+          ),
+      },
+      {
         // CU-007 · registrar nuevo empleado. Antes de `empleados/:id` para que la
         // ruta literal gane a la variable.
         path: 'empleados/nuevo',

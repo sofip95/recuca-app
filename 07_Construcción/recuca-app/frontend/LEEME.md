@@ -89,6 +89,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Bitácora de auditoría | CU-005 | Construida el 21 sep en `feature/cu-005-bitacora` · comprobada por HTTP como `recuca_app` (20 pruebas), por API contra la base local y en pantalla con la API simulada · **revisada a mano por Sofía en el navegador contra el backend real el 22 sep** (confirmó el rechazo de rangos de más de un año y los filtros) (DEC-148 a DEC-150) |
 | Cargos | CU-131 | Construida el 22 sep · comprobada por HTTP como `recuca_app` (21 pruebas, junto con catálogos) y en pantalla a 1366 y 390 px con la API simulada · **revisada a mano por Sofía contra el backend real el 22 sep** (DEC-151) |
 | Catálogos paramétricos | CU-132 | Construida el 22 sep, los **diez** catálogos de DEC-080 agrupados por módulo (M02 / otros) · comprobada por HTTP como `recuca_app` y en pantalla con la API simulada · **revisada a mano por Sofía contra el backend real el 22 sep** (DEC-151, DEC-152) |
+| Tipos de documento (M03) | CU-020 | Construida el 22 sep, primera pantalla de M03 · comprobada por HTTP como `recuca_app` (12 pruebas, módulo `recuca-documental` nuevo) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (sin credencial de sesión disponible en esta conversación) (DEC-155 a DEC-157) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -435,3 +436,7 @@ nadie la busque de nuevo sin salida.
    (es `habilitable_por_solicitud = false`, y el servidor rechaza pedirlo a mano con
    409 `CAMPO_NO_HABILITABLE`, comprobado en vivo), y `accionSugerida` tiene un solo
    valor, `CONSULTAR_SOLICITUD` (leído del código, no provocado en vivo).
+6. **M03 (Gestión documental) arrancó el 22 sep** con CU-020 (DEC-155 a
+   DEC-157): catálogo de tipos de documento, módulo backend `recuca-documental`
+   nuevo. Quedan CU-021 a CU-030 (documentos del empleado, solicitudes de carga,
+   vencimientos) para cerrar el módulo.

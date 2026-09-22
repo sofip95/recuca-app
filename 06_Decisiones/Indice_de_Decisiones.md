@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
-· **Total: 154 decisiones**, de las cuales 150 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 22 de septiembre de 2026
+· **Total: 157 decisiones**, de las cuales 153 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -64,6 +64,8 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-148 a DEC-150 | `06_Decisiones/Decisiones_DEC-148_a_DEC-150.md` | Extracto |
 | DEC-151 a DEC-153 | `06_Decisiones/Decisiones_DEC-151_a_DEC-153.md` | Extracto |
 | DEC-154 | `06_Decisiones/Decisiones_DEC-154.md` | Extracto |
+| DEC-155 a DEC-156 | `06_Decisiones/Decisiones_DEC-155_a_DEC-156.md` | Extracto |
+| DEC-157 | `06_Decisiones/Decisiones_DEC-157.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -359,6 +361,26 @@ Antes de escribir código se leyeron la especificación, el endpoint y la pantal
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 154 | `main` no recibe nada hasta que los 8 módulos de DEC-097 estén completos; sin lanzamientos por pieza | 22 sep | Aceptada · decisión de Sofía, registrada |
+
+## Bloque 20 · Arranque de M03/M04 (DEC-155 a DEC-156)
+
+Dos decisiones de PASO 1 antes de escribir código de M03 (Gestión documental) y
+M04 simplificado (Gestión de contratos): dónde guardar archivos en desarrollo y
+cómo notifican CU-030/CU-037 mientras M14 no existe. Ambas resueltas por Sofía
+antes de construir.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 155 | Almacenamiento de archivos en desarrollo: adaptador de filesystem local, no S3 todavía; puerto pequeño (precedente DEC-066) | 22 sep | Aceptada · decisión de Sofía, pendiente de construir |
+| 156 | Los trabajos programados de M03/M04 notifican por un adaptador de solo registro hasta que exista M14, mismo patrón que `NotificadorPorRegistro` de M01 | 22 sep | Aceptada · decisión de Sofía, pendiente de construir |
+
+## Bloque 21 · CU-020, arranque de M03 (DEC-157)
+
+Módulo `recuca-documental` nuevo, privilegio DELETE añadido en V13 para las colecciones de tipo_documento, y un defecto propio (`rehidratar()` revalidaba) atrapado por la prueba HTTP antes de mezclar — misma clase de hallazgo que DEC-152, ahora en dominio en vez de en alcance.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 157 | CU-020 completo: catálogo de tipos de documento, módulo recuca-documental, V13 (DELETE en colecciones), corrección de rehidratar() | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (12 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
 
 ---
 

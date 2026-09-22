@@ -32,6 +32,8 @@ import co.recuca.empleados.aplicacion.puerto.SolicitudesDeActualizacion;
 import co.recuca.seguridad.aplicacion.casodeuso.*;
 import co.recuca.seguridad.aplicacion.puerto.*;
 import co.recuca.seguridad.dominio.PoliticaContrasena;
+import co.recuca.documental.aplicacion.casodeuso.AdministrarTiposDeDocumento;
+import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -379,5 +381,20 @@ public class ConfiguracionDeCasosDeUso {
     public DescargarPerfilSociodemografico descargarPerfilSociodemografico(
             PerfilSociodemografico perfiles, Auditor auditor) {
         return new DescargarPerfilSociodemografico(perfiles, auditor);
+    }
+
+    // ================================================================
+    // M03 · Gestión documental
+    // ================================================================
+
+    /**
+     * CU-020. Va primero en M03: {@code documento_empleado.tipo_documento_id}
+     * es {@code NOT NULL}, de modo que sin al menos un tipo no puede cargarse
+     * ningún documento (CU-021). Misma razón que CU-131 abre M02 (DEC-074).
+     */
+    @Bean
+    public AdministrarTiposDeDocumento administrarTiposDeDocumento(
+            TipoDocumentoRepositorio tipos, Auditor auditor, GestorDeTransacciones transacciones) {
+        return new AdministrarTiposDeDocumento(tipos, auditor, transacciones);
     }
 }

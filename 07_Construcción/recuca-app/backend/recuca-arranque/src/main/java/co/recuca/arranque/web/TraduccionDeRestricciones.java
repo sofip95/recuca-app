@@ -70,6 +70,10 @@ final class TraduccionDeRestricciones {
             Map.entry("uq_campo_codigo",
                     "Ya existe un campo del empleado con ese código (RF-EMP-14)."),
 
+            // --- documental.tipo_documento (M03)
+            Map.entry("uq_tipo_documento_nombre",
+                    "Ya existe un tipo de documento con ese nombre (CU-020 FE-01)."),
+
             // --- empleados.periodo_laboral
             Map.entry("uq_periodo_uno_vigente",
                     "El empleado ya tiene un periodo laboral vigente; hay que cerrarlo antes de abrir otro (INV-PER-01, RN-13)."),
