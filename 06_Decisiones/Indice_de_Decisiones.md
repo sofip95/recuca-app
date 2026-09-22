@@ -338,7 +338,7 @@ Antes de escribir código se leyeron la especificación, el endpoint y la pantal
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 148 | CU-005 es una consulta general: últimos siete días al abrir y hasta 366, páginas de 100, filtros al pulsar «Aplicar», detalle armado con la fila y sin exportar (FA-01 fuera de este ciclo, confirmado por Sofía) | 21 sep | Aceptada · construida · comprobada por HTTP como `recuca_app` y en pantalla con API simulada · **sin verificar contra el backend real en el navegador** |
+| 148 | CU-005 es una consulta general: últimos siete días al abrir y hasta 366, páginas de 100, filtros al pulsar «Aplicar», detalle armado con la fila y sin exportar (FA-01 fuera de este ciclo, confirmado por Sofía) | 21-22 sep | Aceptada · construida · comprobada por HTTP como `recuca_app`, por API contra la base local y en pantalla con API simulada · revisada a mano por Sofía contra el backend real (confirmó el rechazo de rangos de más de un año y los filtros) |
 | 149 | El filtro «usuario» se aplica desde cada asiento («Ver solo este usuario», con chip) y el usuario es el actor: rol y número de cuenta, sin nombre | 21 sep | Aceptada · construida · comprobada en pantalla con API simulada · el filtro por `cuentaAccesoId` comprobado por HTTP |
 | 150 | «hasta» se fija con la hora del servidor (cabecera `Date` de `/yo`) para que el asiento que deja la propia consulta no desplace las páginas | 21 sep | Aceptada · construida · premisa comprobada por HTTP contra PostgreSQL · corrección comprobada en pantalla con API simulada y reloj desfasado · **riesgo: la base y la aplicación deben tener el mismo reloj** |
 

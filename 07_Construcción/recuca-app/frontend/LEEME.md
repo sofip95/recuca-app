@@ -97,7 +97,7 @@ Postgres con los privilegios reales de `recuca_app` (un defecto real de
 persistencia, no del modelo de privilegios; corregido y verificado en
 `Decisiones_DEC-132_a_DEC-134`, DEC-132). Quedan fuera, con backend ya probado:
 administración de cargos y catálogos (CU-131, CU-132) y la gestión de cuentas
-de acceso (CU-003, CU-130, CU-006, CU-005). El orden recomendado está en
+de acceso (CU-003, CU-130, CU-006). El orden recomendado está en
 `Estado_M02_cerrado_y_estado_del_frontend`.
 
 `ng build` y `ng test` compilan y pasan sin errores ni avisos: **129 pruebas en 11
