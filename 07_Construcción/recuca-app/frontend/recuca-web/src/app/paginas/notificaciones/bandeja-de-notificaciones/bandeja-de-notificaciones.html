@@ -1,0 +1,122 @@
+<main class="bandeja">
+  <header class="bandeja__cab">
+    <p class="etiqueta secundario">Notificaciones</p>
+    <h1 class="t1">Bandeja de notificaciones</h1>
+    <p class="peq secundario">
+      @if (cargando()) {
+        Cargando…
+      } @else {
+        {{ notificaciones().length }}
+        {{ notificaciones().length === 1 ? 'notificación' : 'notificaciones' }}
+      }
+    </p>
+  </header>
+
+  <div class="bandeja__filtros">
+    <label class="campo">
+      <span class="campo__etiqueta">Tipo</span>
+      <select
+        class="campo__caja"
+        [value]="filtroTipo()"
+        (change)="cambiarFiltroTipo($any($event.target).value)"
+      >
+        <option value="">Todos</option>
+        @for (t of tipos; track t) {
+          <option [value]="t">{{ etiquetaTipo[t] }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="campo">
+      <span class="campo__etiqueta">Estado</span>
+      <select
+        class="campo__caja"
+        [value]="filtroEstado()"
+        (change)="cambiarFiltroEstado($any($event.target).value)"
+      >
+        <option value="">Todas</option>
+        <option value="NO_LEIDA">No leídas</option>
+        <option value="LEIDA">Leídas</option>
+      </select>
+    </label>
+
+    @if (hayNoLeidasSeleccionables) {
+      <button
+        class="boton boton--secundario boton--sm"
+        type="button"
+        [disabled]="!seleccionadas().size"
+        (click)="marcarSeleccionadasComoLeidas()"
+      >
+        Marcar seleccionadas como leídas
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!cargando()) {
+    <div class="panel">
+      @if (notificaciones().length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Emitida</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (n of notificaciones(); track n.id) {
+                <tr [class.bandeja__fila--no-leida]="n.estado === 'NO_LEIDA'">
+                  <td>
+                    @if (n.estado === 'NO_LEIDA') {
+                      <input
+                        type="checkbox"
+                        [checked]="estaSeleccionada(n.id)"
+                        (change)="alternarSeleccion(n.id, $any($event.target).checked)"
+                        [attr.aria-label]="'Seleccionar ' + n.titulo"
+                      />
+                    }
+                  </td>
+                  <td>
+                    <span class="celda-persona__texto">
+                      <span>{{ n.titulo }}</span>
+                      @if (n.descripcion) {
+                        <span class="celda-persona__sub">{{ n.descripcion }}</span>
+                      }
+                    </span>
+                  </td>
+                  <td>{{ etiquetaTipo[n.tipo] }}</td>
+                  <td>{{ n.emitidaEn | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    @if (n.estado === 'NO_LEIDA') {
+                      <span class="marca marca--advertencia">No leída</span>
+                    } @else {
+                      <span class="secundario">Leída</span>
+                    }
+                  </td>
+                  <td class="tabla__numero">
+                    @if (n.estado === 'NO_LEIDA') {
+                      <button class="boton boton--primario boton--sm" type="button" (click)="abrir(n)">
+                        Marcar leída
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="estado-vacio">No hay notificaciones con este filtro.</p>
+      }
+    </div>
+  }
+</main>

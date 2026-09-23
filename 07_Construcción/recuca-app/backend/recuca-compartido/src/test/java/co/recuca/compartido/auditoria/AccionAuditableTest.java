@@ -103,7 +103,13 @@ class AccionAuditableTest {
             "ALERTA_EMITIDA",
             "PROCESO_PROGRAMADO_FALLIDO",
             // Accesos denegados
-            "ACCESO_NO_AUTORIZADO_RECHAZADO");
+            "ACCESO_NO_AUTORIZADO_RECHAZADO",
+            // Notificaciones — M14, incorporados al anexo por DEC-163 (mismo
+            // mecanismo que DEC-073 con los tres de «Cuentas»): el Anexo H
+            // v3.1 no traía un grupo para M14.
+            "NOTIFICACION_GENERADA",
+            "NOTIFICACION_FALLIDA",
+            "ANTICIPACION_CONFIGURADA");
 
     @Test
     @DisplayName("ningún literal del enumerado está fuera del Anexo H")
@@ -118,7 +124,7 @@ class AccionAuditableTest {
     }
 
     @Test
-    @DisplayName("están los literales de los módulos construidos: M01, M02, M03 y M04 simplificado")
+    @DisplayName("están los literales de los módulos construidos: M01, M02, M03, M04 simplificado y M14")
     void estanLosDeLosModulosConstruidos() {
         Set<String> enumerado = Arrays.stream(AccionAuditable.values())
                 .map(AccionAuditable::literal).collect(Collectors.toSet());
@@ -143,7 +149,8 @@ class AccionAuditableTest {
                 "TIPO_DOCUMENTO_CREADO", "DOCUMENTO_CARGADO", "DOCUMENTO_DESCARGADO",
                 "DOCUMENTO_RETIRADO_DE_VISTA", "VENCIMIENTO_CORREGIDO", "VERSION_CONSULTADA",
                 "CONTRATO_REGISTRADO", "CONTRATO_RENOVADO", "CONTRATO_TERMINADO",
-                "VERIFICACION_DE_VENCIMIENTOS_EJECUTADA", "ALERTA_EMITIDA", "PROCESO_PROGRAMADO_FALLIDO");
+                "VERIFICACION_DE_VENCIMIENTOS_EJECUTADA", "ALERTA_EMITIDA", "PROCESO_PROGRAMADO_FALLIDO",
+                "NOTIFICACION_GENERADA", "NOTIFICACION_FALLIDA", "ANTICIPACION_CONFIGURADA");
     }
 
     @Test

@@ -112,7 +112,17 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
             // con la misma clase de fallo que ya cubre esta limpieza en general.
             sentencia.execute("DELETE FROM documental.version_documento");
             sentencia.execute("DELETE FROM documental.documento_empleado");
+            // M14: notificaciones.notificacion referencia cuenta_acceso; se
+            // limpia antes, mismo motivo que version_documento arriba.
+            sentencia.execute("DELETE FROM notificaciones.notificacion");
             sentencia.execute("DELETE FROM seguridad.cuenta_acceso");
+            // CU-121 puede dejar la configuración de anticipación en cualquier
+            // estado; se restablece a los tres hitos por defecto (RF-NOT-07)
+            // para que los demás módulos (CU-030, CU-037) sigan encontrando la
+            // configuración con la que fueron escritos.
+            sentencia.execute("DELETE FROM notificaciones.hito_anticipacion");
+            sentencia.execute("INSERT INTO notificaciones.hito_anticipacion (configuracion_id, cantidad, unidad) "
+                  + "VALUES (1, 1, 'MESES'), (1, 15, 'DIAS_CALENDARIO'), (1, 8, 'DIAS_CALENDARIO')");
             sentencia.execute("DELETE FROM empleados.solicitud_campo");
             sentencia.execute("DELETE FROM empleados.solicitud_habilitacion");
             sentencia.execute("DELETE FROM empleados.periodo_laboral");

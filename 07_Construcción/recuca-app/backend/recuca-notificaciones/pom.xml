@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>co.recuca</groupId>
+    <artifactId>recuca</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>recuca-notificaciones</artifactId>
+  <name>Recuca · M14 Notificaciones</name>
+  <description>
+    Contexto de notificaciones (M14, DEC-147): generar la notificación que
+    corresponde a un evento de otro módulo (CU-119), la bandeja donde el
+    destinatario las consulta (CU-120) y la configuración de la anticipación
+    de las alertas de vencimiento (CU-121).
+
+    Este módulo NO decide qué notificar: los eventos los generan los módulos
+    de origen (M01, M03, M04 hoy; M05, M09, M10 cuando existan) y M14 los
+    recibe, los almacena y los presenta (nota transversal de M14.md). NO
+    depende de ningún otro contexto, ni al revés: recuca-arranque es quien
+    conecta el puerto que cada módulo de origen declara con el caso de uso de
+    este módulo (Arquitectura.md §3, precedente DEC-066).
+  </description>
+  <dependencies>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-compartido</artifactId>
+    </dependency>
+  </dependencies>
+</project>

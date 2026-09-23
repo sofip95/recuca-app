@@ -19,6 +19,9 @@
               routerLinkActive="armazon__entrada--activa"
             >
               {{ entrada.etiqueta }}
+              @if (entrada.ruta === '/notificaciones' && contadorNoLeidas() > 0) {
+                <span class="marca marca--advertencia">{{ contadorNoLeidas() }}</span>
+              }
             </a>
           </li>
         }
@@ -45,6 +48,9 @@
         routerLinkActive="armazon__entrada-inferior--activa"
       >
         {{ entrada.etiqueta }}
+        @if (entrada.ruta === '/notificaciones' && contadorNoLeidas() > 0) {
+          <span class="marca marca--advertencia">{{ contadorNoLeidas() }}</span>
+        }
       </a>
     }
   </nav>

@@ -6,6 +6,7 @@ import co.recuca.compartido.auditoria.Auditor;
 import co.recuca.compartido.auditoria.Instantanea;
 import co.recuca.compartido.auditoria.OrigenDelCambio;
 import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
+import co.recuca.compartido.dominio.ConfiguracionDeAnticipacion;
 import co.recuca.compartido.dominio.HitosDeAnticipacion;
 import co.recuca.compartido.dominio.Reloj;
 import co.recuca.compartido.dominio.RegistroDeAvisosDeVencimiento;
@@ -56,6 +57,7 @@ public class VerificarVencimientosDocumentales {
     private final DocumentoEmpleadoRepositorio documentos;
     private final PeriodoLaboralVigenteDelEmpleado periodoVigente;
     private final RegistroDeAvisosDeVencimiento avisos;
+    private final ConfiguracionDeAnticipacion anticipacion;
     private final NotificadorDocumental notificador;
     private final Auditor auditor;
     private final Reloj reloj;
@@ -63,10 +65,12 @@ public class VerificarVencimientosDocumentales {
     public VerificarVencimientosDocumentales(DocumentoEmpleadoRepositorio documentos,
                                              PeriodoLaboralVigenteDelEmpleado periodoVigente,
                                              RegistroDeAvisosDeVencimiento avisos,
+                                             ConfiguracionDeAnticipacion anticipacion,
                                              NotificadorDocumental notificador, Auditor auditor, Reloj reloj) {
         this.documentos = documentos;
         this.periodoVigente = periodoVigente;
         this.avisos = avisos;
+        this.anticipacion = anticipacion;
         this.notificador = notificador;
         this.auditor = auditor;
         this.reloj = reloj;
@@ -119,7 +123,7 @@ public class VerificarVencimientosDocumentales {
 
         long documentoId = documento.id().orElseThrow().valor();
         int emitidas = 0;
-        for (HitosDeAnticipacion.Hito hito : HitosDeAnticipacion.ESTANDAR) {
+        for (HitosDeAnticipacion.Hito hito : anticipacion.vigentes()) {
             LocalDate fechaHito = hito.fecha(vencimiento);
             // FE-01: no exige que coincida exactamente con hoy, solo que ya se
             // haya alcanzado; intentarEmitir es quien evita repetir un aviso.
