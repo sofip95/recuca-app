@@ -12,6 +12,7 @@ import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.compartido.dominio.Reloj;
 import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
+import co.recuca.documental.aplicacion.puerto.NotificadorDeSolicitudesDeCarga;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
 import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
@@ -41,17 +42,20 @@ public class IniciarSolicitudDeCargaDeDocumento {
     private final TipoDocumentoRepositorio tipos;
     private final PeriodoLaboralVigenteDelEmpleado periodoVigente;
     private final SolicitudesDeCargaEnCurso enCurso;
+    private final NotificadorDeSolicitudesDeCarga notificador;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
     private final Reloj reloj;
 
     public IniciarSolicitudDeCargaDeDocumento(SolicitudDeCargaRepositorio solicitudes, TipoDocumentoRepositorio tipos,
-                                              PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+                                              PeriodoLaboralVigenteDelEmpleado periodoVigente,
+                                              NotificadorDeSolicitudesDeCarga notificador, Auditor auditor,
                                               GestorDeTransacciones transacciones, Reloj reloj) {
         this.solicitudes = solicitudes;
         this.tipos = tipos;
         this.periodoVigente = periodoVigente;
         this.enCurso = new SolicitudesDeCargaEnCurso(solicitudes);
+        this.notificador = notificador;
         this.auditor = auditor;
         this.transacciones = transacciones;
         this.reloj = reloj;
@@ -78,6 +82,7 @@ public class IniciarSolicitudDeCargaDeDocumento {
                             empleadoDeLaSesion, periodoLaboralId, tipoDocumentoId, motivo, reloj.ahora()));
 
             auditar(creada, actor);
+            notificador.pendienteDeAprobacion(creada, actor);
             return creada;
         });
     }

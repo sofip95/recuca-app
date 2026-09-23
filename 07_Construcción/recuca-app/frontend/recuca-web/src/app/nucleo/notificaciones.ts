@@ -11,20 +11,23 @@ import { entorno } from '../../entornos/entorno';
 
 /**
  * Solo los tipos que este ciclo emite de verdad (M01 seguridad, M03 CU-030,
- * M04 CU-037). `ck_notificacion_tipo` en la base admite más —para M05, M09 y
- * M10, que llegarán con esos módulos—, pero listarlos aquí antes de que
- * exista quien los emita anunciaría un filtro que nunca encontraría nada
- * (DEC-115, mismo criterio que las entradas de navegación).
+ * M04 CU-037, y desde DEC-164 el ciclo de solicitudes de M02/M03). `ck_notificacion_tipo`
+ * en la base admite más —para M05, M09 y M10, que llegarán con esos
+ * módulos—, pero listarlos aquí antes de que exista quien los emita
+ * anunciaría un filtro que nunca encontraría nada (DEC-115, mismo criterio
+ * que las entradas de navegación).
  */
 export type TipoDeNotificacion =
   | 'DOCUMENTO_PROXIMO_A_VENCER'
   | 'CONTRATO_PROXIMO_A_VENCER'
-  | 'SEGURIDAD_DE_CUENTA';
+  | 'SEGURIDAD_DE_CUENTA'
+  | 'SOLICITUD_HABILITACION';
 
 export const ETIQUETAS_TIPO_NOTIFICACION: Record<TipoDeNotificacion, string> = {
   DOCUMENTO_PROXIMO_A_VENCER: 'Documento próximo a vencer',
   CONTRATO_PROXIMO_A_VENCER: 'Contrato próximo a vencer',
   SEGURIDAD_DE_CUENTA: 'Seguridad de la cuenta',
+  SOLICITUD_HABILITACION: 'Solicitud de habilitación',
 };
 
 export type EstadoDeNotificacion = 'NO_LEIDA' | 'LEIDA';

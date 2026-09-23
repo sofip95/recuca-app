@@ -10,14 +10,14 @@ package co.recuca.notificaciones.dominio;
  * (M09) pertenecen a módulos que este ciclo no construye o construye después
  * (DEC-147: M14 → M05 → M11; M09 y M10 fuera de alcance, DEC-097). {@code
  * SOLICITUD_HABILITACION} (M02/M03, el ciclo de {@code
- * empleados.solicitud_habilitacion}) tampoco se emite todavía: ese ciclo se
- * construyó antes de que M14 existiera y no quedó con un puerto «PENDIENTE
- * M14» a la espera, a diferencia de seguridad (M01), documentos (M03 CU-030)
- * y contratos (M04 CU-037); conectarlo es trabajo futuro, natural cuando se
- * construya M05 y haya que tocar de todos modos el mismo ciclo de
- * solicitudes. {@code FIRMA_PENDIENTE} y {@code RETIRO_PROCESADO} no
- * corresponden a ninguna fila de la tabla de eventos notificables de CU-119
- * y quedan sin emisor conocido.</p>
+ * empleados.solicitud_habilitacion}) sí se emite, desde DEC-164:
+ * {@code NotificadorDeSolicitudes} (M02) y {@code
+ * NotificadorDeSolicitudesDeCarga} (M03) cubren las tres direcciones — CU-011
+ * y CU-022 notifican al empleado que quedó habilitado, CU-012 y CU-024
+ * notifican al administrador que hay una solicitud pendiente, CU-013 y CU-025
+ * notifican al empleado el desenlace—. {@code FIRMA_PENDIENTE} y {@code
+ * RETIRO_PROCESADO} no corresponden a ninguna fila de la tabla de eventos
+ * notificables de CU-119 y quedan sin emisor conocido.</p>
  */
 public enum TipoDeNotificacion {
     CONTRATO_PROXIMO_A_VENCER,

@@ -340,6 +340,36 @@ class SolicitudesDeCargaComoAplicacionTest extends BaseDeDatosDePruebasComoAplic
         assertThat(asientoDeCarga.get("origen_cambio")).isEqualTo("EMPLEADO_BAJO_SOLICITUD");
     }
 
+    @Test @Order(17)
+    @DisplayName("DEC-164 · el ciclo notifica: al empleado habilitado, al administrador pendiente, "
+               + "y al empleado el desenlace")
+    void elCicloNotifica() {
+        // CU-022 (orden 1): el administrador habilitó al empleado A.
+        Integer paraA = jdbc.queryForObject("""
+                SELECT count(*) FROM notificaciones.notificacion n
+                 JOIN seguridad.cuenta_acceso c ON c.id = n.destinatario_cuenta_id
+                 WHERE c.empleado_id = ? AND n.tipo = 'SOLICITUD_HABILITACION'
+                """, Integer.class, empleadoAId);
+        assertThat(paraA).as("CU-022 notifica al empleado habilitado").isEqualTo(1);
+
+        // CU-024 (orden 8 y 14): el empleado B pidió aprobación dos veces.
+        Integer paraElAdmin = jdbc.queryForObject("""
+                SELECT count(*) FROM notificaciones.notificacion n
+                 JOIN seguridad.cuenta_acceso c ON c.id = n.destinatario_cuenta_id
+                 WHERE c.identificador_acceso = 'admin.solicitudes@recuca.com'::citext
+                   AND n.tipo = 'SOLICITUD_HABILITACION'
+                """, Integer.class);
+        assertThat(paraElAdmin).as("CU-024 notifica al administrador cada solicitud pendiente").isEqualTo(2);
+
+        // CU-025 (orden 12 aprobar, orden 14 rechazar): dos desenlaces para B.
+        Integer paraB = jdbc.queryForObject("""
+                SELECT count(*) FROM notificaciones.notificacion n
+                 JOIN seguridad.cuenta_acceso c ON c.id = n.destinatario_cuenta_id
+                 WHERE c.empleado_id = ? AND n.tipo = 'SOLICITUD_HABILITACION'
+                """, Integer.class, empleadoBId);
+        assertThat(paraB).as("CU-025 notifica al empleado el desenlace (aprobada y rechazada)").isEqualTo(2);
+    }
+
     // ------------------------------------------------------------------
     // Ayudantes
     // ------------------------------------------------------------------
