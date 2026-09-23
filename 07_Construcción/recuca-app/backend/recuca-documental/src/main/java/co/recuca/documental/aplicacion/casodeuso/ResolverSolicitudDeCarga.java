@@ -10,6 +10,7 @@ import co.recuca.compartido.dominio.GestorDeTransacciones;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.compartido.dominio.Reloj;
 import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
+import co.recuca.documental.aplicacion.puerto.NotificadorDeSolicitudesDeCarga;
 import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
 import co.recuca.documental.dominio.EstadoDeSolicitud;
 import co.recuca.documental.dominio.SolicitudDeCargaDeDocumento;
@@ -36,13 +37,15 @@ import java.util.List;
 public class ResolverSolicitudDeCarga {
 
     private final SolicitudDeCargaRepositorio solicitudes;
+    private final NotificadorDeSolicitudesDeCarga notificador;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
     private final Reloj reloj;
 
-    public ResolverSolicitudDeCarga(SolicitudDeCargaRepositorio solicitudes, Auditor auditor,
-                                    GestorDeTransacciones transacciones, Reloj reloj) {
+    public ResolverSolicitudDeCarga(SolicitudDeCargaRepositorio solicitudes, NotificadorDeSolicitudesDeCarga notificador,
+                                    Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
         this.solicitudes = solicitudes;
+        this.notificador = notificador;
         this.auditor = auditor;
         this.transacciones = transacciones;
         this.reloj = reloj;
@@ -65,6 +68,7 @@ public class ResolverSolicitudDeCarga {
             SolicitudDeCargaDeDocumento guardada = solicitudes.guardar(solicitud);
             auditar(guardada, AccionAuditable.SOLICITUD_APROBADA, actor,
                     "El administrador aprobó la solicitud; el empleado queda habilitado a cargar el documento (CU-025)");
+            notificador.resuelta(guardada, actor);
             return guardada;
         });
     }
@@ -76,6 +80,7 @@ public class ResolverSolicitudDeCarga {
             solicitud.rechazar(motivo, reloj.ahora());
             SolicitudDeCargaDeDocumento guardada = solicitudes.guardar(solicitud);
             auditar(guardada, AccionAuditable.SOLICITUD_RECHAZADA, actor, "El administrador rechazó la solicitud (CU-025)");
+            notificador.resuelta(guardada, actor);
             return guardada;
         });
     }

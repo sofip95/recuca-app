@@ -13,6 +13,7 @@ import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.compartido.dominio.Reloj;
 import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
+import co.recuca.documental.aplicacion.puerto.NotificadorDeSolicitudesDeCarga;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
 import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
@@ -29,9 +30,9 @@ import co.recuca.documental.dominio.TipoDocumentoId;
  * carga ningún archivo. La solicitud nace vigente porque quien la crea es
  * quien autoriza (paso 4).</p>
  *
- * <p>Lo que este caso de uso todavía no hace: notificar al empleado (M14, RF-
- * NOT-02). No se simula, mismo criterio que {@code GenerarSolicitudDeActualizacion}
- * en M02.</p>
+ * <p>La notificación al empleado (RF-NOT-02) la encamina {@link
+ * NotificadorDeSolicitudesDeCarga#habilitacionConcedida} desde M14 (DEC-164),
+ * mismo criterio que {@code GenerarSolicitudDeActualizacion} en M02.</p>
  */
 public class GenerarSolicitudDeCargaDeDocumento {
 
@@ -39,17 +40,20 @@ public class GenerarSolicitudDeCargaDeDocumento {
     private final TipoDocumentoRepositorio tipos;
     private final PeriodoLaboralVigenteDelEmpleado periodoVigente;
     private final SolicitudesDeCargaEnCurso enCurso;
+    private final NotificadorDeSolicitudesDeCarga notificador;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
     private final Reloj reloj;
 
     public GenerarSolicitudDeCargaDeDocumento(SolicitudDeCargaRepositorio solicitudes, TipoDocumentoRepositorio tipos,
-                                              PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+                                              PeriodoLaboralVigenteDelEmpleado periodoVigente,
+                                              NotificadorDeSolicitudesDeCarga notificador, Auditor auditor,
                                               GestorDeTransacciones transacciones, Reloj reloj) {
         this.solicitudes = solicitudes;
         this.tipos = tipos;
         this.periodoVigente = periodoVigente;
         this.enCurso = new SolicitudesDeCargaEnCurso(solicitudes);
+        this.notificador = notificador;
         this.auditor = auditor;
         this.transacciones = transacciones;
         this.reloj = reloj;
@@ -73,6 +77,7 @@ public class GenerarSolicitudDeCargaDeDocumento {
                             empleadoId, periodoLaboralId, tipoDocumentoId, observacion, reloj.ahora()));
 
             auditar(creada, actor);
+            notificador.habilitacionConcedida(creada, actor);
             return creada;
         });
     }

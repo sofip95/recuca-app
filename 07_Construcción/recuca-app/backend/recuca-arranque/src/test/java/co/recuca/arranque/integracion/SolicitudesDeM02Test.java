@@ -125,6 +125,9 @@ class SolicitudesDeM02Test extends BaseDeDatosDePruebas {
         jdbc.update("DELETE FROM empleados.solicitud_habilitacion");
         jdbc.update("DELETE FROM seguridad.sesion");
         jdbc.update("DELETE FROM seguridad.contrasena_anterior");
+        // M14 (DEC-164): el ciclo de solicitudes ahora notifica, y la
+        // notificación referencia cuenta_acceso; se limpia antes.
+        jdbc.update("DELETE FROM notificaciones.notificacion");
         jdbc.update("DELETE FROM seguridad.cuenta_acceso");
         jdbc.update("DELETE FROM empleados.periodo_laboral");
         jdbc.update("DELETE FROM empleados.empleado");

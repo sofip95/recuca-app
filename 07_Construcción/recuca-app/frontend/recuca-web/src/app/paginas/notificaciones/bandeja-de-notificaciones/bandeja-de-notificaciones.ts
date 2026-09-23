@@ -12,6 +12,7 @@ const TIPOS: readonly TipoDeNotificacion[] = [
   'DOCUMENTO_PROXIMO_A_VENCER',
   'CONTRATO_PROXIMO_A_VENCER',
   'SEGURIDAD_DE_CUENTA',
+  'SOLICITUD_HABILITACION',
 ];
 
 /**

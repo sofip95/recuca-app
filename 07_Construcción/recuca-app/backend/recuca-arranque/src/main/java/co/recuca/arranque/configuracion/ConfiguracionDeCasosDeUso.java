@@ -13,6 +13,7 @@ import co.recuca.empleados.aplicacion.casodeuso.DescargarPerfilSociodemografico;
 import co.recuca.empleados.aplicacion.casodeuso.GenerarSolicitudDeActualizacion;
 import co.recuca.empleados.aplicacion.casodeuso.IniciarSolicitudDeActualizacion;
 import co.recuca.empleados.aplicacion.casodeuso.ResolverSolicitudDeActualizacion;
+import co.recuca.empleados.aplicacion.puerto.NotificadorDeSolicitudes;
 import co.recuca.empleados.aplicacion.casodeuso.ConsultarFichaDeEmpleado;
 import co.recuca.empleados.aplicacion.casodeuso.EditarEmpleado;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarEmpleado;
@@ -45,6 +46,7 @@ import co.recuca.documental.aplicacion.casodeuso.CorregirVencimientoDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.GenerarSolicitudDeCargaDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.IniciarSolicitudDeCargaDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.ResolverSolicitudDeCarga;
+import co.recuca.documental.aplicacion.puerto.NotificadorDeSolicitudesDeCarga;
 import co.recuca.documental.aplicacion.casodeuso.RetirarDocumentoDeVista;
 import co.recuca.documental.aplicacion.casodeuso.VerificarVencimientosDocumentales;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
@@ -346,11 +348,12 @@ public class ConfiguracionDeCasosDeUso {
             SolicitudRepositorio solicitudes,
             AccesoDelEmpleado acceso,
             CamposHabilitables campos,
+            NotificadorDeSolicitudes notificador,
             Auditor auditor,
             GestorDeTransacciones transacciones,
             Reloj reloj) {
         return new GenerarSolicitudDeActualizacion(empleados, periodos, solicitudes, acceso,
-                campos, auditor, transacciones, reloj);
+                campos, notificador, auditor, transacciones, reloj);
     }
 
     /**
@@ -364,11 +367,12 @@ public class ConfiguracionDeCasosDeUso {
             PeriodoLaboralRepositorio periodos,
             SolicitudRepositorio solicitudes,
             CamposHabilitables campos,
+            NotificadorDeSolicitudes notificador,
             Auditor auditor,
             GestorDeTransacciones transacciones,
             Reloj reloj) {
         return new IniciarSolicitudDeActualizacion(empleados, periodos, solicitudes, campos,
-                auditor, transacciones, reloj);
+                notificador, auditor, transacciones, reloj);
     }
 
     /**
@@ -379,10 +383,11 @@ public class ConfiguracionDeCasosDeUso {
     @Bean
     public ResolverSolicitudDeActualizacion resolverSolicitudDeActualizacion(
             SolicitudRepositorio solicitudes,
+            NotificadorDeSolicitudes notificador,
             Auditor auditor,
             GestorDeTransacciones transacciones,
             Reloj reloj) {
-        return new ResolverSolicitudDeActualizacion(solicitudes, auditor, transacciones, reloj);
+        return new ResolverSolicitudDeActualizacion(solicitudes, notificador, auditor, transacciones, reloj);
     }
 
     /**
@@ -452,23 +457,26 @@ public class ConfiguracionDeCasosDeUso {
     @Bean
     public GenerarSolicitudDeCargaDeDocumento generarSolicitudDeCargaDeDocumento(
             SolicitudDeCargaRepositorio solicitudes, TipoDocumentoRepositorio tipos,
-            PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
-            GestorDeTransacciones transacciones, Reloj reloj) {
-        return new GenerarSolicitudDeCargaDeDocumento(solicitudes, tipos, periodoVigente, auditor, transacciones, reloj);
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, NotificadorDeSolicitudesDeCarga notificador,
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new GenerarSolicitudDeCargaDeDocumento(solicitudes, tipos, periodoVigente, notificador, auditor,
+                transacciones, reloj);
     }
 
     @Bean
     public IniciarSolicitudDeCargaDeDocumento iniciarSolicitudDeCargaDeDocumento(
             SolicitudDeCargaRepositorio solicitudes, TipoDocumentoRepositorio tipos,
-            PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
-            GestorDeTransacciones transacciones, Reloj reloj) {
-        return new IniciarSolicitudDeCargaDeDocumento(solicitudes, tipos, periodoVigente, auditor, transacciones, reloj);
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, NotificadorDeSolicitudesDeCarga notificador,
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new IniciarSolicitudDeCargaDeDocumento(solicitudes, tipos, periodoVigente, notificador, auditor,
+                transacciones, reloj);
     }
 
     @Bean
     public ResolverSolicitudDeCarga resolverSolicitudDeCarga(SolicitudDeCargaRepositorio solicitudes,
-            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
-        return new ResolverSolicitudDeCarga(solicitudes, auditor, transacciones, reloj);
+            NotificadorDeSolicitudesDeCarga notificador, Auditor auditor, GestorDeTransacciones transacciones,
+            Reloj reloj) {
+        return new ResolverSolicitudDeCarga(solicitudes, notificador, auditor, transacciones, reloj);
     }
 
     /**

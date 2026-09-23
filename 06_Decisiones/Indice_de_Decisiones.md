@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 23 de septiembre de 2026
-· **Total: 163 decisiones**, de las cuales 159 vigentes, 3 sustituidas o anuladas
+· **Total: 164 decisiones**, de las cuales 160 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -431,6 +431,14 @@ Tercer módulo del Bloque 2 y el que cierra el orden de DEC-147 antes de M05. CU
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 163 | M14 completo: CU-119, CU-120, CU-121; módulo recuca-notificaciones nuevo; conecta los tres puertos «PENDIENTE M14» de M01/M03/M04; ConfiguracionDeAnticipacion compartido; tres literales nuevos del Anexo H | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (13 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía, sin probarse en un navegador real |
+
+## Bloque 28 · Cierra el ciclo de solicitudes de M02 y M03 hacia M14 (DEC-164)
+
+El gap que DEC-163 dejó documentado, cerrado el mismo día a pedido de Sofía en vez de aplazarlo hasta M05. Dos puertos nuevos duplicados —`NotificadorDeSolicitudes` (M02) y `NotificadorDeSolicitudesDeCarga` (M03)—, cada uno con tres métodos que cubren las tres direcciones del ciclo: CU-011/CU-022 (el administrador habilita, se notifica al empleado), CU-012/CU-024 (el empleado pide aprobación, se notifica al administrador) y CU-013/CU-025 (se resuelve, se notifica al empleado). Sin literales nuevos del Anexo H: reutiliza `NOTIFICACION_GENERADA`/`NOTIFICACION_FALLIDA` de DEC-163. Dos archivos de prueba con `DELETE FROM seguridad.cuenta_acceso` propio tuvieron que aprender a limpiar `notificaciones.notificacion` primero (mismo FK que ya había obligado a corregir las dos bases compartidas en DEC-163).
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 164 | Cierra el ciclo de solicitudes de M02 (CU-011 a CU-014) y M03 (CU-022 a CU-025) hacia M14: NotificadorDeSolicitudes, NotificadorDeSolicitudesDeCarga, sin literales nuevos del Anexo H | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (2 pruebas nuevas sobre las suites existentes de M02 y M03) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía, sin probarse en un navegador real |
 
 ---
 
