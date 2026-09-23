@@ -129,18 +129,19 @@ public class ConsultarFichaDeEmpleado {
      * construir ahora. La interfaz puede usar esa distinción para no anunciar una
      * pestaña que no va a existir.</p>
      *
-     * <p><b>«documentos (M03)» y «contratos (M04)» ya no están aquí.</b>
-     * CU-021 y CU-026 a CU-029 construyeron el bloque de documentos; CU-031,
-     * CU-032, CU-033 y CU-038 construyeron el de contratos (M04 simplificado,
-     * DEC-097 — generar el documento desde plantilla y enviarlo a firma,
-     * CU-034 a CU-036, siguen fuera de alcance, pero eso no es un bloque que
-     * la ficha anuncie: es una acción que sencillamente no existe todavía
-     * dentro del bloque de contratos ya construido). Dejarlos en esta lista
-     * habría hecho que la ficha mostrara a la vez la sección real y un
-     * marcador de «pendiente de construir» que ya no es cierto.</p>
+     * <p><b>«documentos (M03)», «contratos (M04)» y «novedades (M05)» ya no
+     * están aquí.</b> CU-021 y CU-026 a CU-029 construyeron el bloque de
+     * documentos; CU-031, CU-032, CU-033 y CU-038 construyeron el de
+     * contratos (M04 simplificado, DEC-097 — generar el documento desde
+     * plantilla y enviarlo a firma, CU-034 a CU-036, siguen fuera de
+     * alcance, pero eso no es un bloque que la ficha anuncie: es una acción
+     * que sencillamente no existe todavía dentro del bloque de contratos ya
+     * construido); CU-039 a CU-054 construyeron el de novedades y tiempos
+     * (DEC-166). Dejarlos en esta lista habría hecho que la ficha mostrara a
+     * la vez la sección real y un marcador de «pendiente de construir» que
+     * ya no es cierto.</p>
      */
     private static final List<String> BLOQUES_PENDIENTES = List.of(
-            "novedades (M05)",
             "capacitaciones (M09, aplazado en este ciclo — DEC-097)");
 
     /**

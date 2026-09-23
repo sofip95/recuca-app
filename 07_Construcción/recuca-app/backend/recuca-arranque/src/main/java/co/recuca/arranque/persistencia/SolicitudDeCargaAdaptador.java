@@ -8,6 +8,7 @@ import co.recuca.documental.dominio.OrigenDeSolicitud;
 import co.recuca.documental.dominio.SolicitudDeCargaDeDocumento;
 import co.recuca.documental.dominio.SolicitudDeCargaId;
 import co.recuca.documental.dominio.TipoDocumentoId;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,9 +23,11 @@ import java.util.Optional;
 public class SolicitudDeCargaAdaptador implements SolicitudDeCargaRepositorio {
 
     private final SolicitudCargaDocumentoJpa jpa;
+    private final JdbcTemplate jdbc;
 
-    public SolicitudDeCargaAdaptador(SolicitudCargaDocumentoJpa jpa) {
+    public SolicitudDeCargaAdaptador(SolicitudCargaDocumentoJpa jpa, JdbcTemplate jdbc) {
         this.jpa = jpa;
+        this.jdbc = jdbc;
     }
 
     @Override
@@ -73,6 +76,26 @@ public class SolicitudDeCargaAdaptador implements SolicitudDeCargaRepositorio {
     @Transactional(readOnly = true)
     public List<SolicitudDeCargaDeDocumento> pendientesDeAprobacion() {
         return jpa.pendientesDeAprobacion().stream().map(this::aDominio).toList();
+    }
+
+    @Override
+    public List<SolicitudDeCargaDeDocumento> cancelarPorRetiro(EmpleadoId empleadoId) {
+        // resuelta_en se diligencia porque queda resuelta de forma automática y
+        // terminal, no abandonada (mismo criterio que SolicitudesDeActualizacionJdbc,
+        // M02). Filtra por tipo: la tabla es compartida con M02 (DEC-037).
+        // RETURNING id: CancelarSolicitudesDeCargaPorRetiro necesita auditar
+        // cada una por separado.
+        List<Long> ids = jdbc.queryForList("""
+                UPDATE empleados.solicitud_habilitacion
+                   SET estado = 'CANCELADA_POR_RETIRO',
+                       resuelta_en = now(),
+                       motivo_resolucion = 'Cancelada automáticamente por el retiro del empleado (RN-14, CU-017)'
+                 WHERE empleado_id = ?
+                   AND tipo = 'CARGA_DE_DOCUMENTO'
+                   AND estado IN ('VIGENTE', 'PENDIENTE_DE_APROBACION')
+             RETURNING id
+                """, Long.class, empleadoId.valor());
+        return ids.stream().map(id -> porId(SolicitudDeCargaId.de(id)).orElseThrow()).toList();
     }
 
     private SolicitudDeCargaDeDocumento aDominio(SolicitudCargaDocumentoEntidad e) {

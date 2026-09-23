@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>co.recuca</groupId>
+    <artifactId>recuca</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>recuca-novedades</artifactId>
+  <name>Recuca · M05 Novedades y Tiempos</name>
+  <description>
+    Contexto de novedades de ausentismo (RF-AUS) y su reflejo en calendario y
+    consolidado (RF-TIE, DEC-147): radicar y resolver solicitudes de
+    ausentismo, registrar novedades e incapacidades, saldo de vacaciones,
+    panel de indicadores, listado de ausentes del día, historial, calendario
+    mensual, consolidado general y registro manual de asistencia o novedad.
+
+    CU-050 (reflejar la novedad en calendario y consolidado) no tiene clase
+    propia: no hay un calendario materializado que sincronizar — RN-08
+    («sin doble digitación») se cumple porque CU-051 y CU-053 consultan
+    novedad_ausentismo directamente al momento de mostrarse, no porque algo
+    copie el dato a otro sitio.
+
+    CU-051 (calendario), CU-053 (consolidado) y CU-054 (marcación manual)
+    tocan asistencia.marcacion, esquema que pertenece a M07 (Control de
+    Asistencia) — bloqueado en este ciclo por depender de la API de
+    Hikvision (DEC-147). No depende de recuca-empleados ni de
+    recuca-seguridad: los contextos se comunican por eventos de dominio o
+    por puertos pequeños que este módulo declara y que recuca-arranque
+    implementa (Arquitectura.md §3, precedente DEC-066) — incluidos los de
+    lectura y escritura de marcaciones, sin necesidad de que exista el
+    módulo Maven de M07 todavía.
+  </description>
+  <dependencies>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-compartido</artifactId>
+    </dependency>
+  </dependencies>
+</project>

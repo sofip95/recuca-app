@@ -5,6 +5,7 @@ import co.recuca.compartido.dominio.CuentaAccesoId;
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.empleados.aplicacion.casodeuso.DatosDeLaFicha;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarEmpleado;
+import co.recuca.empleados.aplicacion.casodeuso.RegistrarRetiro;
 import co.recuca.empleados.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.empleados.dominio.CargoId;
 import co.recuca.empleados.dominio.DatosLaborales;
@@ -14,6 +15,7 @@ import co.recuca.empleados.dominio.ElementoId;
 import co.recuca.empleados.dominio.GrupoSanguineo;
 import co.recuca.empleados.dominio.Identidad;
 import co.recuca.empleados.dominio.InformacionDeVida;
+import co.recuca.empleados.dominio.MotivoDeRetiro;
 import co.recuca.empleados.dominio.PerfilSocial;
 import co.recuca.empleados.dominio.Tallas;
 import co.recuca.empleados.dominio.TipoDocumento;
@@ -64,6 +66,7 @@ class SolicitudesDeCargaComoAplicacionTest extends BaseDeDatosDePruebasComoAplic
 
     @LocalServerPort private int puerto;
     @Autowired private RegistrarEmpleado registrar;
+    @Autowired private RegistrarRetiro registrarRetiro;
     @Autowired private AprovisionarCuentasAdministradoras aprovisionar;
     @Autowired private CrearCuentaDeEmpleado crearCuenta;
     @Autowired private AutenticarCuenta autenticar;
@@ -368,6 +371,31 @@ class SolicitudesDeCargaComoAplicacionTest extends BaseDeDatosDePruebasComoAplic
                  WHERE c.empleado_id = ? AND n.tipo = 'SOLICITUD_HABILITACION'
                 """, Integer.class, empleadoBId);
         assertThat(paraB).as("CU-025 notifica al empleado el desenlace (aprobada y rechazada)").isEqualTo(2);
+    }
+
+    @Test @Order(18)
+    @DisplayName("DEC-165 · retirar a un empleado con una solicitud de carga en curso la cancela (RN-14)")
+    void rn14CancelaSolicitudesDeCargaAlRetirar() throws Exception {
+        EmpleadoId c = alta("8844660009", "c.solicitudes@recuca.com", "EmpleadoC");
+        crearCuenta.ejecutar(new co.recuca.seguridad.aplicacion.casodeuso.CrearCuentaDeEmpleado.Peticion(c, null));
+        String tokenC = sesionPlena("c.solicitudes@recuca.com", "8844660009");
+
+        Respuesta creada = post("/api/documental/solicitudes-de-carga/propias",
+                """
+                {"tipoDocumentoId":%d,"motivo":"Antes de irme"}""".formatted(tipoDocumentoId), tokenC);
+        assertThat(creada.estado).isEqualTo(201);
+        long solicitudId = JSON.readTree(creada.cuerpo).get("id").asLong();
+
+        registrarRetiro.ejecutar(c, LocalDate.now(), MotivoDeRetiro.RENUNCIA, null, ActorDeLaOperacion.SISTEMA);
+
+        String estado = jdbc.queryForObject(
+                "SELECT estado FROM empleados.solicitud_habilitacion WHERE id = ?", String.class, solicitudId);
+        assertThat(estado).isEqualTo("CANCELADA_POR_RETIRO");
+
+        Integer auditado = jdbc.queryForObject(
+                "SELECT count(*) FROM compartido.registro_auditoria "
+              + "WHERE accion = 'SOLICITUD_CANCELADA_POR_RETIRO' AND entidad_id = ?", Integer.class, solicitudId);
+        assertThat(auditado).isEqualTo(1);
     }
 
     // ------------------------------------------------------------------

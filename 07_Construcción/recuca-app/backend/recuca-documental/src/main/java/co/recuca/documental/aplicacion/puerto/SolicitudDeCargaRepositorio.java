@@ -32,4 +32,21 @@ public interface SolicitudDeCargaRepositorio {
 
     /** La bandeja del administrador: lo que espera decisión (CU-025 paso 1). */
     List<SolicitudDeCargaDeDocumento> pendientesDeAprobacion();
+
+    /**
+     * RN-14 · cancela por retiro las que estén en curso (vigentes y pendientes
+     * de aprobación) y devuelve las que fueron canceladas.
+     *
+     * <p>M03 se suscribe a {@code EmpleadoRetirado} para esto —era el
+     * suscriptor que {@code SolicitudesDeActualizacion} de M02 documentaba
+     * como «cuando exista»—: cancelarlas aquí y no desde CU-017 directamente
+     * es lo que evita que M02 dependa de M03 (Arquitectura.md §3, §4).</p>
+     *
+     * <p>Devuelve la lista, no un conteo: {@code
+     * CancelarSolicitudesDeCargaPorRetiro} audita cada una con {@code
+     * SOLICITUD_CANCELADA_POR_RETIRO} (literal del Anexo H transcrito desde
+     * el principio y nunca emitido hasta esta tanda), y para eso necesita el
+     * identificador de cada una, no solo cuántas fueron.</p>
+     */
+    List<SolicitudDeCargaDeDocumento> cancelarPorRetiro(EmpleadoId empleadoId);
 }

@@ -412,5 +412,26 @@
         <p class="peq secundario">No tiene solicitudes de documentos registradas.</p>
       }
     </section>
+
+    <!--
+      Ausentismo (CU-039, M05) · sin listado de mis solicitudes: a diferencia
+      de `/solicitudes-de-carga/{id}` (M03, DEC-118 admite al titular), el
+      contrato de `GET /api/ausentismo/solicitudes/{id}` es exclusivo del
+      administrador (CU-041) y no hay un `GET` de «mis solicitudes de
+      ausentismo». Solo el punto de entrada para radicar, sin inventar un
+      historial que el backend no expone.
+    -->
+    <section class="tarjeta">
+      <div class="mi-ficha__solicitudes-cab">
+        <h2 class="t3">Ausentismo</h2>
+        <a class="boton boton--primario boton--sm" routerLink="/mi-ficha/radicar-ausentismo">
+          Radicar solicitud
+        </a>
+      </div>
+      <p class="micro secundario">
+        Vacaciones y permiso se radican aquí (RF-AUS-06, CU-039); el administrador la aprueba o
+        rechaza (CU-041).
+      </p>
+    </section>
   }
 </main>

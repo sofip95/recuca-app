@@ -115,6 +115,14 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
             // M14: notificaciones.notificacion referencia cuenta_acceso; se
             // limpia antes, mismo motivo que version_documento arriba.
             sentencia.execute("DELETE FROM notificaciones.notificacion");
+            // M05: soporte_novedad referencia novedad_ausentismo; novedad_ausentismo
+            // y saldo_vacaciones referencian empleado y periodo_laboral; asistencia.marcacion
+            // referencia empleado y cuenta_acceso (registrada_por). Las cuatro se
+            // limpian antes de esas tablas.
+            sentencia.execute("DELETE FROM novedades.soporte_novedad");
+            sentencia.execute("DELETE FROM novedades.novedad_ausentismo");
+            sentencia.execute("DELETE FROM novedades.saldo_vacaciones");
+            sentencia.execute("DELETE FROM asistencia.marcacion");
             sentencia.execute("DELETE FROM seguridad.cuenta_acceso");
             // CU-121 puede dejar la configuración de anticipación en cualquier
             // estado; se restablece a los tres hitos por defecto (RF-NOT-07)
