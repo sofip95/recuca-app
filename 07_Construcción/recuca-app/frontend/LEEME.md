@@ -96,6 +96,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Verificación automática de vencimientos (M03) | CU-030 | Construida el 23 sep, **cierra M03 del todo** · primer trabajo programado del sistema (`@Scheduled`, 6 a. m.) · escotilla operativa `POST /verificaciones-de-vencimiento` para forzarla y para probarla por HTTP · marca «Vencido» añadida en la ficha y en «Mis documentos» (no existía en ningún lado hasta ahora) · comprobada por HTTP como `recuca_app` (4 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-161) |
 | Contratos: registrar, renovar, historial, terminar y verificar vencimientos (M04) | CU-031, CU-032, CU-033, CU-037, CU-038 | Construidas el 23 sep, **M04 simplificado completo** (DEC-097: sin CU-034/035/036, dependen de la firma de M15) · módulo backend `recuca-contratos` nuevo · tarjeta «Contratos» en la ficha (registrar, renovar y terminar, historial completo, marca «Vencido») · `@Scheduled` compartido con M03 (`VerificacionDeVencimientosProgramada`) · comprobadas por HTTP como `recuca_app` (16 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-162) |
 | Bandeja de notificaciones y configuración de anticipación (M14) | CU-119, CU-120, CU-121 | Construidas el 23 sep, **M14 completo, sin huecos conocidos desde DEC-164** · módulo backend `recuca-notificaciones` nuevo · CU-119 conecta los tres puertos que ya estaban «PENDIENTE M14» (M01 seguridad, M03 CU-030, M04 CU-037) **y, desde DEC-164 el mismo día, el ciclo de solicitudes de M02 (CU-011 a CU-014) y M03 (CU-022 a CU-025)**; M05/M09/M10 quedan para cuando se construyan · entrada «Notificaciones» en el armazón con indicador de pendientes (FA-03), entrada «Anticipación de alertas» solo administrador · sin enlace al elemento de origen desde la bandeja (brecha deliberada, ver `BandejaDeNotificaciones`) · sin correo real (`CorreoDeNotificacionPorRegistro`, solo registro: no hay infraestructura de correo en el proyecto) · comprobadas por HTTP como `recuca_app` (13 pruebas de M14 + 2 sobre las suites de M02/M03) · `tsc`/`ng build`/`ng test` limpios (355 backend, 133 frontend) · **sin revisión manual de Sofía todavía, y sin probarse en un navegador real** (DEC-163, DEC-164) |
+| Novedades y tiempos: radicar, registrar, aprobar/rechazar, incapacidades, soporte, saldo de vacaciones, calendario, consolidado, marcación manual (M05) | CU-039 a CU-054 | Construidas el 23 sep, **M05 completo** · módulo backend `recuca-novedades` nuevo · tarjeta «Novedades y tiempos» en la ficha (historial, saldo, adjuntar soporte inline) · formulario combinado para registrar novedad/incapacidad · calendario mensual con marcación manual inline · bandeja + búsqueda por cédula, resolución con días hábiles/totales, panel de indicadores + ausentes del día, consolidado general (entradas nuevas en el menú del administrador) · «Radicar ausentismo» en `mi-ficha` (sin listado de solicitudes propias: el backend no expone ese `GET` al titular, a diferencia de M03) · de paso, DEC-165 cierra un hueco de RN-14 que llevaba abierto en M03 desde que el módulo existe (las solicitudes de carga nunca se cancelaban al retirar) · comprobadas por HTTP como `recuca_app` (23 pruebas nuevas, 378 en total) · `tsc`/`ng build` limpios · **sin `ng test` en las pantallas nuevas, sin revisión manual de Sofía, sin probarse en un navegador real** (DEC-165, DEC-166) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -278,10 +279,10 @@ La ficha (`/empleados/:id`) muestra el catálogo completo del Anexo D. Los id de
 catálogo (turno y los ocho sociales) se resuelven a nombre con
 `/catalogos/{codigo}/valores` —que incluye los desactivados, a diferencia de
 `seleccionables`, y que esta pantalla sí puede pedir porque es de
-administrador— y el cargo con `/cargos`; todo se cachea por sesión. Los bloques
-de documentos, contratos, novedades y capacitaciones se dibujan como secciones
-«pendiente de construcción» a partir de `bloquesPendientesDeConstruir` del
-propio backend. Retirado → modo consulta con fecha y motivo (FA-01);
+administrador— y el cargo con `/cargos`; todo se cachea por sesión. Documentos,
+contratos y novedades ya están construidos; solo el bloque de capacitaciones
+(M09) se dibuja como sección «pendiente de construcción», a partir de
+`bloquesPendientesDeConstruir` del propio backend. Retirado → modo consulta con fecha y motivo (FA-01);
 reingresado → solo el vínculo vigente, con nota a CU-018 (FA-02); id inexistente
 → «no encontrado», no un error técnico (FE-01).
 
@@ -496,3 +497,16 @@ nadie la busque de nuevo sin salida.
    del Anexo H: reutiliza los de DEC-163. M14 queda completo sin huecos
    conocidos entre los módulos ya construidos. Con esto se completa el orden
    de DEC-147; sigue M05.
+9. **M05 (Novedades y Tiempos) construido el mismo 23 sep** (DEC-166): módulo
+   backend `recuca-novedades` nuevo, catorce casos de uso (CU-039 a CU-054,
+   sin CU-046 ni CU-050 —proyección sin código propio, DEC-033—). Un solo
+   agregado (`NovedadDeAusentismo`) para radicar, registrar, aprobar,
+   rechazar e incapacitar, mismo criterio que DEC-032. `asistencia.marcacion`
+   (M07) se usa solo con el puerto diminuto mínimo que el calendario y la
+   marcación manual necesitan, sin construir el sincronizador bloqueado por
+   Hikvision. Nueve pantallas frontend, ninguna con prueba automática ni
+   revisión visual todavía. De paso, **DEC-165** cierra un hueco de RN-14 que
+   llevaba abierto en M03 desde que el módulo existe: las solicitudes de
+   carga de documento nunca se cancelaban al retirar al empleado, pese a que
+   el propio código ya lo anticipaba. Con esto, M05 queda completo; sigue
+   M11 (Biblioteca Documental) según el orden de DEC-147.
