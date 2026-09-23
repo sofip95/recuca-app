@@ -1,0 +1,77 @@
+<main class="propia">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/mi-ficha">Mi ficha</a> · Solicitar carga de documento
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+    </div>
+  } @else if (resultado(); as r) {
+    <!-- Paso 4 · pendiente de aprobación: todavía no puede cargar nada (RN-02) -->
+    <section class="tarjeta">
+      <p class="aviso aviso--marca" role="status">
+        Solicitud enviada. Queda «Pendiente de aprobación»: el administrador debe aprobarla antes de
+        que pueda cargar el documento.
+      </p>
+      <h2 class="t3">Tipo de documento</h2>
+      <p class="peq">{{ nombreDeTipo(r.tipoDocumentoId) }}</p>
+      @if (r.motivoEmpleado) {
+        <p class="peq secundario">Motivo: {{ r.motivoEmpleado }}</p>
+      }
+      <div class="propia__acciones">
+        <a class="boton boton--primario" routerLink="/mi-ficha">Volver a mi ficha</a>
+      </div>
+    </section>
+  } @else {
+    <header>
+      <h1 class="t1">Solicitar carga de documento</h1>
+      <p class="peq secundario">
+        Usted no carga documentos sin autorización (RN-05). Indique cuál y por qué; el administrador
+        la revisará.
+      </p>
+    </header>
+
+    @if (conflicto(); as c) {
+      <!-- CU-024 FE-01 · ya hay una solicitud en curso sobre este tipo -->
+      <div class="aviso aviso--advertencia" role="alert">
+        <p class="propia__parrafo">{{ c.mensaje }}</p>
+      </div>
+    } @else if (errorEnvio()) {
+      <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+    }
+
+    @if (tipos().length === 0) {
+      <p class="estado-vacio">No hay ningún tipo de documento disponible por ahora.</p>
+    } @else {
+      <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+        <section class="tarjeta">
+          <label class="campo">
+            <span class="campo__etiqueta">Tipo de documento</span>
+            <select class="campo__caja" formControlName="tipoDocumentoId">
+              <option [value]="0" disabled>Seleccione un tipo</option>
+              @for (t of tipos(); track t.id) {
+                <option [value]="t.id">{{ t.nombre }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="campo">
+            <span class="campo__etiqueta">Motivo</span>
+            <textarea class="campo__caja campo__caja--area" rows="4" formControlName="motivo" maxlength="500"></textarea>
+            <span class="campo__ayuda">Por qué necesita cargar este documento. Hasta 500 caracteres.</span>
+          </label>
+        </section>
+
+        <div class="propia__barra">
+          <a class="boton boton--sutil" routerLink="/mi-ficha">Cancelar</a>
+          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</main>

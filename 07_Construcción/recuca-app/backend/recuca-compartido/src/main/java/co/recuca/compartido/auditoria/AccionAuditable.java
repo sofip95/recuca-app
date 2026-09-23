@@ -93,11 +93,13 @@ public enum AccionAuditable {
     // ================================================================
     // Literales del Anexo H, grupo «Catálogos» — la parte de M02
     //
-    // Los otros seis del grupo (TIPO_DOCUMENTO_* y PLANTILLA_*) son de M03 y M04
-    // y se añadirán con esos módulos.
+    // Los PLANTILLA_* del grupo son de M04 (CU-036, generación desde plantilla)
+    // y quedan fuera de este ciclo (DEC-097: M04 simplificado no incluye
+    // CU-034/035/036). Se añadirán si M04 recupera ese alcance en un ciclo
+    // futuro.
     //
     // DEC-075: el literal específico manda cuando existe. CU-132 administra los
-    // nueve catálogos sobre un mismo mecanismo, pero emite TURNO_* cuando el
+    // diez catálogos sobre un mismo mecanismo, pero emite TURNO_* cuando el
     // catálogo es TURNO y ELEMENTO_CATALOGO_* para los ocho del perfil
     // sociodemográfico. Quien audite «qué se tocó de los turnos» filtra por
     // TURNO_*; si todo se registrara como genérico, tendría que leer asiento por
@@ -113,17 +115,69 @@ public enum AccionAuditable {
     ELEMENTO_CATALOGO_MODIFICADO,
     ELEMENTO_CATALOGO_DESACTIVADO,
 
+    /**
+     * CU-020 · el catálogo de tipos de documento, mismo mecanismo genérico que
+     * los anteriores (DEC-075: literal específico, no uno compartido con
+     * ELEMENTO_CATALOGO_*). Ya estaban transcritos en {@code AccionAuditableTest}
+     * como parte del Anexo H; se activan aquí al construir M03.
+     */
+    TIPO_DOCUMENTO_CREADO,
+    TIPO_DOCUMENTO_MODIFICADO,
+    TIPO_DOCUMENTO_DESACTIVADO,
+
     // ================================================================
     // Literales del Anexo H, grupo «Solicitudes» — compartido con M03
     //
-    // La tabla documental.solicitud_habilitacion la usan CU-011 a CU-014 de M02
+    // La tabla empleados.solicitud_habilitacion la usan CU-011 a CU-014 de M02
     // y las solicitudes documentales de M03; estos literales sirven a ambos.
     // ================================================================
     SOLICITUD_CREADA,
     SOLICITUD_APROBADA,
     SOLICITUD_RECHAZADA,
     SOLICITUD_ATENDIDA,
-    SOLICITUD_CANCELADA_POR_RETIRO;
+    SOLICITUD_CANCELADA_POR_RETIRO,
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Documentos» — CU-021 a CU-029 de M03.
+    //
+    // Ya estaban transcritos en AccionAuditableTest; se activan aquí al
+    // construir M03.
+    // ================================================================
+
+    /** Carga de un documento, por el administrador o por el empleado bajo solicitud (CU-021, CU-023). */
+    DOCUMENTO_CARGADO,
+
+    /** Descarga de un documento propio por el empleado (CU-027). */
+    DOCUMENTO_DESCARGADO,
+
+    /** Retiro lógico de la vista activa; el archivo y sus versiones se conservan (CU-026, RN-19). */
+    DOCUMENTO_RETIRADO_DE_VISTA,
+
+    /** Corrección del indicador o la fecha de vencimiento, sin recargar el archivo (CU-029, RF-DOC-08). */
+    VENCIMIENTO_CORREGIDO,
+
+    /** Consulta de una versión histórica por el administrador (CU-028). */
+    VERSION_CONSULTADA,
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Procesos automáticos» — CU-030 de M03.
+    //
+    // Ya estaban transcritos en AccionAuditableTest, con un comentario que
+    // decía que este grupo llegaba con M04/M14 — correcto en su momento
+    // (cuando solo CU-020/CU-021 estaban construidos), pero CU-030 es en sí
+    // mismo un proceso automático de M03, y el grupo es exactamente el suyo.
+    // Se activa aquí al construirlo; queda listo para que CU-037 (M04,
+    // vencimiento de contratos) los reutilice sin literales propios.
+    // ================================================================
+
+    /** Ejecución completa del proceso, con sus totales (CU-030 paso 6, RN-07). */
+    VERIFICACION_DE_VENCIMIENTOS_EJECUTADA,
+
+    /** Un documento alcanzó un hito de anticipación de su vencimiento (CU-030 paso 4). */
+    ALERTA_EMITIDA,
+
+    /** El recorrido falló al evaluar un documento; el proceso continúa con el siguiente (CU-030 FE-02). */
+    PROCESO_PROGRAMADO_FALLIDO;
 
     /** El literal exacto que se persiste. Explícito para que nadie lo derive de {@code toString()}. */
     public String literal() {

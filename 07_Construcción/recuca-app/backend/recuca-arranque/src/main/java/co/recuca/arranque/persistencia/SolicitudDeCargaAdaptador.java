@@ -1,0 +1,93 @@
+package co.recuca.arranque.persistencia;
+
+import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.PeriodoLaboralId;
+import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
+import co.recuca.documental.dominio.EstadoDeSolicitud;
+import co.recuca.documental.dominio.OrigenDeSolicitud;
+import co.recuca.documental.dominio.SolicitudDeCargaDeDocumento;
+import co.recuca.documental.dominio.SolicitudDeCargaId;
+import co.recuca.documental.dominio.TipoDocumentoId;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Persistencia de las solicitudes de carga de documento (CU-022 a CU-025).
+ */
+@Repository
+@Transactional
+public class SolicitudDeCargaAdaptador implements SolicitudDeCargaRepositorio {
+
+    private final SolicitudCargaDocumentoJpa jpa;
+
+    public SolicitudDeCargaAdaptador(SolicitudCargaDocumentoJpa jpa) {
+        this.jpa = jpa;
+    }
+
+    @Override
+    public SolicitudDeCargaDeDocumento guardar(SolicitudDeCargaDeDocumento solicitud) {
+        SolicitudCargaDocumentoEntidad e = solicitud.id()
+                .flatMap(id -> jpa.findById(id.valor()))
+                .orElseGet(SolicitudCargaDocumentoEntidad::new);
+
+        e.setEmpleadoId(solicitud.empleadoId().valor());
+        e.setPeriodoLaboralId(solicitud.periodoLaboralId().valor());
+        e.setTipoDocumentoId(solicitud.tipoDocumentoId().valor());
+        e.setOrigen(solicitud.origen().name());
+        e.setEstado(solicitud.estado().name());
+        e.setObservacion(solicitud.observacion().orElse(null));
+        e.setMotivoEmpleado(solicitud.motivoEmpleado().orElse(null));
+        e.setMotivoResolucion(solicitud.motivoResolucion().orElse(null));
+        e.setCreadaEn(solicitud.creadaEn());
+        e.setResueltaEn(solicitud.resueltaEn().orElse(null));
+        e.setAtendidaEn(solicitud.atendidaEn().orElse(null));
+
+        // saveAndFlush, no save: sin el vaciado, una violación de
+        // ck_solicitud_origen_estado no saldría aquí sino al cerrar la
+        // transacción, fuera del manejador que sabe traducirla.
+        return aDominio(jpa.saveAndFlush(e));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<SolicitudDeCargaDeDocumento> porId(SolicitudDeCargaId id) {
+        return jpa.deCarga(id.valor()).map(this::aDominio);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SolicitudDeCargaDeDocumento> enCursoDe(EmpleadoId empleadoId) {
+        return jpa.enCursoDe(empleadoId.valor()).stream().map(this::aDominio).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SolicitudDeCargaDeDocumento> historialDe(EmpleadoId empleadoId) {
+        return jpa.historialDe(empleadoId.valor()).stream().map(this::aDominio).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SolicitudDeCargaDeDocumento> pendientesDeAprobacion() {
+        return jpa.pendientesDeAprobacion().stream().map(this::aDominio).toList();
+    }
+
+    private SolicitudDeCargaDeDocumento aDominio(SolicitudCargaDocumentoEntidad e) {
+        return SolicitudDeCargaDeDocumento.rehidratar(
+                SolicitudDeCargaId.de(e.getId()),
+                EmpleadoId.de(e.getEmpleadoId()),
+                PeriodoLaboralId.de(e.getPeriodoLaboralId()),
+                TipoDocumentoId.de(e.getTipoDocumentoId()),
+                OrigenDeSolicitud.valueOf(e.getOrigen()),
+                EstadoDeSolicitud.valueOf(e.getEstado()),
+                e.getObservacion(),
+                e.getMotivoEmpleado(),
+                e.getMotivoResolucion(),
+                e.getCreadaEn(),
+                e.getResueltaEn(),
+                e.getAtendidaEn());
+    }
+}

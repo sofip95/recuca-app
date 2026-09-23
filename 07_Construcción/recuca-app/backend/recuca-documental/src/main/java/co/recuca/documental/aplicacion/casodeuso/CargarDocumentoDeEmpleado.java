@@ -1,0 +1,110 @@
+package co.recuca.documental.aplicacion.casodeuso;
+
+import co.recuca.compartido.auditoria.AccionAuditable;
+import co.recuca.compartido.auditoria.AsientoAuditoria;
+import co.recuca.compartido.auditoria.Auditor;
+import co.recuca.compartido.auditoria.Instantanea;
+import co.recuca.compartido.auditoria.OrigenDelCambio;
+import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
+import co.recuca.compartido.dominio.AlmacenDeArchivos;
+import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.GestorDeTransacciones;
+import co.recuca.compartido.dominio.PeriodoLaboralId;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
+import co.recuca.compartido.dominio.Reloj;
+import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
+import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
+import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
+import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
+import co.recuca.documental.dominio.DocumentoEmpleado;
+import co.recuca.documental.dominio.DocumentoId;
+import co.recuca.documental.dominio.TipoDocumentoId;
+import co.recuca.documental.dominio.OrigenDeLaVersion;
+import co.recuca.documental.dominio.VersionDocumento;
+
+import java.time.LocalDate;
+
+/**
+ * CU-021 · Cargar documento de un empleado.
+ *
+ * <p>Trazabilidad: RF-DOC-01, RF-DOC-03, RF-DOC-04, RF-DOC-05, RF-DOC-06,
+ * RN-05 (solo el administrador carga libremente), RN-07, RN-11 (empleado
+ * activo), RN-13 (pertenece al periodo laboral vigente), RN-19.</p>
+ *
+ * <p>La validación de formato, el almacenamiento y la creación o reemplazo de
+ * la versión los hace {@link RegistradorDeCargaDeDocumento}, compartido con
+ * CU-023. Este caso de uso aporta lo suyo: la precondición de empleado activo
+ * (FE-03), la transacción y la auditoría con actor administrador.</p>
+ *
+ * <h2>Reemplazo, no duplicado</h2>
+ *
+ * <p>CU-021 FA-01: si ya existe un documento vigente de ese tipo para el
+ * empleado, esta carga no crea un {@link DocumentoEmpleado} nuevo —violaría
+ * {@code uq_documento_tipo_vigente}— sino que agrega una
+ * {@link VersionDocumento} al mismo documento y actualiza su clasificación
+ * (nombre, vencimiento) con lo que se acaba de diligenciar.</p>
+ */
+public class CargarDocumentoDeEmpleado {
+
+    private final RegistradorDeCargaDeDocumento registrador;
+    private final PeriodoLaboralVigenteDelEmpleado periodoVigente;
+    private final Auditor auditor;
+    private final GestorDeTransacciones transacciones;
+
+    public CargarDocumentoDeEmpleado(DocumentoEmpleadoRepositorio documentos, TipoDocumentoRepositorio tipos,
+                                     PeriodoLaboralVigenteDelEmpleado periodoVigente, AlmacenDeArchivos almacen,
+                                     Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        this.registrador = new RegistradorDeCargaDeDocumento(documentos, tipos, almacen, reloj);
+        this.periodoVigente = periodoVigente;
+        this.auditor = auditor;
+        this.transacciones = transacciones;
+    }
+
+    /** Documento y la versión recién cargada, para que el llamador no tenga que volver a consultarla. */
+    public record Resultado(DocumentoEmpleado documento, VersionDocumento version) {}
+
+    public Resultado ejecutar(EmpleadoId empleadoId, TipoDocumentoId tipoDocumentoId, String nombre,
+                              boolean tieneVencimiento, LocalDate fechaVencimiento,
+                              String nombreArchivoOriginal, byte[] contenido, ActorDeLaOperacion actor) {
+        // CU-021 FE-03: precondición, fuera de la transacción de escritura.
+        PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoId).orElseThrow(
+                () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
+                        "No se admiten cargas de documentos para un empleado retirado (CU-021 FE-03, RN-11)."));
+
+        // CU-021 paso 4 / FE-01: se comprueba antes de tocar el almacenamiento.
+        RegistradorDeCargaDeDocumento.ValidacionDeFormato validacion = registrador.validar(tipoDocumentoId, contenido);
+
+        return transacciones.enTransaccion(() -> {
+            RegistradorDeCargaDeDocumento.Resultado r = registrador.registrar(empleadoId, periodoLaboralId,
+                    tipoDocumentoId, new RegistradorDeCargaDeDocumento.Clasificacion(nombre, tieneVencimiento, fechaVencimiento),
+                    true, nombreArchivoOriginal, validacion.formato(), contenido, actor.cuentaId(),
+                    OrigenDeLaVersion.ADMINISTRADOR, null);
+
+            auditar(r.documento(), r.version(), actor, "Carga de documento por el administrador (CU-021)");
+            return new Resultado(r.documento(), r.version());
+        });
+    }
+
+    private void auditar(DocumentoEmpleado documento, VersionDocumento version, ActorDeLaOperacion actor, String motivo) {
+        auditor.registrar(new AsientoAuditoria(
+                AccionAuditable.DOCUMENTO_CARGADO,
+                ResultadoDeLaAccion.EXITOSO,
+                "documento_empleado",
+                documento.id().map(DocumentoId::valor).orElse(null),
+                actor.cuentaId(),
+                actor.rol(),
+                actor.conCuentaDeRespaldo(),
+                documento.empleadoId(),
+                null,
+                Instantanea.de()
+                        .con("tipoDocumentoId", documento.tipoDocumentoId().valor())
+                        .con("nombre", documento.nombre())
+                        .con("version", version.numero())
+                        .con("origen", version.origen().name())
+                        .json(),
+                motivo,
+                OrigenDelCambio.ADMINISTRADOR,
+                null,
+                documento.periodoLaboralId()));
+    }
+}

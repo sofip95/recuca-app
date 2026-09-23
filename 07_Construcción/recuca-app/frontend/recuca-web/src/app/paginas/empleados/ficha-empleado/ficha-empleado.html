@@ -78,6 +78,20 @@
         <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'historial']">
           Historial de cambios
         </a>
+        <!-- CU-021 (M03) · solo con empleado activo (RN-11, CU-021 FE-03). -->
+        <a
+          class="boton boton--secundario boton--sm"
+          [routerLink]="['/empleados', f.id, 'documentos', 'nuevo']"
+        >
+          Cargar documento
+        </a>
+        <!-- CU-022 (M03) · pedirle al empleado que cargue uno él mismo, bajo solicitud. -->
+        <a
+          class="boton boton--secundario boton--sm"
+          [routerLink]="['/empleados', f.id, 'solicitudes-de-carga', 'nueva']"
+        >
+          Solicitar documento
+        </a>
         <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'retiro']">
           Registrar retiro
         </a>
@@ -393,6 +407,12 @@
         [cuenta]="f.cuentaDeAcceso"
         (cambio)="refrescarCuenta()"
       />
+    </section>
+
+    <!-- Documentos (CU-021, CU-026 a CU-029) ------------------------------ -->
+    <section class="tarjeta">
+      <h2 class="t3">Documentos</h2>
+      <recuca-documentos-del-empleado [empleadoId]="f.id" />
     </section>
 
     <!-- Bloques de otros módulos, aún no construidos ---------------- -->

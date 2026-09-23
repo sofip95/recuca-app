@@ -1,0 +1,152 @@
+<main class="resolver">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/documental/solicitudes-de-carga">Solicitudes de carga</a> · Solicitud
+    @if (id() !== null) {
+      n.º {{ id() }}
+    }
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando la solicitud…</p>
+  } @else if (noEncontrada()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Solicitud no encontrada</p>
+      <a class="boton boton--primario" routerLink="/documental/solicitudes-de-carga">Volver a la bandeja</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (solicitud(); as s) {
+    <header class="resolver__cab">
+      <div class="resolver__cab-datos">
+        <h1 class="t1">Solicitud de carga de documento</h1>
+        <p class="peq secundario">
+          @if (empleado(); as f) {
+            <a class="enlace" [routerLink]="['/empleados', f.id]">
+              {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }}
+            </a>
+            · {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }}
+          } @else {
+            <a class="enlace" [routerLink]="['/empleados', s.empleadoId]">Empleado n.º {{ s.empleadoId }}</a>
+          }
+        </p>
+      </div>
+      <span
+        class="marca"
+        [class.marca--info]="s.estado === 'VIGENTE'"
+        [class.marca--advertencia]="s.estado === 'PENDIENTE_DE_APROBACION'"
+        [class.marca--exito]="s.estado === 'ATENDIDA'"
+        [class.marca--error]="s.estado === 'RECHAZADA'"
+        [class.marca--neutro]="s.estado === 'CANCELADA_POR_RETIRO'"
+      >
+        {{ etiquetaEstado[s.estado] }}
+      </span>
+    </header>
+
+    @if (resuelta()) {
+      <p class="aviso aviso--marca" role="status">{{ resuelta() }}</p>
+    }
+    @if (aviso()) {
+      <p class="aviso aviso--advertencia" role="alert">{{ aviso() }}</p>
+    }
+
+    <section class="tarjeta">
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Tipo de documento</dt>
+          <dd class="dato__v">{{ nombreDeTipo(s.tipoDocumentoId) }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Origen</dt>
+          <dd class="dato__v">
+            {{ s.origen === 'EMPLEADO' ? 'La pidió el empleado' : 'La habilitó el administrador' }}
+          </dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Creada</dt>
+          <dd class="dato__v">{{ s.creadaEn | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+        @if (s.resueltaEn) {
+          <div class="dato">
+            <dt class="dato__k">Resuelta</dt>
+            <dd class="dato__v">{{ s.resueltaEn | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        }
+        @if (s.atendidaEn) {
+          <div class="dato">
+            <dt class="dato__k">Atendida</dt>
+            <dd class="dato__v">{{ s.atendidaEn | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        }
+      </dl>
+
+      @if (s.motivoEmpleado) {
+        <h3 class="peq-fuerte resolver__subtitulo">Motivo del empleado</h3>
+        <p class="cuerpo resolver__texto">{{ s.motivoEmpleado }}</p>
+      }
+      @if (s.observacion) {
+        <h3 class="peq-fuerte resolver__subtitulo">Observación del administrador</h3>
+        <p class="cuerpo resolver__texto">{{ s.observacion }}</p>
+      }
+      @if (s.motivoResolucion) {
+        <h3 class="peq-fuerte resolver__subtitulo">Motivo del rechazo</h3>
+        <p class="cuerpo resolver__texto">{{ s.motivoResolucion }}</p>
+      }
+    </section>
+
+    @if (s.estado === 'PENDIENTE_DE_APROBACION') {
+      <div class="resolver__barra">
+        <button class="boton boton--secundario" type="button" (click)="abrir('rechazar')">Rechazar</button>
+        <button class="boton boton--primario" type="button" (click)="abrir('aprobar')">Aprobar</button>
+      </div>
+    } @else if (!resuelta()) {
+      <p class="peq secundario">
+        Solo las solicitudes pendientes de aprobación se aprueban o rechazan (CU-025). Esta se
+        muestra en modo consulta.
+      </p>
+    }
+
+    <recuca-dialogo-confirmacion
+      [abierto]="dialogo() === 'aprobar'"
+      titulo="Aprobar la solicitud"
+      textoConfirmar="Aprobar"
+      [deshabilitado]="enviando()"
+      (cancelado)="cerrar()"
+      (confirmado)="confirmar()"
+    >
+      <p>
+        El empleado quedará habilitado para cargar: <strong>{{ nombreDeTipo(s.tipoDocumentoId) }}</strong>.
+      </p>
+      <p class="peq secundario">
+        La aprobación no se puede deshacer desde la interfaz; la solicitud se cierra cuando el
+        empleado cargue el archivo.
+      </p>
+    </recuca-dialogo-confirmacion>
+
+    <recuca-dialogo-confirmacion
+      [abierto]="dialogo() === 'rechazar'"
+      titulo="Rechazar la solicitud"
+      textoConfirmar="Rechazar"
+      variante="peligro"
+      [deshabilitado]="enviando()"
+      (cancelado)="cerrar()"
+      (confirmado)="confirmar()"
+    >
+      <label class="campo" [class.campo--error]="motivoInvalido()">
+        <span class="campo__etiqueta">Motivo del rechazo</span>
+        <textarea
+          class="campo__caja campo__caja--area"
+          rows="3"
+          maxlength="500"
+          [value]="motivo()"
+          (input)="escribirMotivo($event)"
+        ></textarea>
+        <span class="campo__ayuda">
+          {{ motivoInvalido() ? 'El motivo es obligatorio.' : 'Lo verá el empleado. Hasta 500 caracteres.' }}
+        </span>
+      </label>
+    </recuca-dialogo-confirmacion>
+  }
+</main>

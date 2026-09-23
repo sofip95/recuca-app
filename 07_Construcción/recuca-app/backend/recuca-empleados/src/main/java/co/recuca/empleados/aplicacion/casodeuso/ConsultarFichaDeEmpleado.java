@@ -123,14 +123,19 @@ public class ConsultarFichaDeEmpleado {
      * cierto —que el módulo no está construido— y cada entrada desaparecerá cuando
      * el suyo lo esté.</p>
      *
-     * <p><b>La cuarta dice además que no llegará en este ciclo</b> (DEC-097). Los
-     * tres primeros módulos están comprometidos y aparecerán; M09 quedó aplazado, y
+     * <p><b>La última dice además que no llegará en este ciclo</b> (DEC-097). Los
+     * dos primeros módulos están comprometidos y aparecerán; M09 quedó aplazado, y
      * un «pendiente» sin más haría esperar indefinidamente un bloque que nadie va a
      * construir ahora. La interfaz puede usar esa distinción para no anunciar una
      * pestaña que no va a existir.</p>
+     *
+     * <p><b>«documentos (M03)» ya no está aquí.</b> CU-021 y CU-026 a CU-029
+     * construyeron ese bloque; dejarlo en esta lista habría hecho que la ficha
+     * mostrara a la vez la sección real de documentos y un marcador de
+     * «pendiente de construir» que ya no es cierto.</p>
      */
     private static final List<String> BLOQUES_PENDIENTES = List.of(
-            "documentos (M03)", "contratos (M04)", "novedades (M05)",
+            "contratos (M04)", "novedades (M05)",
             "capacitaciones (M09, aplazado en este ciclo — DEC-097)");
 
     /**

@@ -1,0 +1,45 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.versiones-documento {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.versiones-documento__cab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+}
+
+.versiones-documento__fila {
+  padding: var(--e-sm) 0;
+  border-bottom: 1px solid var(--borde-sutil);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  .boton {
+    margin-top: var(--e-xs);
+  }
+}
+
+.versiones-documento__cab-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--e-sm);
+  margin-bottom: var(--e-2xs);
+}

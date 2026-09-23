@@ -1,0 +1,102 @@
+package co.recuca.documental.aplicacion.casodeuso;
+
+import co.recuca.compartido.auditoria.AccionAuditable;
+import co.recuca.compartido.auditoria.AsientoAuditoria;
+import co.recuca.compartido.auditoria.Auditor;
+import co.recuca.compartido.auditoria.Instantanea;
+import co.recuca.compartido.auditoria.OrigenDelCambio;
+import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
+import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.GestorDeTransacciones;
+import co.recuca.compartido.dominio.PeriodoLaboralId;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
+import co.recuca.compartido.dominio.RecursoNoEncontrado;
+import co.recuca.compartido.dominio.Reloj;
+import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
+import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
+import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
+import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
+import co.recuca.documental.dominio.SolicitudDeCargaDeDocumento;
+import co.recuca.documental.dominio.TipoDocumentoId;
+
+/**
+ * CU-022 · Solicitar actualización (carga) de un documento.
+ *
+ * <p>Trazabilidad: RF-DOC-04 · RN-05 (sin solicitud el empleado no carga
+ * nada), RN-07, RN-11.</p>
+ *
+ * <p>Habilita al empleado sobre un único tipo de documento, y nada más: no
+ * carga ningún archivo. La solicitud nace vigente porque quien la crea es
+ * quien autoriza (paso 4).</p>
+ *
+ * <p>Lo que este caso de uso todavía no hace: notificar al empleado (M14, RF-
+ * NOT-02). No se simula, mismo criterio que {@code GenerarSolicitudDeActualizacion}
+ * en M02.</p>
+ */
+public class GenerarSolicitudDeCargaDeDocumento {
+
+    private final SolicitudDeCargaRepositorio solicitudes;
+    private final TipoDocumentoRepositorio tipos;
+    private final PeriodoLaboralVigenteDelEmpleado periodoVigente;
+    private final SolicitudesDeCargaEnCurso enCurso;
+    private final Auditor auditor;
+    private final GestorDeTransacciones transacciones;
+    private final Reloj reloj;
+
+    public GenerarSolicitudDeCargaDeDocumento(SolicitudDeCargaRepositorio solicitudes, TipoDocumentoRepositorio tipos,
+                                              PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+                                              GestorDeTransacciones transacciones, Reloj reloj) {
+        this.solicitudes = solicitudes;
+        this.tipos = tipos;
+        this.periodoVigente = periodoVigente;
+        this.enCurso = new SolicitudesDeCargaEnCurso(solicitudes);
+        this.auditor = auditor;
+        this.transacciones = transacciones;
+        this.reloj = reloj;
+    }
+
+    public SolicitudDeCargaDeDocumento ejecutar(EmpleadoId empleadoId, TipoDocumentoId tipoDocumentoId,
+                                                String observacion, ActorDeLaOperacion actor) {
+        return transacciones.enTransaccion(() -> {
+            PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoId).orElseThrow(
+                    () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
+                            "El empleado está retirado; no procede habilitarlo para cargar documentos (RN-11)."));
+
+            if (tipos.porId(tipoDocumentoId).isEmpty()) {
+                throw new RecursoNoEncontrado("El tipo de documento no existe.");
+            }
+
+            enCurso.exigirQueNoHayaOtraEnCurso(empleadoId, tipoDocumentoId);
+
+            SolicitudDeCargaDeDocumento creada = solicitudes.guardar(
+                    SolicitudDeCargaDeDocumento.generadaPorElAdministrador(
+                            empleadoId, periodoLaboralId, tipoDocumentoId, observacion, reloj.ahora()));
+
+            auditar(creada, actor);
+            return creada;
+        });
+    }
+
+    private void auditar(SolicitudDeCargaDeDocumento solicitud, ActorDeLaOperacion actor) {
+        Instantanea detalle = Instantanea.de()
+                .con("tipoDocumentoId", solicitud.tipoDocumentoId().valor())
+                .con("estado", solicitud.estado().name());
+        solicitud.observacion().ifPresent(o -> detalle.con("observacion", o));
+
+        auditor.registrarConLaOperacion(new AsientoAuditoria(
+                AccionAuditable.SOLICITUD_CREADA,
+                ResultadoDeLaAccion.EXITOSO,
+                "solicitud_habilitacion",
+                solicitud.id().orElseThrow().valor(),
+                actor.cuentaId(),
+                actor.rol(),
+                actor.conCuentaDeRespaldo(),
+                solicitud.empleadoId(),
+                null,
+                detalle.json(),
+                "El administrador habilitó al empleado a cargar un documento (CU-022)",
+                OrigenDelCambio.ADMINISTRADOR,
+                null,
+                solicitud.periodoLaboralId()));
+    }
+}

@@ -20,6 +20,20 @@ spring:
       # media consulta.
       max-lifetime: 900000
 
+  # ---------------------------------------------------------------------------
+  # Tamaño máximo de archivo cargado (CU-021, CU-023, CU-043)
+  #
+  # El valor por omisión de Spring Boot es 1 MB por archivo, demasiado poco
+  # para un PDF escaneado o una foto de soporte. Ningún requisito fija un
+  # tope; 10 MB es un límite razonable para documentos y evidencias
+  # fotográficas sin abrir la puerta a cargas que agoten el almacenamiento
+  # local de un solo golpe (OWASP A04, consumo de recursos sin control).
+  # ---------------------------------------------------------------------------
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
   jpa:
     open-in-view: false          # Evita consultas perezosas disparadas al serializar la respuesta
     hibernate:
@@ -62,6 +76,19 @@ spring:
 recuca:
   cifrado:
     clave-datos-sensibles: ${RECUCA_CLAVE_DATOS_SENSIBLES}
+
+  # ---------------------------------------------------------------------------
+  # Almacenamiento de archivos (criterio C9, DEC-042, DEC-155)
+  #
+  # DEC-155: en desarrollo, un adaptador de filesystem local en vez de S3/MinIO.
+  # El valor por omisión SÍ es aceptable aquí —a diferencia de la clave de
+  # cifrado— porque una carpeta local sin configurar no expone ningún dato: en
+  # el peor caso, el despliegue escribe archivos donde no debía y el error se
+  # nota de inmediato. El adaptador de S3 de Railway, cuando se construya, no
+  # deja valor por omisión (mismo criterio que la clave de cifrado).
+  # ---------------------------------------------------------------------------
+  almacenamiento:
+    raiz: ${RECUCA_ALMACENAMIENTO_RAIZ:./almacenamiento-local}
 
 server:
   port: ${PORT:8080}

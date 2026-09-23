@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 21 de septiembre de 2026
-· **Total: 154 decisiones**, de las cuales 150 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 23 de septiembre de 2026
+· **Total: 161 decisiones**, de las cuales 157 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -64,6 +64,10 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-148 a DEC-150 | `06_Decisiones/Decisiones_DEC-148_a_DEC-150.md` | Extracto |
 | DEC-151 a DEC-153 | `06_Decisiones/Decisiones_DEC-151_a_DEC-153.md` | Extracto |
 | DEC-154 | `06_Decisiones/Decisiones_DEC-154.md` | Extracto |
+| DEC-155 a DEC-156 | `06_Decisiones/Decisiones_DEC-155_a_DEC-156.md` | Extracto |
+| DEC-157 | `06_Decisiones/Decisiones_DEC-157.md` | Extracto |
+| DEC-158 | `06_Decisiones/Decisiones_DEC-158.md` | Extracto |
+| DEC-159 | `06_Decisiones/Decisiones_DEC-159.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -359,6 +363,58 @@ Antes de escribir código se leyeron la especificación, el endpoint y la pantal
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 154 | `main` no recibe nada hasta que los 8 módulos de DEC-097 estén completos; sin lanzamientos por pieza | 22 sep | Aceptada · decisión de Sofía, registrada |
+
+## Bloque 20 · Arranque de M03/M04 (DEC-155 a DEC-156)
+
+Dos decisiones de PASO 1 antes de escribir código de M03 (Gestión documental) y
+M04 simplificado (Gestión de contratos): dónde guardar archivos en desarrollo y
+cómo notifican CU-030/CU-037 mientras M14 no existe. Ambas resueltas por Sofía
+antes de construir.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 155 | Almacenamiento de archivos en desarrollo: adaptador de filesystem local, no S3 todavía; puerto pequeño (precedente DEC-066) | 22 sep | Aceptada · decisión de Sofía, pendiente de construir |
+| 156 | Los trabajos programados de M03/M04 notifican por un adaptador de solo registro hasta que exista M14, mismo patrón que `NotificadorPorRegistro` de M01 | 22 sep | Aceptada · decisión de Sofía, pendiente de construir |
+
+## Bloque 21 · CU-020, arranque de M03 (DEC-157)
+
+Módulo `recuca-documental` nuevo, privilegio DELETE añadido en V13 para las colecciones de tipo_documento, y un defecto propio (`rehidratar()` revalidaba) atrapado por la prueba HTTP antes de mezclar — misma clase de hallazgo que DEC-152, ahora en dominio en vez de en alcance.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 157 | CU-020 completo: catálogo de tipos de documento, módulo recuca-documental, V13 (DELETE en colecciones), corrección de rehidratar() | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (12 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 22 · CU-021, primer archivo real de M03 (DEC-158)
+
+Primer caso de uso que mueve un archivo real. AlmacenDeArchivos/ArchivoAlmacenado en recuca-compartido (DEC-155); formato validado por el contenido, nunca por el nombre (Arquitectura.md §6); reemplazo por FA-01 dentro del periodo laboral, no del empleado en general (RN-13). Dos defectos propios atrapados por la prueba: char(64) mapeado como varchar, y la limpieza compartida entre pruebas sin conocer las tablas nuevas de M03 (rompía otras cuatro clases de prueba).
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 158 | CU-021 completo: cargar documento, AlmacenDeArchivos/ArchivoAlmacenado compartidos, detección de formato por contenido, corrección de char(64) y de la limpieza entre pruebas | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (9 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 23 · CU-022 a CU-025, cierre del ciclo de solicitudes de M03 (DEC-159)
+
+El ciclo completo de solicitudes de carga, espejo del de M02 (CU-011 a CU-014). CU-023 hace imposible por construcción el intento de cargar un tipo distinto al solicitado (FE-03), en vez de detectarlo. Tres defectos propios atrapados antes de mezclar: falta de @ResponseStatus(CREATED), verificación de titularidad ausente en /carga, y el colaborador compartido con CU-021 que habría borrado la clasificación de un documento al reemplazarlo desde CU-023.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 159 | CU-022 a CU-025 completos: ciclo de solicitudes de carga, GET /{id} admite al titular (a diferencia de M02), corrección de @ResponseStatus, titularidad y reclasificarSiExiste | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (16 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 24 · CU-026 a CU-029, cierre de la gestión de documentos de M03 (DEC-160)
+
+Retirar de la vista activa, corregir el vencimiento sin recargar el archivo, y las dos consultas —documentos propios del empleado (CU-027) y versiones históricas para el administrador (CU-028)—. Nuevo puerto compartido `RegistroDeAvisosDeVencimiento` (CU-029 paso 6, listo para cuando exista CU-030). Dos controladores en vez de uno, mismo criterio que DEC-159. Se retiró "documentos (M03)" de `BLOQUES_PENDIENTES` en M02: ya no era cierto.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 160 | CU-026 a CU-029 completos: retirar, corregir vencimiento, documentos propios y versiones históricas; RegistroDeAvisosDeVencimiento; DocumentoControlador separado; BLOQUES_PENDIENTES de M02 corregido | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (21 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 25 · CU-030, cierre completo de M03 (DEC-161)
+
+El primer trabajo programado del sistema (`@Scheduled`/`@EnableScheduling`): verifica documentos vigentes con vencimiento de empleados activos y emite alertas en los tres hitos de anticipación (RF-NOT-07). Sin `GestorDeTransacciones`, a propósito: cada aviso se confirma solo, para que FE-02 (fallo a mitad de camino) no pierda lo ya emitido. `intentarEmitir` (INSERT … ON CONFLICT DO NOTHING) resuelve FE-01 sin estado aparte. `NotificadorDocumental` de solo registro, mismo patrón que M01 (DEC-156). Escotilla operativa: `POST /verificaciones-de-vencimiento` para forzar la verificación y para poder probarla por HTTP (DEC-133). M03 queda cerrado del todo (CU-020 a CU-030).
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 161 | CU-030 completo: verificación automática de vencimientos, primer @Scheduled del sistema, RegistroDeAvisosDeVencimiento.intentarEmitir, NotificadorDocumental, escotilla operativa manual, marca «Vencido» en el frontend | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (4 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
 
 ---
 

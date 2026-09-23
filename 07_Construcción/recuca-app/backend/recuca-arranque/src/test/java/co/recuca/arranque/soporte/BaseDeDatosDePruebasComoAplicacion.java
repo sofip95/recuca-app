@@ -96,14 +96,37 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
         try (Connection comoSuperusuario = contenedor.createConnection("");
              Statement sentencia = comoSuperusuario.createStatement()) {
             sentencia.execute("DELETE FROM compartido.registro_auditoria");
+            // CU-030: sin FK (referencia polimórfica, DEC-045), se limpia sola.
+            sentencia.execute("DELETE FROM compartido.aviso_vencimiento_emitido");
             sentencia.execute("DELETE FROM seguridad.sesion");
             sentencia.execute("DELETE FROM seguridad.token_recuperacion");
             sentencia.execute("DELETE FROM seguridad.contrasena_anterior");
+            // M03 (DEC-157): version_documento referencia cuenta_acceso
+            // (cargado_por) y documento_empleado; documento_empleado referencia
+            // empleado, periodo_laboral y tipo_documento. Las dos se limpian
+            // antes de esas cuatro tablas, o el DELETE correspondiente falla
+            // con la misma clase de fallo que ya cubre esta limpieza en general.
+            sentencia.execute("DELETE FROM documental.version_documento");
+            sentencia.execute("DELETE FROM documental.documento_empleado");
             sentencia.execute("DELETE FROM seguridad.cuenta_acceso");
             sentencia.execute("DELETE FROM empleados.solicitud_campo");
             sentencia.execute("DELETE FROM empleados.solicitud_habilitacion");
             sentencia.execute("DELETE FROM empleados.periodo_laboral");
             sentencia.execute("DELETE FROM empleados.empleado");
+            // tipo_documento_cargo referencia empleados.cargo: se limpia antes,
+            // no después, de "DELETE FROM empleados.cargo". Solo los tipos que
+            // crean las pruebas HTTP (todos terminan en «HTTP»): los catorce
+            // del catálogo inicial (V11) se conservan, porque
+            // TiposDeDocumentoComoAplicacionTest depende de que sigan ahí para
+            // reproducir el defecto que corrigió DEC-157 (los tres
+            // CONDICIONADO_AL_CARGO sin cargos de la carga inicial).
+            sentencia.execute(
+                    "DELETE FROM documental.tipo_documento_formato WHERE tipo_documento_id IN "
+                  + "(SELECT id FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext)");
+            sentencia.execute(
+                    "DELETE FROM documental.tipo_documento_cargo WHERE tipo_documento_id IN "
+                  + "(SELECT id FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext)");
+            sentencia.execute("DELETE FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext");
             sentencia.execute("DELETE FROM empleados.cargo");
             sentencia.execute(
                     "DELETE FROM empleados.elemento_catalogo e USING empleados.catalogo_parametrico p "

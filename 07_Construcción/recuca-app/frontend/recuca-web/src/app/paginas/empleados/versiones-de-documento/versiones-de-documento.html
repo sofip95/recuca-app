@@ -1,0 +1,78 @@
+<main class="versiones-documento">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (empleadoId() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', empleadoId()]">Ficha</a>
+    }
+    · Versiones del documento
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Documento no encontrado</p>
+      <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (documento(); as d) {
+    <header class="versiones-documento__cab">
+      <h1 class="t1">Versiones del documento</h1>
+      <p class="peq secundario">
+        {{ nombreDeTipo(d.tipoDocumentoId) }} · {{ d.nombre }}
+        @if (d.estado === 'RETIRADO_DE_VISTA') {
+          <span class="marca marca--neutro">Retirado de la vista</span>
+        }
+      </p>
+    </header>
+
+    @if (errorDescarga()) {
+      <p class="aviso aviso--error" role="alert">{{ errorDescarga() }}</p>
+    }
+
+    @if (versiones().length) {
+      <ul class="pila">
+        @for (v of versiones(); track v.numero) {
+          <li class="versiones-documento__fila">
+            <div class="versiones-documento__cab-fila">
+              <span class="peq-fuerte">Versión {{ v.numero }}</span>
+              @if (v.numero === versiones()[0].numero) {
+                <span class="marca marca--exito">Vigente</span>
+              }
+            </div>
+            <dl class="datos-grid">
+              <div class="dato">
+                <dt class="dato__k">Archivo</dt>
+                <dd class="dato__v">{{ v.nombreOriginal }} · {{ v.formato }}</dd>
+              </div>
+              <div class="dato">
+                <dt class="dato__k">Cargada</dt>
+                <dd class="dato__v">{{ v.fechaCarga | date: 'dd/MM/yyyy HH:mm' }}</dd>
+              </div>
+              <div class="dato">
+                <dt class="dato__k">Origen</dt>
+                <dd class="dato__v">
+                  {{ v.origen === 'ADMINISTRADOR' ? 'Cargada por el administrador' : 'Cargada por el empleado, bajo solicitud' }}
+                </dd>
+              </div>
+            </dl>
+            <button
+              class="boton boton--secundario boton--sm"
+              type="button"
+              [disabled]="descargandoNumero() === v.numero"
+              (click)="descargar(v.numero)"
+            >
+              {{ descargandoNumero() === v.numero ? 'Descargando…' : 'Descargar' }}
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="peq secundario">Este documento no tiene versiones.</p>
+    }
+  }
+</main>

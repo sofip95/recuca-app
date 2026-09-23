@@ -32,6 +32,25 @@ import co.recuca.empleados.aplicacion.puerto.SolicitudesDeActualizacion;
 import co.recuca.seguridad.aplicacion.casodeuso.*;
 import co.recuca.seguridad.aplicacion.puerto.*;
 import co.recuca.seguridad.dominio.PoliticaContrasena;
+import co.recuca.compartido.dominio.AlmacenDeArchivos;
+import co.recuca.compartido.dominio.RegistroDeAvisosDeVencimiento;
+import co.recuca.documental.aplicacion.casodeuso.AdministrarTiposDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoDeEmpleado;
+import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoSolicitado;
+import co.recuca.documental.aplicacion.casodeuso.ConsultarDocumentosDelEmpleado;
+import co.recuca.documental.aplicacion.casodeuso.ConsultarDocumentosPropios;
+import co.recuca.documental.aplicacion.casodeuso.ConsultarVersionesDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.CorregirVencimientoDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.GenerarSolicitudDeCargaDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.IniciarSolicitudDeCargaDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.ResolverSolicitudDeCarga;
+import co.recuca.documental.aplicacion.casodeuso.RetirarDocumentoDeVista;
+import co.recuca.documental.aplicacion.casodeuso.VerificarVencimientosDocumentales;
+import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
+import co.recuca.documental.aplicacion.puerto.NotificadorDocumental;
+import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
+import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
+import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -379,5 +398,134 @@ public class ConfiguracionDeCasosDeUso {
     public DescargarPerfilSociodemografico descargarPerfilSociodemografico(
             PerfilSociodemografico perfiles, Auditor auditor) {
         return new DescargarPerfilSociodemografico(perfiles, auditor);
+    }
+
+    // ================================================================
+    // M03 · Gestión documental
+    // ================================================================
+
+    /**
+     * CU-020. Va primero en M03: {@code documento_empleado.tipo_documento_id}
+     * es {@code NOT NULL}, de modo que sin al menos un tipo no puede cargarse
+     * ningún documento (CU-021). Misma razón que CU-131 abre M02 (DEC-074).
+     */
+    @Bean
+    public AdministrarTiposDeDocumento administrarTiposDeDocumento(
+            TipoDocumentoRepositorio tipos, Auditor auditor, GestorDeTransacciones transacciones) {
+        return new AdministrarTiposDeDocumento(tipos, auditor, transacciones);
+    }
+
+    /**
+     * CU-021. Recibe {@link AlmacenDeArchivos} (DEC-155: filesystem local en
+     * desarrollo, S3 en producción) y {@link PeriodoLaboralVigenteDelEmpleado},
+     * el puerto diminuto hacia M02 que resuelve FE-03 sin que este módulo
+     * dependa de {@code recuca-empleados}.
+     */
+    @Bean
+    public CargarDocumentoDeEmpleado cargarDocumentoDeEmpleado(
+            DocumentoEmpleadoRepositorio documentos, TipoDocumentoRepositorio tipos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, AlmacenDeArchivos almacen,
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new CargarDocumentoDeEmpleado(documentos, tipos, periodoVigente, almacen, auditor, transacciones, reloj);
+    }
+
+    // ==================================================================
+    // M03 · CU-022 a CU-025 · solicitudes de carga de documento
+    // ==================================================================
+
+    @Bean
+    public GenerarSolicitudDeCargaDeDocumento generarSolicitudDeCargaDeDocumento(
+            SolicitudDeCargaRepositorio solicitudes, TipoDocumentoRepositorio tipos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new GenerarSolicitudDeCargaDeDocumento(solicitudes, tipos, periodoVigente, auditor, transacciones, reloj);
+    }
+
+    @Bean
+    public IniciarSolicitudDeCargaDeDocumento iniciarSolicitudDeCargaDeDocumento(
+            SolicitudDeCargaRepositorio solicitudes, TipoDocumentoRepositorio tipos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new IniciarSolicitudDeCargaDeDocumento(solicitudes, tipos, periodoVigente, auditor, transacciones, reloj);
+    }
+
+    @Bean
+    public ResolverSolicitudDeCarga resolverSolicitudDeCarga(SolicitudDeCargaRepositorio solicitudes,
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new ResolverSolicitudDeCarga(solicitudes, auditor, transacciones, reloj);
+    }
+
+    /**
+     * CU-023. Comparte {@link co.recuca.documental.aplicacion.casodeuso}
+     * internals con CU-021 a través de un colaborador que no se expone como
+     * bean (no abre transacción ni audita por sí mismo).
+     */
+    @Bean
+    public CargarDocumentoSolicitado cargarDocumentoSolicitado(SolicitudDeCargaRepositorio solicitudes,
+            DocumentoEmpleadoRepositorio documentos, TipoDocumentoRepositorio tipos, AlmacenDeArchivos almacen,
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new CargarDocumentoSolicitado(solicitudes, documentos, tipos, almacen, auditor, transacciones, reloj);
+    }
+
+    // ==================================================================
+    // M03 · CU-026 a CU-029 · retirar, consultar y corregir documentos
+    // ==================================================================
+
+    @Bean
+    public RetirarDocumentoDeVista retirarDocumentoDeVista(DocumentoEmpleadoRepositorio documentos,
+            Auditor auditor, GestorDeTransacciones transacciones) {
+        return new RetirarDocumentoDeVista(documentos, auditor, transacciones);
+    }
+
+    /**
+     * CU-029. Recibe {@link RegistroDeAvisosDeVencimiento} (compartido con M04
+     * y M09/M10 el día que existan) para reiniciar los avisos ya emitidos
+     * sobre el valor anterior (paso 6).
+     */
+    @Bean
+    public CorregirVencimientoDeDocumento corregirVencimientoDeDocumento(DocumentoEmpleadoRepositorio documentos,
+            RegistroDeAvisosDeVencimiento avisos, Auditor auditor, GestorDeTransacciones transacciones) {
+        return new CorregirVencimientoDeDocumento(documentos, avisos, auditor, transacciones);
+    }
+
+    /** CU-027. Sin {@link GestorDeTransacciones}: no escribe nada, solo lee y descarga. */
+    @Bean
+    public ConsultarDocumentosPropios consultarDocumentosPropios(DocumentoEmpleadoRepositorio documentos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente, AlmacenDeArchivos almacen, Auditor auditor) {
+        return new ConsultarDocumentosPropios(documentos, periodoVigente, almacen, auditor);
+    }
+
+    /** CU-028. */
+    @Bean
+    public ConsultarVersionesDeDocumento consultarVersionesDeDocumento(DocumentoEmpleadoRepositorio documentos,
+            AlmacenDeArchivos almacen, Auditor auditor) {
+        return new ConsultarVersionesDeDocumento(documentos, almacen, auditor);
+    }
+
+    /**
+     * Soporte de la ficha del administrador (documentos vigentes y retirados
+     * de un empleado), sin CU numerado propio — mismo criterio que
+     * {@code SolicitudesDeCargaEnCurso.misSolicitudes} (DEC-159).
+     */
+    @Bean
+    public ConsultarDocumentosDelEmpleado consultarDocumentosDelEmpleado(DocumentoEmpleadoRepositorio documentos,
+            PeriodoLaboralVigenteDelEmpleado periodoVigente) {
+        return new ConsultarDocumentosDelEmpleado(documentos, periodoVigente);
+    }
+
+    // ==================================================================
+    // M03 · CU-030 · verificación automática de vencimientos
+    // ==================================================================
+
+    /**
+     * Cierra M03. Sin {@link GestorDeTransacciones}: cada aviso se confirma
+     * por su cuenta (ver la clase, «Sin GestorDeTransacciones, a propósito»).
+     */
+    @Bean
+    public VerificarVencimientosDocumentales verificarVencimientosDocumentales(
+            DocumentoEmpleadoRepositorio documentos, PeriodoLaboralVigenteDelEmpleado periodoVigente,
+            RegistroDeAvisosDeVencimiento avisos, NotificadorDocumental notificador,
+            Auditor auditor, Reloj reloj) {
+        return new VerificarVencimientosDocumentales(documentos, periodoVigente, avisos, notificador, auditor, reloj);
     }
 }

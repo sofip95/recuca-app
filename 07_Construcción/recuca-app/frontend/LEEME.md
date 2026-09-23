@@ -89,6 +89,11 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Bitácora de auditoría | CU-005 | Construida el 21 sep en `feature/cu-005-bitacora` · comprobada por HTTP como `recuca_app` (20 pruebas), por API contra la base local y en pantalla con la API simulada · **revisada a mano por Sofía en el navegador contra el backend real el 22 sep** (confirmó el rechazo de rangos de más de un año y los filtros) (DEC-148 a DEC-150) |
 | Cargos | CU-131 | Construida el 22 sep · comprobada por HTTP como `recuca_app` (21 pruebas, junto con catálogos) y en pantalla a 1366 y 390 px con la API simulada · **revisada a mano por Sofía contra el backend real el 22 sep** (DEC-151) |
 | Catálogos paramétricos | CU-132 | Construida el 22 sep, los **diez** catálogos de DEC-080 agrupados por módulo (M02 / otros) · comprobada por HTTP como `recuca_app` y en pantalla con la API simulada · **revisada a mano por Sofía contra el backend real el 22 sep** (DEC-151, DEC-152) |
+| Tipos de documento (M03) | CU-020 | Construida el 22 sep, primera pantalla de M03 · comprobada por HTTP como `recuca_app` (12 pruebas, módulo `recuca-documental` nuevo) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (sin credencial de sesión disponible en esta conversación) (DEC-155 a DEC-157) |
+| Cargar documento (M03) | CU-021 | Construida el 22 sep, primer archivo real del sistema · formato validado por el contenido, no por el nombre (Arquitectura.md §6) · comprobada por HTTP como `recuca_app` (9 pruebas, subiendo bytes con firmas reales de PDF/JPG/PNG/DOCX) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-158) |
+| Solicitudes de carga de documento (M03) | CU-022 a CU-025 | Construidas el 22 sep, ciclo completo (habilitar, pedir, resolver, atender) espejo del de M02 · `GET /{id}` admite al propio titular, a diferencia de M02 (DEC-118) · comprobadas por HTTP como `recuca_app` (16 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-159) |
+| Retirar, corregir vencimiento y consultar documentos (M03) | CU-026 a CU-029 | Construidas el 22 sep, cierra la gestión de documentos salvo el proceso programado (CU-030) · tarjeta «Documentos» en la ficha (retirar con motivo, enlaces a corregir vencimiento y versiones), sección «Mis documentos» en `mi-ficha` · nuevo puerto compartido `RegistroDeAvisosDeVencimiento` (CU-029 paso 6) · comprobadas por HTTP como `recuca_app` (21 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-160) |
+| Verificación automática de vencimientos (M03) | CU-030 | Construida el 23 sep, **cierra M03 del todo** · primer trabajo programado del sistema (`@Scheduled`, 6 a. m.) · escotilla operativa `POST /verificaciones-de-vencimiento` para forzarla y para probarla por HTTP · marca «Vencido» añadida en la ficha y en «Mis documentos» (no existía en ningún lado hasta ahora) · comprobada por HTTP como `recuca_app` (4 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-161) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -435,3 +440,21 @@ nadie la busque de nuevo sin salida.
    (es `habilitable_por_solicitud = false`, y el servidor rechaza pedirlo a mano con
    409 `CAMPO_NO_HABILITABLE`, comprobado en vivo), y `accionSugerida` tiene un solo
    valor, `CONSULTAR_SOLICITUD` (leído del código, no provocado en vivo).
+6. **M03 (Gestión documental) arrancó el 22 sep** con CU-020 (DEC-155 a
+   DEC-157): catálogo de tipos de documento, módulo backend `recuca-documental`
+   nuevo. **CU-021 (cargar documento) construido el mismo día** (DEC-158):
+   primer archivo real del sistema, `AlmacenDeArchivos` local (DEC-155),
+   formato validado por contenido (Arquitectura.md §6). **CU-022 a CU-025
+   (ciclo de solicitudes de carga) construidos el mismo día** (DEC-159): espejo
+   del ciclo de M02, con `GET /{id}` accesible al propio titular (a diferencia
+   de M02, DEC-118) para que CU-023 no necesite el filtrado en el cliente que
+   CU-014 sí necesita. **CU-026 a CU-029 (retirar, corregir vencimiento,
+   documentos propios, versiones históricas) construidos el mismo día**
+   (DEC-160): nuevo puerto compartido `RegistroDeAvisosDeVencimiento` para el
+   paso 6 de CU-029, listo para cuando exista CU-030. **CU-030 (verificación
+   automática de vencimientos) construido el 23 sep** (DEC-161): primer
+   trabajo programado (`@Scheduled`) del sistema entero, con una escotilla
+   operativa manual y una marca «Vencido» que hasta ahora no existía en
+   ningún lado del frontend. **M03 queda cerrado del todo** (CU-020 a
+   CU-030). Sigue M04 simplificado (CU-031, CU-032, CU-033, CU-037, CU-038 —
+   ver Bloque 1 del orden de construcción).
