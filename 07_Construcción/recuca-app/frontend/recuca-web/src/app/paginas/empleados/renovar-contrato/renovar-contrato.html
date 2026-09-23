@@ -1,0 +1,116 @@
+<main class="renovar-contrato">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (empleadoId() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', empleadoId()]">Ficha</a>
+    }
+    · Renovar contrato
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Contrato no encontrado</p>
+      <p class="secundario">
+        No existe, o ya no está vigente: solo se renueva un contrato vigente (CU-032 FE-01).
+      </p>
+      <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (resultado(); as r) {
+    <section class="tarjeta">
+      <p class="aviso aviso--marca" role="status">
+        Contrato renovado: {{ etiquetaTipoContrato[r.tipo] }}, enlazado al anterior.
+      </p>
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Cargo y área</dt>
+          <dd class="dato__v">{{ r.areaDependencia }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Fecha de inicio</dt>
+          <dd class="dato__v">{{ r.fechaInicio }}</dd>
+        </div>
+        @if (r.tieneVencimiento) {
+          <div class="dato">
+            <dt class="dato__k">Fecha de terminación</dt>
+            <dd class="dato__v">{{ r.fechaTerminacion }}</dd>
+          </div>
+        }
+      </dl>
+      <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
+    </section>
+  } @else if (contratoAnterior(); as anterior) {
+    <header class="renovar-contrato__cab">
+      <h1 class="t1">Renovar contrato</h1>
+      <p class="peq secundario">
+        Contrato actual: {{ etiquetaTipoContrato[anterior.tipo] }} · {{ anterior.areaDependencia }}
+      </p>
+    </header>
+
+    @if (errorEnvio()) {
+      <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+    }
+
+    <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+      <section class="tarjeta">
+        <label class="campo">
+          <span class="campo__etiqueta">Tipo de contrato</span>
+          <select class="campo__caja" formControlName="tipo">
+            <option value="" disabled>Seleccione un tipo</option>
+            @for (t of tipos; track t) {
+              <option [value]="t">{{ etiquetaTipoContrato[t] }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="campo">
+          <span class="campo__etiqueta">Cargo</span>
+          <select class="campo__caja" formControlName="cargoId">
+            <option [value]="0" disabled>Seleccione un cargo</option>
+            @for (c of cargos(); track c.id) {
+              <option [value]="c.id">{{ c.nombre }} — {{ c.areaDependencia }}</option>
+            }
+          </select>
+          <span class="campo__ayuda">
+            El área se toma del cargo. El contrato anterior conserva el suyo, aunque cambie aquí
+            (CU-032 FA-01).
+          </span>
+        </label>
+
+        <label class="campo">
+          <span class="campo__etiqueta">Fecha de inicio del contrato nuevo</span>
+          <input class="campo__caja" type="date" formControlName="fechaInicio" />
+          @if (anterior.fechaTerminacion) {
+            <span class="campo__ayuda">
+              No puede ser anterior a la terminación del contrato actual ({{ anterior.fechaTerminacion }}).
+            </span>
+          }
+        </label>
+
+        @if (!esIndefinidoSeleccionado()) {
+          <label class="campo">
+            <span class="campo__etiqueta">Fecha de terminación</span>
+            <input class="campo__caja" type="date" formControlName="fechaTerminacion" />
+          </label>
+        } @else {
+          <p class="peq secundario">
+            Un contrato a término indefinido no lleva fecha de terminación (CU-032 FA-02).
+          </p>
+        }
+      </section>
+
+      <div class="renovar-contrato__barra">
+        <a class="boton boton--sutil" [routerLink]="['/empleados', empleadoId()]">Cancelar</a>
+        <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Renovando…' : 'Renovar contrato' }}
+        </button>
+      </div>
+    </form>
+  }
+</main>

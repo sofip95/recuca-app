@@ -118,7 +118,7 @@ class AccionAuditableTest {
     }
 
     @Test
-    @DisplayName("están los literales de los módulos construidos: M01 y M02")
+    @DisplayName("están los literales de los módulos construidos: M01, M02, M03 y M04 simplificado")
     void estanLosDeLosModulosConstruidos() {
         Set<String> enumerado = Arrays.stream(AccionAuditable.values())
                 .map(AccionAuditable::literal).collect(Collectors.toSet());
@@ -128,9 +128,12 @@ class AccionAuditableTest {
         // Documentos y Procesos automáticos (M03, CU-020 a CU-030: el grupo
         // «Procesos automáticos» no es de M04/M14 como decía un comentario
         // anterior de esta prueba — CU-030 es, él mismo, el primer proceso
-        // automático del sistema, y es de M03). Los PLANTILLA_* y Contratos
-        // llegan con M04 (M04 simplificado, DEC-097, no incluye CU-036 que es
-        // quien los emitiría), y su ausencia hoy sí es correcta.
+        // automático del sistema). Contratos (M04 simplificado, CU-031,
+        // CU-032, CU-038) reutiliza el mismo grupo «Procesos automáticos»
+        // para CU-037, sin literales propios. Quedan fuera, correctamente,
+        // los PLANTILLA_*, DOCUMENTO_CONTRATO_GENERADO y
+        // CONTRATO_ENVIADO_A_FIRMA: son de CU-034/035/036, excluidos de
+        // este ciclo por DEC-097 (dependen del flujo de firma de M15).
         assertThat(enumerado).contains(
                 "SESION_INICIADA", "CUENTA_BLOQUEADA", "CONTRASENA_MODIFICADA",
                 "BITACORA_CONSULTADA", "ACCESO_NO_AUTORIZADO_RECHAZADO",
@@ -139,6 +142,7 @@ class AccionAuditableTest {
                 "SOLICITUD_CANCELADA_POR_RETIRO",
                 "TIPO_DOCUMENTO_CREADO", "DOCUMENTO_CARGADO", "DOCUMENTO_DESCARGADO",
                 "DOCUMENTO_RETIRADO_DE_VISTA", "VENCIMIENTO_CORREGIDO", "VERSION_CONSULTADA",
+                "CONTRATO_REGISTRADO", "CONTRATO_RENOVADO", "CONTRATO_TERMINADO",
                 "VERIFICACION_DE_VENCIMIENTOS_EJECUTADA", "ALERTA_EMITIDA", "PROCESO_PROGRAMADO_FALLIDO");
     }
 

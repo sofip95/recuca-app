@@ -94,6 +94,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Solicitudes de carga de documento (M03) | CU-022 a CU-025 | Construidas el 22 sep, ciclo completo (habilitar, pedir, resolver, atender) espejo del de M02 · `GET /{id}` admite al propio titular, a diferencia de M02 (DEC-118) · comprobadas por HTTP como `recuca_app` (16 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-159) |
 | Retirar, corregir vencimiento y consultar documentos (M03) | CU-026 a CU-029 | Construidas el 22 sep, cierra la gestión de documentos salvo el proceso programado (CU-030) · tarjeta «Documentos» en la ficha (retirar con motivo, enlaces a corregir vencimiento y versiones), sección «Mis documentos» en `mi-ficha` · nuevo puerto compartido `RegistroDeAvisosDeVencimiento` (CU-029 paso 6) · comprobadas por HTTP como `recuca_app` (21 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-160) |
 | Verificación automática de vencimientos (M03) | CU-030 | Construida el 23 sep, **cierra M03 del todo** · primer trabajo programado del sistema (`@Scheduled`, 6 a. m.) · escotilla operativa `POST /verificaciones-de-vencimiento` para forzarla y para probarla por HTTP · marca «Vencido» añadida en la ficha y en «Mis documentos» (no existía en ningún lado hasta ahora) · comprobada por HTTP como `recuca_app` (4 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-161) |
+| Contratos: registrar, renovar, historial, terminar y verificar vencimientos (M04) | CU-031, CU-032, CU-033, CU-037, CU-038 | Construidas el 23 sep, **M04 simplificado completo** (DEC-097: sin CU-034/035/036, dependen de la firma de M15) · módulo backend `recuca-contratos` nuevo · tarjeta «Contratos» en la ficha (registrar, renovar y terminar, historial completo, marca «Vencido») · `@Scheduled` compartido con M03 (`VerificacionDeVencimientosProgramada`) · comprobadas por HTTP como `recuca_app` (16 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-162) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -456,5 +457,13 @@ nadie la busque de nuevo sin salida.
    trabajo programado (`@Scheduled`) del sistema entero, con una escotilla
    operativa manual y una marca «Vencido» que hasta ahora no existía en
    ningún lado del frontend. **M03 queda cerrado del todo** (CU-020 a
-   CU-030). Sigue M04 simplificado (CU-031, CU-032, CU-033, CU-037, CU-038 —
-   ver Bloque 1 del orden de construcción).
+   CU-030). **M04 simplificado construido el mismo 23 sep** (DEC-162):
+   CU-031, CU-032, CU-033, CU-037 y CU-038, módulo backend
+   `recuca-contratos` nuevo, `HitosDeAnticipacion` extraído a
+   `recuca-compartido` (segundo consumidor real del motor de vencimientos),
+   y `VerificacionDeVencimientosProgramada` —un solo `@Scheduled` que ahora
+   llama a M03 y a M04—. Sin CU-034/035/036 (generar contrato desde
+   plantilla, enviar a firma, administrar plantillas): dependen del flujo de
+   firma de M15, fuera de alcance de este ciclo (DEC-097). Con esto, los dos
+   primeros módulos del Bloque 2 (M03 y M04) quedan cerrados; sigue M14 →
+   M05 → M11 (DEC-147).

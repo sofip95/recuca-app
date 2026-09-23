@@ -1,0 +1,163 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { entorno } from '../../entornos/entorno';
+
+/**
+ * M04 simplificado (DEC-097) · CU-031, CU-032, CU-033, CU-038. Espejo de
+ * `ContratoControlador`.
+ *
+ * **Sin ningún caso de uso de empleado.** A diferencia de M03, RF-CON no le
+ * da al empleado ninguna acción sobre sus propios contratos: todo aquí es de
+ * administrador.
+ *
+ * **Sin CU-034/035/036** (generar desde plantilla, enviar a firma,
+ * administrar plantillas): dependen del flujo de firma de M15, fuera de
+ * alcance de este ciclo (DEC-097).
+ */
+
+export type TipoContrato =
+  | 'TERMINO_FIJO_TIEMPO_PARCIAL'
+  | 'TERMINO_FIJO_PRESENCIAL'
+  | 'TERMINO_FIJO_INFERIOR_A_UN_ANO'
+  | 'TERMINO_INDEFINIDO_TIEMPO_PARCIAL'
+  | 'TERMINO_INDEFINIDO'
+  | 'OCASIONAL_ACCIDENTAL_TRANSITORIO';
+
+/** Los seis tipos del Anexo A (RF-CON-01), en el orden en que se ofrecen. */
+export const TIPOS_DE_CONTRATO: readonly TipoContrato[] = [
+  'TERMINO_FIJO_PRESENCIAL',
+  'TERMINO_FIJO_TIEMPO_PARCIAL',
+  'TERMINO_FIJO_INFERIOR_A_UN_ANO',
+  'TERMINO_INDEFINIDO',
+  'TERMINO_INDEFINIDO_TIEMPO_PARCIAL',
+  'OCASIONAL_ACCIDENTAL_TRANSITORIO',
+];
+
+export const ETIQUETAS_TIPO_CONTRATO: Record<TipoContrato, string> = {
+  TERMINO_FIJO_TIEMPO_PARCIAL: 'Término fijo, tiempo parcial',
+  TERMINO_FIJO_PRESENCIAL: 'Término fijo, presencial',
+  TERMINO_FIJO_INFERIOR_A_UN_ANO: 'Término fijo inferior a un año',
+  TERMINO_INDEFINIDO_TIEMPO_PARCIAL: 'Término indefinido, tiempo parcial',
+  TERMINO_INDEFINIDO: 'Término indefinido',
+  OCASIONAL_ACCIDENTAL_TRANSITORIO: 'Ocasional, accidental o transitorio',
+};
+
+/** CU-031 FA-01, FE-04 · coincide con `TipoContrato.esIndefinido()` del backend. */
+export function esIndefinido(tipo: TipoContrato): boolean {
+  return tipo === 'TERMINO_INDEFINIDO' || tipo === 'TERMINO_INDEFINIDO_TIEMPO_PARCIAL';
+}
+
+export type EstadoDelContrato = 'VIGENTE' | 'TERMINADO' | 'TERMINADO_POR_RENOVACION';
+
+export const ETIQUETAS_ESTADO_CONTRATO: Record<EstadoDelContrato, string> = {
+  VIGENTE: 'Vigente',
+  TERMINADO: 'Terminado',
+  TERMINADO_POR_RENOVACION: 'Terminado por renovación',
+};
+
+export type MotivoTerminacion =
+  | 'VENCIMIENTO_DEL_PLAZO'
+  | 'MUTUO_ACUERDO'
+  | 'CAMBIO_DE_MODALIDAD'
+  | 'RENOVACION'
+  | 'RETIRO_DEL_EMPLEADO'
+  | 'OTRO';
+
+/**
+ * CU-038 paso 2 · solo los cuatro que el administrador diligencia a mano.
+ * RENOVACION lo asigna CU-032 sobre el contrato anterior, y
+ * RETIRO_DEL_EMPLEADO queda reservado para cuando M02 lo encadene desde
+ * CU-017; el servidor rechaza los dos si llegan aquí (409
+ * `MOTIVO_NO_DISPONIBLE`).
+ */
+export const MOTIVOS_DE_TERMINACION_SELECCIONABLES: readonly MotivoTerminacion[] = [
+  'VENCIMIENTO_DEL_PLAZO',
+  'MUTUO_ACUERDO',
+  'CAMBIO_DE_MODALIDAD',
+  'OTRO',
+];
+
+export const ETIQUETAS_MOTIVO_TERMINACION: Record<MotivoTerminacion, string> = {
+  VENCIMIENTO_DEL_PLAZO: 'Vencimiento del plazo',
+  MUTUO_ACUERDO: 'Mutuo acuerdo',
+  CAMBIO_DE_MODALIDAD: 'Cambio de modalidad',
+  RENOVACION: 'Renovación',
+  RETIRO_DEL_EMPLEADO: 'Retiro del empleado',
+  OTRO: 'Otro',
+};
+
+/** Coincide con `ContratoControlador.RespuestaContrato`. */
+export interface Contrato {
+  id: number;
+  empleadoId: number;
+  tipo: TipoContrato;
+  cargoId: number;
+  areaDependencia: string;
+  fechaInicio: string;
+  tieneVencimiento: boolean;
+  fechaTerminacion: string | null;
+  estado: EstadoDelContrato;
+  motivoTerminacion: MotivoTerminacion | null;
+  fechaTerminacionEfectiva: string | null;
+  contratoAnteriorId: number | null;
+}
+
+/**
+ * CU-037 paso 5, DEC-031 · «vencido» no es un estado, se calcula en el
+ * cliente comparando con la fecha de hoy, igual que
+ * `nucleo/documental.ts#estaVencido`. Solo un contrato VIGENTE puede
+ * mostrarse como vencido — uno ya terminado está resuelto.
+ */
+export function contratoVencido(c: Contrato): boolean {
+  if (c.estado !== 'VIGENTE' || !c.fechaTerminacion) return false;
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return new Date(c.fechaTerminacion + 'T00:00:00') < hoy;
+}
+
+@Injectable({ providedIn: 'root' })
+export class Contratos {
+  private readonly http = inject(HttpClient);
+  private readonly baseEmpleados = `${entorno.baseApi}/api/empleados`;
+  private readonly baseContratos = `${entorno.baseApi}/api/contratos`;
+
+  /**
+   * CU-031 pasos 2 a 7. Sin campo «tieneVencimiento»: lo determina el
+   * servidor según si llegó `fechaTerminacion` (FA-01, indefinidos sin
+   * fecha). 409 `EMPLEADO_NO_ACTIVO` (FE-03), `FECHA_TERMINACION_ANTERIOR_AL_INICIO`
+   * (FE-02), `INDEFINIDO_CON_VENCIMIENTO`/`VENCIMIENTO_EXIGIDO` (FE-04),
+   * `REGLA_DE_INTEGRIDAD` con `restriccion: 'ex_contrato_sin_traslape'` (FE-01).
+   */
+  registrar(empleadoId: number, tipo: TipoContrato, cargoId: number, fechaInicio: string,
+            fechaTerminacion: string | null): Observable<Contrato> {
+    return this.http.post<Contrato>(`${this.baseEmpleados}/${empleadoId}/contratos`,
+        { tipo, cargoId, fechaInicio, fechaTerminacion });
+  }
+
+  /** CU-033 · el historial completo, de cualquier periodo, en orden cronológico. */
+  historial(empleadoId: number): Observable<Contrato[]> {
+    return this.http.get<Contrato[]>(`${this.baseEmpleados}/${empleadoId}/contratos`);
+  }
+
+  /**
+   * CU-032 · crea un contrato nuevo enlazado y termina el anterior por
+   * renovación. 409 `SIN_CONTRATO_VIGENTE` (FE-01),
+   * `FECHAS_TRASLAPADAS` (FE-02).
+   */
+  renovar(contratoId: number, tipo: TipoContrato, cargoId: number, fechaInicio: string,
+          fechaTerminacion: string | null): Observable<Contrato> {
+    return this.http.post<Contrato>(`${this.baseContratos}/${contratoId}/renovacion`,
+        { tipo, cargoId, fechaInicio, fechaTerminacion });
+  }
+
+  /**
+   * CU-038 · termina el contrato sin que nazca otro ni cambie el estado del
+   * empleado. 409 `SIN_CONTRATO_VIGENTE` (FE-01), `FECHA_ANTERIOR_AL_INICIO`
+   * (FE-02), `MOTIVO_NO_DISPONIBLE` (motivo reservado al sistema).
+   */
+  terminar(contratoId: number, fechaEfectiva: string, motivo: MotivoTerminacion): Observable<Contrato> {
+    return this.http.post<Contrato>(`${this.baseContratos}/${contratoId}/terminacion`,
+        { fechaEfectiva, motivo });
+  }
+}

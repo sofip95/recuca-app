@@ -6,6 +6,7 @@ import co.recuca.compartido.auditoria.Auditor;
 import co.recuca.compartido.auditoria.Instantanea;
 import co.recuca.compartido.auditoria.OrigenDelCambio;
 import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
+import co.recuca.compartido.dominio.HitosDeAnticipacion;
 import co.recuca.compartido.dominio.Reloj;
 import co.recuca.compartido.dominio.RegistroDeAvisosDeVencimiento;
 import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
@@ -51,22 +52,6 @@ import java.util.List;
 public class VerificarVencimientosDocumentales {
 
     private static final String ENTIDAD_TIPO_AVISO = "DOCUMENTO";
-
-    /** RF-NOT-07: un mes, quince días y ocho días antes (DEC-035, las dos aritméticas de hito). */
-    private static final List<Hito> HITOS = List.of(
-            new Hito((short) 1, "MESES"),
-            new Hito((short) 15, "DIAS_CALENDARIO"),
-            new Hito((short) 8, "DIAS_CALENDARIO"));
-
-    private record Hito(short cantidad, String unidad) {
-        LocalDate fecha(LocalDate vencimiento) {
-            return switch (unidad) {
-                case "MESES" -> vencimiento.minusMonths(cantidad);
-                case "DIAS_CALENDARIO" -> vencimiento.minusDays(cantidad);
-                default -> throw new IllegalStateException("Unidad de hito desconocida: " + unidad);
-            };
-        }
-    }
 
     private final DocumentoEmpleadoRepositorio documentos;
     private final PeriodoLaboralVigenteDelEmpleado periodoVigente;
@@ -134,7 +119,7 @@ public class VerificarVencimientosDocumentales {
 
         long documentoId = documento.id().orElseThrow().valor();
         int emitidas = 0;
-        for (Hito hito : HITOS) {
+        for (HitosDeAnticipacion.Hito hito : HitosDeAnticipacion.ESTANDAR) {
             LocalDate fechaHito = hito.fecha(vencimiento);
             // FE-01: no exige que coincida exactamente con hoy, solo que ya se
             // haya alcanzado; intentarEmitir es quien evita repetir un aviso.
@@ -151,7 +136,7 @@ public class VerificarVencimientosDocumentales {
         return emitidas;
     }
 
-    private void auditarAlerta(DocumentoEmpleado documento, Hito hito, ActorDeLaOperacion actor) {
+    private void auditarAlerta(DocumentoEmpleado documento, HitosDeAnticipacion.Hito hito, ActorDeLaOperacion actor) {
         auditor.registrar(new AsientoAuditoria(
                 AccionAuditable.ALERTA_EMITIDA,
                 ResultadoDeLaAccion.EXITOSO,

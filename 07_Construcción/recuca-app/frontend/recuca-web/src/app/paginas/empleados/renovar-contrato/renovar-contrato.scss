@@ -1,0 +1,45 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.renovar-contrato {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.renovar-contrato__cab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+}
+
+.renovar-contrato__barra {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-sm);
+
+  @include t.en-movil {
+    flex-direction: column-reverse;
+
+    .boton {
+      width: 100%;
+    }
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-sm);
+}
