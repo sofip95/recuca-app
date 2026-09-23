@@ -113,6 +113,9 @@ class RetiroYReingresoTest extends BaseDeDatosDePruebas {
         jdbc.update("DELETE FROM compartido.registro_auditoria");
         jdbc.update("DELETE FROM seguridad.sesion");
         jdbc.update("DELETE FROM seguridad.contrasena_anterior");
+        // M14 (DEC-163): las notificaciones de seguridad (credencial reemitida,
+        // etc.) referencian cuenta_acceso; se limpian antes.
+        jdbc.update("DELETE FROM notificaciones.notificacion");
         jdbc.update("DELETE FROM seguridad.cuenta_acceso");
         jdbc.update("DELETE FROM empleados.solicitud_campo");
         jdbc.update("DELETE FROM empleados.solicitud_habilitacion");

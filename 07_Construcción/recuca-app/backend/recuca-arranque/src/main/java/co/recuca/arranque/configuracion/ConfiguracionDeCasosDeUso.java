@@ -43,6 +43,7 @@ import co.recuca.documental.aplicacion.casodeuso.ConsultarDocumentosDelEmpleado;
 import co.recuca.documental.aplicacion.casodeuso.ConsultarDocumentosPropios;
 import co.recuca.documental.aplicacion.casodeuso.ConsultarVersionesDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.CorregirVencimientoDeDocumento;
+import co.recuca.documental.aplicacion.casodeuso.CancelarSolicitudesDeCargaPorRetiro;
 import co.recuca.documental.aplicacion.casodeuso.GenerarSolicitudDeCargaDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.IniciarSolicitudDeCargaDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.ResolverSolicitudDeCarga;
@@ -69,6 +70,28 @@ import co.recuca.notificaciones.aplicacion.puerto.ConfiguracionDeAnticipacionRep
 import co.recuca.notificaciones.aplicacion.puerto.CorreoDeNotificacion;
 import co.recuca.notificaciones.aplicacion.puerto.EstadoDeCuentaDestinataria;
 import co.recuca.notificaciones.aplicacion.puerto.NotificacionRepositorio;
+import co.recuca.novedades.aplicacion.casodeuso.AdjuntarSoporteDeNovedad;
+import co.recuca.novedades.aplicacion.casodeuso.AjustarSaldoDeVacaciones;
+import co.recuca.novedades.aplicacion.casodeuso.BuscarEmpleadoActivoPorCedula;
+import co.recuca.novedades.aplicacion.casodeuso.CancelarNovedadesPendientesPorRetiro;
+import co.recuca.novedades.aplicacion.casodeuso.ConsultarAusentesDelDia;
+import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioMensualDelEmpleado;
+import co.recuca.novedades.aplicacion.casodeuso.ConsultarConsolidadoGeneralMensual;
+import co.recuca.novedades.aplicacion.casodeuso.ConsultarHistorialDeAusentismos;
+import co.recuca.novedades.aplicacion.casodeuso.ConsultarPanelDeIndicadoresDeAusentismo;
+import co.recuca.novedades.aplicacion.casodeuso.RadicarSolicitudDeAusentismo;
+import co.recuca.novedades.aplicacion.casodeuso.RegistrarIncapacidad;
+import co.recuca.novedades.aplicacion.casodeuso.RegistrarMarcacionManual;
+import co.recuca.novedades.aplicacion.casodeuso.RegistrarNovedadDeAusentismo;
+import co.recuca.novedades.aplicacion.casodeuso.ResolverSolicitudDeAusentismo;
+import co.recuca.novedades.aplicacion.puerto.BusquedaDeEmpleadoActivo;
+import co.recuca.novedades.aplicacion.puerto.EmpleadosActivos;
+import co.recuca.novedades.aplicacion.puerto.MarcacionesDelEmpleado;
+import co.recuca.novedades.aplicacion.puerto.NotificadorDeAusentismo;
+import co.recuca.novedades.aplicacion.puerto.NovedadRepositorio;
+import co.recuca.novedades.aplicacion.puerto.RegistroDeMarcacionManual;
+import co.recuca.novedades.aplicacion.puerto.SaldoDeVacacionesRepositorio;
+import co.recuca.novedades.aplicacion.puerto.SoporteDeNovedadRepositorio;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -480,6 +503,17 @@ public class ConfiguracionDeCasosDeUso {
     }
 
     /**
+     * RN-14 · reacción de M03 al retiro (DEC-165). Sin {@link GestorDeTransacciones}:
+     * quien la invoca es un {@code @EventListener} síncrono que ya participa
+     * en la transacción de CU-017.
+     */
+    @Bean
+    public CancelarSolicitudesDeCargaPorRetiro cancelarSolicitudesDeCargaPorRetiro(
+            SolicitudDeCargaRepositorio solicitudes, Auditor auditor) {
+        return new CancelarSolicitudesDeCargaPorRetiro(solicitudes, auditor);
+    }
+
+    /**
      * CU-023. Comparte {@link co.recuca.documental.aplicacion.casodeuso}
      * internals con CU-021 a través de un colaborador que no se expone como
      * bean (no abre transacción ni audita por sí mismo).
@@ -636,5 +670,121 @@ public class ConfiguracionDeCasosDeUso {
             ConfiguracionDeAnticipacionRepositorio configuracion, Auditor auditor,
             GestorDeTransacciones transacciones) {
         return new ConfigurarAnticipacionDeAlertas(configuracion, auditor, transacciones);
+    }
+
+    // ==================================================================
+    // M05 · Novedades y Tiempos (DEC-147, DEC-166)
+    // ==================================================================
+
+    /** CU-039. */
+    @Bean
+    public RadicarSolicitudDeAusentismo radicarSolicitudDeAusentismo(NovedadRepositorio novedades,
+            co.recuca.novedades.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente,
+            NotificadorDeAusentismo notificador, Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new RadicarSolicitudDeAusentismo(novedades, periodoVigente, notificador, auditor, transacciones, reloj);
+    }
+
+    /** CU-040. */
+    @Bean
+    public RegistrarNovedadDeAusentismo registrarNovedadDeAusentismo(NovedadRepositorio novedades,
+            co.recuca.novedades.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new RegistrarNovedadDeAusentismo(novedades, periodoVigente, auditor, transacciones, reloj);
+    }
+
+    /** CU-041. */
+    @Bean
+    public ResolverSolicitudDeAusentismo resolverSolicitudDeAusentismo(NovedadRepositorio novedades,
+            NotificadorDeAusentismo notificador, Auditor auditor, GestorDeTransacciones transacciones) {
+        return new ResolverSolicitudDeAusentismo(novedades, notificador, auditor, transacciones);
+    }
+
+    /** CU-042. Sin {@link Auditor}: es una búsqueda (DEC-073, «no se inventa»). */
+    @Bean
+    public BuscarEmpleadoActivoPorCedula buscarEmpleadoActivoPorCedula(BusquedaDeEmpleadoActivo busqueda) {
+        return new BuscarEmpleadoActivoPorCedula(busqueda);
+    }
+
+    /** CU-043. */
+    @Bean
+    public AdjuntarSoporteDeNovedad adjuntarSoporteDeNovedad(NovedadRepositorio novedades,
+            SoporteDeNovedadRepositorio soportes, AlmacenDeArchivos almacen, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new AdjuntarSoporteDeNovedad(novedades, soportes, almacen, auditor, transacciones, reloj);
+    }
+
+    /** CU-044. */
+    @Bean
+    public RegistrarIncapacidad registrarIncapacidad(NovedadRepositorio novedades,
+            co.recuca.novedades.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new RegistrarIncapacidad(novedades, periodoVigente, auditor, transacciones, reloj);
+    }
+
+    /** CU-045. */
+    @Bean
+    public AjustarSaldoDeVacaciones ajustarSaldoDeVacaciones(SaldoDeVacacionesRepositorio saldos,
+            co.recuca.novedades.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new AjustarSaldoDeVacaciones(saldos, periodoVigente, auditor, transacciones, reloj);
+    }
+
+    /** CU-047. Sin {@link Auditor}: es una consulta. */
+    @Bean
+    public ConsultarPanelDeIndicadoresDeAusentismo consultarPanelDeIndicadoresDeAusentismo(
+            NovedadRepositorio novedades, Reloj reloj) {
+        return new ConsultarPanelDeIndicadoresDeAusentismo(novedades, reloj);
+    }
+
+    /** CU-048. Sin {@link Auditor}: es una consulta. */
+    @Bean
+    public ConsultarAusentesDelDia consultarAusentesDelDia(NovedadRepositorio novedades, Reloj reloj) {
+        return new ConsultarAusentesDelDia(novedades, reloj);
+    }
+
+    /** CU-049. Sin {@link Auditor}: es una consulta. */
+    @Bean
+    public ConsultarHistorialDeAusentismos consultarHistorialDeAusentismos(NovedadRepositorio novedades) {
+        return new ConsultarHistorialDeAusentismos(novedades);
+    }
+
+    /**
+     * CU-051, CU-052. Sin {@link Auditor}: es una consulta. Cruza novedades
+     * (este módulo) con marcaciones (M07, puerto diminuto {@link
+     * MarcacionesDelEmpleado}) en memoria.
+     */
+    @Bean
+    public ConsultarCalendarioMensualDelEmpleado consultarCalendarioMensualDelEmpleado(NovedadRepositorio novedades,
+            MarcacionesDelEmpleado marcaciones, Reloj reloj) {
+        return new ConsultarCalendarioMensualDelEmpleado(novedades, marcaciones, reloj);
+    }
+
+    /** CU-053. Sin {@link Auditor}: es una consulta. */
+    @Bean
+    public ConsultarConsolidadoGeneralMensual consultarConsolidadoGeneralMensual(EmpleadosActivos empleados,
+            NovedadRepositorio novedades, MarcacionesDelEmpleado marcaciones, Reloj reloj) {
+        return new ConsultarConsolidadoGeneralMensual(empleados, novedades, marcaciones, reloj);
+    }
+
+    /**
+     * CU-054, rama de marcación. La rama de novedad delega en CU-040/CU-044,
+     * ya construidos (ver la clase).
+     */
+    @Bean
+    public RegistrarMarcacionManual registrarMarcacionManual(
+            co.recuca.novedades.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente,
+            RegistroDeMarcacionManual registro, Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new RegistrarMarcacionManual(periodoVigente, registro, auditor, transacciones, reloj);
+    }
+
+    /**
+     * RN-14 · reacción de M05 al retiro (DEC-166). Sin {@link
+     * GestorDeTransacciones}: quien la invoca es un {@code @EventListener}
+     * síncrono que ya participa en la transacción de CU-017.
+     */
+    @Bean
+    public CancelarNovedadesPendientesPorRetiro cancelarNovedadesPendientesPorRetiro(NovedadRepositorio novedades,
+            Auditor auditor) {
+        return new CancelarNovedadesPendientesPorRetiro(novedades, auditor);
     }
 }

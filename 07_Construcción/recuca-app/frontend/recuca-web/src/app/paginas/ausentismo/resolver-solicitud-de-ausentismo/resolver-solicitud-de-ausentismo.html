@@ -1,0 +1,116 @@
+<main class="resolver">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/ausentismo/solicitudes">Ausentismo</a> · Solicitud
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrada()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Solicitud no encontrada</p>
+      <a class="boton boton--primario" routerLink="/ausentismo/solicitudes">Volver a la bandeja</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (solicitud(); as s) {
+    @if (aviso()) {
+      <p class="aviso aviso--info" role="status">{{ aviso() }}</p>
+    }
+    @if (resuelta()) {
+      <p class="aviso aviso--marca" role="status">{{ resuelta() }}</p>
+    }
+
+    <section class="tarjeta">
+      <h1 class="t1">{{ etiquetaTipo[s.tipo] }}</h1>
+      @if (empleado(); as e) {
+        <p class="secundario">
+          <a class="enlace" [routerLink]="['/empleados', e.id]">
+            {{ e.ficha.identidad.nombres }} {{ e.ficha.identidad.apellidos }}
+          </a>
+        </p>
+      }
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Periodo</dt>
+          <dd class="dato__v">{{ s.fechaInicio | date: 'dd/MM/yyyy' }} – {{ s.fechaFin | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        @if (s.motivo) {
+          <div class="dato">
+            <dt class="dato__k">Motivo</dt>
+            <dd class="dato__v">{{ s.motivo }}</dd>
+          </div>
+        }
+        <div class="dato">
+          <dt class="dato__k">Estado</dt>
+          <dd class="dato__v">{{ s.estado }}</dd>
+        </div>
+        @if (s.motivoResolucion) {
+          <div class="dato">
+            <dt class="dato__k">Motivo de la resolución</dt>
+            <dd class="dato__v">{{ s.motivoResolucion }}</dd>
+          </div>
+        }
+      </dl>
+
+      @if (s.estado === 'PENDIENTE') {
+        <div class="resolver__acciones">
+          <button class="boton boton--primario" type="button" (click)="abrir('aprobar')">Aprobar</button>
+          <button class="boton boton--secundario" type="button" (click)="abrir('rechazar')">Rechazar</button>
+        </div>
+      }
+    </section>
+  }
+
+  <recuca-dialogo-confirmacion
+    [abierto]="dialogo() === 'aprobar'"
+    titulo="Aprobar la solicitud"
+    textoConfirmar="Aprobar"
+    [deshabilitado]="enviando()"
+    (cancelado)="cerrar()"
+    (confirmado)="confirmar()"
+  >
+    <label class="campo" [class.campo--error]="camposInvalidos() && !diasHabiles()">
+      <span class="campo__etiqueta">Días hábiles</span>
+      <input
+        class="campo__caja"
+        type="number"
+        step="0.5"
+        min="0"
+        [value]="diasHabiles()"
+        (input)="diasHabiles.set($any($event.target).value)"
+      />
+    </label>
+    <label class="campo" [class.campo--error]="camposInvalidos() && !diasTotales()">
+      <span class="campo__etiqueta">Días totales</span>
+      <input
+        class="campo__caja"
+        type="number"
+        step="0.5"
+        min="0"
+        [value]="diasTotales()"
+        (input)="diasTotales.set($any($event.target).value)"
+      />
+    </label>
+  </recuca-dialogo-confirmacion>
+
+  <recuca-dialogo-confirmacion
+    [abierto]="dialogo() === 'rechazar'"
+    titulo="Rechazar la solicitud"
+    textoConfirmar="Rechazar"
+    variante="peligro"
+    [deshabilitado]="enviando()"
+    (cancelado)="cerrar()"
+    (confirmado)="confirmar()"
+  >
+    <label class="campo" [class.campo--error]="camposInvalidos() && !motivo()">
+      <span class="campo__etiqueta">Motivo del rechazo</span>
+      <textarea class="campo__caja" [value]="motivo()" (input)="motivo.set($any($event.target).value)"></textarea>
+      <span class="campo__ayuda">
+        {{ camposInvalidos() && !motivo() ? 'El motivo es obligatorio.' : '' }}
+      </span>
+    </label>
+  </recuca-dialogo-confirmacion>
+</main>

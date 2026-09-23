@@ -22,6 +22,9 @@ const ENTRADAS_ADMINISTRADOR: readonly EntradaDeNavegacion[] = [
   { etiqueta: 'Catálogos', ruta: '/empleados/catalogos' },
   { etiqueta: 'Tipos de documento', ruta: '/documental/tipos-documento' },
   { etiqueta: 'Solicitudes de documentos', ruta: '/documental/solicitudes-de-carga' },
+  { etiqueta: 'Solicitudes de ausentismo', ruta: '/ausentismo/solicitudes' },
+  { etiqueta: 'Panel de ausentismo', ruta: '/ausentismo/panel' },
+  { etiqueta: 'Consolidado general', ruta: '/ausentismo/consolidado' },
   { etiqueta: 'Anticipación de alertas', ruta: '/notificaciones/configuracion-de-anticipacion' },
   { etiqueta: 'Roles', ruta: '/seguridad/roles' },
   { etiqueta: 'Bitácora', ruta: '/seguridad/bitacora' },
@@ -29,6 +32,7 @@ const ENTRADAS_ADMINISTRADOR: readonly EntradaDeNavegacion[] = [
 const ENTRADAS_EMPLEADO: readonly EntradaDeNavegacion[] = [
   { etiqueta: 'Mi ficha', ruta: '/mi-ficha' },
   { etiqueta: 'Notificaciones', ruta: '/notificaciones' },
+  { etiqueta: 'Radicar ausentismo', ruta: '/mi-ficha/radicar-ausentismo' },
 ];
 
 /**

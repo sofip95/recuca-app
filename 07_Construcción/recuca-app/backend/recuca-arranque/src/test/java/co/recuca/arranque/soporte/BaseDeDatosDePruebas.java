@@ -91,6 +91,11 @@ public abstract class BaseDeDatosDePruebas {
         // M14: notificaciones.notificacion referencia cuenta_acceso; se limpia
         // antes, mismo motivo que version_documento arriba.
         jdbcDeLimpieza.execute("DELETE FROM notificaciones.notificacion");
+        // M05: mismo motivo, ver BaseDeDatosDePruebasComoAplicacion.
+        jdbcDeLimpieza.execute("DELETE FROM novedades.soporte_novedad");
+        jdbcDeLimpieza.execute("DELETE FROM novedades.novedad_ausentismo");
+        jdbcDeLimpieza.execute("DELETE FROM novedades.saldo_vacaciones");
+        jdbcDeLimpieza.execute("DELETE FROM asistencia.marcacion");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.cuenta_acceso");
         // Antes que el empleado: la clave foránea es ON DELETE RESTRICT, de modo
         // que en cuanto CU-007 abra periodos laborales, borrar el empleado sin

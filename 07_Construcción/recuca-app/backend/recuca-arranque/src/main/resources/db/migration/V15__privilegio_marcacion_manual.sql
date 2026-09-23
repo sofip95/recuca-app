@@ -1,0 +1,24 @@
+-- ============================================================================
+-- V15 · Privilegio de M05 sobre las marcaciones manuales (CU-054)
+-- Recuca — SG de SST y RRHH · esquema físico v2.0 · PostgreSQL 18 (DEC-041)
+-- Migración generada desde el esquema verificado; NO editar una migración ya
+-- aplicada: los cambios van en una migración nueva (Flyway calcula la suma de
+-- verificación de cada archivo y falla si un archivo aplicado cambia).
+-- ============================================================================
+
+-- RN-19/criterio C6 (V12): el rol de aplicación no recibe DELETE en ningún
+-- esquema de negocio, salvo excepciones nominales y documentadas. Esta es la
+-- sexta (después de contrasena_anterior, aviso_vencimiento_emitido, sesion,
+-- las dos de V13 y hito_anticipacion de V14): CU-054 FA-01 permite corregir
+-- una marcación manual previa reemplazándola, y el mecanismo elegido
+-- (RegistrarMarcacionManual.reemplazarManualesDelDia) borra las filas de
+-- origen MANUAL de ese día antes de insertar las nuevas.
+--
+-- El privilegio de la base no distingue por columna «origen»: la protección
+-- de RN-18 (las marcaciones de DISPOSITIVO no se alteran) vive enteramente en
+-- el código — todo DELETE que emite recuca-arranque contra esta tabla lleva
+-- «AND origen = 'MANUAL'» — igual que la protección de hito_anticipacion no
+-- viene de un permiso más angosto sino de que CU-121 es el único que la
+-- toca. Es el mismo modelo de confianza que las cinco excepciones
+-- anteriores, no uno nuevo.
+GRANT DELETE ON asistencia.marcacion TO recuca_app;

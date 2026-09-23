@@ -1,0 +1,107 @@
+<main class="panel-ausentismo">
+  <header class="panel-ausentismo__cab">
+    <p class="etiqueta secundario">Inicio · Ausentismo</p>
+    <h1 class="t1">Panel de ausentismo</h1>
+  </header>
+
+  <!-- CU-047 -->
+  <section class="tarjeta">
+    <h2 class="t3">Indicadores</h2>
+    <form class="panel-ausentismo__rango" (submit)="$event.preventDefault()">
+      <label class="campo">
+        <span class="campo__etiqueta">Desde</span>
+        <input
+          class="campo__caja"
+          type="date"
+          [value]="desde()"
+          (change)="cambiarRango($any($event.target).value, hasta())"
+        />
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Hasta</span>
+        <input
+          class="campo__caja"
+          type="date"
+          [value]="hasta()"
+          (change)="cambiarRango(desde(), $any($event.target).value)"
+        />
+      </label>
+    </form>
+
+    @if (cargandoIndicadores()) {
+      <p class="peq secundario">Cargando…</p>
+    } @else if (errorIndicadores()) {
+      <p class="aviso aviso--error" role="alert">{{ errorIndicadores() }}</p>
+    } @else if (indicadores(); as r) {
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Días perdidos</dt>
+          <dd class="dato__v">{{ r.diasPerdidos }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Ausentes hoy</dt>
+          <dd class="dato__v">{{ r.ausentesHoy }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Incapacidades activas</dt>
+          <dd class="dato__v">{{ r.incapacidadesActivas }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Ausencias injustificadas</dt>
+          <dd class="dato__v">{{ r.ausenciasInjustificadas }}</dd>
+        </div>
+      </dl>
+      @if (r.causas.length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Causa</th>
+                <th class="tabla__numero">Días totales</th>
+                <th class="tabla__numero">Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of r.causas; track c.tipo) {
+                <tr>
+                  <td>{{ c.tipo }}</td>
+                  <td class="tabla__numero">{{ c.diasTotales }}</td>
+                  <td class="tabla__numero">{{ c.cantidad }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+
+  <!-- CU-048 -->
+  <section class="tarjeta">
+    <h2 class="t3">Ausentes del día</h2>
+    <label class="campo">
+      <span class="campo__etiqueta">Fecha</span>
+      <input class="campo__caja" type="date" [value]="fecha()" (change)="cambiarFecha($any($event.target).value)" />
+    </label>
+
+    @if (cargandoAusentes()) {
+      <p class="peq secundario">Cargando…</p>
+    } @else if (errorAusentes()) {
+      <p class="aviso aviso--error" role="alert">{{ errorAusentes() }}</p>
+    } @else if (ausentes().length) {
+      <ul class="pila">
+        @for (a of ausentes(); track a.id) {
+          <li class="panel-ausentismo__fila">
+            <a class="enlace" [routerLink]="['/empleados', a.empleadoId]">Empleado n.º {{ a.empleadoId }}</a>
+            <span class="peq secundario">
+              {{ etiquetaTipo[a.tipo] }} · {{ a.fechaInicio | date: 'dd/MM/yyyy' }} –
+              {{ a.fechaFin | date: 'dd/MM/yyyy' }}
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="peq secundario">Nadie está ausente en esta fecha.</p>
+    }
+  </section>
+</main>

@@ -109,7 +109,16 @@ class AccionAuditableTest {
             // v3.1 no traía un grupo para M14.
             "NOTIFICACION_GENERADA",
             "NOTIFICACION_FALLIDA",
-            "ANTICIPACION_CONFIGURADA");
+            "ANTICIPACION_CONFIGURADA",
+            // Novedades y tiempos — M05, incorporados por DEC-166, mismo
+            // mecanismo. Tampoco existía un grupo para M05.
+            "NOVEDAD_RADICADA",
+            "NOVEDAD_REGISTRADA",
+            "NOVEDAD_RECHAZADA",
+            "NOVEDAD_CANCELADA_POR_RETIRO",
+            "SOPORTE_DE_NOVEDAD_CARGADO",
+            "SALDO_DE_VACACIONES_AJUSTADO",
+            "MARCACION_MANUAL_REGISTRADA");
 
     @Test
     @DisplayName("ningún literal del enumerado está fuera del Anexo H")
@@ -124,7 +133,7 @@ class AccionAuditableTest {
     }
 
     @Test
-    @DisplayName("están los literales de los módulos construidos: M01, M02, M03, M04 simplificado y M14")
+    @DisplayName("están los literales de los módulos construidos: M01, M02, M03, M04 simplificado, M05 y M14")
     void estanLosDeLosModulosConstruidos() {
         Set<String> enumerado = Arrays.stream(AccionAuditable.values())
                 .map(AccionAuditable::literal).collect(Collectors.toSet());
@@ -150,7 +159,9 @@ class AccionAuditableTest {
                 "DOCUMENTO_RETIRADO_DE_VISTA", "VENCIMIENTO_CORREGIDO", "VERSION_CONSULTADA",
                 "CONTRATO_REGISTRADO", "CONTRATO_RENOVADO", "CONTRATO_TERMINADO",
                 "VERIFICACION_DE_VENCIMIENTOS_EJECUTADA", "ALERTA_EMITIDA", "PROCESO_PROGRAMADO_FALLIDO",
-                "NOTIFICACION_GENERADA", "NOTIFICACION_FALLIDA", "ANTICIPACION_CONFIGURADA");
+                "NOTIFICACION_GENERADA", "NOTIFICACION_FALLIDA", "ANTICIPACION_CONFIGURADA",
+                "NOVEDAD_RADICADA", "NOVEDAD_REGISTRADA", "NOVEDAD_RECHAZADA", "NOVEDAD_CANCELADA_POR_RETIRO",
+                "SOPORTE_DE_NOVEDAD_CARGADO", "SALDO_DE_VACACIONES_AJUSTADO", "MARCACION_MANUAL_REGISTRADA");
     }
 
     @Test

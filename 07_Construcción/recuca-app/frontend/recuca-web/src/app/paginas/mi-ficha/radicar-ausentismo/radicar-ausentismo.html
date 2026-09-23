@@ -1,0 +1,70 @@
+<main class="propia">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/mi-ficha">Mi ficha</a> · Radicar solicitud de ausentismo
+  </p>
+
+  @if (resultado(); as r) {
+    <section class="tarjeta">
+      <p class="aviso aviso--marca" role="status">
+        Solicitud enviada. Queda «Pendiente»: el administrador debe aprobarla (CU-041).
+      </p>
+      <h2 class="t3">{{ etiquetaTipo[r.tipo] }}</h2>
+      <p class="peq secundario">{{ r.fechaInicio }} – {{ r.fechaFin }}</p>
+      @if (r.motivo) {
+        <p class="peq secundario">Motivo: {{ r.motivo }}</p>
+      }
+      <div class="propia__acciones">
+        <a class="boton boton--primario" routerLink="/mi-ficha">Volver a mi ficha</a>
+      </div>
+    </section>
+  } @else {
+    <header>
+      <h1 class="t1">Radicar solicitud de ausentismo</h1>
+      <p class="peq secundario">
+        Solo vacaciones y permiso se radican aquí (RF-AUS-06). El resto de las novedades las registra
+        el administrador.
+      </p>
+    </header>
+
+    @if (errorEnvio()) {
+      <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+    }
+
+    <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+      <section class="tarjeta">
+        <label class="campo">
+          <span class="campo__etiqueta">Tipo</span>
+          <select class="campo__caja" formControlName="tipo">
+            <option value="" disabled>Seleccione un tipo</option>
+            @for (t of tipos; track t) {
+              <option [value]="t">{{ etiquetaTipo[t] }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="campo">
+          <span class="campo__etiqueta">Fecha de inicio</span>
+          <input class="campo__caja" type="date" formControlName="fechaInicio" />
+        </label>
+
+        <label class="campo">
+          <span class="campo__etiqueta">Fecha de fin</span>
+          <input class="campo__caja" type="date" formControlName="fechaFin" />
+        </label>
+
+        <label class="campo">
+          <span class="campo__etiqueta">Motivo</span>
+          <textarea class="campo__caja campo__caja--area" rows="4" formControlName="motivo" maxlength="500"></textarea>
+          <span class="campo__ayuda">Hasta 500 caracteres.</span>
+        </label>
+      </section>
+
+      <div class="propia__barra">
+        <a class="boton boton--sutil" routerLink="/mi-ficha">Cancelar</a>
+        <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
+        </button>
+      </div>
+    </form>
+  }
+</main>

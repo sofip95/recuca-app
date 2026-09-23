@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 23 de septiembre de 2026
-· **Total: 164 decisiones**, de las cuales 160 vigentes, 3 sustituidas o anuladas
+· **Total: 166 decisiones**, de las cuales 162 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -68,6 +68,8 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-157 | `06_Decisiones/Decisiones_DEC-157.md` | Extracto |
 | DEC-158 | `06_Decisiones/Decisiones_DEC-158.md` | Extracto |
 | DEC-159 | `06_Decisiones/Decisiones_DEC-159.md` | Extracto |
+| DEC-165 | `06_Decisiones/Decisiones_DEC-165.md` | Extracto |
+| DEC-166 | `06_Decisiones/Decisiones_DEC-166.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -439,6 +441,31 @@ El gap que DEC-163 dejó documentado, cerrado el mismo día a pedido de Sofía e
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 164 | Cierra el ciclo de solicitudes de M02 (CU-011 a CU-014) y M03 (CU-022 a CU-025) hacia M14: NotificadorDeSolicitudes, NotificadorDeSolicitudesDeCarga, sin literales nuevos del Anexo H | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (2 pruebas nuevas sobre las suites existentes de M02 y M03) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía, sin probarse en un navegador real |
+
+## Bloque 29 · RN-14 en M03: cancelación de solicitudes de carga por retiro (DEC-165)
+
+Un hueco encontrado leyendo `EmpleadoRetirado.java` antes de construir el
+equivalente de M05 (DEC-166), no señalado por Sofía: M03 nunca se había
+suscrito al evento de retiro pese a que su propio javadoc, y el de
+`SolicitudesDeActualizacion` (M02), lo anticipaban. Corregido en la misma
+tanda que M05 en vez de abrirse aparte.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 165 | Conecta `EmpleadoRetirado` a las solicitudes de carga de M03: `cancelarPorRetiro`, `CancelarSolicitudesDeCargaPorRetiro`, `ReaccionesDocumentales`, literal `SOLICITUD_CANCELADA_POR_RETIRO` emitido por primera vez | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (1 prueba nueva) · sin revisión manual de Sofía todavía |
+
+## Bloque 30 · M05 completo: Novedades y Tiempos (DEC-166)
+
+Cuarto módulo del bloque, en el orden de DEC-147 (M14 → M05 → M11 → M07).
+Catorce casos de uso (CU-039 a CU-054, sin CU-046 ni CU-050 —proyección sin
+código propio, DEC-033—), backend y frontend completos en la misma tanda.
+`asistencia.marcacion` (M07) se usa solo con el puerto diminuto mínimo que
+CU-051/052/054 necesitan, sin construir el sincronizador bloqueado por
+Hikvision. Detalle en `Decisiones_DEC-166`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 166 | M05 completo: CU-039 a CU-054; módulo recuca-novedades nuevo; orden de validación invertido (dominio antes que traslape); cifrado de codigoEnfermedad con la misma clave de M02; V15 sexta excepción DELETE; siete literales nuevos del Anexo H; nueve pantallas frontend | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (378 pruebas, +23 sobre las 355 previas) y por tsc/ng build en el frontend · sin ng test, sin revisión manual de Sofía, sin probarse en un navegador real |
 
 ---
 

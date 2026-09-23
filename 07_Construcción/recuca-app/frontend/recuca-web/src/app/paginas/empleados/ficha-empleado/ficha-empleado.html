@@ -421,6 +421,12 @@
       <recuca-documentos-del-empleado [empleadoId]="f.id" />
     </section>
 
+    <!-- Novedades y tiempos (CU-040, CU-044, CU-045, CU-049, DEC-166) ----- -->
+    <section class="tarjeta">
+      <h2 class="t3">Novedades y tiempos</h2>
+      <recuca-ausentismo-del-empleado [empleadoId]="f.id" />
+    </section>
+
     <!-- Bloques de otros módulos, aún no construidos ---------------- -->
     @for (entrada of f.bloquesPendientesDeConstruir; track entrada) {
       @let bloque = bloquePendiente(entrada);

@@ -1,0 +1,302 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { entorno } from '../../entornos/entorno';
+
+/**
+ * M05 (DEC-166) · CU-039 a CU-045, CU-047 a CU-049, CU-051 a CU-054. Espejo
+ * de los controladores de `recuca-arranque`: `SolicitudDeAusentismoControlador`,
+ * `NovedadDeAusentismoControlador`, `SaldoDeVacacionesControlador`,
+ * `PanelDeAusentismoControlador`, `MarcacionManualControlador`.
+ */
+
+export type TipoDeNovedad =
+  | 'VACACIONES'
+  | 'PERMISO'
+  | 'LICENCIA_DE_MATERNIDAD'
+  | 'LICENCIA_DE_PATERNIDAD'
+  | 'LICENCIA_DE_LUTO'
+  | 'LICENCIA_DE_CALAMIDAD_DOMESTICA'
+  | 'INCAPACIDAD_DE_ORIGEN_COMUN'
+  | 'AUSENCIA_INJUSTIFICADA'
+  | 'EVENTO_CAPACITACION'
+  | 'ACCIDENTE_DE_TRABAJO'
+  | 'ENFERMEDAD_LABORAL';
+
+/** Los once tipos del Anexo E, en el orden en que se ofrecen. */
+export const TIPOS_DE_NOVEDAD: readonly TipoDeNovedad[] = [
+  'VACACIONES',
+  'PERMISO',
+  'LICENCIA_DE_MATERNIDAD',
+  'LICENCIA_DE_PATERNIDAD',
+  'LICENCIA_DE_LUTO',
+  'LICENCIA_DE_CALAMIDAD_DOMESTICA',
+  'AUSENCIA_INJUSTIFICADA',
+  'EVENTO_CAPACITACION',
+];
+
+/** CU-039 paso 2 · lo único que el empleado puede radicar (RF-AUS-06). */
+export const TIPOS_RADICABLES: readonly TipoDeNovedad[] = ['VACACIONES', 'PERMISO'];
+
+/** CU-044 paso 2 · los tres tipos de incapacidad. */
+export const TIPOS_DE_INCAPACIDAD: readonly TipoDeNovedad[] = [
+  'INCAPACIDAD_DE_ORIGEN_COMUN',
+  'ACCIDENTE_DE_TRABAJO',
+  'ENFERMEDAD_LABORAL',
+];
+
+export const ETIQUETAS_TIPO_NOVEDAD: Record<TipoDeNovedad, string> = {
+  VACACIONES: 'Vacaciones',
+  PERMISO: 'Permiso',
+  LICENCIA_DE_MATERNIDAD: 'Licencia de maternidad',
+  LICENCIA_DE_PATERNIDAD: 'Licencia de paternidad',
+  LICENCIA_DE_LUTO: 'Licencia de luto',
+  LICENCIA_DE_CALAMIDAD_DOMESTICA: 'Licencia de calamidad doméstica',
+  INCAPACIDAD_DE_ORIGEN_COMUN: 'Incapacidad de origen común',
+  AUSENCIA_INJUSTIFICADA: 'Ausencia injustificada',
+  EVENTO_CAPACITACION: 'Evento o capacitación',
+  ACCIDENTE_DE_TRABAJO: 'Accidente de trabajo',
+  ENFERMEDAD_LABORAL: 'Enfermedad laboral',
+};
+
+export type EstadoDeNovedad = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'CANCELADA_POR_RETIRO';
+
+export const ETIQUETAS_ESTADO_NOVEDAD: Record<EstadoDeNovedad, string> = {
+  PENDIENTE: 'Pendiente',
+  APROBADA: 'Aprobada',
+  RECHAZADA: 'Rechazada',
+  CANCELADA_POR_RETIRO: 'Cancelada por retiro',
+};
+
+/** Coincide con `RespuestaNovedad`/`RespuestaSolicitud` de los controladores. */
+export interface Novedad {
+  id: number;
+  empleadoId: number;
+  tipo: TipoDeNovedad;
+  fechaInicio: string;
+  fechaFin: string;
+  diasHabiles: number | null;
+  diasTotales: number | null;
+  motivo: string | null;
+  remunerada?: boolean;
+  entidadExpedidora?: string | null;
+  estado: EstadoDeNovedad;
+  origen: 'ADMINISTRADOR' | 'SOLICITUD_EMPLEADO';
+  motivoResolucion: string | null;
+}
+
+export interface EmpleadoBuscado {
+  id: number;
+  nombreCompleto: string;
+  retirado: boolean;
+}
+
+export interface Soporte {
+  id: number;
+  novedadId: number;
+  numero: number;
+  vigente: boolean;
+}
+
+export interface SaldoDeVacaciones {
+  empleadoId: number;
+  diasDisponibles: number;
+  observacion: string | null;
+}
+
+export interface CausaDeAusentismo {
+  tipo: string;
+  diasTotales: number;
+  cantidad: number;
+}
+
+export interface ResumenDeIndicadores {
+  diasPerdidos: number;
+  ausentesHoy: number;
+  incapacidadesActivas: number;
+  ausenciasInjustificadas: number;
+  causas: CausaDeAusentismo[];
+}
+
+export interface Marcacion {
+  fechaLocal: string;
+  ocurridaEn: string;
+  tipo: 'ENTRADA' | 'SALIDA';
+  origen: 'DISPOSITIVO' | 'MANUAL';
+}
+
+export interface Calendario {
+  mes: string;
+  novedades: Novedad[];
+  marcaciones: Marcacion[];
+}
+
+export interface FilaConsolidado {
+  empleadoId: number;
+  nombreCompleto: string;
+  cargo: string | null;
+  area: string | null;
+  diasConMarcacion: number;
+  diasCubiertosPorNovedades: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class Ausentismo {
+  private readonly http = inject(HttpClient);
+  private readonly base = `${entorno.baseApi}/api/ausentismo`;
+
+  /** CU-040. 409 `FECHAS_INCOHERENTES`, `EMPLEADO_NO_ACTIVO`, `NOVEDAD_TRASLAPADA` (FE-03, requiere confirmar). */
+  registrarNovedad(
+    empleadoId: number,
+    tipo: TipoDeNovedad,
+    fechaInicio: string,
+    fechaFin: string,
+    diasHabiles: number,
+    diasTotales: number,
+    motivo: string,
+    remunerada: boolean,
+    confirmarTraslape: boolean,
+  ): Observable<Novedad> {
+    return this.http.post<Novedad>(`${this.base}/empleados/${empleadoId}/novedades`, {
+      tipo,
+      fechaInicio,
+      fechaFin,
+      diasHabiles,
+      diasTotales,
+      motivo,
+      remunerada,
+      confirmarTraslape,
+    });
+  }
+
+  /** CU-044. 409 `ENTIDAD_EXPEDIDORA_OBLIGATORIA`, `TIPO_NO_ES_INCAPACIDAD`, `NOVEDAD_TRASLAPADA`. */
+  registrarIncapacidad(
+    empleadoId: number,
+    tipo: TipoDeNovedad,
+    fechaInicio: string,
+    fechaFin: string,
+    entidadExpedidora: string,
+    diasHabiles: number,
+    diasTotales: number,
+    remunerada: boolean,
+    confirmarTraslape: boolean,
+  ): Observable<Novedad> {
+    return this.http.post<Novedad>(`${this.base}/empleados/${empleadoId}/incapacidades`, {
+      tipo,
+      fechaInicio,
+      fechaFin,
+      entidadExpedidora,
+      diasHabiles,
+      diasTotales,
+      remunerada,
+      confirmarTraslape,
+    });
+  }
+
+  /** CU-043. Solo PDF, JPG o PNG. */
+  adjuntarSoporte(novedadId: number, formato: string, archivo: File): Observable<Soporte> {
+    const datos = new FormData();
+    datos.append('formato', formato);
+    datos.append('archivo', archivo);
+    return this.http.post<Soporte>(`${this.base}/empleados/novedades/${novedadId}/soporte`, datos);
+  }
+
+  /** CU-049. */
+  historial(empleadoId: number): Observable<Novedad[]> {
+    return this.http.get<Novedad[]>(`${this.base}/empleados/${empleadoId}/historial`);
+  }
+
+  /** CU-051, CU-052 · `mes` en formato AAAA-MM; sin él, el mes actual. */
+  calendario(empleadoId: number, mes?: string): Observable<Calendario> {
+    let parametros = new HttpParams();
+    if (mes) parametros = parametros.set('mes', mes);
+    return this.http.get<Calendario>(`${this.base}/empleados/${empleadoId}/calendario`, { params: parametros });
+  }
+
+  /** CU-039. El empleado sale de la sesión (DEC-089): sin id en la ruta. */
+  radicarSolicitud(
+    tipo: TipoDeNovedad,
+    fechaInicio: string,
+    fechaFin: string,
+    motivo: string,
+  ): Observable<Novedad> {
+    return this.http.post<Novedad>(`${this.base}/mi-ausentismo/solicitudes`, { tipo, fechaInicio, fechaFin, motivo });
+  }
+
+  /** CU-041 paso 1. */
+  pendientes(): Observable<Novedad[]> {
+    return this.http.get<Novedad[]>(`${this.base}/solicitudes/pendientes`);
+  }
+
+  consultarSolicitud(id: number): Observable<Novedad> {
+    return this.http.get<Novedad>(`${this.base}/solicitudes/${id}`);
+  }
+
+  /** CU-041 paso 4. */
+  aprobarSolicitud(id: number, diasHabiles: number, diasTotales: number): Observable<Novedad> {
+    return this.http.post<Novedad>(`${this.base}/solicitudes/${id}/aprobacion`, { diasHabiles, diasTotales });
+  }
+
+  /** CU-041 paso 5. */
+  rechazarSolicitud(id: number, motivo: string): Observable<Novedad> {
+    return this.http.post<Novedad>(`${this.base}/solicitudes/${id}/rechazo`, { motivo });
+  }
+
+  /** CU-042. 404 si la cédula no coincide con ningún empleado. */
+  buscarPorCedula(cedula: string): Observable<EmpleadoBuscado> {
+    return this.http.get<EmpleadoBuscado>(`${this.base}/empleados`, { params: { cedula } });
+  }
+
+  /** CU-045. */
+  consultarSaldo(empleadoId: number): Observable<SaldoDeVacaciones> {
+    return this.http.get<SaldoDeVacaciones>(`${this.base}/empleados/${empleadoId}/saldo-vacaciones`);
+  }
+
+  /** CU-045. 409 `SALDO_NEGATIVO`. */
+  ajustarSaldo(empleadoId: number, diasDisponibles: number, observacion: string): Observable<SaldoDeVacaciones> {
+    return this.http.put<SaldoDeVacaciones>(`${this.base}/empleados/${empleadoId}/saldo-vacaciones`, {
+      diasDisponibles,
+      observacion,
+    });
+  }
+
+  /** CU-047. */
+  panelDeIndicadores(desde: string, hasta: string, cargoId?: number, area?: string): Observable<ResumenDeIndicadores> {
+    let parametros = new HttpParams().set('desde', desde).set('hasta', hasta);
+    if (cargoId) parametros = parametros.set('cargoId', cargoId);
+    if (area) parametros = parametros.set('area', area);
+    return this.http.get<ResumenDeIndicadores>(`${this.base}/panel-de-indicadores`, { params: parametros });
+  }
+
+  /** CU-048 · `fecha` sin ella, hoy. */
+  ausentesDelDia(fecha?: string): Observable<Novedad[]> {
+    let parametros = new HttpParams();
+    if (fecha) parametros = parametros.set('fecha', fecha);
+    return this.http.get<Novedad[]>(`${this.base}/ausentes-del-dia`, { params: parametros });
+  }
+
+  /** CU-053 · `mes` sin él, el mes actual. */
+  consolidadoGeneral(mes?: string, cargoId?: number, area?: string): Observable<FilaConsolidado[]> {
+    let parametros = new HttpParams();
+    if (mes) parametros = parametros.set('mes', mes);
+    if (cargoId) parametros = parametros.set('cargoId', cargoId);
+    if (area) parametros = parametros.set('area', area);
+    return this.http.get<FilaConsolidado[]>(`${this.base}/consolidado-general`, { params: parametros });
+  }
+
+  /** CU-054 · rama de marcación. 409 `FECHA_FUTURA`, `EMPLEADO_NO_ACTIVO`, `MARCACION_DE_DISPOSITIVO_EXISTENTE`. */
+  registrarMarcacionManual(
+    empleadoId: number,
+    fecha: string,
+    horaEntrada: string,
+    horaSalida: string,
+    confirmarSincronizada: boolean,
+  ): Observable<void> {
+    return this.http.post<void>(`${this.base}/empleados/${empleadoId}/marcaciones-manuales`, {
+      fecha,
+      horaEntrada,
+      horaSalida,
+      confirmarSincronizada,
+    });
+  }
+}

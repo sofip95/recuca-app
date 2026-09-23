@@ -212,6 +212,63 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-040/CU-044 · registrar novedad o incapacidad (M05). Acción en
+        // la tarjeta «Novedades y tiempos» de la ficha.
+        path: 'empleados/:id/novedades/nueva',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/registrar-novedad/registrar-novedad').then(
+            (m) => m.RegistrarNovedad,
+          ),
+      },
+      {
+        // CU-051/CU-052/CU-054 · calendario mensual y marcación manual (M05).
+        // Enlace desde la tarjeta «Novedades y tiempos» de la ficha.
+        path: 'empleados/:id/calendario',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/calendario-de-empleado/calendario-de-empleado').then(
+            (m) => m.CalendarioDeEmpleado,
+          ),
+      },
+      {
+        // CU-041 paso 1 y CU-042 · bandeja de solicitudes de ausentismo y
+        // búsqueda de empleado por cédula (M05).
+        path: 'ausentismo/solicitudes',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/ausentismo/bandeja-solicitudes-de-ausentismo/bandeja-solicitudes-de-ausentismo').then(
+            (m) => m.BandejaSolicitudesDeAusentismo,
+          ),
+      },
+      {
+        // CU-041 · aprobar o rechazar una solicitud de ausentismo (M05).
+        path: 'ausentismo/solicitudes/:id',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/ausentismo/resolver-solicitud-de-ausentismo/resolver-solicitud-de-ausentismo').then(
+            (m) => m.ResolverSolicitudDeAusentismo,
+          ),
+      },
+      {
+        // CU-047/CU-048 · panel de indicadores y ausentes del día (M05).
+        path: 'ausentismo/panel',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/ausentismo/panel-de-ausentismo/panel-de-ausentismo').then(
+            (m) => m.PanelDeAusentismo,
+          ),
+      },
+      {
+        // CU-053 · consolidado general mensual (M05).
+        path: 'ausentismo/consolidado',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/ausentismo/consolidado-general/consolidado-general').then(
+            (m) => m.ConsolidadoGeneral,
+          ),
+      },
+      {
         // CU-025 paso 1 · bandeja de solicitudes de carga pendientes (M03).
         path: 'documental/solicitudes-de-carga',
         canActivate: [exigeSesionPlena, exigeAdministrador],
@@ -325,6 +382,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./paginas/mi-ficha/atender-solicitud/atender-solicitud').then(
             (m) => m.AtenderSolicitud,
+          ),
+      },
+      {
+        // CU-039 · radicar solicitud de ausentismo propia (M05). Sin id: el
+        // empleado sale de la sesión (DEC-089).
+        path: 'mi-ficha/radicar-ausentismo',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import('./paginas/mi-ficha/radicar-ausentismo/radicar-ausentismo').then(
+            (m) => m.RadicarAusentismo,
           ),
       },
       {

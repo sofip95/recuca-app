@@ -1,0 +1,50 @@
+<main class="consolidado">
+  <header class="consolidado__cab">
+    <p class="etiqueta secundario">Inicio · Ausentismo</p>
+    <h1 class="t1">Consolidado general mensual</h1>
+    <label class="campo">
+      <span class="campo__etiqueta">Mes</span>
+      <input class="campo__caja" type="month" [value]="mes()" (change)="cambiarMes($any($event.target).value)" />
+    </label>
+  </header>
+
+  @if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!cargando()) {
+    <div class="panel">
+      @if (filas().length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Cargo</th>
+                <th>Área</th>
+                <th class="tabla__numero">Días con marcación</th>
+                <th class="tabla__numero">Días cubiertos por novedades</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of filas(); track f.empleadoId) {
+                <tr>
+                  <td><a class="enlace" [routerLink]="['/empleados', f.empleadoId]">{{ f.nombreCompleto }}</a></td>
+                  <td>{{ f.cargo ?? '—' }}</td>
+                  <td>{{ f.area ?? '—' }}</td>
+                  <td class="tabla__numero">{{ f.diasConMarcacion }}</td>
+                  <td class="tabla__numero">{{ f.diasCubiertosPorNovedades }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="estado-vacio">No hay empleados activos para este mes.</p>
+      }
+    </div>
+  } @else {
+    <p class="estado-vacio">Cargando…</p>
+  }
+</main>

@@ -1,0 +1,87 @@
+<main class="bandeja">
+  <header class="bandeja__cab">
+    <p class="etiqueta secundario">Inicio · Ausentismo</p>
+    <h1 class="t1">Solicitudes de ausentismo</h1>
+    <p class="peq secundario">
+      @if (cargando()) {
+        Cargando…
+      } @else {
+        {{ pendientes().length }}
+        {{ pendientes().length === 1 ? 'solicitud pendiente de aprobación' : 'solicitudes pendientes de aprobación' }}
+      }
+    </p>
+  </header>
+
+  <!-- CU-042 · buscar un empleado activo o retirado por cédula -->
+  <section class="panel">
+    <form class="bandeja__buscador" (ngSubmit)="buscar()" [formGroup]="formBusqueda">
+      <label class="campo">
+        <span class="campo__etiqueta">Buscar empleado por cédula</span>
+        <input class="campo__caja" type="text" formControlName="cedula" />
+      </label>
+      <button class="boton boton--secundario" type="submit" [disabled]="buscando()">
+        {{ buscando() ? 'Buscando…' : 'Buscar' }}
+      </button>
+    </form>
+    @if (errorBusqueda()) {
+      <p class="aviso aviso--error" role="alert">{{ errorBusqueda() }}</p>
+    }
+    @if (resultadoBusqueda(); as r) {
+      <div class="bandeja__resultado">
+        <span>{{ r.nombreCompleto }} @if (r.retirado) { · retirado }</span>
+        <a class="boton boton--primario boton--sm" [routerLink]="['/empleados', r.id]">Ver ficha</a>
+      </div>
+    }
+  </section>
+
+  @if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!cargando()) {
+    <div class="panel">
+      @if (pendientes().length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Tipo</th>
+                <th>Periodo</th>
+                <th>Motivo</th>
+                <th class="tabla__numero">Solicitud</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of pendientes(); track p.id) {
+                <tr>
+                  <td>
+                    @if (persona(p.empleadoId); as per) {
+                      <span class="celda-persona__texto">
+                        <span>{{ per.nombre }}</span>
+                        <span class="celda-persona__sub">{{ per.documento }}</span>
+                      </span>
+                    } @else {
+                      <span class="secundario">Empleado n.º {{ p.empleadoId }}</span>
+                    }
+                  </td>
+                  <td>{{ etiquetaTipo[p.tipo] }}</td>
+                  <td>{{ p.fechaInicio | date: 'dd/MM/yyyy' }} – {{ p.fechaFin | date: 'dd/MM/yyyy' }}</td>
+                  <td><span class="bandeja__motivo">{{ p.motivo ?? '—' }}</span></td>
+                  <td class="tabla__numero">
+                    <a class="boton boton--primario boton--sm" [routerLink]="['/ausentismo/solicitudes', p.id]">
+                      Revisar
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="estado-vacio">No hay solicitudes pendientes de aprobación.</p>
+      }
+    </div>
+  }
+</main>

@@ -1,0 +1,144 @@
+<main class="registrar-novedad">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (id() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', id()]">Ficha</a>
+    }
+    · Registrar novedad
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    @if (!f.editable) {
+      <div class="tarjeta estado-vacio">
+        <p class="t3">No se puede registrar una novedad para este empleado</p>
+        <p class="secundario">
+          El empleado está retirado (CU-040/CU-044 FE-03, RN-11).
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
+      </div>
+    } @else if (resultado(); as r) {
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Novedad registrada: {{ etiquetaTipo[r.tipo] }}.
+        </p>
+        <dl class="datos-grid">
+          <div class="dato">
+            <dt class="dato__k">Periodo</dt>
+            <dd class="dato__v">{{ r.fechaInicio }} – {{ r.fechaFin }}</dd>
+          </div>
+          @if (r.diasHabiles !== null) {
+            <div class="dato">
+              <dt class="dato__k">Días hábiles</dt>
+              <dd class="dato__v">{{ r.diasHabiles }}</dd>
+            </div>
+          }
+        </dl>
+        <div class="registrar-novedad__acciones">
+          <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Volver a la ficha</a>
+          <button class="boton boton--secundario" type="button" (click)="resultado.set(null)">
+            Registrar otra novedad
+          </button>
+        </div>
+      </section>
+    } @else {
+      <header class="registrar-novedad__cab">
+        <span class="celda-persona__avatar celda-persona__avatar--lg">
+          {{ f.ficha.identidad.nombres.charAt(0) }}{{ f.ficha.identidad.apellidos.charAt(0) }}
+        </span>
+        <div class="registrar-novedad__cab-datos">
+          <h1 class="t1">Registrar novedad</h1>
+          <p class="peq secundario">
+            {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} ·
+            {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }}
+          </p>
+        </div>
+      </header>
+
+      @if (errorEnvio()) {
+        <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+      }
+      @if (avisoTraslape()) {
+        <div class="aviso aviso--advertencia" role="alert">
+          <p>Ya existe una novedad de este empleado en ese periodo (CU-040/CU-044 FE-02/FE-03).</p>
+          <button class="boton boton--secundario boton--sm" type="button" (click)="confirmarConTraslape()">
+            Registrar de todos modos
+          </button>
+        </div>
+      }
+
+      <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+        <section class="tarjeta">
+          <label class="campo">
+            <span class="campo__etiqueta">Tipo de novedad</span>
+            <select class="campo__caja" formControlName="tipo">
+              <option value="" disabled>Seleccione un tipo</option>
+              @for (t of tipos; track t) {
+                <option [value]="t">{{ etiquetaTipo[t] }}</option>
+              }
+              @for (t of tiposDeIncapacidad; track t) {
+                <option [value]="t">{{ etiquetaTipo[t] }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="campo">
+            <span class="campo__etiqueta">Fecha de inicio</span>
+            <input class="campo__caja" type="date" formControlName="fechaInicio" />
+          </label>
+
+          <label class="campo">
+            <span class="campo__etiqueta">Fecha de fin</span>
+            <input class="campo__caja" type="date" formControlName="fechaFin" />
+          </label>
+
+          <label class="campo">
+            <span class="campo__etiqueta">Días hábiles</span>
+            <input class="campo__caja" type="number" step="0.5" min="0" formControlName="diasHabiles" />
+          </label>
+
+          <label class="campo">
+            <span class="campo__etiqueta">Días totales</span>
+            <input class="campo__caja" type="number" step="0.5" min="0" formControlName="diasTotales" />
+          </label>
+
+          @if (esIncapacidadSeleccionada()) {
+            <label class="campo">
+              <span class="campo__etiqueta">Entidad expedidora</span>
+              <input class="campo__caja" type="text" formControlName="entidadExpedidora" />
+              <span class="campo__ayuda">Obligatoria para incapacidades (CU-044 paso 3, RF-AUS-10).</span>
+            </label>
+          } @else {
+            <label class="campo">
+              <span class="campo__etiqueta">Motivo</span>
+              <textarea class="campo__caja" formControlName="motivo"></textarea>
+            </label>
+          }
+
+          <label class="interruptor">
+            <input type="checkbox" formControlName="remunerada" />
+            Remunerada
+          </label>
+        </section>
+
+        <div class="registrar-novedad__barra">
+          <a class="boton boton--sutil" [routerLink]="['/empleados', f.id]">Cancelar</a>
+          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Registrando…' : 'Registrar novedad' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</main>

@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ErrorDeApi } from '../../../nucleo/interceptores';
 import { AccionesDeCuenta } from './acciones-de-cuenta';
+import { AusentismoDelEmpleado } from './ausentismo-del-empleado';
 import { ContratosDelEmpleado } from './contratos-del-empleado';
 import { DocumentosDelEmpleado } from './documentos-del-empleado';
 import {
@@ -23,10 +24,11 @@ import {
  * «Ver ficha» del listado (CU-016).
  *
  * Muestra el catálogo completo del Anexo D agrupado por categoría, con los
- * cuatro derivados (RN-21) y el estado de la cuenta de acceso. Los bloques de
- * documentos, contratos, novedades y capacitaciones —M03, M04, M05 y M09— aún
- * no existen: el servidor los enumera en `bloquesPendientesDeConstruir` y aquí
- * se dibujan como secciones con marcador de posición, nunca ocultas.
+ * cuatro derivados (RN-21) y el estado de la cuenta de acceso. Documentos,
+ * contratos y novedades (M03, M04, M05) ya están construidos. Solo
+ * capacitaciones (M09, DEC-097) sigue pendiente: el servidor la enumera en
+ * `bloquesPendientesDeConstruir` y aquí se dibuja como sección con marcador
+ * de posición, nunca oculta.
  *
  * FA-01 · retirado: la ficha se muestra en modo consulta, sin acciones de
  * edición, con la fecha y el motivo del retiro. FA-02 · reingresado: solo el
@@ -47,7 +49,14 @@ import {
  */
 @Component({
   selector: 'recuca-ficha-empleado',
-  imports: [RouterLink, DatePipe, AccionesDeCuenta, DocumentosDelEmpleado, ContratosDelEmpleado],
+  imports: [
+    RouterLink,
+    DatePipe,
+    AccionesDeCuenta,
+    DocumentosDelEmpleado,
+    ContratosDelEmpleado,
+    AusentismoDelEmpleado,
+  ],
   templateUrl: './ficha-empleado.html',
   styleUrl: './ficha-empleado.scss',
 })

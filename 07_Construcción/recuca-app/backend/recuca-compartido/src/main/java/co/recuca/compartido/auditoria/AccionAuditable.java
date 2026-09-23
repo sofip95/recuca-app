@@ -219,7 +219,44 @@ public enum AccionAuditable {
     NOTIFICACION_FALLIDA,
 
     /** CU-121 paso 6 · cambio de los hitos de anticipación, con los valores anteriores. */
-    ANTICIPACION_CONFIGURADA;
+    ANTICIPACION_CONFIGURADA,
+
+    // ================================================================
+    // Grupo «Novedades y tiempos» — M05.
+    //
+    // El Anexo H tampoco tenía un grupo para M05. Mismo mecanismo que
+    // DEC-073 y DEC-163: se amplía el catálogo aquí, documentado en
+    // DEC-166. No se reutilizan los literales SOLICITUD_* del grupo
+    // «Solicitudes»: esos son específicos de empleados.solicitud_habilitacion
+    // (M02/M03, DEC-075 — «el literal específico manda cuando existe»), y
+    // novedades.novedad_ausentismo es una tabla distinta con su propia
+    // máquina de estados (DEC-032).
+    // ================================================================
+
+    /** CU-039 · el empleado radicó una solicitud de ausentismo, pendiente de aprobación. */
+    NOVEDAD_RADICADA,
+
+    /**
+     * El administrador la registró directamente (CU-040, CU-044) o aprobó
+     * con días una solicitud radicada (CU-041 paso 4): en los tres casos la
+     * novedad queda APROBADA con sus días completos.
+     */
+    NOVEDAD_REGISTRADA,
+
+    /** CU-041 paso 5 · rechazo de una solicitud de ausentismo, con motivo conservado. */
+    NOVEDAD_RECHAZADA,
+
+    /** RN-14 · una solicitud de ausentismo pendiente se canceló por el retiro del empleado. */
+    NOVEDAD_CANCELADA_POR_RETIRO,
+
+    /** CU-043 · carga o reemplazo del soporte documental de una novedad. */
+    SOPORTE_DE_NOVEDAD_CARGADO,
+
+    /** CU-045 paso 6 · ajuste del saldo de vacaciones, con el valor anterior conservado. */
+    SALDO_DE_VACACIONES_AJUSTADO,
+
+    /** CU-054 paso 7 · registro manual de una marcación o novedad desde el calendario. */
+    MARCACION_MANUAL_REGISTRADA;
 
     /** El literal exacto que se persiste. Explícito para que nadie lo derive de {@code toString()}. */
     public String literal() {

@@ -11,22 +11,23 @@ import java.util.Optional;
 
 /**
  * Adaptador de los puertos {@code PeriodoLaboralVigenteDelEmpleado} de M03
- * (CU-021 precondición, DEC-066) y de M04 (CU-031 FE-03) a la vez: son la
- * misma consulta de una sola fila, y ambos módulos declaran su propia
- * interfaz por la regla de fronteras (Arquitectura.md §3) — nada impide que
- * la misma clase, aquí en {@code recuca-arranque}, implemente las dos en vez
- * de repetir esta consulta en dos adaptadores idénticos.
+ * (CU-021 precondición, DEC-066), M04 (CU-031 FE-03) y M05 (CU-040/044/045)
+ * a la vez: son la misma consulta de una sola fila, y cada módulo declara su
+ * propia interfaz por la regla de fronteras (Arquitectura.md §3) — nada
+ * impide que la misma clase, aquí en {@code recuca-arranque}, implemente las
+ * tres en vez de repetir esta consulta en tres adaptadores idénticos.
  *
  * <p>Consulta {@code empleados.periodo_laboral} directamente por SQL, sin
  * pasar por {@code PeriodoLaboralRepositorio} de M02: este puerto es de solo
  * lectura y devuelve un identificador, y solo {@code recuca-arranque} puede
- * depender a la vez de M03/M04 y de la tabla de M02.
+ * depender a la vez de M03/M04/M05 y de la tabla de M02.
  */
 @Repository
 @Transactional(readOnly = true)
 public class PeriodoLaboralVigenteDelEmpleadoAdaptador
         implements co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado,
-                   co.recuca.contratos.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado {
+                   co.recuca.contratos.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado,
+                   co.recuca.novedades.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado {
 
     private final JdbcTemplate jdbc;
 
