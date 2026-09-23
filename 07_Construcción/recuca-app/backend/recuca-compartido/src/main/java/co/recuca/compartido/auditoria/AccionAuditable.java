@@ -197,7 +197,29 @@ public enum AccionAuditable {
     ALERTA_EMITIDA,
 
     /** El recorrido falló al evaluar un elemento; el proceso continúa con el siguiente (CU-030 FE-02, CU-037 FE-02). */
-    PROCESO_PROGRAMADO_FALLIDO;
+    PROCESO_PROGRAMADO_FALLIDO,
+
+    // ================================================================
+    // Grupo «Notificaciones» — M14, CU-119 y CU-121.
+    //
+    // El Anexo H del Análisis de Requisitos v3.1 no tenía un grupo para
+    // M14: los 56 literales transcritos en AccionAuditableTest terminan en
+    // «Accesos denegados» y ninguno cubre CU-119 paso 6 («el sistema
+    // registra la emisión en la auditoría») ni CU-121 paso 6 («el sistema
+    // registra el cambio ... conservando los valores anteriores»). Mismo
+    // caso que DEC-073 con los tres literales de «Cuentas»: se amplía el
+    // catálogo aquí, documentado en DEC-163, en vez de inventar un literal
+    // sin registro de por qué existe.
+    // ================================================================
+
+    /** CU-119 paso 6 · una notificación se generó y quedó en la bandeja del destinatario. */
+    NOTIFICACION_GENERADA,
+
+    /** CU-119 FE-01 (destinatario sin cuenta habilitada) o FE-03 (fallo al almacenar). */
+    NOTIFICACION_FALLIDA,
+
+    /** CU-121 paso 6 · cambio de los hitos de anticipación, con los valores anteriores. */
+    ANTICIPACION_CONFIGURADA;
 
     /** El literal exacto que se persiste. Explícito para que nadie lo derive de {@code toString()}. */
     public String literal() {

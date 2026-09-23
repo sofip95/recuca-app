@@ -45,11 +45,12 @@ class ReglasDeArquitecturaTest {
      * módulos están realmente presentes antes de creerse ningún resultado.</p>
      */
     @Test
-    @DisplayName("las reglas se aplican sobre algo: los cinco módulos están importados")
+    @DisplayName("las reglas se aplican sobre algo: los seis módulos están importados")
     void hayClasesQueComprobar() {
         assertThat(clases).isNotEmpty();
         for (String modulo : new String[]{"co.recuca.compartido", "co.recuca.seguridad",
-                "co.recuca.empleados", "co.recuca.documental", "co.recuca.contratos", "co.recuca.arranque"}) {
+                "co.recuca.empleados", "co.recuca.documental", "co.recuca.contratos",
+                "co.recuca.notificaciones", "co.recuca.arranque"}) {
             assertThat(clases.stream().anyMatch(c -> c.getPackageName().startsWith(modulo)))
                     .as("el módulo %s tiene que estar en el conjunto importado", modulo)
                     .isTrue();
@@ -103,6 +104,20 @@ class ReglasDeArquitecturaTest {
                 .should().dependOnClassesThat().resideInAPackage("co.recuca.contratos..")
                 .because("la frontera es simétrica: M01, M02 y M03 tampoco pueden depender de M04")
                 .check(clases);
+
+        noClasses().that().resideInAPackage("co.recuca.notificaciones..")
+                .should().dependOnClassesThat().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..",
+                        "co.recuca.documental..", "co.recuca.contratos..")
+                .because("M14 no decide qué notificar (M14.md, nota transversal): recibe eventos ya formados de "
+                        + "los módulos de origen a través de puertos pequeños que recuca-arranque implementa "
+                        + "(Arquitectura.md §3, precedente DEC-066), nunca por dependencia directa")
+                .check(clases);
+
+        noClasses().that().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..",
+                        "co.recuca.documental..", "co.recuca.contratos..")
+                .should().dependOnClassesThat().resideInAPackage("co.recuca.notificaciones..")
+                .because("la frontera es simétrica: M01, M02, M03 y M04 tampoco pueden depender de M14")
+                .check(clases);
     }
 
     /**
@@ -118,7 +133,7 @@ class ReglasDeArquitecturaTest {
     @DisplayName("los módulos de contexto solo tienen dominio y aplicación")
     void losModulosDeContextoTienenLaEstructuraEsperada() {
         classes().that().resideInAnyPackage("co.recuca.seguridad..", "co.recuca.empleados..", "co.recuca.documental..",
-                "co.recuca.contratos..")
+                "co.recuca.contratos..", "co.recuca.notificaciones..")
                 .should().resideInAnyPackage("..dominio..", "..aplicacion..")
                 .because("crear un paquete nuevo dejaría la clase fuera del alcance de todas las demás reglas")
                 .check(clases);

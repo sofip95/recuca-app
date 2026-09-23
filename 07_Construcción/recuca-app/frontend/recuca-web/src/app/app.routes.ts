@@ -267,7 +267,28 @@ export const routes: Routes = [
           ),
       },
 
+      {
+        // CU-121 · configurar la anticipación de las alertas de vencimiento (M14).
+        // Solo administrador.
+        path: 'notificaciones/configuracion-de-anticipacion',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/configuracion/anticipacion-de-alertas/anticipacion-de-alertas').then(
+            (m) => m.AnticipacionDeAlertas,
+          ),
+      },
+
       // --- Empleado -------------------------------------------------------------
+      {
+        // CU-120 · bandeja de notificaciones (M14). Sin restricción de rol: cada
+        // quien ve la suya (RN-09), igual que `mi-ficha`.
+        path: 'notificaciones',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import('./paginas/notificaciones/bandeja-de-notificaciones/bandeja-de-notificaciones').then(
+            (m) => m.BandejaDeNotificaciones,
+          ),
+      },
       {
         // CU-010 · información propia. Sin restricción de rol: un administrador
         // también es un empleado con ficha (DEC-089).

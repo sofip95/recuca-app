@@ -19,6 +19,13 @@ public interface CuentaAccesoRepositorio {
 
     boolean existeAdministradorPrincipal();
 
+    /**
+     * La cuenta administradora principal, para encaminar allí los eventos
+     * dirigidos a ADM (CU-119 de M14). Nunca la cuenta de respaldo: esa es
+     * de emergencia y no recibe notificaciones de rutina (RF-USR-14).
+     */
+    Optional<CuentaAcceso> administradorPrincipal();
+
     boolean existeCuentaDeRespaldo();
 
     /** CU-006 paso 2: número de cuentas por rol. */

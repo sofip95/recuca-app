@@ -241,7 +241,7 @@ class BitacoraComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
     @DisplayName("Las entidades que aparecen son de las ocho que la pantalla sabe nombrar")
     void entidadesConocidas() throws Exception {
         List<String> conocidas = List.of("cuenta_acceso", "empleado", "sesion", "solicitud_habilitacion",
-                "cargo", "elemento_catalogo", "registro_auditoria", "peticion_http");
+                "cargo", "elemento_catalogo", "registro_auditoria", "peticion_http", "notificacion");
         for (JsonNode a : asientos(get(consulta("&tamanoPagina=200"), tokenAdmin))) {
             if (!a.get("entidadTipo").isNull()) {
                 assertThat(conocidas).contains(a.get("entidadTipo").asString());

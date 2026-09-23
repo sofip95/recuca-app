@@ -95,6 +95,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Retirar, corregir vencimiento y consultar documentos (M03) | CU-026 a CU-029 | Construidas el 22 sep, cierra la gestión de documentos salvo el proceso programado (CU-030) · tarjeta «Documentos» en la ficha (retirar con motivo, enlaces a corregir vencimiento y versiones), sección «Mis documentos» en `mi-ficha` · nuevo puerto compartido `RegistroDeAvisosDeVencimiento` (CU-029 paso 6) · comprobadas por HTTP como `recuca_app` (21 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-160) |
 | Verificación automática de vencimientos (M03) | CU-030 | Construida el 23 sep, **cierra M03 del todo** · primer trabajo programado del sistema (`@Scheduled`, 6 a. m.) · escotilla operativa `POST /verificaciones-de-vencimiento` para forzarla y para probarla por HTTP · marca «Vencido» añadida en la ficha y en «Mis documentos» (no existía en ningún lado hasta ahora) · comprobada por HTTP como `recuca_app` (4 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-161) |
 | Contratos: registrar, renovar, historial, terminar y verificar vencimientos (M04) | CU-031, CU-032, CU-033, CU-037, CU-038 | Construidas el 23 sep, **M04 simplificado completo** (DEC-097: sin CU-034/035/036, dependen de la firma de M15) · módulo backend `recuca-contratos` nuevo · tarjeta «Contratos» en la ficha (registrar, renovar y terminar, historial completo, marca «Vencido») · `@Scheduled` compartido con M03 (`VerificacionDeVencimientosProgramada`) · comprobadas por HTTP como `recuca_app` (16 pruebas) · `tsc`/`ng test`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-162) |
+| Bandeja de notificaciones y configuración de anticipación (M14) | CU-119, CU-120, CU-121 | Construidas el 23 sep, **M14 completo** · módulo backend `recuca-notificaciones` nuevo · CU-119 conecta los tres puertos que ya estaban «PENDIENTE M14» (M01 seguridad, M03 CU-030, M04 CU-037); el ciclo de solicitudes de M02/M03 y M05/M09/M10 quedan para cuando se construyan · entrada «Notificaciones» en el armazón con indicador de pendientes (FA-03), entrada «Anticipación de alertas» solo administrador · sin enlace al elemento de origen desde la bandeja (brecha deliberada, ver `BandejaDeNotificaciones`) · sin correo real (`CorreoDeNotificacionPorRegistro`, solo registro: no hay infraestructura de correo en el proyecto) · comprobadas por HTTP como `recuca_app` (13 pruebas) · `tsc`/`ng build`/`ng test` limpios (353 backend, 133 frontend) · **sin revisión manual de Sofía todavía, y sin probarse en un navegador real** (DEC-163) |
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -409,7 +410,11 @@ nadie la busque de nuevo sin salida.
    Antes: cuentas de acceso (CU-003, CU-130, CU-006, DEC-145/146) y bitácora
    (CU-005, DEC-148 a DEC-150), las dos revisadas a mano por Sofía contra el
    backend real. Ojo: el backend responde `avisoEnviado: true` aunque no se
-   envíe ningún correo (M14), y la pantalla de cuentas no se fía de él.
+   envíe ningún correo de verdad — **actualizado el 23 sep tras DEC-163**: ya
+   no es que M14 no exista (existe, y desde DEC-163 la notificación interna sí
+   llega a la bandeja del administrador), es que el proyecto no tiene
+   infraestructura de correo (`CorreoDeNotificacionPorRegistro`, solo
+   registro). La pantalla de cuentas sigue sin fiarse de `avisoEnviado`.
 
 1. ~~Una prueba de integración conectada como `recuca_app`~~ — **hecho el 18 de
    septiembre, 3.ª tanda**: `BaseDeDatosDePruebasComoAplicacion` y
@@ -467,3 +472,18 @@ nadie la busque de nuevo sin salida.
    firma de M15, fuera de alcance de este ciclo (DEC-097). Con esto, los dos
    primeros módulos del Bloque 2 (M03 y M04) quedan cerrados; sigue M14 →
    M05 → M11 (DEC-147).
+7. **M14 (Notificaciones) construido el 23 sep** (DEC-163): módulo backend
+   `recuca-notificaciones` nuevo, CU-119 (generar notificación por evento,
+   subproceso sin pantalla propia), CU-120 (bandeja) y CU-121 (configurar la
+   anticipación, hasta ahora codificada en `HitosDeAnticipacion.ESTANDAR`,
+   ahora en `notificaciones.hito_anticipacion` y editable por el
+   administrador). Conecta los tres puertos «PENDIENTE M14» que ya existían
+   (M01, M03 CU-030, M04 CU-037) reemplazando sus adaptadores de solo
+   registro por adaptadores reales que llaman a `GenerarNotificacionPorEvento`;
+   dos literales de auditoría nuevos (`NOTIFICACION_GENERADA`,
+   `NOTIFICACION_FALLIDA`) y uno más (`ANTICIPACION_CONFIGURADA`), ampliación
+   del Anexo H documentada en la propia decisión, mismo mecanismo que
+   DEC-073. El ciclo de solicitudes de M02/M03 y los productores futuros
+   (M05, M09, M10) quedan sin conectar todavía: es trabajo pendiente, no un
+   olvido (la propia decisión lo dice). Con esto se completa el orden de
+   DEC-147; sigue M05.

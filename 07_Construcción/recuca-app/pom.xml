@@ -24,6 +24,7 @@
     <module>backend/recuca-empleados</module>
     <module>backend/recuca-documental</module>
     <module>backend/recuca-contratos</module>
+    <module>backend/recuca-notificaciones</module>
     <module>backend/recuca-arranque</module>
   </modules>
 
@@ -79,6 +80,11 @@
       <dependency>
         <groupId>co.recuca</groupId>
         <artifactId>recuca-contratos</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-notificaciones</artifactId>
         <version>${project.version}</version>
       </dependency>
     </dependencies>

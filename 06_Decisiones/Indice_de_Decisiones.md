@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 23 de septiembre de 2026
-· **Total: 162 decisiones**, de las cuales 158 vigentes, 3 sustituidas o anuladas
+· **Total: 163 decisiones**, de las cuales 159 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -423,6 +423,14 @@ Segundo módulo del bloque: CU-031 (registrar), CU-032 (renovar), CU-033 (histor
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 162 | M04 simplificado completo: registrar, renovar, historial, terminar y verificar vencimientos de contratos; módulo recuca-contratos nuevo; HitosDeAnticipacion compartido; un solo @Scheduled para M03 y M04; BLOQUES_PENDIENTES de M02 corregido | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (16 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 27 · M14 completo: notificaciones (DEC-163)
+
+Tercer módulo del Bloque 2 y el que cierra el orden de DEC-147 antes de M05. CU-119 (generar notificación por evento, subproceso sin pantalla propia), CU-120 (bandeja, con RN-09) y CU-121 (configurar la anticipación, hasta ahora codificada en `HitosDeAnticipacion.ESTANDAR` y ahora en `notificaciones.hito_anticipacion`, editable por el administrador). Nuevo módulo Maven `recuca-notificaciones`, nuevo puerto compartido de solo lectura `ConfiguracionDeAnticipacion`. Conecta los tres puertos que ya estaban «PENDIENTE M14» (M01 seguridad, M03 CU-030, M04 CU-037) con adaptadores reales; el ciclo de solicitudes de M02/M03 y los futuros M05/M09/M10 quedan para cuando se construyan. Tres literales nuevos en el Anexo H (`NOTIFICACION_GENERADA`, `NOTIFICACION_FALLIDA`, `ANTICIPACION_CONFIGURADA`), ampliación documentada como en DEC-073. Sin infraestructura de correo real: `CorreoDeNotificacionPorRegistro` sigue siendo de solo registro.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 163 | M14 completo: CU-119, CU-120, CU-121; módulo recuca-notificaciones nuevo; conecta los tres puertos «PENDIENTE M14» de M01/M03/M04; ConfiguracionDeAnticipacion compartido; tres literales nuevos del Anexo H | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (13 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía, sin probarse en un navegador real |
 
 ---
 

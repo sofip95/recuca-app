@@ -33,6 +33,7 @@ import co.recuca.seguridad.aplicacion.casodeuso.*;
 import co.recuca.seguridad.aplicacion.puerto.*;
 import co.recuca.seguridad.dominio.PoliticaContrasena;
 import co.recuca.compartido.dominio.AlmacenDeArchivos;
+import co.recuca.compartido.dominio.ConfiguracionDeAnticipacion;
 import co.recuca.compartido.dominio.RegistroDeAvisosDeVencimiento;
 import co.recuca.documental.aplicacion.casodeuso.AdministrarTiposDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoDeEmpleado;
@@ -59,6 +60,13 @@ import co.recuca.contratos.aplicacion.casodeuso.VerificarVencimientosDeContratos
 import co.recuca.contratos.aplicacion.puerto.CargoDelCatalogo;
 import co.recuca.contratos.aplicacion.puerto.ContratoRepositorio;
 import co.recuca.contratos.aplicacion.puerto.NotificadorContractual;
+import co.recuca.notificaciones.aplicacion.casodeuso.ConfigurarAnticipacionDeAlertas;
+import co.recuca.notificaciones.aplicacion.casodeuso.ConsultarBandejaDeNotificaciones;
+import co.recuca.notificaciones.aplicacion.casodeuso.GenerarNotificacionPorEvento;
+import co.recuca.notificaciones.aplicacion.puerto.ConfiguracionDeAnticipacionRepositorio;
+import co.recuca.notificaciones.aplicacion.puerto.CorreoDeNotificacion;
+import co.recuca.notificaciones.aplicacion.puerto.EstadoDeCuentaDestinataria;
+import co.recuca.notificaciones.aplicacion.puerto.NotificacionRepositorio;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -532,9 +540,10 @@ public class ConfiguracionDeCasosDeUso {
     @Bean
     public VerificarVencimientosDocumentales verificarVencimientosDocumentales(
             DocumentoEmpleadoRepositorio documentos, PeriodoLaboralVigenteDelEmpleado periodoVigente,
-            RegistroDeAvisosDeVencimiento avisos, NotificadorDocumental notificador,
-            Auditor auditor, Reloj reloj) {
-        return new VerificarVencimientosDocumentales(documentos, periodoVigente, avisos, notificador, auditor, reloj);
+            RegistroDeAvisosDeVencimiento avisos, ConfiguracionDeAnticipacion anticipacion,
+            NotificadorDocumental notificador, Auditor auditor, Reloj reloj) {
+        return new VerificarVencimientosDocumentales(documentos, periodoVigente, avisos, anticipacion, notificador,
+                auditor, reloj);
     }
 
     // ==================================================================
@@ -582,8 +591,42 @@ public class ConfiguracionDeCasosDeUso {
     @Bean
     public VerificarVencimientosDeContratos verificarVencimientosDeContratos(ContratoRepositorio contratos,
             co.recuca.contratos.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente,
-            RegistroDeAvisosDeVencimiento avisos, NotificadorContractual notificador,
-            Auditor auditor, Reloj reloj) {
-        return new VerificarVencimientosDeContratos(contratos, periodoVigente, avisos, notificador, auditor, reloj);
+            RegistroDeAvisosDeVencimiento avisos, ConfiguracionDeAnticipacion anticipacion,
+            NotificadorContractual notificador, Auditor auditor, Reloj reloj) {
+        return new VerificarVencimientosDeContratos(contratos, periodoVigente, avisos, anticipacion, notificador,
+                auditor, reloj);
+    }
+
+    // ==================================================================
+    // M14 · Notificaciones (DEC-147, DEC-163)
+    // ==================================================================
+
+    /**
+     * CU-119. Sin pantalla propia: es el subproceso «include» que M03, M04 y
+     * M01 invocan a través de {@code NotificadorDocumentalPorNotificaciones},
+     * {@code NotificadorContractualPorNotificaciones} y {@code
+     * NotificadorPorNotificaciones}. Una transacción por destinatario, no
+     * {@link GestorDeTransacciones} para todo el evento (ver la clase).
+     */
+    @Bean
+    public GenerarNotificacionPorEvento generarNotificacionPorEvento(NotificacionRepositorio notificaciones,
+            EstadoDeCuentaDestinataria cuentas, CorreoDeNotificacion correo, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new GenerarNotificacionPorEvento(notificaciones, cuentas, correo, auditor, transacciones, reloj);
+    }
+
+    /** CU-120. Sin {@link Auditor}: leer la bandeja y marcar como leída no se auditan (ver la clase). */
+    @Bean
+    public ConsultarBandejaDeNotificaciones consultarBandejaDeNotificaciones(NotificacionRepositorio notificaciones,
+            Reloj reloj) {
+        return new ConsultarBandejaDeNotificaciones(notificaciones, reloj);
+    }
+
+    /** CU-121. */
+    @Bean
+    public ConfigurarAnticipacionDeAlertas configurarAnticipacionDeAlertas(
+            ConfiguracionDeAnticipacionRepositorio configuracion, Auditor auditor,
+            GestorDeTransacciones transacciones) {
+        return new ConfigurarAnticipacionDeAlertas(configuracion, auditor, transacciones);
     }
 }

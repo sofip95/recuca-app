@@ -88,6 +88,9 @@ public abstract class BaseDeDatosDePruebas {
         // sobre periodo_laboral: hay que limpiarlas antes de lo que referencian.
         jdbcDeLimpieza.execute("DELETE FROM documental.version_documento");
         jdbcDeLimpieza.execute("DELETE FROM documental.documento_empleado");
+        // M14: notificaciones.notificacion referencia cuenta_acceso; se limpia
+        // antes, mismo motivo que version_documento arriba.
+        jdbcDeLimpieza.execute("DELETE FROM notificaciones.notificacion");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.cuenta_acceso");
         // Antes que el empleado: la clave foránea es ON DELETE RESTRICT, de modo
         // que en cuanto CU-007 abra periodos laborales, borrar el empleado sin
