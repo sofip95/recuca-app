@@ -8,6 +8,7 @@ import {
   FilaDeDocumento,
   FilaDeTipoDocumento,
   TiposDeDocumentoAdmin,
+  estaVencido,
 } from '../../../nucleo/documental';
 
 /**
@@ -69,6 +70,9 @@ export class DocumentosDelEmpleado implements OnInit {
   nombreDeTipo(tipoDocumentoId: number): string {
     return this.tipos().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
   }
+
+  /** CU-030 paso 5, DEC-031 · «vencido» se calcula aquí, no lo envía el servidor. */
+  readonly estaVencido = estaVencido;
 
   /** CU-026 FE-01 · advertencia de interfaz para un tipo obligatorio; el servidor no la comprueba. */
   esObligatorio(tipoDocumentoId: number): boolean {

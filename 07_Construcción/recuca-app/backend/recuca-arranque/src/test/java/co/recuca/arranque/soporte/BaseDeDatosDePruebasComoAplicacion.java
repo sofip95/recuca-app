@@ -96,6 +96,8 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
         try (Connection comoSuperusuario = contenedor.createConnection("");
              Statement sentencia = comoSuperusuario.createStatement()) {
             sentencia.execute("DELETE FROM compartido.registro_auditoria");
+            // CU-030: sin FK (referencia polimórfica, DEC-045), se limpia sola.
+            sentencia.execute("DELETE FROM compartido.aviso_vencimiento_emitido");
             sentencia.execute("DELETE FROM seguridad.sesion");
             sentencia.execute("DELETE FROM seguridad.token_recuperacion");
             sentencia.execute("DELETE FROM seguridad.contrasena_anterior");

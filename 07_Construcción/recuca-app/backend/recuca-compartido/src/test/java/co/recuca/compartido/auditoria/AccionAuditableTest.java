@@ -124,11 +124,13 @@ class AccionAuditableTest {
                 .map(AccionAuditable::literal).collect(Collectors.toSet());
 
         // Grupos Acceso, Cuentas, Accesos denegados (M01) y Empleados,
-        // Catálogos-parte-M02 y Solicitudes (M02); Catálogos-parte-M03 y
-        // Documentos (M03, CU-020 a CU-029). Los PLANTILLA_*, Contratos y
-        // Procesos automáticos llegan con M04 y M14 (M04 simplificado, DEC-097,
-        // no incluye CU-036 que es quien los emitiría), y su ausencia hoy es
-        // correcta.
+        // Catálogos-parte-M02 y Solicitudes (M02); Catálogos-parte-M03,
+        // Documentos y Procesos automáticos (M03, CU-020 a CU-030: el grupo
+        // «Procesos automáticos» no es de M04/M14 como decía un comentario
+        // anterior de esta prueba — CU-030 es, él mismo, el primer proceso
+        // automático del sistema, y es de M03). Los PLANTILLA_* y Contratos
+        // llegan con M04 (M04 simplificado, DEC-097, no incluye CU-036 que es
+        // quien los emitiría), y su ausencia hoy sí es correcta.
         assertThat(enumerado).contains(
                 "SESION_INICIADA", "CUENTA_BLOQUEADA", "CONTRASENA_MODIFICADA",
                 "BITACORA_CONSULTADA", "ACCESO_NO_AUTORIZADO_RECHAZADO",
@@ -136,7 +138,8 @@ class AccionAuditableTest {
                 "CARGO_CREADO", "TURNO_CREADO", "ELEMENTO_CATALOGO_CREADO",
                 "SOLICITUD_CANCELADA_POR_RETIRO",
                 "TIPO_DOCUMENTO_CREADO", "DOCUMENTO_CARGADO", "DOCUMENTO_DESCARGADO",
-                "DOCUMENTO_RETIRADO_DE_VISTA", "VENCIMIENTO_CORREGIDO", "VERSION_CONSULTADA");
+                "DOCUMENTO_RETIRADO_DE_VISTA", "VENCIMIENTO_CORREGIDO", "VERSION_CONSULTADA",
+                "VERIFICACION_DE_VENCIMIENTOS_EJECUTADA", "ALERTA_EMITIDA", "PROCESO_PROGRAMADO_FALLIDO");
     }
 
     @Test

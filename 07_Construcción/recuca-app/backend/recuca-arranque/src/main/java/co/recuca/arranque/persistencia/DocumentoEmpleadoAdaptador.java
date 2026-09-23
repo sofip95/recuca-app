@@ -76,6 +76,13 @@ public class DocumentoEmpleadoAdaptador implements DocumentoEmpleadoRepositorio 
 
     @Override
     @Transactional(readOnly = true)
+    public List<DocumentoEmpleado> vigentesConVencimiento() {
+        return documentos.findByEstadoAndTieneVencimientoTrue(EstadoDelDocumento.VIGENTE.name()).stream()
+                .map(this::aDominio).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<VersionDocumento> versionVigenteDe(DocumentoId documentoId) {
         return versiones.findByDocumentoEmpleadoIdAndVigenteTrue(documentoId.valor()).map(this::aDominioVersion);
     }

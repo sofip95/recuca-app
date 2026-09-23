@@ -108,6 +108,20 @@ export interface FilaDeDocumento {
   versionActual: FilaDeVersion | null;
 }
 
+/**
+ * CU-030 paso 5, DEC-031 · «vencido» no es un estado que el servidor
+ * almacene ni envíe: se determina en cada consulta comparando la fecha de
+ * vencimiento con la de hoy, igual que hace {@code DocumentoEmpleado
+ * .estaVencido(LocalDate)} en el backend. Un documento sin vencimiento
+ * nunca está vencido.
+ */
+export function estaVencido(fechaVencimiento: string | null): boolean {
+  if (!fechaVencimiento) return false;
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return new Date(fechaVencimiento + 'T00:00:00') < hoy;
+}
+
 /** Coincide con `DocumentoControlador.RespuestaVersionDetallada` (CU-028). */
 export interface FilaDeVersionDetallada {
   numero: number;

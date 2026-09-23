@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 22 de septiembre de 2026
-· **Total: 160 decisiones**, de las cuales 156 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 23 de septiembre de 2026
+· **Total: 161 decisiones**, de las cuales 157 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -407,6 +407,14 @@ Retirar de la vista activa, corregir el vencimiento sin recargar el archivo, y l
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 160 | CU-026 a CU-029 completos: retirar, corregir vencimiento, documentos propios y versiones históricas; RegistroDeAvisosDeVencimiento; DocumentoControlador separado; BLOQUES_PENDIENTES de M02 corregido | 22 sep | Aceptada · construida · comprobada por HTTP como recuca_app (21 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 25 · CU-030, cierre completo de M03 (DEC-161)
+
+El primer trabajo programado del sistema (`@Scheduled`/`@EnableScheduling`): verifica documentos vigentes con vencimiento de empleados activos y emite alertas en los tres hitos de anticipación (RF-NOT-07). Sin `GestorDeTransacciones`, a propósito: cada aviso se confirma solo, para que FE-02 (fallo a mitad de camino) no pierda lo ya emitido. `intentarEmitir` (INSERT … ON CONFLICT DO NOTHING) resuelve FE-01 sin estado aparte. `NotificadorDocumental` de solo registro, mismo patrón que M01 (DEC-156). Escotilla operativa: `POST /verificaciones-de-vencimiento` para forzar la verificación y para poder probarla por HTTP (DEC-133). M03 queda cerrado del todo (CU-020 a CU-030).
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 161 | CU-030 completo: verificación automática de vencimientos, primer @Scheduled del sistema, RegistroDeAvisosDeVencimiento.intentarEmitir, NotificadorDocumental, escotilla operativa manual, marca «Vencido» en el frontend | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (4 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
 
 ---
 

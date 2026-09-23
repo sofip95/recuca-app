@@ -45,7 +45,9 @@ import co.recuca.documental.aplicacion.casodeuso.GenerarSolicitudDeCargaDeDocume
 import co.recuca.documental.aplicacion.casodeuso.IniciarSolicitudDeCargaDeDocumento;
 import co.recuca.documental.aplicacion.casodeuso.ResolverSolicitudDeCarga;
 import co.recuca.documental.aplicacion.casodeuso.RetirarDocumentoDeVista;
+import co.recuca.documental.aplicacion.casodeuso.VerificarVencimientosDocumentales;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
+import co.recuca.documental.aplicacion.puerto.NotificadorDocumental;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
 import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
@@ -509,5 +511,21 @@ public class ConfiguracionDeCasosDeUso {
     public ConsultarDocumentosDelEmpleado consultarDocumentosDelEmpleado(DocumentoEmpleadoRepositorio documentos,
             PeriodoLaboralVigenteDelEmpleado periodoVigente) {
         return new ConsultarDocumentosDelEmpleado(documentos, periodoVigente);
+    }
+
+    // ==================================================================
+    // M03 · CU-030 · verificación automática de vencimientos
+    // ==================================================================
+
+    /**
+     * Cierra M03. Sin {@link GestorDeTransacciones}: cada aviso se confirma
+     * por su cuenta (ver la clase, «Sin GestorDeTransacciones, a propósito»).
+     */
+    @Bean
+    public VerificarVencimientosDocumentales verificarVencimientosDocumentales(
+            DocumentoEmpleadoRepositorio documentos, PeriodoLaboralVigenteDelEmpleado periodoVigente,
+            RegistroDeAvisosDeVencimiento avisos, NotificadorDocumental notificador,
+            Auditor auditor, Reloj reloj) {
+        return new VerificarVencimientosDocumentales(documentos, periodoVigente, avisos, notificador, auditor, reloj);
     }
 }

@@ -19,6 +19,7 @@ import {
   SolicitudDeCarga,
   SolicitudesDeCarga,
   TiposDeDocumentoAdmin,
+  estaVencido,
 } from '../../nucleo/documental';
 import { guardarArchivo } from '../../nucleo/descargas';
 
@@ -196,6 +197,9 @@ export class MiFicha implements OnInit {
   nombreDeTipoDeDocumento(tipoDocumentoId: number): string {
     return this.tiposDeDocumento().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
   }
+
+  /** CU-030 paso 5, DEC-031 · «vencido» se calcula aquí, no lo envía el servidor. */
+  readonly estaVencido = estaVencido;
 
   /** CU-027 paso 2 · los documentos propios del periodo laboral vigente. */
   cargarDocumentos(): void {

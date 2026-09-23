@@ -336,6 +336,9 @@
                 @if (d.tieneVencimiento) {
                   <span class="peq secundario">Vence: {{ d.fechaVencimiento | date: 'dd/MM/yyyy' }}</span>
                 }
+                @if (estaVencido(d.fechaVencimiento)) {
+                  <span class="marca marca--error">Vencido</span>
+                }
               </div>
               <p class="peq secundario">{{ d.nombre }}</p>
               <button

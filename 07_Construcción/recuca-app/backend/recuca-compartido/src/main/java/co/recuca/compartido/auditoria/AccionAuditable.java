@@ -157,7 +157,27 @@ public enum AccionAuditable {
     VENCIMIENTO_CORREGIDO,
 
     /** Consulta de una versión histórica por el administrador (CU-028). */
-    VERSION_CONSULTADA;
+    VERSION_CONSULTADA,
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Procesos automáticos» — CU-030 de M03.
+    //
+    // Ya estaban transcritos en AccionAuditableTest, con un comentario que
+    // decía que este grupo llegaba con M04/M14 — correcto en su momento
+    // (cuando solo CU-020/CU-021 estaban construidos), pero CU-030 es en sí
+    // mismo un proceso automático de M03, y el grupo es exactamente el suyo.
+    // Se activa aquí al construirlo; queda listo para que CU-037 (M04,
+    // vencimiento de contratos) los reutilice sin literales propios.
+    // ================================================================
+
+    /** Ejecución completa del proceso, con sus totales (CU-030 paso 6, RN-07). */
+    VERIFICACION_DE_VENCIMIENTOS_EJECUTADA,
+
+    /** Un documento alcanzó un hito de anticipación de su vencimiento (CU-030 paso 4). */
+    ALERTA_EMITIDA,
+
+    /** El recorrido falló al evaluar un documento; el proceso continúa con el siguiente (CU-030 FE-02). */
+    PROCESO_PROGRAMADO_FALLIDO;
 
     /** El literal exacto que se persiste. Explícito para que nadie lo derive de {@code toString()}. */
     public String literal() {

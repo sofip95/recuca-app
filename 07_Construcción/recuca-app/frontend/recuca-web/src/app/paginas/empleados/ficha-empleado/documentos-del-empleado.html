@@ -19,6 +19,9 @@
           >
             {{ d.estado === 'VIGENTE' ? 'Vigente' : 'Retirado de la vista' }}
           </span>
+          @if (estaVencido(d.fechaVencimiento)) {
+            <span class="marca marca--error">Vencido</span>
+          }
         </div>
         <p class="peq secundario">{{ d.nombre }}</p>
         <p class="peq secundario">

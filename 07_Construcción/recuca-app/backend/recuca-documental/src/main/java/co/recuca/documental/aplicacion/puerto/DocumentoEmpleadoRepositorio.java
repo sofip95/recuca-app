@@ -47,6 +47,16 @@ public interface DocumentoEmpleadoRepositorio {
      */
     List<DocumentoEmpleado> porPeriodo(PeriodoLaboralId periodoLaboralId);
 
+    /**
+     * CU-030 paso 2 · todos los documentos {@code VIGENTE} con
+     * {@code tieneVencimiento}, de cualquier empleado y periodo. El proceso
+     * programado descarta después los de un periodo que ya no es el vigente
+     * del empleado (FA-02, RN-11, RN-13): ese filtro cruza a M02 por el
+     * puerto diminuto {@code PeriodoLaboralVigenteDelEmpleado} y no pertenece
+     * a esta consulta, que solo conoce el esquema documental.
+     */
+    List<DocumentoEmpleado> vigentesConVencimiento();
+
     /** La versión vigente de un documento, si tiene alguna (para saber su número y marcarla). */
     Optional<VersionDocumento> versionVigenteDe(DocumentoId documentoId);
 

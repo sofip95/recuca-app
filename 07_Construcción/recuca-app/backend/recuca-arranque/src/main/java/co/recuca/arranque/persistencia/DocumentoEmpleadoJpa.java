@@ -24,4 +24,7 @@ public interface DocumentoEmpleadoJpa extends JpaRepository<DocumentoEmpleadoEnt
 
     /** Todos los documentos del periodo, vigentes y retirados (CU-026 a CU-029). */
     List<DocumentoEmpleadoEntidad> findByPeriodoLaboralIdOrderByNombre(long periodoLaboralId);
+
+    /** CU-030 paso 2 · candidatos a verificación, de cualquier empleado y periodo. */
+    List<DocumentoEmpleadoEntidad> findByEstadoAndTieneVencimientoTrue(String estado);
 }
