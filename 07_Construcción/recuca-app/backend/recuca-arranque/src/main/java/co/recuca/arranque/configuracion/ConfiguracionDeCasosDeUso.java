@@ -51,6 +51,14 @@ import co.recuca.documental.aplicacion.puerto.NotificadorDocumental;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
 import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
+import co.recuca.contratos.aplicacion.casodeuso.ConsultarHistorialDeContratos;
+import co.recuca.contratos.aplicacion.casodeuso.RegistrarContrato;
+import co.recuca.contratos.aplicacion.casodeuso.RegistrarTerminacionDeContrato;
+import co.recuca.contratos.aplicacion.casodeuso.RenovarContrato;
+import co.recuca.contratos.aplicacion.casodeuso.VerificarVencimientosDeContratos;
+import co.recuca.contratos.aplicacion.puerto.CargoDelCatalogo;
+import co.recuca.contratos.aplicacion.puerto.ContratoRepositorio;
+import co.recuca.contratos.aplicacion.puerto.NotificadorContractual;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -527,5 +535,55 @@ public class ConfiguracionDeCasosDeUso {
             RegistroDeAvisosDeVencimiento avisos, NotificadorDocumental notificador,
             Auditor auditor, Reloj reloj) {
         return new VerificarVencimientosDocumentales(documentos, periodoVigente, avisos, notificador, auditor, reloj);
+    }
+
+    // ==================================================================
+    // M04 · Gestión de contratos (simplificado, DEC-097)
+    // ==================================================================
+
+    /**
+     * CU-031. Recibe {@link CargoDelCatalogo} (RF-CON-05: el área se deriva
+     * del cargo) y el {@code PeriodoLaboralVigenteDelEmpleado} propio de
+     * M04 —puerto distinto del homónimo de M03 aunque los implemente la
+     * misma clase en recuca-arranque (Arquitectura.md §3).
+     */
+    @Bean
+    public RegistrarContrato registrarContrato(ContratoRepositorio contratos,
+            co.recuca.contratos.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente,
+            CargoDelCatalogo cargos, Auditor auditor, GestorDeTransacciones transacciones) {
+        return new RegistrarContrato(contratos, periodoVigente, cargos, auditor, transacciones);
+    }
+
+    /** CU-032. */
+    @Bean
+    public RenovarContrato renovarContrato(ContratoRepositorio contratos, CargoDelCatalogo cargos,
+            Auditor auditor, GestorDeTransacciones transacciones) {
+        return new RenovarContrato(contratos, cargos, auditor, transacciones);
+    }
+
+    /** CU-033. Sin {@link Auditor}: es una lectura (DEC-091). */
+    @Bean
+    public ConsultarHistorialDeContratos consultarHistorialDeContratos(ContratoRepositorio contratos) {
+        return new ConsultarHistorialDeContratos(contratos);
+    }
+
+    /** CU-038. */
+    @Bean
+    public RegistrarTerminacionDeContrato registrarTerminacionDeContrato(ContratoRepositorio contratos,
+            Auditor auditor, GestorDeTransacciones transacciones) {
+        return new RegistrarTerminacionDeContrato(contratos, auditor, transacciones);
+    }
+
+    /**
+     * CU-037. Cierra M04. Sin {@link GestorDeTransacciones}, mismo motivo
+     * que {@link #verificarVencimientosDocumentales} (CU-030): cada aviso
+     * se confirma por su cuenta.
+     */
+    @Bean
+    public VerificarVencimientosDeContratos verificarVencimientosDeContratos(ContratoRepositorio contratos,
+            co.recuca.contratos.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente,
+            RegistroDeAvisosDeVencimiento avisos, NotificadorContractual notificador,
+            Auditor auditor, Reloj reloj) {
+        return new VerificarVencimientosDeContratos(contratos, periodoVigente, avisos, notificador, auditor, reloj);
     }
 }

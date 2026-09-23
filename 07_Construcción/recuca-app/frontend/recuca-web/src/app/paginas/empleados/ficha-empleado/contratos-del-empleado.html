@@ -1,0 +1,109 @@
+<div class="contratos-empleado__acciones-cab">
+  <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', empleadoId(), 'contratos', 'nuevo']">
+    Registrar contrato
+  </a>
+</div>
+
+@if (avisoAccion()) {
+  <p class="aviso aviso--info" role="status">{{ avisoAccion() }}</p>
+}
+
+@if (cargando()) {
+  <p class="peq secundario">Cargando…</p>
+} @else if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+} @else if (contratos().length) {
+  <ul class="pila">
+    @for (c of contratos(); track c.id) {
+      <li class="contratos-empleado__fila">
+        <div class="contratos-empleado__cab">
+          <span class="peq-fuerte">{{ etiquetaTipo[c.tipo] }}</span>
+          <span
+            class="marca"
+            [class.marca--exito]="c.estado === 'VIGENTE'"
+            [class.marca--neutro]="c.estado !== 'VIGENTE'"
+          >
+            {{ etiquetaEstado[c.estado] }}
+          </span>
+          @if (contratoVencido(c)) {
+            <span class="marca marca--error">Vencido</span>
+          }
+        </div>
+        <p class="peq secundario">{{ c.areaDependencia }}</p>
+        <p class="peq secundario">
+          {{ c.fechaInicio | date: 'dd/MM/yyyy' }} –
+          @if (c.tieneVencimiento) {
+            {{ c.fechaTerminacion | date: 'dd/MM/yyyy' }}
+          } @else {
+            sin fecha de terminación
+          }
+        </p>
+        @if (c.estado !== 'VIGENTE' && c.motivoTerminacion) {
+          <p class="peq secundario">
+            {{ c.estado === 'TERMINADO_POR_RENOVACION' ? 'Renovado' : 'Terminado' }}:
+            {{ etiquetaMotivo[c.motivoTerminacion] }}
+            @if (c.fechaTerminacionEfectiva) {
+              el {{ c.fechaTerminacionEfectiva | date: 'dd/MM/yyyy' }}
+            }
+          </p>
+        }
+        @if (c.estado === 'VIGENTE') {
+          <div class="contratos-empleado__acciones">
+            <a
+              class="boton boton--sutil boton--sm"
+              [routerLink]="['/empleados', empleadoId(), 'contratos', c.id, 'renovacion']"
+            >
+              Renovar
+            </a>
+            <button class="boton boton--sutil boton--sm" type="button" (click)="abrirTerminacion(c)">
+              Terminar
+            </button>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="peq secundario">Este empleado no tiene contratos registrados.</p>
+}
+
+<recuca-dialogo-confirmacion
+  [abierto]="terminando() !== null"
+  titulo="Terminar el contrato"
+  textoConfirmar="Terminar"
+  variante="peligro"
+  [deshabilitado]="enviando()"
+  (cancelado)="cerrarTerminacion()"
+  (confirmado)="confirmarTerminacion()"
+>
+  @if (terminando(); as c) {
+    <p>
+      El empleado seguirá activo, sin contrato vigente hasta que se registre uno nuevo (CU-038,
+      RN-11: terminar un contrato no es retirar a la persona).
+    </p>
+  }
+  <label class="campo" [class.campo--error]="camposInvalidos() && !fechaEfectiva()">
+    <span class="campo__etiqueta">Fecha efectiva de terminación</span>
+    <input
+      class="campo__caja"
+      type="date"
+      [value]="fechaEfectiva()"
+      (input)="fechaEfectiva.set($any($event.target).value)"
+    />
+    <span class="campo__ayuda">
+      {{ camposInvalidos() && !fechaEfectiva() ? 'La fecha es obligatoria.' : '' }}
+    </span>
+  </label>
+  <label class="campo" [class.campo--error]="camposInvalidos() && !motivo()">
+    <span class="campo__etiqueta">Motivo</span>
+    <select class="campo__caja" [value]="motivo()" (change)="motivo.set($any($event.target).value)">
+      <option value="" disabled>Seleccione un motivo</option>
+      @for (m of motivosSeleccionables; track m) {
+        <option [value]="m">{{ etiquetaMotivo[m] }}</option>
+      }
+    </select>
+    <span class="campo__ayuda">
+      {{ camposInvalidos() && !motivo() ? 'El motivo es obligatorio.' : '' }}
+    </span>
+  </label>
+</recuca-dialogo-confirmacion>

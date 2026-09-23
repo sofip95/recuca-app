@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ErrorDeApi } from '../../../nucleo/interceptores';
 import { AccionesDeCuenta } from './acciones-de-cuenta';
+import { ContratosDelEmpleado } from './contratos-del-empleado';
 import { DocumentosDelEmpleado } from './documentos-del-empleado';
 import {
   CODIGOS_DE_CATALOGO,
@@ -46,7 +47,7 @@ import {
  */
 @Component({
   selector: 'recuca-ficha-empleado',
-  imports: [RouterLink, DatePipe, AccionesDeCuenta, DocumentosDelEmpleado],
+  imports: [RouterLink, DatePipe, AccionesDeCuenta, DocumentosDelEmpleado, ContratosDelEmpleado],
   templateUrl: './ficha-empleado.html',
   styleUrl: './ficha-empleado.scss',
 })

@@ -96,8 +96,12 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
         try (Connection comoSuperusuario = contenedor.createConnection("");
              Statement sentencia = comoSuperusuario.createStatement()) {
             sentencia.execute("DELETE FROM compartido.registro_auditoria");
-            // CU-030: sin FK (referencia polimórfica, DEC-045), se limpia sola.
+            // CU-030/CU-037: sin FK (referencia polimórfica, DEC-045), se limpia sola.
             sentencia.execute("DELETE FROM compartido.aviso_vencimiento_emitido");
+            // M04: contratos.contrato referencia empleado, periodo_laboral y
+            // cargo; se limpia antes de esas tres tablas, mismo motivo que
+            // documento_empleado (DEC-157).
+            sentencia.execute("DELETE FROM contratos.contrato");
             sentencia.execute("DELETE FROM seguridad.sesion");
             sentencia.execute("DELETE FROM seguridad.token_recuperacion");
             sentencia.execute("DELETE FROM seguridad.contrasena_anterior");

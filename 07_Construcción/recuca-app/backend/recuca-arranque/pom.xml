@@ -30,6 +30,10 @@
       <groupId>co.recuca</groupId>
       <artifactId>recuca-documental</artifactId>
     </dependency>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-contratos</artifactId>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>

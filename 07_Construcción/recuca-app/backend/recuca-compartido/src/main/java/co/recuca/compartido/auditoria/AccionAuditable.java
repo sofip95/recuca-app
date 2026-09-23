@@ -160,23 +160,43 @@ public enum AccionAuditable {
     VERSION_CONSULTADA,
 
     // ================================================================
-    // Literales del Anexo H, grupo «Procesos automáticos» — CU-030 de M03.
+    // Literales del Anexo H, grupo «Contratos» — M04 simplificado.
+    //
+    // Ya estaban transcritos en AccionAuditableTest. Solo se activan los
+    // tres de CU-031/CU-032/CU-038: DOCUMENTO_CONTRATO_GENERADO y
+    // CONTRATO_ENVIADO_A_FIRMA son de CU-034/CU-035, fuera de alcance de
+    // este ciclo (DEC-097, dependen del flujo de firma de M15).
+    // ================================================================
+
+    /** Alta de un contrato laboral (CU-031). */
+    CONTRATO_REGISTRADO,
+
+    /** Renovación: nace un contrato nuevo enlazado al anterior (CU-032, RN-03). */
+    CONTRATO_RENOVADO,
+
+    /** Terminación de un contrato, sin que ello implique el retiro del empleado (CU-038). */
+    CONTRATO_TERMINADO,
+
+    // ================================================================
+    // Literales del Anexo H, grupo «Procesos automáticos» — CU-030 de M03,
+    // CU-037 de M04.
     //
     // Ya estaban transcritos en AccionAuditableTest, con un comentario que
     // decía que este grupo llegaba con M04/M14 — correcto en su momento
     // (cuando solo CU-020/CU-021 estaban construidos), pero CU-030 es en sí
     // mismo un proceso automático de M03, y el grupo es exactamente el suyo.
-    // Se activa aquí al construirlo; queda listo para que CU-037 (M04,
-    // vencimiento de contratos) los reutilice sin literales propios.
+    // Se activó al construir CU-030; CU-037 (M04) reutiliza los mismos tres
+    // literales, sin ninguno propio: «el mismo mecanismo aplicado a objetos
+    // distintos» (M04.md), y la auditoría lo refleja igual.
     // ================================================================
 
-    /** Ejecución completa del proceso, con sus totales (CU-030 paso 6, RN-07). */
+    /** Ejecución completa del proceso, con sus totales (CU-030 paso 6, CU-037 paso 6, RN-07). */
     VERIFICACION_DE_VENCIMIENTOS_EJECUTADA,
 
-    /** Un documento alcanzó un hito de anticipación de su vencimiento (CU-030 paso 4). */
+    /** Un documento o contrato alcanzó un hito de anticipación de su vencimiento (CU-030 paso 4, CU-037 paso 4). */
     ALERTA_EMITIDA,
 
-    /** El recorrido falló al evaluar un documento; el proceso continúa con el siguiente (CU-030 FE-02). */
+    /** El recorrido falló al evaluar un elemento; el proceso continúa con el siguiente (CU-030 FE-02, CU-037 FE-02). */
     PROCESO_PROGRAMADO_FALLIDO;
 
     /** El literal exacto que se persiste. Explícito para que nadie lo derive de {@code toString()}. */

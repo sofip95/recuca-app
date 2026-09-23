@@ -1,0 +1,34 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.contratos-empleado__acciones-cab {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--e-sm);
+}
+
+.contratos-empleado__fila {
+  padding: var(--e-sm) 0;
+  border-bottom: 1px solid var(--borde-sutil);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.contratos-empleado__cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-sm);
+  margin-bottom: var(--e-2xs);
+}
+
+.contratos-empleado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-xs);
+  margin-top: var(--e-xs);
+}

@@ -1,0 +1,116 @@
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { DialogoConfirmacion } from '../../../compartido/dialogo-confirmacion/dialogo-confirmacion';
+import {
+  Contrato,
+  Contratos,
+  ETIQUETAS_ESTADO_CONTRATO,
+  ETIQUETAS_MOTIVO_TERMINACION,
+  ETIQUETAS_TIPO_CONTRATO,
+  MOTIVOS_DE_TERMINACION_SELECCIONABLES,
+  MotivoTerminacion,
+  contratoVencido,
+} from '../../../nucleo/contratos';
+import { codigoDeError } from '../../../nucleo/solicitudes';
+
+/**
+ * CU-033 (historial) y CU-038 (terminar, inline) — como acciones de una
+ * tarjeta «Contratos» de la ficha, mismo patrón que
+ * `DocumentosDelEmpleado` (M03) y `AccionesDeCuenta` (DEC-146). CU-031
+ * (registrar) y CU-032 (renovar) son pantallas propias, enlazadas desde
+ * aquí: piden tipo, cargo y fechas, más campos de los que un diálogo de
+ * confirmación cómodamente sostiene.
+ */
+@Component({
+  selector: 'recuca-contratos-del-empleado',
+  imports: [DatePipe, RouterLink, DialogoConfirmacion],
+  templateUrl: './contratos-del-empleado.html',
+  styleUrl: './contratos-del-empleado.scss',
+})
+export class ContratosDelEmpleado implements OnInit {
+  private readonly api = inject(Contratos);
+
+  readonly empleadoId = input.required<number>();
+
+  readonly cargando = signal(true);
+  readonly error = signal<string | null>(null);
+  readonly contratos = signal<Contrato[]>([]);
+
+  readonly etiquetaTipo = ETIQUETAS_TIPO_CONTRATO;
+  readonly etiquetaEstado = ETIQUETAS_ESTADO_CONTRATO;
+  readonly etiquetaMotivo = ETIQUETAS_MOTIVO_TERMINACION;
+  readonly motivosSeleccionables = MOTIVOS_DE_TERMINACION_SELECCIONABLES;
+  readonly contratoVencido = contratoVencido;
+
+  readonly terminando = signal<Contrato | null>(null);
+  readonly fechaEfectiva = signal('');
+  readonly motivo = signal<MotivoTerminacion | ''>('');
+  readonly camposInvalidos = signal(false);
+  readonly enviando = signal(false);
+  readonly avisoAccion = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.cargar();
+  }
+
+  cargar(): void {
+    this.cargando.set(true);
+    this.error.set(null);
+    this.api.historial(this.empleadoId()).subscribe({
+      next: (c) => {
+        // Cronológico ascendente del servidor; se muestra el más reciente primero.
+        this.contratos.set([...c].reverse());
+        this.cargando.set(false);
+      },
+      error: (e: unknown) => {
+        this.cargando.set(false);
+        this.error.set(e instanceof Error ? e.message : 'No se pudieron cargar los contratos.');
+      },
+    });
+  }
+
+  abrirTerminacion(contrato: Contrato): void {
+    this.avisoAccion.set(null);
+    this.fechaEfectiva.set('');
+    this.motivo.set('');
+    this.camposInvalidos.set(false);
+    this.terminando.set(contrato);
+  }
+
+  cerrarTerminacion(): void {
+    if (!this.enviando()) this.terminando.set(null);
+  }
+
+  confirmarTerminacion(): void {
+    const contrato = this.terminando();
+    if (!contrato || this.enviando()) return;
+    const fecha = this.fechaEfectiva();
+    const motivo = this.motivo();
+    if (!fecha || !motivo) {
+      this.camposInvalidos.set(true);
+      return;
+    }
+
+    this.enviando.set(true);
+    this.api.terminar(contrato.id, fecha, motivo).subscribe({
+      next: () => {
+        this.enviando.set(false);
+        this.terminando.set(null);
+        this.avisoAccion.set(
+            `El contrato de «${this.etiquetaTipo[contrato.tipo]}» quedó terminado.`);
+        this.cargar();
+      },
+      error: (e: unknown) => {
+        this.enviando.set(false);
+        this.terminando.set(null);
+        this.avisoAccion.set(this.mensajeDeError(e));
+      },
+    });
+  }
+
+  private mensajeDeError(e: unknown): string {
+    if (codigoDeError(e) === 'SIN_CONTRATO_VIGENTE') this.cargar();
+    return e instanceof Error ? e.message : 'No se pudo registrar la terminación.';
+  }
+}

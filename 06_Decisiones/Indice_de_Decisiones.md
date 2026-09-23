@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 23 de septiembre de 2026
-· **Total: 161 decisiones**, de las cuales 157 vigentes, 3 sustituidas o anuladas
+· **Total: 162 decisiones**, de las cuales 158 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -415,6 +415,14 @@ El primer trabajo programado del sistema (`@Scheduled`/`@EnableScheduling`): ver
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 161 | CU-030 completo: verificación automática de vencimientos, primer @Scheduled del sistema, RegistroDeAvisosDeVencimiento.intentarEmitir, NotificadorDocumental, escotilla operativa manual, marca «Vencido» en el frontend | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (4 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
+
+## Bloque 26 · M04 simplificado completo (DEC-162)
+
+Segundo módulo del bloque: CU-031 (registrar), CU-032 (renovar), CU-033 (historial), CU-037 (verificar vencimientos, SYS) y CU-038 (terminar). Sin CU-034/035/036 (generar desde plantilla, firma), excluidos por DEC-097. Nuevo módulo Maven `recuca-contratos`, con sus propios `CargoId`/`ActorDeLaOperacion`/`PeriodoLaboralVigenteDelEmpleado` duplicados. `HitosDeAnticipacion` se extrajo a `recuca-compartido` al aparecer un segundo consumidor real. Un solo `@Scheduled` (`VerificacionDeVencimientosProgramada`, renombrado) llama ahora a M03 y M04. `ConsultarFichaDeEmpleado.BLOQUES_PENDIENTES` de M02 perdió "contratos (M04)", ya construido.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 162 | M04 simplificado completo: registrar, renovar, historial, terminar y verificar vencimientos de contratos; módulo recuca-contratos nuevo; HitosDeAnticipacion compartido; un solo @Scheduled para M03 y M04; BLOQUES_PENDIENTES de M02 corregido | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (16 pruebas) y por tsc/ng test/ng build en el frontend · sin revisión manual de Sofía todavía |
 
 ---
 

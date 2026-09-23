@@ -182,6 +182,26 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-031 · registrar contrato laboral (M04 simplificado). Acción en
+        // la tarjeta «Contratos» de la ficha.
+        path: 'empleados/:id/contratos/nuevo',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/registrar-contrato/registrar-contrato').then(
+            (m) => m.RegistrarContrato,
+          ),
+      },
+      {
+        // CU-032 · renovar un contrato vigente (M04). Enlace desde la
+        // tarjeta «Contratos» de la ficha.
+        path: 'empleados/:id/contratos/:contratoId/renovacion',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/renovar-contrato/renovar-contrato').then(
+            (m) => m.RenovarContrato,
+          ),
+      },
+      {
         // CU-022 · solicitar que el empleado cargue un documento (M03). Acción
         // en la ficha, visible solo si está activo.
         path: 'empleados/:id/solicitudes-de-carga/nueva',

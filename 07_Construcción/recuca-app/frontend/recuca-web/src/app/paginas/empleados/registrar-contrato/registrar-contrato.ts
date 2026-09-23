@@ -1,0 +1,150 @@
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { CargoSeleccionable, Empleados, ETIQUETAS_TIPO_DOCUMENTO, FichaCompleta } from '../../../nucleo/empleados';
+import {
+  Contrato,
+  Contratos,
+  ETIQUETAS_TIPO_CONTRATO,
+  TIPOS_DE_CONTRATO,
+  TipoContrato,
+  esIndefinido,
+} from '../../../nucleo/contratos';
+import { ErrorDeApi } from '../../../nucleo/interceptores';
+import { codigoDeError } from '../../../nucleo/solicitudes';
+import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
+
+/**
+ * CU-031 · Registrar contrato laboral. Se abre desde «Registrar contrato» en
+ * la tarjeta «Contratos» de la ficha, visible solo si el empleado está
+ * activo (RN-11, CU-031 FE-03).
+ *
+ * **Sin selector de área**: RF-CON-05, el área la deriva el servidor del
+ * cargo seleccionado y no es digitable, mismo criterio que CU-021 no pide un
+ * campo «formato».
+ */
+@Component({
+  selector: 'recuca-registrar-contrato',
+  imports: [ReactiveFormsModule, RouterLink],
+  templateUrl: './registrar-contrato.html',
+  styleUrl: './registrar-contrato.scss',
+})
+export class RegistrarContrato implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
+  private readonly empleadosApi = inject(Empleados);
+  private readonly contratosApi = inject(Contratos);
+  private readonly destroyRef = inject(DestroyRef);
+
+  readonly etiquetaTipoDoc = ETIQUETAS_TIPO_DOCUMENTO;
+  readonly etiquetaTipoContrato = ETIQUETAS_TIPO_CONTRATO;
+  readonly tipos = TIPOS_DE_CONTRATO;
+
+  readonly id = signal<number | null>(null);
+  readonly cargando = signal(true);
+  readonly noEncontrado = signal(false);
+  readonly errorCarga = signal<string | null>(null);
+  readonly ficha = signal<FichaCompleta | null>(null);
+  readonly cargos = signal<CargoSeleccionable[]>([]);
+
+  readonly enviando = signal(false);
+  readonly errorEnvio = signal<string | null>(null);
+  readonly resultado = signal<Contrato | null>(null);
+
+  readonly form = this.fb.nonNullable.group({
+    tipo: ['' as TipoContrato | '', Validators.required],
+    cargoId: [0, [Validators.required, Validators.min(1)]],
+    fechaInicio: ['', Validators.required],
+    fechaTerminacion: [''],
+  });
+
+  ngOnInit(): void {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametros) => {
+      const id = Number(parametros.get('id'));
+      this.id.set(Number.isInteger(id) && id > 0 ? id : null);
+      this.cargar();
+    });
+  }
+
+  cargar(): void {
+    const id = this.id();
+    this.cargando.set(true);
+    this.noEncontrado.set(false);
+    this.errorCarga.set(null);
+
+    if (id === null) {
+      this.cargando.set(false);
+      this.noEncontrado.set(true);
+      return;
+    }
+
+    this.empleadosApi.ficha(id).subscribe({
+      next: (f) => {
+        this.ficha.set(f);
+        this.empleadosApi.cargos().subscribe({
+          next: (c) => {
+            this.cargos.set(c);
+            this.cargando.set(false);
+          },
+          error: (e: unknown) => {
+            this.cargando.set(false);
+            this.errorCarga.set(e instanceof Error ? e.message : 'No se pudieron cargar los cargos.');
+          },
+        });
+      },
+      error: (e: unknown) => {
+        this.cargando.set(false);
+        if (e instanceof ErrorDeApi && e.estado === 404) this.noEncontrado.set(true);
+        else this.errorCarga.set(e instanceof Error ? e.message : 'No se pudo cargar la ficha.');
+      },
+    });
+  }
+
+  esIndefinidoSeleccionado(): boolean {
+    const tipo = this.form.controls.tipo.value;
+    return !!tipo && esIndefinido(tipo as TipoContrato);
+  }
+
+  enviar(): void {
+    if (this.enviando()) return;
+    const id = this.id();
+    this.errorEnvio.set(null);
+
+    if (id === null) return;
+    if (this.form.invalid || !this.form.controls.tipo.value || !this.form.controls.cargoId.value) {
+      this.form.markAllAsTouched();
+      this.errorEnvio.set('Seleccione un tipo de contrato, un cargo y la fecha de inicio.');
+      return;
+    }
+
+    const { tipo, cargoId, fechaInicio, fechaTerminacion } = this.form.getRawValue();
+    const indefinido = esIndefinido(tipo as TipoContrato);
+    if (!indefinido && !fechaTerminacion) {
+      this.errorEnvio.set('Este tipo de contrato exige fecha de terminación (CU-031 FE-04).');
+      return;
+    }
+
+    this.enviando.set(true);
+    this.contratosApi
+      .registrar(id, tipo as TipoContrato, cargoId, fechaInicio, indefinido ? null : fechaTerminacion)
+      .subscribe({
+        next: (r) => {
+          this.enviando.set(false);
+          this.resultado.set(r);
+          subirAlPrincipio();
+        },
+        error: (e: unknown) => {
+          this.enviando.set(false);
+          this.errorEnvio.set(this.mensajeDeError(e));
+          subirAlPrincipio();
+        },
+      });
+  }
+
+  private mensajeDeError(e: unknown): string {
+    const codigo = codigoDeError(e);
+    if (codigo === 'EMPLEADO_NO_ACTIVO') this.cargar();
+    return e instanceof Error ? e.message : 'No se pudo registrar el contrato.';
+  }
+}
