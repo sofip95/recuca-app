@@ -1,19 +1,33 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Empleados, FichaCompleta } from '../../../nucleo/empleados';
 import {
   Ausentismo,
   Calendario,
+  COLOR_ASISTENCIA,
+  COLOR_TIPO_NOVEDAD,
+  diasDelMes,
   ETIQUETAS_ESTADO_NOVEDAD,
   ETIQUETAS_TIPO_NOVEDAD,
+  mesActual,
+  Novedad,
+  primerDiaDeSemana,
+  TipoDeNovedad,
 } from '../../../nucleo/ausentismo';
+
+/** Los once tipos, para la leyenda de colores del calendario. */
+const TODOS_LOS_TIPOS = Object.keys(COLOR_TIPO_NOVEDAD) as TipoDeNovedad[];
 import { ErrorDeApi } from '../../../nucleo/interceptores';
 import { codigoDeError } from '../../../nucleo/solicitudes';
 
-function mesActual(): string {
-  const hoy = new Date();
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+interface CeldaCalendario {
+  fecha: string;
+  dia: number;
+  color: string | null;
+  pendiente: boolean;
+  novedad: Novedad | null;
+  tieneMarcacion: boolean;
 }
 
 /**
@@ -37,6 +51,9 @@ export class CalendarioDeEmpleado implements OnInit {
 
   readonly etiquetaTipo = ETIQUETAS_TIPO_NOVEDAD;
   readonly etiquetaEstado = ETIQUETAS_ESTADO_NOVEDAD;
+  readonly colorTipo = COLOR_TIPO_NOVEDAD;
+  readonly colorAsistencia = COLOR_ASISTENCIA;
+  readonly tiposParaLeyenda = TODOS_LOS_TIPOS;
 
   readonly id = signal<number | null>(null);
   readonly cargando = signal(true);
@@ -45,6 +62,40 @@ export class CalendarioDeEmpleado implements OnInit {
   readonly ficha = signal<FichaCompleta | null>(null);
   readonly calendario = signal<Calendario | null>(null);
   readonly mes = signal(mesActual());
+
+  readonly diaSeleccionado = signal<string | null>(null);
+
+  readonly celdasVacias = computed(() => Array.from({ length: primerDiaDeSemana(this.mes()) }));
+
+  readonly celdas = computed<CeldaCalendario[]>(() => {
+    const mes = this.mes();
+    const cal = this.calendario();
+    const total = diasDelMes(mes);
+    return Array.from({ length: total }, (_, i) => {
+      const dia = i + 1;
+      const fecha = `${mes}-${String(dia).padStart(2, '0')}`;
+      const tieneMarcacion = !!cal?.marcaciones.some((m) => m.fechaLocal === fecha);
+      const novedad =
+        cal?.novedades.find(
+          (n) =>
+            n.fechaInicio <= fecha &&
+            n.fechaFin >= fecha &&
+            n.estado !== 'RECHAZADA' &&
+            n.estado !== 'CANCELADA_POR_RETIRO',
+        ) ?? null;
+
+      let color: string | null = null;
+      if (tieneMarcacion) color = this.colorAsistencia;
+      else if (novedad) color = this.colorTipo[novedad.tipo];
+
+      return { fecha, dia, color, pendiente: novedad?.estado === 'PENDIENTE', novedad, tieneMarcacion };
+    });
+  });
+
+  readonly celdaSeleccionada = computed(() => {
+    const fecha = this.diaSeleccionado();
+    return fecha ? (this.celdas().find((c) => c.fecha === fecha) ?? null) : null;
+  });
 
   readonly fecha = signal('');
   readonly horaEntrada = signal('');
@@ -106,7 +157,12 @@ export class CalendarioDeEmpleado implements OnInit {
 
   cambiarMes(valor: string): void {
     this.mes.set(valor);
+    this.diaSeleccionado.set(null);
     this.cargarCalendario();
+  }
+
+  seleccionarDia(fecha: string): void {
+    this.diaSeleccionado.set(this.diaSeleccionado() === fecha ? null : fecha);
   }
 
   abrirMarcacion(): void {

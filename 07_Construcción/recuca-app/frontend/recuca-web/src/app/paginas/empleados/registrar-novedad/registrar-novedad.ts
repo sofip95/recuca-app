@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Empleados, ETIQUETAS_TIPO_DOCUMENTO, FichaCompleta } from '../../../nucleo/empleados';
 import {
   Ausentismo,
+  COLOR_TIPO_NOVEDAD,
   ETIQUETAS_TIPO_NOVEDAD,
   Novedad,
   TIPOS_DE_INCAPACIDAD,
@@ -42,6 +43,7 @@ export class RegistrarNovedad implements OnInit {
 
   readonly etiquetaTipoDoc = ETIQUETAS_TIPO_DOCUMENTO;
   readonly etiquetaTipo = ETIQUETAS_TIPO_NOVEDAD;
+  readonly colorTipo = COLOR_TIPO_NOVEDAD;
   readonly tipos = TIPOS_DE_NOVEDAD;
   readonly tiposDeIncapacidad = TIPOS_DE_INCAPACIDAD;
 

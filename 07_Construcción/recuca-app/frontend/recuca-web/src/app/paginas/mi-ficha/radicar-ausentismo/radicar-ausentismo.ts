@@ -3,6 +3,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@
 import { RouterLink } from '@angular/router';
 import {
   Ausentismo,
+  COLOR_TIPO_NOVEDAD,
   ETIQUETAS_TIPO_NOVEDAD,
   Novedad,
   TIPOS_RADICABLES,
@@ -34,6 +35,7 @@ export class RadicarAusentismo {
   private readonly api = inject(Ausentismo);
 
   readonly etiquetaTipo = ETIQUETAS_TIPO_NOVEDAD;
+  readonly colorTipo = COLOR_TIPO_NOVEDAD;
   readonly tipos = TIPOS_RADICABLES;
 
   readonly enviando = signal(false);

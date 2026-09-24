@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { DialogoConfirmacion } from '../../../compartido/dialogo-confirmacion/dialogo-confirmacion';
 import {
   Ausentismo,
+  COLOR_TIPO_NOVEDAD,
   EmpleadoBuscado,
   ETIQUETAS_ESTADO_NOVEDAD,
   ETIQUETAS_TIPO_NOVEDAD,
@@ -39,6 +40,7 @@ export class FichaRapidaDeEmpleado {
 
   readonly etiquetaTipo = ETIQUETAS_TIPO_NOVEDAD;
   readonly etiquetaEstado = ETIQUETAS_ESTADO_NOVEDAD;
+  readonly colorTipo = COLOR_TIPO_NOVEDAD;
   readonly tipos = TIPOS_DE_NOVEDAD;
   readonly tiposDeIncapacidad = TIPOS_DE_INCAPACIDAD;
 

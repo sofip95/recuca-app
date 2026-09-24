@@ -35,6 +35,63 @@
       </label>
     </header>
 
+    <!-- Calendario a color (DEC-169), mismo criterio visual que el panel general -->
+    <section class="tarjeta">
+      <div class="calendario-empleado__calendario" [class.calendario-empleado__calendario--cargando]="cargando()">
+        <div class="calendario-empleado__dia-semana">Lun</div>
+        <div class="calendario-empleado__dia-semana">Mar</div>
+        <div class="calendario-empleado__dia-semana">Mié</div>
+        <div class="calendario-empleado__dia-semana">Jue</div>
+        <div class="calendario-empleado__dia-semana">Vie</div>
+        <div class="calendario-empleado__dia-semana">Sáb</div>
+        <div class="calendario-empleado__dia-semana">Dom</div>
+
+        @for (vacia of celdasVacias(); track $index) {
+          <div class="calendario-empleado__celda calendario-empleado__celda--vacia"></div>
+        }
+        @for (c of celdas(); track c.fecha) {
+          <button
+            class="calendario-empleado__celda"
+            type="button"
+            [class.calendario-empleado__celda--pendiente]="c.pendiente"
+            [class.calendario-empleado__celda--seleccionada]="diaSeleccionado() === c.fecha"
+            [style.background]="c.color"
+            (click)="seleccionarDia(c.fecha)"
+          >
+            {{ c.dia }}
+          </button>
+        }
+      </div>
+
+      @if (celdaSeleccionada(); as sel) {
+        <div class="calendario-empleado__detalle-dia">
+          <p class="peq-fuerte">{{ sel.fecha }}</p>
+          @if (sel.tieneMarcacion) {
+            <p class="peq">Asistió (marcación registrada).</p>
+          }
+          @if (sel.novedad; as n) {
+            <p class="peq">{{ etiquetaTipo[n.tipo] }} · {{ etiquetaEstado[n.estado] }}</p>
+          }
+          @if (!sel.tieneMarcacion && !sel.novedad) {
+            <p class="peq secundario">Sin novedad ni marcación este día.</p>
+          }
+        </div>
+      }
+
+      <div class="calendario-empleado__leyenda">
+        <span class="calendario-empleado__leyenda-item">
+          <span class="calendario-empleado__punto" [style.background]="colorAsistencia"></span>
+          Asistió
+        </span>
+        @for (t of tiposParaLeyenda; track t) {
+          <span class="calendario-empleado__leyenda-item">
+            <span class="calendario-empleado__punto" [style.background]="colorTipo[t]"></span>
+            {{ etiquetaTipo[t] }}
+          </span>
+        }
+      </div>
+    </section>
+
     @if (calendario(); as c) {
       <section class="tarjeta">
         <h2 class="t3">Novedades del mes</h2>

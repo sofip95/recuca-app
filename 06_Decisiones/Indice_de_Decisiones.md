@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 24 de septiembre de 2026
-· **Total: 168 decisiones**, de las cuales 164 vigentes, 3 sustituidas o anuladas
+· **Total: 169 decisiones**, de las cuales 165 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -72,6 +72,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-166 | `06_Decisiones/Decisiones_DEC-166.md` | Extracto |
 | DEC-167 | `06_Decisiones/Decisiones_DEC-167.md` | Extracto |
 | DEC-168 | `06_Decisiones/Decisiones_DEC-168.md` | Extracto |
+| DEC-169 | `06_Decisiones/Decisiones_DEC-169.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -498,6 +499,20 @@ defecto porque su formulario usa Reactive Forms.
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 168 | `CalendarioDeEmpleado`: se quita `<form (ngSubmit)>` sin `FormsModule`, botón cambia a `type="button" (click)`; revisados los 24 archivos restantes con `(ngSubmit)`, todos con `ReactiveFormsModule` | 24 sep | Aceptada · construida · reproducido el defecto y verificada la corrección en el navegador real de Sofía contra su backend local · tsc/ng build limpios · sin prueba automatizada (defecto de plantilla, sin TestBed en el proyecto) |
+
+## Bloque 33 · Calendario a color en el calendario propio del empleado (DEC-169)
+
+`CalendarioDeEmpleado` gana la misma cuadrícula visual que el calendario
+general (DEC-167), pero por empleado: verde para los días con marcación,
+un color por tipo de novedad, y ese color repetido junto al nombre del
+tipo en los `<select>` de registrar/radicar. Paleta y funciones de
+cuadrícula (`mesActual`, `diasDelMes`, `primerDiaDeSemana`) centralizadas
+en `nucleo/ausentismo.ts`. Se dejó explícitamente fuera, a pedido de
+Sofía, ampliar qué tipos puede radicar el empleado.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 169 | Calendario del propio empleado a color: `COLOR_TIPO_NOVEDAD`/`COLOR_ASISTENCIA` nuevos, cuadrícula con detalle por día, color junto al nombre en los tres `<select>` de tipo de novedad | 24 sep | Aceptada · construida · verificada en el navegador real de Sofía (calendario y leyenda); color del `<select>` no verificable visualmente por limitación de las herramientas de automatización sobre listas nativas desplegadas · tsc/ng build limpios |
 
 ---
 
