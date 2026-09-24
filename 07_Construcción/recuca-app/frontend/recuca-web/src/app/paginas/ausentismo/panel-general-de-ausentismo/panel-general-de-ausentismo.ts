@@ -1,0 +1,300 @@
+import { DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
+import { DialogoConfirmacion } from '../../../compartido/dialogo-confirmacion/dialogo-confirmacion';
+import { Empleados } from '../../../nucleo/empleados';
+import {
+  Ausentismo,
+  ETIQUETAS_TIPO_NOVEDAD,
+  FilaConsolidado,
+  Novedad,
+  NovedadDelMes,
+  ResumenDeIndicadores,
+} from '../../../nucleo/ausentismo';
+import { FichaRapidaDeEmpleado } from '../ficha-rapida-de-empleado/ficha-rapida-de-empleado';
+
+function mesActual(): string {
+  const hoy = new Date();
+  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function sumarMeses(mes: string, delta: number): string {
+  const [anio, m] = mes.split('-').map(Number);
+  const fecha = new Date(anio, m - 1 + delta, 1);
+  return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function diasDelMes(mes: string): number {
+  const [anio, m] = mes.split('-').map(Number);
+  return new Date(anio, m, 0).getDate();
+}
+
+/** 0 = lunes … 6 = domingo, para que la cuadrícula empiece en lunes. */
+function primerDiaDeSemana(mes: string): number {
+  const [anio, m] = mes.split('-').map(Number);
+  const diaSemana = new Date(anio, m - 1, 1).getDay();
+  return (diaSemana + 6) % 7;
+}
+
+interface CeldaDelMes {
+  fecha: string;
+  dia: number;
+  novedades: NovedadDelMes[];
+}
+
+interface Persona {
+  nombre: string;
+  documento: string;
+}
+
+type Decision = 'aprobar' | 'rechazar';
+
+/**
+ * Panel general de ausentismo (DEC-167) · un solo hub que reemplaza lo que
+ * antes eran tres pantallas separadas (panel de indicadores, bandeja de
+ * solicitudes y consolidado general): un calendario grande de todo el mes
+ * con quién está ausente cada día, los indicadores del mismo mes, las
+ * solicitudes pendientes de aprobar, el consolidado mensual, y —vía
+ * `FichaRapidaDeEmpleado`— buscar a cualquier empleado y registrarle todo
+ * sin salir de la pantalla. Pedido directo de Sofía tras la primera
+ * revisión en navegador de M05: las tres pantallas por separado obligaban a
+ * navegar entre ellas para lo que en el día a día es una sola tarea.
+ */
+@Component({
+  selector: 'recuca-panel-general-de-ausentismo',
+  imports: [DatePipe, DialogoConfirmacion, FichaRapidaDeEmpleado],
+  templateUrl: './panel-general-de-ausentismo.html',
+  styleUrl: './panel-general-de-ausentismo.scss',
+})
+export class PanelGeneralDeAusentismo implements OnInit {
+  private readonly api = inject(Ausentismo);
+  private readonly empleadosApi = inject(Empleados);
+
+  readonly etiquetaTipo = ETIQUETAS_TIPO_NOVEDAD;
+
+  readonly mes = signal(mesActual());
+  readonly celdasVacias = computed(() => Array.from({ length: primerDiaDeSemana(this.mes()) }));
+
+  readonly cargandoCalendario = signal(true);
+  readonly errorCalendario = signal<string | null>(null);
+  readonly novedadesDelMes = signal<NovedadDelMes[]>([]);
+  readonly diaSeleccionado = signal<string | null>(null);
+
+  readonly celdas = computed<CeldaDelMes[]>(() => {
+    const mes = this.mes();
+    const total = diasDelMes(mes);
+    const novedades = this.novedadesDelMes();
+    return Array.from({ length: total }, (_, i) => {
+      const dia = i + 1;
+      const fecha = `${mes}-${String(dia).padStart(2, '0')}`;
+      return {
+        fecha,
+        dia,
+        novedades: novedades.filter((n) => n.fechaInicio <= fecha && n.fechaFin >= fecha),
+      };
+    });
+  });
+
+  readonly novedadesDelDiaSeleccionado = computed(() => {
+    const fecha = this.diaSeleccionado();
+    if (!fecha) return [];
+    return this.novedadesDelMes().filter((n) => n.fechaInicio <= fecha && n.fechaFin >= fecha);
+  });
+
+  readonly cargandoIndicadores = signal(true);
+  readonly errorIndicadores = signal<string | null>(null);
+  readonly indicadores = signal<ResumenDeIndicadores | null>(null);
+
+  readonly cargandoPendientes = signal(true);
+  readonly errorPendientes = signal<string | null>(null);
+  readonly pendientes = signal<Novedad[]>([]);
+  private readonly personas = signal<Map<number, Persona>>(new Map());
+
+  readonly dialogo = signal<{ solicitud: Novedad; decision: Decision } | null>(null);
+  readonly diasHabiles = signal('');
+  readonly diasTotales = signal('');
+  readonly motivoRechazo = signal('');
+  readonly camposInvalidos = signal(false);
+  readonly enviandoResolucion = signal(false);
+  readonly avisoResolucion = signal<string | null>(null);
+
+  readonly cargandoConsolidado = signal(false);
+  readonly errorConsolidado = signal<string | null>(null);
+  readonly consolidado = signal<FilaConsolidado[]>([]);
+  readonly mostrarConsolidado = signal(false);
+
+  ngOnInit(): void {
+    this.cargarMes();
+    this.cargarPendientes();
+  }
+
+  cambiarMes(delta: number): void {
+    this.mes.set(sumarMeses(this.mes(), delta));
+    this.diaSeleccionado.set(null);
+    this.cargarMes();
+  }
+
+  private cargarMes(): void {
+    this.cargarCalendario();
+    this.cargarIndicadores();
+    if (this.mostrarConsolidado()) this.cargarConsolidado();
+  }
+
+  private cargarCalendario(): void {
+    this.cargandoCalendario.set(true);
+    this.errorCalendario.set(null);
+    this.api.calendarioGeneral(this.mes()).subscribe({
+      next: (n) => {
+        this.novedadesDelMes.set(n);
+        this.cargandoCalendario.set(false);
+      },
+      error: (e: unknown) => {
+        this.cargandoCalendario.set(false);
+        this.errorCalendario.set(e instanceof Error ? e.message : 'No se pudo cargar el calendario.');
+      },
+    });
+  }
+
+  private cargarIndicadores(): void {
+    const mes = this.mes();
+    const desde = `${mes}-01`;
+    const hasta = `${mes}-${String(diasDelMes(mes)).padStart(2, '0')}`;
+    this.cargandoIndicadores.set(true);
+    this.errorIndicadores.set(null);
+    this.api.panelDeIndicadores(desde, hasta).subscribe({
+      next: (r) => {
+        this.indicadores.set(r);
+        this.cargandoIndicadores.set(false);
+      },
+      error: (e: unknown) => {
+        this.cargandoIndicadores.set(false);
+        this.errorIndicadores.set(e instanceof Error ? e.message : 'No se pudieron cargar los indicadores.');
+      },
+    });
+  }
+
+  seleccionarDia(fecha: string): void {
+    this.diaSeleccionado.set(this.diaSeleccionado() === fecha ? null : fecha);
+  }
+
+  // -- Solicitudes pendientes -------------------------------------------
+
+  cargarPendientes(): void {
+    this.cargandoPendientes.set(true);
+    this.errorPendientes.set(null);
+    this.api.pendientes().subscribe({
+      next: (p) => {
+        this.pendientes.set(p);
+        this.cargandoPendientes.set(false);
+        this.resolverPersonas(p);
+      },
+      error: (e: unknown) => {
+        this.cargandoPendientes.set(false);
+        this.errorPendientes.set(e instanceof Error ? e.message : 'No se pudieron cargar las solicitudes.');
+      },
+    });
+  }
+
+  private resolverPersonas(pendientes: Novedad[]): void {
+    const ids = [...new Set(pendientes.map((p) => p.empleadoId))];
+    if (!ids.length) return;
+    forkJoin(
+      ids.map((id) =>
+        this.empleadosApi.ficha(id).pipe(
+          map((f): [number, Persona] => [
+            id,
+            {
+              nombre: `${f.ficha.identidad.apellidos}, ${f.ficha.identidad.nombres}`,
+              documento: `${f.documento.tipo} ${f.documento.numero}`,
+            },
+          ]),
+          catchError(() => of(null)),
+        ),
+      ),
+    ).subscribe((pares) => {
+      this.personas.set(new Map(pares.filter((p): p is [number, Persona] => p !== null)));
+    });
+  }
+
+  persona(empleadoId: number): Persona | null {
+    return this.personas().get(empleadoId) ?? null;
+  }
+
+  abrirResolucion(solicitud: Novedad, decision: Decision): void {
+    this.avisoResolucion.set(null);
+    this.diasHabiles.set('');
+    this.diasTotales.set('');
+    this.motivoRechazo.set('');
+    this.camposInvalidos.set(false);
+    this.dialogo.set({ solicitud, decision });
+  }
+
+  cerrarResolucion(): void {
+    if (!this.enviandoResolucion()) this.dialogo.set(null);
+  }
+
+  confirmarResolucion(): void {
+    const estado = this.dialogo();
+    if (!estado || this.enviandoResolucion()) return;
+    const { solicitud, decision } = estado;
+
+    if (decision === 'rechazar') {
+      const motivo = this.motivoRechazo().trim();
+      if (!motivo) {
+        this.camposInvalidos.set(true);
+        return;
+      }
+      this.enviarResolucion(this.api.rechazarSolicitud(solicitud.id, motivo));
+      return;
+    }
+
+    const dh = Number(this.diasHabiles());
+    const dt = Number(this.diasTotales());
+    if (!Number.isFinite(dh) || !Number.isFinite(dt) || dh < 0 || dt < 0) {
+      this.camposInvalidos.set(true);
+      return;
+    }
+    this.enviarResolucion(this.api.aprobarSolicitud(solicitud.id, dh, dt));
+  }
+
+  private enviarResolucion(peticion: Observable<Novedad>): void {
+    this.enviandoResolucion.set(true);
+    peticion.subscribe({
+      next: () => {
+        this.enviandoResolucion.set(false);
+        this.dialogo.set(null);
+        this.avisoResolucion.set('Solicitud resuelta.');
+        this.cargarPendientes();
+        this.cargarMes();
+      },
+      error: (e: unknown) => {
+        this.enviandoResolucion.set(false);
+        this.dialogo.set(null);
+        this.avisoResolucion.set(e instanceof Error ? e.message : 'No se pudo resolver la solicitud.');
+        this.cargarPendientes();
+      },
+    });
+  }
+
+  // -- Consolidado --------------------------------------------------------
+
+  alternarConsolidado(): void {
+    this.mostrarConsolidado.set(!this.mostrarConsolidado());
+    if (this.mostrarConsolidado() && this.consolidado().length === 0) this.cargarConsolidado();
+  }
+
+  private cargarConsolidado(): void {
+    this.cargandoConsolidado.set(true);
+    this.errorConsolidado.set(null);
+    this.api.consolidadoGeneral(this.mes()).subscribe({
+      next: (f) => {
+        this.consolidado.set(f);
+        this.cargandoConsolidado.set(false);
+      },
+      error: (e: unknown) => {
+        this.cargandoConsolidado.set(false);
+        this.errorConsolidado.set(e instanceof Error ? e.message : 'No se pudo cargar el consolidado.');
+      },
+    });
+  }
+}

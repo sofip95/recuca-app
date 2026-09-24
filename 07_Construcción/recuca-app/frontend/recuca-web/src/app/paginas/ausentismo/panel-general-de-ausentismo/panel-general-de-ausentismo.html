@@ -1,0 +1,252 @@
+<main class="panel-general">
+  <header class="panel-general__cab">
+    <p class="etiqueta secundario">Inicio</p>
+    <h1 class="t1">Ausentismo</h1>
+  </header>
+
+  <!-- Calendario general -------------------------------------------- -->
+  <section class="tarjeta">
+    <div class="panel-general__mes-nav">
+      <button class="boton boton--sutil boton--sm" type="button" (click)="cambiarMes(-1)">‹ Mes anterior</button>
+      <h2 class="t3">{{ mes() }}</h2>
+      <button class="boton boton--sutil boton--sm" type="button" (click)="cambiarMes(1)">Mes siguiente ›</button>
+    </div>
+
+    @if (errorCalendario()) {
+      <p class="aviso aviso--error" role="alert">{{ errorCalendario() }}</p>
+    } @else {
+      <div class="panel-general__calendario" [class.panel-general__calendario--cargando]="cargandoCalendario()">
+        <div class="panel-general__dia-semana">Lun</div>
+        <div class="panel-general__dia-semana">Mar</div>
+        <div class="panel-general__dia-semana">Mié</div>
+        <div class="panel-general__dia-semana">Jue</div>
+        <div class="panel-general__dia-semana">Vie</div>
+        <div class="panel-general__dia-semana">Sáb</div>
+        <div class="panel-general__dia-semana">Dom</div>
+
+        @for (vacia of celdasVacias(); track $index) {
+          <div class="panel-general__celda panel-general__celda--vacia"></div>
+        }
+        @for (c of celdas(); track c.fecha) {
+          <button
+            class="panel-general__celda"
+            type="button"
+            [class.panel-general__celda--con-ausentes]="c.novedades.length > 0"
+            [class.panel-general__celda--seleccionada]="diaSeleccionado() === c.fecha"
+            (click)="seleccionarDia(c.fecha)"
+          >
+            <span class="panel-general__celda-numero">{{ c.dia }}</span>
+            @if (c.novedades.length > 0) {
+              <span class="panel-general__celda-conteo">{{ c.novedades.length }}</span>
+            }
+          </button>
+        }
+      </div>
+    }
+
+    @if (diaSeleccionado(); as fecha) {
+      <div class="panel-general__detalle-dia">
+        <h3 class="t4">{{ fecha | date: 'dd/MM/yyyy' }}</h3>
+        @if (novedadesDelDiaSeleccionado().length) {
+          <ul class="pila">
+            @for (n of novedadesDelDiaSeleccionado(); track n.empleadoId + n.fechaInicio) {
+              <li class="panel-general__fila-detalle">
+                <span class="peq-fuerte">{{ n.nombreEmpleado }}</span>
+                <span class="peq secundario">{{ etiquetaTipo[n.tipo] }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="peq secundario">Nadie está ausente este día.</p>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Indicadores ------------------------------------------------------- -->
+  <section class="tarjeta">
+    <h2 class="t3">Indicadores del mes</h2>
+    @if (cargandoIndicadores()) {
+      <p class="peq secundario">Cargando…</p>
+    } @else if (errorIndicadores()) {
+      <p class="aviso aviso--error" role="alert">{{ errorIndicadores() }}</p>
+    } @else if (indicadores(); as r) {
+      <dl class="datos-grid">
+        <div class="dato">
+          <dt class="dato__k">Días perdidos</dt>
+          <dd class="dato__v">{{ r.diasPerdidos }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Ausentes hoy</dt>
+          <dd class="dato__v">{{ r.ausentesHoy }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Incapacidades activas</dt>
+          <dd class="dato__v">{{ r.incapacidadesActivas }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Ausencias injustificadas</dt>
+          <dd class="dato__v">{{ r.ausenciasInjustificadas }}</dd>
+        </div>
+      </dl>
+      @if (r.causas.length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Causa</th>
+                <th class="tabla__numero">Días totales</th>
+                <th class="tabla__numero">Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of r.causas; track c.tipo) {
+                <tr>
+                  <td>{{ c.tipo }}</td>
+                  <td class="tabla__numero">{{ c.diasTotales }}</td>
+                  <td class="tabla__numero">{{ c.cantidad }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+
+  <!-- Solicitudes pendientes (CU-041) ------------------------------------ -->
+  <section class="tarjeta">
+    <h2 class="t3">Solicitudes pendientes</h2>
+    @if (avisoResolucion()) {
+      <p class="aviso aviso--info" role="status">{{ avisoResolucion() }}</p>
+    }
+    @if (cargandoPendientes()) {
+      <p class="peq secundario">Cargando…</p>
+    } @else if (errorPendientes()) {
+      <p class="aviso aviso--error" role="alert">{{ errorPendientes() }}</p>
+    } @else if (pendientes().length) {
+      <ul class="pila">
+        @for (p of pendientes(); track p.id) {
+          <li class="panel-general__fila-detalle">
+            <div>
+              @if (persona(p.empleadoId); as per) {
+                <span class="peq-fuerte">{{ per.nombre }}</span>
+              } @else {
+                <span class="peq-fuerte">Empleado n.º {{ p.empleadoId }}</span>
+              }
+              <span class="peq secundario">
+                {{ etiquetaTipo[p.tipo] }} · {{ p.fechaInicio | date: 'dd/MM/yyyy' }} –
+                {{ p.fechaFin | date: 'dd/MM/yyyy' }}
+              </span>
+            </div>
+            <div class="panel-general__fila-acciones">
+              <button class="boton boton--primario boton--sm" type="button" (click)="abrirResolucion(p, 'aprobar')">
+                Aprobar
+              </button>
+              <button
+                class="boton boton--secundario boton--sm"
+                type="button"
+                (click)="abrirResolucion(p, 'rechazar')"
+              >
+                Rechazar
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="peq secundario">No hay solicitudes pendientes de aprobación.</p>
+    }
+  </section>
+
+  <!-- Buscar empleado y registrarle todo (CU-042, CU-040/044/045/049/054) -->
+  <recuca-ficha-rapida-de-empleado />
+
+  <!-- Consolidado general (CU-053) ---------------------------------------- -->
+  <section class="tarjeta">
+    <div class="panel-general__consolidado-cab">
+      <h2 class="t3">Consolidado general del mes</h2>
+      <button class="boton boton--sutil boton--sm" type="button" (click)="alternarConsolidado()">
+        {{ mostrarConsolidado() ? 'Ocultar' : 'Mostrar' }}
+      </button>
+    </div>
+    @if (mostrarConsolidado()) {
+      @if (cargandoConsolidado()) {
+        <p class="peq secundario">Cargando…</p>
+      } @else if (errorConsolidado()) {
+        <p class="aviso aviso--error" role="alert">{{ errorConsolidado() }}</p>
+      } @else if (consolidado().length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Cargo</th>
+                <th>Área</th>
+                <th class="tabla__numero">Días con marcación</th>
+                <th class="tabla__numero">Días cubiertos por novedades</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of consolidado(); track f.empleadoId) {
+                <tr>
+                  <td>{{ f.nombreCompleto }}</td>
+                  <td>{{ f.cargo ?? '—' }}</td>
+                  <td>{{ f.area ?? '—' }}</td>
+                  <td class="tabla__numero">{{ f.diasConMarcacion }}</td>
+                  <td class="tabla__numero">{{ f.diasCubiertosPorNovedades }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="estado-vacio">No hay empleados activos para este mes.</p>
+      }
+    }
+  </section>
+
+  <recuca-dialogo-confirmacion
+    [abierto]="dialogo() !== null"
+    [titulo]="dialogo()?.decision === 'aprobar' ? 'Aprobar la solicitud' : 'Rechazar la solicitud'"
+    [textoConfirmar]="dialogo()?.decision === 'aprobar' ? 'Aprobar' : 'Rechazar'"
+    [variante]="dialogo()?.decision === 'rechazar' ? 'peligro' : 'normal'"
+    [deshabilitado]="enviandoResolucion()"
+    (cancelado)="cerrarResolucion()"
+    (confirmado)="confirmarResolucion()"
+  >
+    @if (dialogo()?.decision === 'aprobar') {
+      <label class="campo" [class.campo--error]="camposInvalidos() && !diasHabiles()">
+        <span class="campo__etiqueta">Días hábiles</span>
+        <input
+          class="campo__caja"
+          type="number"
+          step="0.5"
+          min="0"
+          [value]="diasHabiles()"
+          (input)="diasHabiles.set($any($event.target).value)"
+        />
+      </label>
+      <label class="campo" [class.campo--error]="camposInvalidos() && !diasTotales()">
+        <span class="campo__etiqueta">Días totales</span>
+        <input
+          class="campo__caja"
+          type="number"
+          step="0.5"
+          min="0"
+          [value]="diasTotales()"
+          (input)="diasTotales.set($any($event.target).value)"
+        />
+      </label>
+    } @else {
+      <label class="campo" [class.campo--error]="camposInvalidos() && !motivoRechazo()">
+        <span class="campo__etiqueta">Motivo del rechazo</span>
+        <textarea
+          class="campo__caja"
+          [value]="motivoRechazo()"
+          (input)="motivoRechazo.set($any($event.target).value)"
+        ></textarea>
+      </label>
+    }
+  </recuca-dialogo-confirmacion>
+</main>

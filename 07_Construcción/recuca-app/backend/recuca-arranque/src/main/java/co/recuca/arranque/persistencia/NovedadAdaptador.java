@@ -144,6 +144,18 @@ public class NovedadAdaptador implements NovedadRepositorio {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<NovedadDeAusentismo> enElMes(YearMonth mes) {
+        LocalDate inicioDelMes = mes.atDay(1);
+        LocalDate finDelMes = mes.atEndOfMonth();
+        return jdbc.query("""
+                SELECT %s FROM novedades.novedad_ausentismo
+                 WHERE estado = 'APROBADA' AND periodo && daterange(?, ?, '[]')
+                 ORDER BY fecha_inicio
+                """.formatted(COLUMNAS), MAPEADOR, claveDeCifrado, inicioDelMes, finDelMes);
+    }
+
+    @Override
     public List<NovedadDeAusentismo> cancelarPendientesPorRetiro(EmpleadoId empleadoId) {
         List<Long> ids = jdbc.queryForList("""
                 UPDATE novedades.novedad_ausentismo
