@@ -85,10 +85,10 @@
             <select class="campo__caja" formControlName="tipo">
               <option value="" disabled>Seleccione un tipo</option>
               @for (t of tipos; track t) {
-                <option [value]="t">{{ etiquetaTipo[t] }}</option>
+                <option [value]="t" [style.color]="colorTipo[t]">● {{ etiquetaTipo[t] }}</option>
               }
               @for (t of tiposDeIncapacidad; track t) {
-                <option [value]="t">{{ etiquetaTipo[t] }}</option>
+                <option [value]="t" [style.color]="colorTipo[t]">● {{ etiquetaTipo[t] }}</option>
               }
             </select>
           </label>

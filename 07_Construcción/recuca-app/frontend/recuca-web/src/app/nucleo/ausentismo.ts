@@ -10,6 +10,25 @@ import { entorno } from '../../entornos/entorno';
  * `PanelDeAusentismoControlador`, `MarcacionManualControlador`.
  */
 
+/** El mes actual en formato AAAA-MM, para que el calendario abra ahí por omisión. */
+export function mesActual(): string {
+  const hoy = new Date();
+  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** Cuántos días tiene el mes AAAA-MM (28 a 31). */
+export function diasDelMes(mes: string): number {
+  const [anio, m] = mes.split('-').map(Number);
+  return new Date(anio, m, 0).getDate();
+}
+
+/** En qué columna de la cuadrícula cae el día 1 del mes: 0 = lunes … 6 = domingo. */
+export function primerDiaDeSemana(mes: string): number {
+  const [anio, m] = mes.split('-').map(Number);
+  const diaSemana = new Date(anio, m - 1, 1).getDay();
+  return (diaSemana + 6) % 7;
+}
+
 export type TipoDeNovedad =
   | 'VACACIONES'
   | 'PERMISO'
@@ -58,6 +77,30 @@ export const ETIQUETAS_TIPO_NOVEDAD: Record<TipoDeNovedad, string> = {
   ACCIDENTE_DE_TRABAJO: 'Accidente de trabajo',
   ENFERMEDAD_LABORAL: 'Enfermedad laboral',
 };
+
+/**
+ * Un color distinto por tipo, para el calendario del empleado (DEC-169): un
+ * vistazo al mes basta para distinguir vacaciones de una incapacidad sin
+ * leer cada celda. Se usa también junto al nombre de cada tipo en los
+ * `<select>` de registrar/radicar, para que el color se aprenda una sola vez
+ * y sirva en los dos sitios.
+ */
+export const COLOR_TIPO_NOVEDAD: Record<TipoDeNovedad, string> = {
+  VACACIONES: '#4C9AFF',
+  PERMISO: '#FFAB00',
+  LICENCIA_DE_MATERNIDAD: '#FF8ED4',
+  LICENCIA_DE_PATERNIDAD: '#79E2F2',
+  LICENCIA_DE_LUTO: '#6B778C',
+  LICENCIA_DE_CALAMIDAD_DOMESTICA: '#998DD9',
+  INCAPACIDAD_DE_ORIGEN_COMUN: '#FF7452',
+  AUSENCIA_INJUSTIFICADA: '#DE350B',
+  EVENTO_CAPACITACION: '#00B8D9',
+  ACCIDENTE_DE_TRABAJO: '#BF2600',
+  ENFERMEDAD_LABORAL: '#403294',
+};
+
+/** Día con marcación de asistencia (llegó a trabajar), distinto de cualquier color de novedad. */
+export const COLOR_ASISTENCIA = '#36B37E';
 
 export type EstadoDeNovedad = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'CANCELADA_POR_RETIRO';
 

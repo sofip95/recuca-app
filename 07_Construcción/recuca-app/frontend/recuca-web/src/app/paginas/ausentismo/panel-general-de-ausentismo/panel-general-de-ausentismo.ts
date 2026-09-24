@@ -5,35 +5,21 @@ import { DialogoConfirmacion } from '../../../compartido/dialogo-confirmacion/di
 import { Empleados } from '../../../nucleo/empleados';
 import {
   Ausentismo,
+  diasDelMes,
   ETIQUETAS_TIPO_NOVEDAD,
   FilaConsolidado,
+  mesActual,
   Novedad,
   NovedadDelMes,
+  primerDiaDeSemana,
   ResumenDeIndicadores,
 } from '../../../nucleo/ausentismo';
 import { FichaRapidaDeEmpleado } from '../ficha-rapida-de-empleado/ficha-rapida-de-empleado';
-
-function mesActual(): string {
-  const hoy = new Date();
-  return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
-}
 
 function sumarMeses(mes: string, delta: number): string {
   const [anio, m] = mes.split('-').map(Number);
   const fecha = new Date(anio, m - 1 + delta, 1);
   return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
-}
-
-function diasDelMes(mes: string): number {
-  const [anio, m] = mes.split('-').map(Number);
-  return new Date(anio, m, 0).getDate();
-}
-
-/** 0 = lunes … 6 = domingo, para que la cuadrícula empiece en lunes. */
-function primerDiaDeSemana(mes: string): number {
-  const [anio, m] = mes.split('-').map(Number);
-  const diaSemana = new Date(anio, m - 1, 1).getDay();
-  return (diaSemana + 6) % 7;
 }
 
 interface CeldaDelMes {

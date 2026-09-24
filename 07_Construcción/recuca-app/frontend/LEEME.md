@@ -532,3 +532,15 @@ nadie la busque de nuevo sin salida.
     `type="button" (click)="registrarMarcacion()"`, sin `<form>` de por
     medio. Reproducido el defecto y verificada la corrección en el
     navegador real de Sofía.
+11. **Calendario del propio empleado a color, construido el mismo 24 sep**
+    (DEC-169): la misma cuadrícula visual del panel general (DEC-167) pero
+    por empleado, con verde para los días con marcación y un color por
+    tipo de novedad (`COLOR_TIPO_NOVEDAD`/`COLOR_ASISTENCIA`, nuevos en
+    `nucleo/ausentismo.ts`), y ese mismo color junto al nombre del tipo en
+    los tres `<select>` de registrar/radicar (`RegistrarNovedad`,
+    `FichaRapidaDeEmpleado`, `RadicarAusentismo`). Verificado en el
+    navegador real de Sofía; el color dentro del `<select>` desplegado no
+    se pudo confirmar visualmente (limitación de las herramientas de
+    automatización con listas nativas). A pedido explícito de Sofía, no se
+    tocó qué tipos puede radicar el empleado (sigue solo vacaciones y
+    permiso, RF-AUS-06).
