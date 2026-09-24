@@ -544,3 +544,16 @@ nadie la busque de nuevo sin salida.
     automatización con listas nativas). A pedido explícito de Sofía, no se
     tocó qué tipos puede radicar el empleado (sigue solo vacaciones y
     permiso, RF-AUS-06).
+12. **Revisión general de M05, dos defectos encontrados en vivo, el mismo
+    24 sep** (DEC-170): a pedido de Sofía, revisión de todo lo construido
+    antes de seguir con otro módulo. El «●» de DEC-169 resultó romper la
+    búsqueda por teclado del `<select>` nativo (se quitó, el color se
+    queda en el texto); y el historial de novedades mostraba lo más
+    reciente al final por un `.reverse()` copiado de
+    `ContratosDelEmpleado` sin comprobar que ese backend ordena al revés
+    (se quitó en `AusentismoDelEmpleado` y `FichaRapidaDeEmpleado`; el
+    backend de novedades ya entrega de más reciente a más antiguo).
+    Probados también sin defectos nuevos: ajustar saldo, adjuntar soporte
+    (archivo real) y consolidado general. Aprobar/rechazar y radicar como
+    empleado quedaron sin probar en vivo — necesitan credenciales de una
+    cuenta de empleado, que Claude no maneja.
