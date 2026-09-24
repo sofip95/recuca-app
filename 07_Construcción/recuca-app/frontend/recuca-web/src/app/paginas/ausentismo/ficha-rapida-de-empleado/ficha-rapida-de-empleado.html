@@ -1,0 +1,230 @@
+<section class="tarjeta">
+  <h2 class="t3">Buscar empleado</h2>
+  <form class="ficha-rapida__buscador" (ngSubmit)="buscar()" [formGroup]="formBusqueda">
+    <label class="campo">
+      <span class="campo__etiqueta">Cédula</span>
+      <input class="campo__caja" type="text" formControlName="cedula" />
+    </label>
+    <button class="boton boton--primario" type="submit" [disabled]="buscando()">
+      {{ buscando() ? 'Buscando…' : 'Buscar' }}
+    </button>
+  </form>
+
+  @if (errorBusqueda()) {
+    <p class="aviso aviso--error" role="alert">{{ errorBusqueda() }}</p>
+  }
+
+  @if (empleado(); as emp) {
+    <div class="ficha-rapida__cab">
+      <div>
+        <span class="peq-fuerte">{{ emp.nombreCompleto }}</span>
+        @if (emp.retirado) {
+          <span class="marca marca--neutro">Retirado</span>
+        }
+      </div>
+      <div class="ficha-rapida__cab-acciones">
+        <a class="boton boton--sutil boton--sm" [routerLink]="['/empleados', emp.id]">Ver ficha completa</a>
+        <a class="boton boton--sutil boton--sm" [routerLink]="['/empleados', emp.id, 'calendario']">
+          Calendario del empleado
+        </a>
+        <button class="boton boton--sutil boton--sm" type="button" (click)="otraBusqueda()">Buscar otro</button>
+      </div>
+    </div>
+
+    @if (avisoAccion()) {
+      <p class="aviso aviso--info" role="status">{{ avisoAccion() }}</p>
+    }
+
+    @if (saldo(); as s) {
+      <div class="ficha-rapida__saldo">
+        <p class="peq-fuerte">Saldo de vacaciones: {{ s.diasDisponibles }} días</p>
+        <button class="boton boton--sutil boton--sm" type="button" (click)="abrirAjusteSaldo()">
+          Ajustar saldo
+        </button>
+      </div>
+    }
+
+    @if (!emp.retirado) {
+      <div class="ficha-rapida__acciones">
+        <button class="boton boton--secundario boton--sm" type="button" (click)="abrirFormNovedad()">
+          Registrar novedad / incapacidad
+        </button>
+        <button class="boton boton--secundario boton--sm" type="button" (click)="abrirFormMarcacion()">
+          Registrar marcación manual
+        </button>
+      </div>
+    }
+
+    @if (mostrarFormNovedad()) {
+      <form class="ficha-rapida__form" (ngSubmit)="enviarNovedad()" [formGroup]="formNovedad">
+        <h3 class="t4">Registrar novedad / incapacidad</h3>
+        @if (errorNovedad()) {
+          <p class="aviso aviso--error" role="alert">{{ errorNovedad() }}</p>
+        }
+        @if (avisoTraslapeNovedad()) {
+          <div class="aviso aviso--advertencia" role="alert">
+            <p>Ya existe una novedad en ese periodo (FE-02/FE-03).</p>
+            <button class="boton boton--secundario boton--sm" type="button" (click)="confirmarTraslapeNovedad()">
+              Registrar de todos modos
+            </button>
+          </div>
+        }
+        <label class="campo">
+          <span class="campo__etiqueta">Tipo</span>
+          <select class="campo__caja" formControlName="tipo">
+            <option value="" disabled>Seleccione un tipo</option>
+            @for (t of tipos; track t) {
+              <option [value]="t">{{ etiquetaTipo[t] }}</option>
+            }
+            @for (t of tiposDeIncapacidad; track t) {
+              <option [value]="t">{{ etiquetaTipo[t] }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Fecha de inicio</span>
+          <input class="campo__caja" type="date" formControlName="fechaInicio" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Fecha de fin</span>
+          <input class="campo__caja" type="date" formControlName="fechaFin" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Días hábiles</span>
+          <input class="campo__caja" type="number" step="0.5" min="0" formControlName="diasHabiles" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Días totales</span>
+          <input class="campo__caja" type="number" step="0.5" min="0" formControlName="diasTotales" />
+        </label>
+        @if (esIncapacidadSeleccionada()) {
+          <label class="campo">
+            <span class="campo__etiqueta">Entidad expedidora</span>
+            <input class="campo__caja" type="text" formControlName="entidadExpedidora" />
+          </label>
+        } @else {
+          <label class="campo">
+            <span class="campo__etiqueta">Motivo</span>
+            <textarea class="campo__caja" formControlName="motivo"></textarea>
+          </label>
+        }
+        <label class="interruptor">
+          <input type="checkbox" formControlName="remunerada" />
+          Remunerada
+        </label>
+        <div class="ficha-rapida__form-barra">
+          <button class="boton boton--sutil" type="button" (click)="mostrarFormNovedad.set(false)">
+            Cancelar
+          </button>
+          <button class="boton boton--primario" type="submit" [disabled]="enviandoNovedad()">
+            {{ enviandoNovedad() ? 'Registrando…' : 'Registrar' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (mostrarFormMarcacion()) {
+      <form class="ficha-rapida__form" (ngSubmit)="enviarMarcacion()" [formGroup]="formMarcacion">
+        <h3 class="t4">Registrar marcación manual</h3>
+        @if (errorMarcacion()) {
+          <p class="aviso aviso--error" role="alert">{{ errorMarcacion() }}</p>
+        }
+        @if (avisoSincronizada()) {
+          <div class="aviso aviso--advertencia" role="alert">
+            <p>Ya existe una marcación de dispositivo ese día (CU-054 FE-01).</p>
+            <button class="boton boton--secundario boton--sm" type="button" (click)="enviarMarcacion(true)">
+              Registrar de todos modos
+            </button>
+          </div>
+        }
+        <label class="campo">
+          <span class="campo__etiqueta">Fecha</span>
+          <input class="campo__caja" type="date" formControlName="fecha" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Hora de entrada</span>
+          <input class="campo__caja" type="time" formControlName="horaEntrada" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Hora de salida</span>
+          <input class="campo__caja" type="time" formControlName="horaSalida" />
+        </label>
+        <div class="ficha-rapida__form-barra">
+          <button class="boton boton--sutil" type="button" (click)="mostrarFormMarcacion.set(false)">
+            Cancelar
+          </button>
+          <button class="boton boton--primario" type="submit" [disabled]="enviandoMarcacion()">
+            {{ enviandoMarcacion() ? 'Registrando…' : 'Registrar' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    <h3 class="t4">Historial de novedades</h3>
+    @if (cargandoDetalle()) {
+      <p class="peq secundario">Cargando…</p>
+    } @else if (historial().length) {
+      <ul class="pila">
+        @for (n of historial(); track n.id) {
+          <li class="ficha-rapida__fila">
+            <div class="ficha-rapida__fila-cab">
+              <span class="peq-fuerte">{{ etiquetaTipo[n.tipo] }}</span>
+              <span
+                class="marca"
+                [class.marca--exito]="n.estado === 'APROBADA'"
+                [class.marca--advertencia]="n.estado === 'PENDIENTE'"
+                [class.marca--error]="n.estado === 'RECHAZADA'"
+                [class.marca--neutro]="n.estado === 'CANCELADA_POR_RETIRO'"
+              >
+                {{ etiquetaEstado[n.estado] }}
+              </span>
+            </div>
+            <p class="peq secundario">{{ n.fechaInicio | date: 'dd/MM/yyyy' }} – {{ n.fechaFin | date: 'dd/MM/yyyy' }}</p>
+            @if (n.estado !== 'RECHAZADA' && n.estado !== 'CANCELADA_POR_RETIRO') {
+              <label class="boton boton--sutil boton--sm">
+                {{ subiendoSoporte() === n.id ? 'Subiendo…' : 'Adjuntar soporte' }}
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  hidden
+                  [disabled]="subiendoSoporte() === n.id"
+                  (change)="adjuntarSoporte(n, $event)"
+                />
+              </label>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="peq secundario">Este empleado no tiene novedades registradas.</p>
+    }
+  }
+</section>
+
+<recuca-dialogo-confirmacion
+  [abierto]="ajustandoSaldo()"
+  titulo="Ajustar saldo de vacaciones"
+  textoConfirmar="Guardar"
+  [deshabilitado]="enviandoSaldo()"
+  (cancelado)="cerrarAjusteSaldo()"
+  (confirmado)="confirmarAjusteSaldo()"
+>
+  <label class="campo" [class.campo--error]="camposSaldoInvalidos() && !diasDisponibles()">
+    <span class="campo__etiqueta">Días disponibles</span>
+    <input
+      class="campo__caja"
+      type="number"
+      step="0.5"
+      [value]="diasDisponibles()"
+      (input)="diasDisponibles.set($any($event.target).value)"
+    />
+  </label>
+  <label class="campo" [class.campo--error]="camposSaldoInvalidos() && !observacionSaldo()">
+    <span class="campo__etiqueta">Observación</span>
+    <textarea
+      class="campo__caja"
+      [value]="observacionSaldo()"
+      (input)="observacionSaldo.set($any($event.target).value)"
+    ></textarea>
+  </label>
+</recuca-dialogo-confirmacion>

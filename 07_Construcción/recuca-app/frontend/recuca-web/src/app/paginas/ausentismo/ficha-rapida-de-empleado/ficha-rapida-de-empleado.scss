@@ -1,0 +1,81 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.ficha-rapida__buscador {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--e-sm);
+}
+
+.ficha-rapida__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--e-sm);
+  padding: var(--e-sm) 0;
+  border-top: 1px solid var(--borde-sutil);
+  border-bottom: 1px solid var(--borde-sutil);
+  margin-bottom: var(--e-sm);
+}
+
+.ficha-rapida__cab-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-xs);
+}
+
+.ficha-rapida__saldo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e-sm);
+  padding: var(--e-sm);
+  margin-bottom: var(--e-sm);
+  background: var(--fondo-sutil);
+  border-radius: var(--r-md);
+}
+
+.ficha-rapida__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-xs);
+  margin-bottom: var(--e-sm);
+}
+
+.ficha-rapida__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-sm);
+  padding: var(--e-md);
+  margin-bottom: var(--e-md);
+  background: var(--fondo-sutil);
+  border-radius: var(--r-md);
+}
+
+.ficha-rapida__form-barra {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--e-sm);
+}
+
+.ficha-rapida__fila {
+  padding: var(--e-sm) 0;
+  border-bottom: 1px solid var(--borde-sutil);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.ficha-rapida__fila-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-sm);
+  margin-bottom: var(--e-2xs);
+}

@@ -499,6 +499,26 @@ class AusentismoComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
     }
 
     // ------------------------------------------------------------------
+    // Calendario general (DEC-167)
+    // ------------------------------------------------------------------
+
+    @Test @Order(23)
+    @DisplayName("Calendario general (DEC-167) · el mes de las vacaciones de A las incluye, con su nombre")
+    void calendarioGeneral() throws Exception {
+        String mes = LocalDate.now().plusDays(12).toString().substring(0, 7);
+        JsonNode lista = JSON.readTree(get("/api/ausentismo/calendario-general?mes=" + mes, tokenAdmin).cuerpo);
+        boolean presente = false;
+        for (JsonNode n : lista) {
+            if (n.get("empleadoId").asLong() == empleadoAId && n.get("tipo").asText().equals("VACACIONES")) {
+                presente = true;
+                assertThat(n.get("nombreEmpleado").asText()).isNotBlank();
+                assertThat(n.get("estado").asText()).isEqualTo("APROBADA");
+            }
+        }
+        assertThat(presente).isTrue();
+    }
+
+    // ------------------------------------------------------------------
     // Ayudantes
     // ------------------------------------------------------------------
 

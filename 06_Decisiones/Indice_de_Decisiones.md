@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 23 de septiembre de 2026
-· **Total: 166 decisiones**, de las cuales 162 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 24 de septiembre de 2026
+· **Total: 167 decisiones**, de las cuales 163 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -70,6 +70,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-159 | `06_Decisiones/Decisiones_DEC-159.md` | Extracto |
 | DEC-165 | `06_Decisiones/Decisiones_DEC-165.md` | Extracto |
 | DEC-166 | `06_Decisiones/Decisiones_DEC-166.md` | Extracto |
+| DEC-167 | `06_Decisiones/Decisiones_DEC-167.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -466,6 +467,21 @@ Hikvision. Detalle en `Decisiones_DEC-166`.
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 166 | M05 completo: CU-039 a CU-054; módulo recuca-novedades nuevo; orden de validación invertido (dominio antes que traslape); cifrado de codigoEnfermedad con la misma clave de M02; V15 sexta excepción DELETE; siete literales nuevos del Anexo H; nueve pantallas frontend | 23 sep | Aceptada · construida · comprobada por HTTP como recuca_app (378 pruebas, +23 sobre las 355 previas) y por tsc/ng build en el frontend · sin ng test, sin revisión manual de Sofía, sin probarse en un navegador real |
+
+## Bloque 31 · Panel general de ausentismo, primera corrección tras revisar M05 en navegador (DEC-167)
+
+Sofía revisó M05 en su navegador real por primera vez y pidió fusionar tres
+pantallas de administrador (panel de indicadores, bandeja de solicitudes,
+consolidado) en un solo panel con un calendario mensual grande, las métricas
+ahí mismo, y buscar-y-registrar un empleado sin cambiar de pantalla. También
+reportó que registrar una marcación manual la desconectaba; revisado a fondo
+sin encontrar una causa en el código de esa acción — hipótesis más probable,
+expiración de sesión por inactividad coincidiendo con la prueba, sin
+confirmar todavía.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 167 | Panel general de ausentismo: reemplaza tres pantallas por una (`PanelGeneralDeAusentismo`), endpoint nuevo `calendario-general` (`ConsultarCalendarioGeneralMensual`, `NovedadRepositorio.enElMes`), calendario con resumen por día y detalle bajo demanda, búsqueda-y-registro inline (`FichaRapidaDeEmpleado`) | 24 sep | Aceptada · construida · comprobada por HTTP como recuca_app (1 prueba nueva) y por tsc/ng build en el frontend · sin ng test, sin revisión manual de Sofía todavía, sin probarse en un navegador real |
 
 ---
 

@@ -34,6 +34,14 @@ public interface NovedadRepositorio {
     List<NovedadDeAusentismo> vigentesEnFecha(LocalDate fecha);
 
     /**
+     * Calendario general (DEC-167) · todas las novedades aprobadas cuyo
+     * periodo toca el mes indicado, aunque empiecen o terminen fuera de él.
+     * Mismo criterio de estado que {@link #vigentesEnFecha}: solo lo
+     * confirmado, no lo pendiente de decidir.
+     */
+    List<NovedadDeAusentismo> enElMes(YearMonth mes);
+
+    /**
      * CU-053 · días naturales del mes cubiertos por novedades aprobadas, por
      * empleado (clave: el identificador del empleado). Una novedad que
      * abarca varios meses aporta solo los días que caen dentro de este

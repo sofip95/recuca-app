@@ -232,40 +232,16 @@ export const routes: Routes = [
           ),
       },
       {
-        // CU-041 paso 1 y CU-042 · bandeja de solicitudes de ausentismo y
-        // búsqueda de empleado por cédula (M05).
-        path: 'ausentismo/solicitudes',
+        // Panel general de ausentismo (DEC-167) · calendario del mes,
+        // indicadores (CU-047/048), solicitudes pendientes (CU-041),
+        // consolidado (CU-053) y buscar-y-registrar un empleado (CU-042,
+        // CU-040/044/045/049/054) inline, todo en una sola pantalla —
+        // reemplaza las tres pantallas separadas que existían antes.
+        path: 'ausentismo',
         canActivate: [exigeSesionPlena, exigeAdministrador],
         loadComponent: () =>
-          import('./paginas/ausentismo/bandeja-solicitudes-de-ausentismo/bandeja-solicitudes-de-ausentismo').then(
-            (m) => m.BandejaSolicitudesDeAusentismo,
-          ),
-      },
-      {
-        // CU-041 · aprobar o rechazar una solicitud de ausentismo (M05).
-        path: 'ausentismo/solicitudes/:id',
-        canActivate: [exigeSesionPlena, exigeAdministrador],
-        loadComponent: () =>
-          import('./paginas/ausentismo/resolver-solicitud-de-ausentismo/resolver-solicitud-de-ausentismo').then(
-            (m) => m.ResolverSolicitudDeAusentismo,
-          ),
-      },
-      {
-        // CU-047/CU-048 · panel de indicadores y ausentes del día (M05).
-        path: 'ausentismo/panel',
-        canActivate: [exigeSesionPlena, exigeAdministrador],
-        loadComponent: () =>
-          import('./paginas/ausentismo/panel-de-ausentismo/panel-de-ausentismo').then(
-            (m) => m.PanelDeAusentismo,
-          ),
-      },
-      {
-        // CU-053 · consolidado general mensual (M05).
-        path: 'ausentismo/consolidado',
-        canActivate: [exigeSesionPlena, exigeAdministrador],
-        loadComponent: () =>
-          import('./paginas/ausentismo/consolidado-general/consolidado-general').then(
-            (m) => m.ConsolidadoGeneral,
+          import('./paginas/ausentismo/panel-general-de-ausentismo/panel-general-de-ausentismo').then(
+            (m) => m.PanelGeneralDeAusentismo,
           ),
       },
       {

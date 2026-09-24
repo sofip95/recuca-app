@@ -75,6 +75,7 @@ import co.recuca.novedades.aplicacion.casodeuso.AjustarSaldoDeVacaciones;
 import co.recuca.novedades.aplicacion.casodeuso.BuscarEmpleadoActivoPorCedula;
 import co.recuca.novedades.aplicacion.casodeuso.CancelarNovedadesPendientesPorRetiro;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarAusentesDelDia;
+import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioGeneralMensual;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioMensualDelEmpleado;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarConsolidadoGeneralMensual;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarHistorialDeAusentismos;
@@ -764,6 +765,13 @@ public class ConfiguracionDeCasosDeUso {
     public ConsultarConsolidadoGeneralMensual consultarConsolidadoGeneralMensual(EmpleadosActivos empleados,
             NovedadRepositorio novedades, MarcacionesDelEmpleado marcaciones, Reloj reloj) {
         return new ConsultarConsolidadoGeneralMensual(empleados, novedades, marcaciones, reloj);
+    }
+
+    /** Calendario general del panel de ausentismo (DEC-167). Sin {@link Auditor}: es una consulta. */
+    @Bean
+    public ConsultarCalendarioGeneralMensual consultarCalendarioGeneralMensual(NovedadRepositorio novedades,
+            EmpleadosActivos empleados, Reloj reloj) {
+        return new ConsultarCalendarioGeneralMensual(novedades, empleados, reloj);
     }
 
     /**

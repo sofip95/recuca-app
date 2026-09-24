@@ -3,6 +3,7 @@ package co.recuca.arranque.web;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.novedades.aplicacion.casodeuso.BuscarEmpleadoActivoPorCedula;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarAusentesDelDia;
+import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioGeneralMensual;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarConsolidadoGeneralMensual;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarPanelDeIndicadoresDeAusentismo;
 import co.recuca.novedades.aplicacion.puerto.BusquedaDeEmpleadoActivo;
@@ -27,15 +28,18 @@ public class PanelDeAusentismoControlador {
     private final ConsultarPanelDeIndicadoresDeAusentismo panel;
     private final ConsultarAusentesDelDia ausentes;
     private final ConsultarConsolidadoGeneralMensual consolidado;
+    private final ConsultarCalendarioGeneralMensual calendarioGeneral;
 
     public PanelDeAusentismoControlador(BuscarEmpleadoActivoPorCedula buscarEmpleado,
                                         ConsultarPanelDeIndicadoresDeAusentismo panel,
                                         ConsultarAusentesDelDia ausentes,
-                                        ConsultarConsolidadoGeneralMensual consolidado) {
+                                        ConsultarConsolidadoGeneralMensual consolidado,
+                                        ConsultarCalendarioGeneralMensual calendarioGeneral) {
         this.buscarEmpleado = buscarEmpleado;
         this.panel = panel;
         this.ausentes = ausentes;
         this.consolidado = consolidado;
+        this.calendarioGeneral = calendarioGeneral;
     }
 
     public record RespuestaEmpleado(long id, String nombreCompleto, boolean retirado) {
@@ -88,5 +92,20 @@ public class PanelDeAusentismoControlador {
             @RequestParam(required = false) String area) {
         return consolidado.ejecutar(mes == null ? null : YearMonth.parse(mes), cargoId, area).stream()
                 .map(RespuestaFilaConsolidado::de).toList();
+    }
+
+    public record RespuestaNovedadDelMes(long empleadoId, String nombreEmpleado, String tipo,
+                                         LocalDate fechaInicio, LocalDate fechaFin, String estado) {
+        static RespuestaNovedadDelMes de(ConsultarCalendarioGeneralMensual.NovedadDelMes n) {
+            return new RespuestaNovedadDelMes(n.empleadoId(), n.nombreEmpleado(), n.tipo(), n.fechaInicio(),
+                    n.fechaFin(), n.estado());
+        }
+    }
+
+    /** Calendario general (DEC-167) · {@code mes} en formato AAAA-MM; sin parámetro, el mes actual. */
+    @GetMapping("/calendario-general")
+    public List<RespuestaNovedadDelMes> calendarioGeneral(@RequestParam(required = false) String mes) {
+        return calendarioGeneral.ejecutar(mes == null ? null : YearMonth.parse(mes)).stream()
+                .map(RespuestaNovedadDelMes::de).toList();
     }
 }

@@ -140,6 +140,16 @@ export interface FilaConsolidado {
   diasCubiertosPorNovedades: number;
 }
 
+/** DEC-167 · una fila del calendario general del panel de ausentismo. */
+export interface NovedadDelMes {
+  empleadoId: number;
+  nombreEmpleado: string;
+  tipo: TipoDeNovedad;
+  fechaInicio: string;
+  fechaFin: string;
+  estado: EstadoDeNovedad;
+}
+
 @Injectable({ providedIn: 'root' })
 export class Ausentismo {
   private readonly http = inject(HttpClient);
@@ -282,6 +292,13 @@ export class Ausentismo {
     if (cargoId) parametros = parametros.set('cargoId', cargoId);
     if (area) parametros = parametros.set('area', area);
     return this.http.get<FilaConsolidado[]>(`${this.base}/consolidado-general`, { params: parametros });
+  }
+
+  /** DEC-167 · calendario general (todas las novedades aprobadas del mes) · `mes` sin él, el mes actual. */
+  calendarioGeneral(mes?: string): Observable<NovedadDelMes[]> {
+    let parametros = new HttpParams();
+    if (mes) parametros = parametros.set('mes', mes);
+    return this.http.get<NovedadDelMes[]>(`${this.base}/calendario-general`, { params: parametros });
   }
 
   /** CU-054 · rama de marcación. 409 `FECHA_FUTURA`, `EMPLEADO_NO_ACTIVO`, `MARCACION_DE_DISPOSITIVO_EXISTENTE`. */
