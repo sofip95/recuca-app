@@ -91,7 +91,7 @@
           </button>
         </div>
       }
-      <form class="calendario-empleado__form" (ngSubmit)="registrarMarcacion()">
+      <div class="calendario-empleado__form">
         <label class="campo" [class.campo--error]="camposInvalidos() && !fecha()">
           <span class="campo__etiqueta">Fecha</span>
           <input class="campo__caja" type="date" [value]="fecha()" (input)="fecha.set($any($event.target).value)" />
@@ -114,10 +114,10 @@
             (input)="horaSalida.set($any($event.target).value)"
           />
         </label>
-        <button class="boton boton--primario" type="submit" [disabled]="enviandoMarcacion()">
+        <button class="boton boton--primario" type="button" [disabled]="enviandoMarcacion()" (click)="registrarMarcacion()">
           {{ enviandoMarcacion() ? 'Registrando…' : 'Registrar marcación' }}
         </button>
-      </form>
+      </div>
     </section>
   }
 </main>

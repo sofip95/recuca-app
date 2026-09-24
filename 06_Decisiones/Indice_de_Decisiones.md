@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 24 de septiembre de 2026
-· **Total: 167 decisiones**, de las cuales 163 vigentes, 3 sustituidas o anuladas
+· **Total: 168 decisiones**, de las cuales 164 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -71,6 +71,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-165 | `06_Decisiones/Decisiones_DEC-165.md` | Extracto |
 | DEC-166 | `06_Decisiones/Decisiones_DEC-166.md` | Extracto |
 | DEC-167 | `06_Decisiones/Decisiones_DEC-167.md` | Extracto |
+| DEC-168 | `06_Decisiones/Decisiones_DEC-168.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -482,6 +483,21 @@ confirmar todavía.
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 167 | Panel general de ausentismo: reemplaza tres pantallas por una (`PanelGeneralDeAusentismo`), endpoint nuevo `calendario-general` (`ConsultarCalendarioGeneralMensual`, `NovedadRepositorio.enElMes`), calendario con resumen por día y detalle bajo demanda, búsqueda-y-registro inline (`FichaRapidaDeEmpleado`) | 24 sep | Aceptada · construida · comprobada por HTTP como recuca_app (1 prueba nueva) y por tsc/ng build en el frontend · sin ng test, sin revisión manual de Sofía todavía, sin probarse en un navegador real |
+
+## Bloque 32 · Defecto real: marcación manual cerraba la sesión (DEC-168)
+
+Primer defecto genuino encontrado en la revisión de M05, diagnosticado
+conectando Claude en Chrome a la sesión real de Sofía (con su permiso, ella
+escribió su propia contraseña) en vez de seguir adivinando por capturas de
+pantalla. `CalendarioDeEmpleado` usaba `(ngSubmit)` sin `FormsModule`
+importado: sin `NgForm`, el navegador ejecutaba además el envío nativo del
+formulario, recargando la SPA y perdiendo el token de sesión (que vive solo
+en memoria, DEC-108). El panel general nuevo (DEC-167) no tenía este
+defecto porque su formulario usa Reactive Forms.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 168 | `CalendarioDeEmpleado`: se quita `<form (ngSubmit)>` sin `FormsModule`, botón cambia a `type="button" (click)`; revisados los 24 archivos restantes con `(ngSubmit)`, todos con `ReactiveFormsModule` | 24 sep | Aceptada · construida · reproducido el defecto y verificada la corrección en el navegador real de Sofía contra su backend local · tsc/ng build limpios · sin prueba automatizada (defecto de plantilla, sin TestBed en el proyecto) |
 
 ---
 
