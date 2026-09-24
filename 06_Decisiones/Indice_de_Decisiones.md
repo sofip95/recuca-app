@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 24 de septiembre de 2026
-· **Total: 169 decisiones**, de las cuales 165 vigentes, 3 sustituidas o anuladas
+· **Total: 170 decisiones**, de las cuales 166 vigentes, 3 sustituidas o anuladas
 y 1 sustituida parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -73,6 +73,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-167 | `06_Decisiones/Decisiones_DEC-167.md` | Extracto |
 | DEC-168 | `06_Decisiones/Decisiones_DEC-168.md` | Extracto |
 | DEC-169 | `06_Decisiones/Decisiones_DEC-169.md` | Extracto |
+| DEC-170 | `06_Decisiones/Decisiones_DEC-170.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -513,6 +514,21 @@ Sofía, ampliar qué tipos puede radicar el empleado.
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 169 | Calendario del propio empleado a color: `COLOR_TIPO_NOVEDAD`/`COLOR_ASISTENCIA` nuevos, cuadrícula con detalle por día, color junto al nombre en los tres `<select>` de tipo de novedad | 24 sep | Aceptada · construida · verificada en el navegador real de Sofía (calendario y leyenda); color del `<select>` no verificable visualmente por limitación de las herramientas de automatización sobre listas nativas desplegadas · tsc/ng build limpios |
+
+## Bloque 34 · Revisión general de M05, dos defectos encontrados en vivo (DEC-170)
+
+Pedido explícito de Sofía: revisar todo antes de seguir con otro módulo.
+Pasada estática (sin hallazgos nuevos) más prueba en vivo en su navegador
+real: registrar incapacidad, ajustar saldo, adjuntar soporte (archivo real
+vía `file_upload`), consolidado general. Dos defectos, ambos solo
+detectables probando en vivo, no leyendo el código: el punto de color de
+DEC-169 rompía la búsqueda por teclado del `<select>`, y el historial de
+novedades mostraba lo más reciente al final por un `.reverse()` copiado de
+`ContratosDelEmpleado` sin comprobar que ese backend ordena al revés.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 170 | Se quita el «●» de las opciones de tipo de novedad (deja solo el color del texto); se quita `.reverse()` del historial en `AusentismoDelEmpleado` y `FichaRapidaDeEmpleado` (el backend ya ordena de más reciente a más antiguo) | 24 sep | Aceptada · construida · ambas reproducidas y verificadas en el navegador real de Sofía · ajustar saldo, adjuntar soporte y consolidado probados sin defectos nuevos · tsc limpio · aprobar/rechazar y radicar como empleado sin probar en vivo (requieren credenciales de empleado) |
 
 ---
 

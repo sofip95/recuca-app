@@ -55,7 +55,8 @@ export class AusentismoDelEmpleado implements OnInit {
     this.error.set(null);
     this.api.historial(this.empleadoId()).subscribe({
       next: (h) => {
-        this.historial.set([...h].reverse());
+        // El backend ya las trae de la más reciente a la más antigua (CU-049).
+        this.historial.set(h);
         this.cargando.set(false);
         this.api.consultarSaldo(this.empleadoId()).subscribe({
           next: (s) => this.saldo.set(s),

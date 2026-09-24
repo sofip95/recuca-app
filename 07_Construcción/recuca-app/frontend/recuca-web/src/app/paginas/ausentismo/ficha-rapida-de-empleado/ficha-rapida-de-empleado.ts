@@ -121,7 +121,8 @@ export class FichaRapidaDeEmpleado {
     this.mostrarFormMarcacion.set(false);
     this.api.historial(empleadoId).subscribe({
       next: (h) => {
-        this.historial.set([...h].reverse());
+        // El backend ya las trae de la más reciente a la más antigua (CU-049).
+        this.historial.set(h);
         this.cargandoDetalle.set(false);
       },
       error: () => this.cargandoDetalle.set(false),
