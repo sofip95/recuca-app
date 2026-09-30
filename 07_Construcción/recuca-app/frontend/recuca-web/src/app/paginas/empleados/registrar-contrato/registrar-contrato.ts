@@ -6,7 +6,10 @@ import { CargoSeleccionable, Empleados, ETIQUETAS_TIPO_DOCUMENTO, FichaCompleta 
 import {
   Contrato,
   Contratos,
+  ETIQUETAS_MOTIVO_TERMINACION,
   ETIQUETAS_TIPO_CONTRATO,
+  MOTIVOS_DE_TERMINACION_SELECCIONABLES,
+  MotivoTerminacion,
   TIPOS_DE_CONTRATO,
   TipoContrato,
   esIndefinido,
@@ -23,6 +26,11 @@ import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
  * **Sin selector de área**: RF-CON-05, el área la deriva el servidor del
  * cargo seleccionado y no es digitable, mismo criterio que CU-021 no pide un
  * campo «formato».
+ *
+ * **FA-02** · con «Es un contrato histórico» marcado, el formulario pide
+ * además el motivo y la fecha efectiva de terminación (mismo catálogo que
+ * CU-038) y el contrato nace ya terminado, para migrar datos de contratos
+ * que existían antes de Recuca.
  */
 @Component({
   selector: 'recuca-registrar-contrato',
@@ -40,6 +48,8 @@ export class RegistrarContrato implements OnInit {
   readonly etiquetaTipoDoc = ETIQUETAS_TIPO_DOCUMENTO;
   readonly etiquetaTipoContrato = ETIQUETAS_TIPO_CONTRATO;
   readonly tipos = TIPOS_DE_CONTRATO;
+  readonly etiquetaMotivo = ETIQUETAS_MOTIVO_TERMINACION;
+  readonly motivosSeleccionables = MOTIVOS_DE_TERMINACION_SELECCIONABLES;
 
   readonly id = signal<number | null>(null);
   readonly cargando = signal(true);
@@ -57,6 +67,9 @@ export class RegistrarContrato implements OnInit {
     cargoId: [0, [Validators.required, Validators.min(1)]],
     fechaInicio: ['', Validators.required],
     fechaTerminacion: [''],
+    esHistorico: [false],
+    motivoTerminacion: ['' as MotivoTerminacion | ''],
+    fechaTerminacionEfectiva: [''],
   });
 
   ngOnInit(): void {
@@ -118,16 +131,24 @@ export class RegistrarContrato implements OnInit {
       return;
     }
 
-    const { tipo, cargoId, fechaInicio, fechaTerminacion } = this.form.getRawValue();
+    const { tipo, cargoId, fechaInicio, fechaTerminacion, esHistorico, motivoTerminacion, fechaTerminacionEfectiva } =
+      this.form.getRawValue();
     const indefinido = esIndefinido(tipo as TipoContrato);
     if (!indefinido && !fechaTerminacion) {
       this.errorEnvio.set('Este tipo de contrato exige fecha de terminación (CU-031 FE-04).');
       return;
     }
+    if (esHistorico && (!motivoTerminacion || !fechaTerminacionEfectiva)) {
+      this.form.markAllAsTouched();
+      this.errorEnvio.set('Un contrato histórico necesita el motivo y la fecha de terminación (CU-031 FA-02).');
+      return;
+    }
 
     this.enviando.set(true);
     this.contratosApi
-      .registrar(id, tipo as TipoContrato, cargoId, fechaInicio, indefinido ? null : fechaTerminacion)
+      .registrar(id, tipo as TipoContrato, cargoId, fechaInicio, indefinido ? null : fechaTerminacion,
+          esHistorico ? (motivoTerminacion as MotivoTerminacion) : null,
+          esHistorico ? fechaTerminacionEfectiva : null)
       .subscribe({
         next: (r) => {
           this.enviando.set(false);

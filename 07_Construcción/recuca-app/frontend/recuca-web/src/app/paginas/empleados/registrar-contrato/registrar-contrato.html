@@ -33,7 +33,10 @@
     } @else if (resultado(); as r) {
       <section class="tarjeta">
         <p class="aviso aviso--marca" role="status">
-          Contrato registrado: {{ etiquetaTipoContrato[r.tipo] }}.
+          Contrato registrado: {{ etiquetaTipoContrato[r.tipo] }}
+          @if (r.estado !== 'VIGENTE') {
+            (histórico, ya terminado)
+          }.
         </p>
         <dl class="datos-grid">
           <div class="dato">
@@ -48,6 +51,16 @@
             <div class="dato">
               <dt class="dato__k">Fecha de terminación</dt>
               <dd class="dato__v">{{ r.fechaTerminacion }}</dd>
+            </div>
+          }
+          @if (r.estado !== 'VIGENTE') {
+            <div class="dato">
+              <dt class="dato__k">Motivo de terminación</dt>
+              <dd class="dato__v">{{ r.motivoTerminacion ? etiquetaMotivo[r.motivoTerminacion] : '' }}</dd>
+            </div>
+            <div class="dato">
+              <dt class="dato__k">Fecha de terminación efectiva</dt>
+              <dd class="dato__v">{{ r.fechaTerminacionEfectiva }}</dd>
             </div>
           }
         </dl>
@@ -123,6 +136,34 @@
                 Un contrato a término indefinido no lleva fecha de terminación ni entra al control
                 de vencimientos (CU-031 FA-01).
               </p>
+            }
+          </section>
+
+          <section class="tarjeta">
+            <label class="interruptor">
+              <input type="checkbox" formControlName="esHistorico" />
+              Es un contrato histórico, ya terminado
+            </label>
+            <p class="peq secundario">
+              Márquelo para cargar un contrato de antes de Recuca: queda registrado directamente
+              como terminado, en vez de vigente (CU-031 FA-02, migración de datos).
+            </p>
+
+            @if (form.controls.esHistorico.value) {
+              <label class="campo">
+                <span class="campo__etiqueta">Motivo de terminación</span>
+                <select class="campo__caja" formControlName="motivoTerminacion">
+                  <option value="" disabled>Seleccione un motivo</option>
+                  @for (m of motivosSeleccionables; track m) {
+                    <option [value]="m">{{ etiquetaMotivo[m] }}</option>
+                  }
+                </select>
+              </label>
+
+              <label class="campo">
+                <span class="campo__etiqueta">Fecha de terminación efectiva</span>
+                <input class="campo__caja" type="date" formControlName="fechaTerminacionEfectiva" />
+              </label>
             }
           </section>
 

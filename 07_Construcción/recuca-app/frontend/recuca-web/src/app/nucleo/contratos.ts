@@ -128,11 +128,18 @@ export class Contratos {
    * fecha). 409 `EMPLEADO_NO_ACTIVO` (FE-03), `FECHA_TERMINACION_ANTERIOR_AL_INICIO`
    * (FE-02), `INDEFINIDO_CON_VENCIMIENTO`/`VENCIMIENTO_EXIGIDO` (FE-04),
    * `REGLA_DE_INTEGRIDAD` con `restriccion: 'ex_contrato_sin_traslape'` (FE-01).
+   *
+   * `motivoTerminacion`/`fechaTerminacionEfectiva` son FA-02 (contrato
+   * histórico, ya terminado, para migración de datos): van juntos o ninguno
+   * (409 `TERMINACION_INCOMPLETA`), y el motivo admite los mismos cuatro de
+   * `MOTIVOS_DE_TERMINACION_SELECCIONABLES` (409 `MOTIVO_NO_DISPONIBLE` si
+   * llega `RENOVACION`/`RETIRO_DEL_EMPLEADO`).
    */
   registrar(empleadoId: number, tipo: TipoContrato, cargoId: number, fechaInicio: string,
-            fechaTerminacion: string | null): Observable<Contrato> {
+            fechaTerminacion: string | null, motivoTerminacion: MotivoTerminacion | null = null,
+            fechaTerminacionEfectiva: string | null = null): Observable<Contrato> {
     return this.http.post<Contrato>(`${this.baseEmpleados}/${empleadoId}/contratos`,
-        { tipo, cargoId, fechaInicio, fechaTerminacion });
+        { tipo, cargoId, fechaInicio, fechaTerminacion, motivoTerminacion, fechaTerminacionEfectiva });
   }
 
   /** CU-033 · el historial completo, de cualquier periodo, en orden cronológico. */

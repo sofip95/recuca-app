@@ -303,9 +303,72 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
         assertThat(r.estado).isEqualTo(403);
     }
 
+    // ==================================================================
+    // CU-031 FA-02 · contrato histórico, ya terminado (migración de datos)
+    // ==================================================================
+
+    @Test @Order(17)
+    @DisplayName("FA-02 · registrar un contrato histórico: 201, nace ya TERMINADO")
+    void registrarContratoHistorico() throws Exception {
+        Respuesta r = registrarContratoHistorico(titularId, "TERMINO_FIJO_PRESENCIAL", cargoAlternoId,
+                LocalDate.of(2020, 1, 1), LocalDate.of(2020, 12, 31), LocalDate.of(2020, 11, 30), "MUTUO_ACUERDO",
+                tokenAdmin);
+        assertThat(r.estado).isEqualTo(201);
+        JsonNode n = JSON.readTree(r.cuerpo);
+        assertThat(n.get("estado").asString()).isEqualTo("TERMINADO");
+        assertThat(n.get("motivoTerminacion").asString()).isEqualTo("MUTUO_ACUERDO");
+        assertThat(n.get("fechaTerminacionEfectiva").asString()).isEqualTo("2020-11-30");
+        contratoHistoricoId = n.get("id").asLong();
+    }
+
+    @Test @Order(18)
+    @DisplayName("FA-02 · no traslapa con el vigente del mismo empleado: el histórico no pasa por VIGENTE")
+    void historicoNoTraslapaConElVigente() throws Exception {
+        // contratoDelTitularId (Order 6, TERMINO_INDEFINIDO desde 2026-01-01) sigue
+        // vigente para el mismo empleado; el histórico de Order 17 (2020) se solapa
+        // en el tiempo con él y aun así se registró en 201: ex_contrato_sin_traslape
+        // solo mira los contratos VIGENTE, y este nació ya TERMINADO.
+        Respuesta r = get("/api/empleados/" + titularId + "/contratos", tokenAdmin);
+        JsonNode n = JSON.readTree(r.cuerpo);
+        assertThat(n.size()).isEqualTo(2);
+    }
+
+    @Test @Order(19)
+    @DisplayName("FA-02 · motivo sin fecha efectiva: 409 TERMINACION_INCOMPLETA")
+    void motivoSinFechaEfectiva() throws Exception {
+        String cuerpoJson = "{\"tipo\":\"TERMINO_INDEFINIDO\",\"cargoId\":" + cargoId
+                + ",\"fechaInicio\":\"2021-01-01\",\"motivoTerminacion\":\"OTRO\"}";
+        Respuesta r = cliente().post().uri("/api/empleados/{empleadoId}/contratos", activoId)
+                .header("Authorization", "Bearer " + tokenAdmin)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(cuerpoJson)
+                .exchange((pet, res) -> cuerpo(res));
+        assertThat(r.estado).isEqualTo(409);
+        assertThat(JSON.readTree(r.cuerpo).get("codigo").asString()).isEqualTo("TERMINACION_INCOMPLETA");
+    }
+
+    @Test @Order(20)
+    @DisplayName("FA-02 · motivo RENOVACION a mano: 409 MOTIVO_NO_DISPONIBLE, mismo criterio que CU-038")
+    void historicoConMotivoReservado() {
+        Respuesta r = registrarContratoHistorico(titularId, "TERMINO_INDEFINIDO", cargoId,
+                LocalDate.of(2019, 1, 1), null, LocalDate.of(2019, 6, 30), "RENOVACION", tokenAdmin);
+        assertThat(r.estado).isEqualTo(409);
+        assertThat(JSON.readTree(r.cuerpo).get("codigo").asString()).isEqualTo("MOTIVO_NO_DISPONIBLE");
+    }
+
+    @Test @Order(21)
+    @DisplayName("FA-02 · fecha efectiva anterior al inicio: 409")
+    void historicoConFechaEfectivaAnteriorAlInicio() {
+        Respuesta r = registrarContratoHistorico(titularId, "TERMINO_INDEFINIDO", cargoId,
+                LocalDate.of(2019, 6, 1), null, LocalDate.of(2019, 1, 1), "OTRO", tokenAdmin);
+        assertThat(r.estado).isEqualTo(409);
+    }
+
     // ------------------------------------------------------------------
     // Ayudantes
     // ------------------------------------------------------------------
+
+    private long contratoHistoricoId;
 
     private long titularId;
 
@@ -387,9 +450,30 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
                 .exchange((pet, res) -> cuerpo(res));
     }
 
+    /** CU-031 FA-02 · registrar un contrato ya terminado (migración de datos). */
+    private Respuesta registrarContratoHistorico(long empleadoId, String tipo, long cargoId, LocalDate fechaInicio,
+                                                  LocalDate fechaTerminacion, LocalDate fechaTerminacionEfectiva,
+                                                  String motivoTerminacion, String token) {
+        return cliente().post().uri("/api/empleados/{empleadoId}/contratos", empleadoId)
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(cuerpoDeContratoHistorico(tipo, cargoId, fechaInicio, fechaTerminacion,
+                        fechaTerminacionEfectiva, motivoTerminacion))
+                .exchange((pet, res) -> cuerpo(res));
+    }
+
     private static String cuerpoDeContrato(String tipo, long cargoId, LocalDate fechaInicio, LocalDate fechaTerminacion) {
         return "{\"tipo\":\"" + tipo + "\",\"cargoId\":" + cargoId + ",\"fechaInicio\":\"" + fechaInicio + "\""
                 + (fechaTerminacion == null ? "" : ",\"fechaTerminacion\":\"" + fechaTerminacion + "\"") + "}";
+    }
+
+    private static String cuerpoDeContratoHistorico(String tipo, long cargoId, LocalDate fechaInicio,
+                                                     LocalDate fechaTerminacion, LocalDate fechaTerminacionEfectiva,
+                                                     String motivoTerminacion) {
+        return "{\"tipo\":\"" + tipo + "\",\"cargoId\":" + cargoId + ",\"fechaInicio\":\"" + fechaInicio + "\""
+                + (fechaTerminacion == null ? "" : ",\"fechaTerminacion\":\"" + fechaTerminacion + "\"")
+                + ",\"motivoTerminacion\":\"" + motivoTerminacion + "\""
+                + ",\"fechaTerminacionEfectiva\":\"" + fechaTerminacionEfectiva + "\"}";
     }
 
     private Respuesta get(String ruta, String token) {

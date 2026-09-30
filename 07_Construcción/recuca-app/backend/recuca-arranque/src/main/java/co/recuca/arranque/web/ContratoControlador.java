@@ -77,8 +77,16 @@ public class ContratoControlador {
         }
     }
 
+    /**
+     * {@code motivoTerminacion}/{@code fechaTerminacionEfectiva} son solo de
+     * {@code registrar} (CU-031 FA-02, contrato histórico ya terminado); en
+     * {@code renovar} llegan siempre nulos y el caso de uso no los toca —
+     * mismo registro para las dos peticiones que ya compartían el resto de
+     * los campos.
+     */
     public record PeticionDeContrato(@NotNull TipoContrato tipo, @NotNull Long cargoId,
-                                     @NotNull LocalDate fechaInicio, LocalDate fechaTerminacion) {}
+                                     @NotNull LocalDate fechaInicio, LocalDate fechaTerminacion,
+                                     MotivoTerminacion motivoTerminacion, LocalDate fechaTerminacionEfectiva) {}
 
     public record PeticionDeTerminacion(@NotNull LocalDate fechaEfectiva, @NotNull MotivoTerminacion motivo) {}
 
@@ -98,7 +106,8 @@ public class ContratoControlador {
     public RespuestaContrato registrar(@PathVariable long empleadoId, @Valid @RequestBody PeticionDeContrato cuerpo,
                                        HttpServletRequest http) {
         Contrato contrato = casoRegistrar.ejecutar(EmpleadoId.de(empleadoId), cuerpo.tipo(),
-                CargoId.de(cuerpo.cargoId()), cuerpo.fechaInicio(), cuerpo.fechaTerminacion(), actor(http));
+                CargoId.de(cuerpo.cargoId()), cuerpo.fechaInicio(), cuerpo.fechaTerminacion(),
+                cuerpo.motivoTerminacion(), cuerpo.fechaTerminacionEfectiva(), actor(http));
         return RespuestaContrato.de(contrato);
     }
 
