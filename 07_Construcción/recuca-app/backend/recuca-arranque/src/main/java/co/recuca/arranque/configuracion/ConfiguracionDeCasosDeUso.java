@@ -93,6 +93,15 @@ import co.recuca.novedades.aplicacion.puerto.NovedadRepositorio;
 import co.recuca.novedades.aplicacion.puerto.RegistroDeMarcacionManual;
 import co.recuca.novedades.aplicacion.puerto.SaldoDeVacacionesRepositorio;
 import co.recuca.novedades.aplicacion.puerto.SoporteDeNovedadRepositorio;
+import co.recuca.asistencia.aplicacion.casodeuso.MapearIdentificadorBiometrico;
+import co.recuca.asistencia.aplicacion.casodeuso.SincronizarMarcacionesDesdeHikvision;
+import co.recuca.asistencia.aplicacion.puerto.EmpleadosParaMapeo;
+import co.recuca.asistencia.aplicacion.puerto.EventoAccesoNoResueltoRepositorio;
+import co.recuca.asistencia.aplicacion.puerto.EventosDeAccesoHikvision;
+import co.recuca.asistencia.aplicacion.puerto.MapeoDeIdentidadRepositorio;
+import co.recuca.asistencia.aplicacion.puerto.MarcacionDeDispositivoRepositorio;
+import co.recuca.asistencia.aplicacion.puerto.NotificadorDeAsistencia;
+import co.recuca.asistencia.aplicacion.puerto.SincronizacionRepositorio;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -794,5 +803,38 @@ public class ConfiguracionDeCasosDeUso {
     public CancelarNovedadesPendientesPorRetiro cancelarNovedadesPendientesPorRetiro(NovedadRepositorio novedades,
             Auditor auditor) {
         return new CancelarNovedadesPendientesPorRetiro(novedades, auditor);
+    }
+
+    // ==================================================================
+    // M07 · Control de asistencia (DEC-147, DEC-171, DEC-172)
+    // ==================================================================
+
+    /**
+     * CU-058. Primer caso de uso de M07: CU-057 (el sincronizador contra el
+     * dispositivo real) y CU-059 (horas trabajadas) quedan pendientes —
+     * DEC-172 deja abierto cómo se deriva {@code ENTRADA}/{@code SALIDA} de
+     * un evento crudo de Hikvision, y ese es su primer bloqueo real.
+     */
+    @Bean
+    public MapearIdentificadorBiometrico mapearIdentificadorBiometrico(MapeoDeIdentidadRepositorio mapeos,
+            EmpleadosParaMapeo empleados, EventoAccesoNoResueltoRepositorio noResueltos,
+            MarcacionDeDispositivoRepositorio marcaciones, Auditor auditor, GestorDeTransacciones transacciones,
+            Reloj reloj) {
+        return new MapearIdentificadorBiometrico(mapeos, empleados, noResueltos, marcaciones, auditor, transacciones,
+                reloj);
+    }
+
+    /**
+     * CU-057. Sin {@link GestorDeTransacciones} para todo el proceso, mismo
+     * criterio que {@code VerificarVencimientosDocumentales} (CU-030): cada
+     * evento se confirma por su cuenta (ver la clase).
+     */
+    @Bean
+    public SincronizarMarcacionesDesdeHikvision sincronizarMarcacionesDesdeHikvision(
+            EventosDeAccesoHikvision eventos, MapeoDeIdentidadRepositorio mapeos,
+            MarcacionDeDispositivoRepositorio marcaciones, EventoAccesoNoResueltoRepositorio noResueltos,
+            SincronizacionRepositorio sincronizaciones, NotificadorDeAsistencia notificador, Reloj reloj) {
+        return new SincronizarMarcacionesDesdeHikvision(eventos, mapeos, marcaciones, noResueltos, sincronizaciones,
+                notificador, reloj);
     }
 }

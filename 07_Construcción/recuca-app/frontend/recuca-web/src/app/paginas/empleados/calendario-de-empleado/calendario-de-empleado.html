@@ -67,7 +67,19 @@
         <div class="calendario-empleado__detalle-dia">
           <p class="peq-fuerte">{{ sel.fecha }}</p>
           @if (sel.tieneMarcacion) {
-            <p class="peq">Asistió (marcación registrada).</p>
+            <ul class="pila">
+              @for (par of paresDelDiaSeleccionado(); track $index) {
+                <li class="peq">
+                  Entrada: {{ par.entrada ? formatearHora(par.entrada.ocurridaEn) : '--' }}
+                  · Salida: {{ par.salida ? formatearHora(par.salida.ocurridaEn) : '--' }}
+                  @if (par.entrada && par.salida) {
+                    <span class="secundario">
+                      ({{ formatearDuracion(par.entrada.ocurridaEn, par.salida.ocurridaEn) }})
+                    </span>
+                  }
+                </li>
+              }
+            </ul>
           }
           @if (sel.novedad; as n) {
             <p class="peq">{{ etiquetaTipo[n.tipo] }} · {{ etiquetaEstado[n.estado] }}</p>
@@ -117,7 +129,7 @@
           <ul class="pila">
             @for (m of c.marcaciones; track m.ocurridaEn) {
               <li class="calendario-empleado__fila">
-                <span class="peq-fuerte">{{ m.fechaLocal }}</span>
+                <span class="peq-fuerte">{{ m.fechaLocal }} · {{ formatearHora(m.ocurridaEn) }}</span>
                 <span class="peq secundario">
                   {{ m.tipo === 'ENTRADA' ? 'Entrada' : 'Salida' }} ·
                   {{ m.origen === 'MANUAL' ? 'Manual' : 'Dispositivo' }}

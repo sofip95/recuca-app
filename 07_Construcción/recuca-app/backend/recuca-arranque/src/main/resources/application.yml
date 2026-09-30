@@ -90,6 +90,21 @@ recuca:
   almacenamiento:
     raiz: ${RECUCA_ALMACENAMIENTO_RAIZ:./almacenamiento-local}
 
+  # ---------------------------------------------------------------------------
+  # M07 · Sincronización con Hikvision (CU-057, DEC-175, DEC-176, DEC-177)
+  #
+  # Hik-Connect for Teams / HikCentral Connect: la plataforma que administra
+  # el terminal, no el dispositivo directo (el terminal no está en la red
+  # donde corre el backend, y no hay nadie en el sitio que pueda habilitar
+  # acceso directo). Sin valor por omisión, mismo criterio que la clave de
+  # cifrado: un despliegue sin configurar debe fallar en el arranque, no
+  # sincronizar silenciosamente contra nada.
+  # ---------------------------------------------------------------------------
+  hikconnect:
+    url: ${RECUCA_HIKCONNECT_URL}
+    app-key: ${RECUCA_HIKCONNECT_APP_KEY}
+    app-secret: ${RECUCA_HIKCONNECT_APP_SECRET}
+
 server:
   port: ${PORT:8080}
 

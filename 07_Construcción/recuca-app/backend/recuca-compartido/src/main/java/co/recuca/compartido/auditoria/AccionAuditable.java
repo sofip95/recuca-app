@@ -256,7 +256,21 @@ public enum AccionAuditable {
     SALDO_DE_VACACIONES_AJUSTADO,
 
     /** CU-054 paso 7 · registro manual de una marcación o novedad desde el calendario. */
-    MARCACION_MANUAL_REGISTRADA;
+    MARCACION_MANUAL_REGISTRADA,
+
+    // ================================================================
+    // El Anexo H tampoco tenía un grupo para M07. Mismo mecanismo que
+    // DEC-073, DEC-163 y DEC-166: se amplía el catálogo aquí, documentado
+    // en DEC-172.
+    // ================================================================
+
+    /**
+     * CU-058 paso 6 · se estableció o reconfirmó la correspondencia entre un
+     * identificador de dispositivo y un empleado. Cubre tanto la asignación
+     * (FE-01 posible) como la reasignación (FA-02): el estado anterior
+     * conservado en el asiento distingue una de otra.
+     */
+    MAPEO_IDENTIDAD_ASIGNADO;
 
     /** El literal exacto que se persiste. Explícito para que nadie lo derive de {@code toString()}. */
     public String literal() {

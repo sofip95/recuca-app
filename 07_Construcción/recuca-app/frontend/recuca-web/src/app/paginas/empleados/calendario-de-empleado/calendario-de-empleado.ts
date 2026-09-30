@@ -8,10 +8,14 @@ import {
   COLOR_ASISTENCIA,
   COLOR_TIPO_NOVEDAD,
   diasDelMes,
+  emparejarMarcacionesDelDia,
   ETIQUETAS_ESTADO_NOVEDAD,
   ETIQUETAS_TIPO_NOVEDAD,
+  formatearDuracion,
+  formatearHora,
   mesActual,
   Novedad,
+  ParDeMarcacion,
   primerDiaDeSemana,
   TipoDeNovedad,
 } from '../../../nucleo/ausentismo';
@@ -96,6 +100,17 @@ export class CalendarioDeEmpleado implements OnInit {
     const fecha = this.diaSeleccionado();
     return fecha ? (this.celdas().find((c) => c.fecha === fecha) ?? null) : null;
   });
+
+  /** CU-059 · las marcaciones del día seleccionado, emparejadas entrada/salida. */
+  readonly paresDelDiaSeleccionado = computed<ParDeMarcacion[]>(() => {
+    const fecha = this.diaSeleccionado();
+    const cal = this.calendario();
+    if (!fecha || !cal) return [];
+    return emparejarMarcacionesDelDia(cal.marcaciones.filter((m) => m.fechaLocal === fecha));
+  });
+
+  readonly formatearHora = formatearHora;
+  readonly formatearDuracion = formatearDuracion;
 
   readonly fecha = signal('');
   readonly horaEntrada = signal('');

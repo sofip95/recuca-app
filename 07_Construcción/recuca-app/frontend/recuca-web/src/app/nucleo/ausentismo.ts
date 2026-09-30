@@ -168,6 +168,62 @@ export interface Marcacion {
   origen: 'DISPOSITIVO' | 'MANUAL';
 }
 
+/** Zona horaria del negocio (DEC comentario de `Reloj`): Colombia no tiene horario de verano. */
+const ZONA_HORARIA_NEGOCIO = 'America/Bogota';
+
+const FORMATO_HORA = new Intl.DateTimeFormat('es-CO', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: true,
+  timeZone: ZONA_HORARIA_NEGOCIO,
+});
+
+/** La hora de una marcación, en la zona del negocio y no la del navegador (ej. «8:03 a. m.»). */
+export function formatearHora(ocurridaEn: string): string {
+  return FORMATO_HORA.format(new Date(ocurridaEn));
+}
+
+/** Duración entre dos marcaciones, ej. «8h 50min». */
+export function formatearDuracion(entrada: string, salida: string): string {
+  const minutos = Math.round((new Date(salida).getTime() - new Date(entrada).getTime()) / 60000);
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  return horas > 0 ? `${horas}h ${resto}min` : `${resto}min`;
+}
+
+export interface ParDeMarcacion {
+  entrada: Marcacion | null;
+  salida: Marcacion | null;
+}
+
+/**
+ * CU-059 · empareja las marcaciones de un día: entrada con su salida
+ * correspondiente. Varios pares en el mismo día (FA-01, ej. salir y volver)
+ * quedan como varias filas. Una entrada sin salida, o una salida sin
+ * entrada, queda con el otro lado en `null` (FE-01/FE-02): el llamador la
+ * muestra como «--», nunca inventa la que falta.
+ */
+export function emparejarMarcacionesDelDia(marcaciones: Marcacion[]): ParDeMarcacion[] {
+  const ordenadas = [...marcaciones].sort((a, b) => a.ocurridaEn.localeCompare(b.ocurridaEn));
+  const pares: ParDeMarcacion[] = [];
+  let abierta: ParDeMarcacion | null = null;
+
+  for (const m of ordenadas) {
+    if (m.tipo === 'ENTRADA') {
+      if (abierta) pares.push(abierta);
+      abierta = { entrada: m, salida: null };
+    } else if (abierta && !abierta.salida) {
+      abierta.salida = m;
+      pares.push(abierta);
+      abierta = null;
+    } else {
+      pares.push({ entrada: null, salida: m });
+    }
+  }
+  if (abierta) pares.push(abierta);
+  return pares;
+}
+
 export interface Calendario {
   mes: string;
   novedades: Novedad[];
