@@ -281,6 +281,16 @@ export const routes: Routes = [
           import('./paginas/seguridad/bitacora/bitacora').then((m) => m.BitacoraPagina),
       },
       {
+        // CU-058 · mapeo de identidad biométrica (M07). Solo administrador, igual
+        // que `/api/asistencia/mapeo-de-identidad` en el backend.
+        path: 'asistencia/mapeo-de-identidad',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/asistencia/mapeo-de-identidad/mapeo-de-identidad').then(
+            (m) => m.MapeoDeIdentidad,
+          ),
+      },
+      {
         // CU-013 paso 1 · bandeja de solicitudes pendientes de aprobación.
         path: 'solicitudes',
         canActivate: [exigeSesionPlena, exigeAdministrador],

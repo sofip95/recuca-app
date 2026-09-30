@@ -118,7 +118,10 @@ class AccionAuditableTest {
             "NOVEDAD_CANCELADA_POR_RETIRO",
             "SOPORTE_DE_NOVEDAD_CARGADO",
             "SALDO_DE_VACACIONES_AJUSTADO",
-            "MARCACION_MANUAL_REGISTRADA");
+            "MARCACION_MANUAL_REGISTRADA",
+            // Asistencia — M07, incorporado por DEC-172, mismo mecanismo.
+            // Tampoco existía un grupo para M07 en el Anexo H v3.1.
+            "MAPEO_IDENTIDAD_ASIGNADO");
 
     @Test
     @DisplayName("ningún literal del enumerado está fuera del Anexo H")

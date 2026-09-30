@@ -122,6 +122,13 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
             sentencia.execute("DELETE FROM novedades.soporte_novedad");
             sentencia.execute("DELETE FROM novedades.novedad_ausentismo");
             sentencia.execute("DELETE FROM novedades.saldo_vacaciones");
+            // M07 (CU-058): evento_acceso_no_resuelto.marcacion_id referencia
+            // asistencia.marcacion ON DELETE RESTRICT (un evento reprocesado
+            // queda ligado a la marcación que creó); se limpia antes, mismo
+            // motivo que version_documento/documento_empleado arriba.
+            // mapeo_identidad referencia empleado, se limpia antes de esa tabla.
+            sentencia.execute("DELETE FROM asistencia.evento_acceso_no_resuelto");
+            sentencia.execute("DELETE FROM asistencia.mapeo_identidad");
             sentencia.execute("DELETE FROM asistencia.marcacion");
             sentencia.execute("DELETE FROM seguridad.cuenta_acceso");
             // CU-121 puede dejar la configuración de anticipación en cualquier

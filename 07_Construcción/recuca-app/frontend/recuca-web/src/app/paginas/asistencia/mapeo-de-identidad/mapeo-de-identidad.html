@@ -1,0 +1,144 @@
+<main class="mapeo-de-identidad">
+  <header class="encabezado">
+    <div class="encabezado__texto">
+      <p class="etiqueta secundario">Inicio · Asistencia</p>
+      <h1 class="t1">Mapear identificador biométrico</h1>
+      <p class="peq secundario">
+        CU-058 · Cada evento del dispositivo trae un identificador propio de Hik-Connect, no la
+        cédula. Aquí se establece a qué empleado corresponde.
+      </p>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else {
+    <section class="tarjeta">
+      <h2 class="t3">Identificadores pendientes</h2>
+      <p class="peq secundario">
+        Eventos del dispositivo que no corresponden a ningún empleado registrado todavía
+        (CU-058 paso 3).
+      </p>
+
+      @if (pendientes().length === 0) {
+        <p class="estado-vacio">No hay identificadores pendientes.</p>
+      } @else {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Identificador</th>
+                <th>Eventos</th>
+                <th>Más reciente</th>
+                <th class="tabla__numero"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of pendientes(); track p.identificadorDispositivo) {
+                <tr>
+                  <td>{{ p.identificadorDispositivo }}</td>
+                  <td>{{ p.cantidad }}</td>
+                  <td>{{ p.masReciente | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="tabla__numero">
+                    <button
+                      class="boton boton--primario boton--sm"
+                      type="button"
+                      (click)="resolver(p.identificadorDispositivo)"
+                    >
+                      Resolver
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="tarjeta">
+      <h2 class="t3">Asignar identificador a un empleado</h2>
+
+      @if (avisoExito()) {
+        <p class="aviso aviso--marca" role="status">{{ avisoExito() }}</p>
+      }
+
+      <form class="formulario" (ngSubmit)="asignar()" [formGroup]="form">
+        <div class="rejilla">
+          <label class="campo">
+            <span class="campo__etiqueta">Empleado</span>
+            <select class="campo__caja" formControlName="empleadoId">
+              <option [value]="0" disabled>Seleccione un empleado</option>
+              @for (c of configuraciones(); track c.empleadoId) {
+                <option [value]="c.empleadoId">{{ c.nombreCompleto }} · CC {{ c.cedula }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="campo">
+            <span class="campo__etiqueta">Identificador de dispositivo</span>
+            <input class="campo__caja" type="text" formControlName="identificadorDispositivo" />
+          </label>
+        </div>
+
+        <div>
+          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Asignando…' : 'Asignar' }}
+          </button>
+        </div>
+      </form>
+
+      @if (errorEnvio()) {
+        <div class="aviso aviso--error" role="alert">
+          <p>{{ errorEnvio() }}</p>
+          @if (conflicto()) {
+            <button
+              class="boton boton--secundario boton--sm"
+              type="button"
+              [disabled]="enviando()"
+              (click)="reasignarDeTodosModos()"
+            >
+              Reasignar de todos modos (FA-02)
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="tarjeta">
+      <h2 class="t3">Empleados y su identificador</h2>
+
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Cédula</th>
+              <th>Nombre</th>
+              <th>Identificador de dispositivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of configuraciones(); track c.empleadoId) {
+              <tr>
+                <td>{{ c.cedula }}</td>
+                <td>{{ c.nombreCompleto }}</td>
+                <td>
+                  @if (c.identificadorDispositivo) {
+                    {{ c.identificadorDispositivo }}
+                  } @else {
+                    <span class="marca marca--neutro">Sin asignar</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</main>

@@ -1,8 +1,8 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 24 de septiembre de 2026
-· **Total: 170 decisiones**, de las cuales 166 vigentes, 3 sustituidas o anuladas
-y 1 sustituida parcialmente.
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 30 de septiembre de 2026
+· **Total: 184 decisiones**, de las cuales 179 vigentes, 3 sustituidas o anuladas
+y 2 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
 > de septiembre de 2026.** Ese nombre caducaba en cada tanda —ya declaraba
@@ -74,6 +74,10 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-168 | `06_Decisiones/Decisiones_DEC-168.md` | Extracto |
 | DEC-169 | `06_Decisiones/Decisiones_DEC-169.md` | Extracto |
 | DEC-170 | `06_Decisiones/Decisiones_DEC-170.md` | Extracto |
+| DEC-171 a DEC-173 | `06_Decisiones/Decisiones_DEC-171_a_DEC-173.md` | Extracto |
+| DEC-182 | `06_Decisiones/Decisiones_DEC-182.md` | Extracto |
+| DEC-183 | `06_Decisiones/Decisiones_DEC-183.md` | Extracto |
+| DEC-184 | `06_Decisiones/Decisiones_DEC-184.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -530,6 +534,68 @@ novedades mostraba lo más reciente al final por un `.reverse()` copiado de
 |---|---|---|---|
 | 170 | Se quita el «●» de las opciones de tipo de novedad (deja solo el color del texto); se quita `.reverse()` del historial en `AusentismoDelEmpleado` y `FichaRapidaDeEmpleado` (el backend ya ordena de más reciente a más antiguo) | 24 sep | Aceptada · construida · ambas reproducidas y verificadas en el navegador real de Sofía · ajustar saldo, adjuntar soporte y consolidado probados sin defectos nuevos · tsc limpio · aprobar/rechazar y radicar como empleado sin probar en vivo (requieren credenciales de empleado) |
 
+## Bloque 35 · Arranque de M07, adelantado sobre M11 (DEC-171 a DEC-173)
+
+Sofía entregó el paquete completo de documentación ISAPI del fabricante
+para el terminal instalado (manual, diccionario de campos, códigos de
+error, catálogo de tipos de evento), que destraba la dependencia externa
+que tenía pendiente RF-ASI-03. M11 no tiene ninguna dependencia externa
+abierta, así que se adelanta M07. Antes de escribir código se leyó el
+manual completo buscando los tres puntos abiertos de RF-ASI-03, y se
+encontró que las tablas de M07 ya existían en el esquema físico desde el
+principio del proyecto (V6), sin construir todavía. Detalle en
+`Decisiones_DEC-171_a_DEC-173`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 171 | Se reordena DEC-147: el orden queda M14→M05→M07→M11 | 24 sep | Aceptada · decisión de Sofía, registrada |
+| 172 | RF-ASI-03 parcialmente resuelto: modelo de API = ISAPI, autenticación = HTTP Digest por dispositivo, sincronización = sondeo programado vía `AcsEvent` (no push); se confirma que CU-058 es necesario (el terminal ya tiene empleados cargados con su propio esquema de identificador) | 24 sep | Aceptada · documental, pendiente de construir · quedan por confirmar cantidad de dispositivos, IP/host, modelo exacto y credenciales |
+| 173 | CU-058 construido (pasos 1, 2, 4, 5, 6, 8; sin el 3 ni el 7): módulo `recuca-asistencia` nuevo, `asignar`/`reasignar` distintos para FE-01/FA-02, `EmpleadosParaMapeo` puerto diminuto hacia M02, literal `MAPEO_IDENTIDAD_ASIGNADO`. CU-057 y CU-059 bloqueados por una pregunta sin responder: cómo se deriva `ENTRADA`/`SALIDA` de un evento del dispositivo | 24 sep | Aceptada · construida y compilada, 11/11 reglas de arquitectura en verde · sin prueba HTTP ni revisión manual de Sofía todavía |
+| 174 | Se resuelve la pregunta de DEC-173: el terminal solo reconoce el rostro, sin botones de entrada/salida en pantalla (confirmado por Sofía). `ENTRADA`/`SALIDA` se infieren por alternancia cronológica dentro del día local de cada empleado, contando solo marcaciones de origen DISPOSITIVO (MANUAL no se mezcla, INV-MAR-02) | 24 sep | Aceptada · decisión de Sofía, registrada · pendiente de construir en CU-057 |
+| 175 | **Corrige parcialmente DEC-172**: el terminal no está en la red donde corre ni correrá el backend, y no hay nadie en el sitio que pueda habilitar acceso directo (VPN, redirección de puertos). CU-057 habla con la plataforma de Hikvision que administra el dispositivo, vía su OpenAPI con AppKey/AppSecret, no ISAPI directo al terminal | 24 sep | Aceptada · decisión de Sofía, registrada · sin código de CU-057 escrito todavía, nada que deshacer |
+| 176 | Precisión de DEC-175: la URL que usa Sofía (`hik-connect.com/.../portal`) identifica el producto como **Hik-Connect for Teams / HikCentral Connect** (servicio en la nube de Hikvision), no HikCentral Professional on-prem. Autenticación de dos pasos documentada: `POST /api/hccgw/platform/v1/token/get` con appKey+secretKey devuelve un `accessToken`, que viaja luego en la cabecera `Token` (no `Bearer`) de cada solicitud | 24 sep | Aceptada · a partir de la guía del desarrollador del fabricante (búsqueda web, sin el PDF oficial todavía) · pendiente: confirmar con la guía oficial si Sofía la consigue |
+| 177 | Sofía consiguió la guía oficial (`Hik-Connect for Teams OpenAPI Developer Guide_V2.15.500`, TPP) y confirma DEC-176. Endpoint de sincronización: `POST /api/hccgw/acs/v1/event/certificaterecords/search` (rango de fechas, paginación, filtro por `personIds`), `recordGuid` como clave de idempotencia. Matiz que **corrige parcialmente DEC-174**: el evento trae un campo `direction` (0-sin dato, 1-entrada, 2-salida) propio del punto de acceso, no del botón en pantalla que Sofía confirmó que no existe; con un solo dispositivo es incierto si ese punto está configurado con dirección. CU-057 debe preferir `direction` cuando no sea 0, y solo caer en la alternancia cronológica de DEC-174 cuando `direction` no traiga dato | 24 sep | Aceptada · a partir de la guía oficial · pendiente de construir, se confirma empíricamente con los primeros eventos reales |
+| 178 | CU-057 construido y probado contra la cuenta real de Hik-Connect y dos empleados reales (Sofía Pérez Vanegas y Mariana Orozco Montilla), con sesión de Sofía vía Claude en Chrome. `direction` llega `0` en el 100% de los eventos reales de esta semana (confirma DEC-177: el terminal no tiene botones en pantalla, tal como Sofía había dicho): la alternancia cronológica de DEC-174 es la que realmente decide `ENTRADA`/`SALIDA`. Defecto propio atrapado antes de dar el caso de uso por bueno: la API entrega `recordList` en orden **descendente** (más reciente primero), no documentado por la guía; sin ordenar antes de procesar, la alternancia y el avance de la marca por bloque (FE-04) quedaban invertidos — corregido ordenando por `ocurridoEn` en el adaptador. Un día con una sola marcación (Sofía, varios días de esta semana) se guarda como `ENTRADA` sin inventar la salida, tal como pide CU-059 FE-01 | 25 sep | Aceptada · construida y verificada con datos reales (67 eventos recibidos, 14 incorporados correctamente, 53 conservados como no resueltos de personas aún no registradas en Recuca) · sin CU-058 pasos 3/7 (reprocesar no resueltos) ni CU-059 todavía |
+| 179 | CU-059 (horas trabajadas), su parte visible: `CalendarioDeEmpleado` empareja entrada/salida del día seleccionado y de la lista mensual, mostrando la hora de cada una (zona horaria fija de Colombia, no la del navegador) y la duración cuando el par está completo; un lado sin registrar se muestra «--», nunca inventado (FE-01/FE-02, funciones puras `emparejarMarcacionesDelDia`/`formatearHora`/`formatearDuracion` en `nucleo/ausentismo.ts`). No es CU-059 completo: el cálculo vive en el frontend sobre datos que el backend ya entregaba, sin caso de uso ni prueba propia en `recuca-asistencia` todavía | 25 sep | Aceptada · construida y verificada en el navegador real de Sofía contra datos reales (par completo y par con «--») · tsc/ng build limpios |
+| 180 | CU-058 se completa (pasos 3 y 7): `EventoAccesoNoResueltoRepositorio` gana `listarIdentificadoresPendientes`/`listarPorIdentificador`/`marcarIncorporado`; `IncorporadorDeEventoComoMarcacion`, colaborador nuevo compartido con CU-057, reprocesa los eventos no resueltos al asignar/reasignar. `asignar`/`reasignar` devuelven ahora cuántos eventos se reprocesaron. CU-059 se deja tal como está (DEC-179): construir su versión en el backend se aplaza hasta que un segundo consumidor lo necesite (decisión de Sofía) | 25 sep | Aceptada · construida y probada con datos reales: `GET /pendientes` devolvió los 13 identificadores reales sin mapear; reprocesamiento probado con el empleado de prueba (id 3) y un identificador de un solo evento, verificado en la base y revertido para no mezclar datos de prueba con reales · 11/11 reglas de arquitectura en verde |
+| 181 | Wireframe de CU-058 en Figma (archivo «Recuca — Sistema de RRHH y SST», página Fundaciones): cuatro secciones — identificadores pendientes con «Resolver» (paso 3), formulario de asignación con el estado de error real de FE-01 y la acción distinta de reasignar (FA-02), y la tabla de empleados con su identificador o insignia «Sin asignar» (paso 2). Construido con las Variables reales del archivo (Color, Espaciado, Radio, Tipografía) y los 9 estilos de texto publicados — nada de color ni tamaño sueltos. Sin componentes de botón/tabla propios en el archivo (solo existían las fundaciones): se construyeron a mano siguiendo las mismas variables, no importados de una librería | 25 sep | Aceptada · construida y verificada por captura de pantalla contra el archivo real · pendiente: construir la pantalla Angular a partir de este wireframe |
+
+## Bloque 36 · FA-02 de CU-031 en M04, contrato histórico para migración de datos (DEC-182)
+
+Al retomar M04 (contratos), Sofía pidió primero revisar qué tan cerrado
+estaba el módulo antes de asumir que solo faltaba la revisión manual en
+navegador. DEC-162 ya había dejado documentados dos huecos: CU-034 a CU-036
+(bloqueados por Viafirma, M15, dependencia externa sin resolver) y FA-02 de
+CU-031, que no dependía de nada externo. Sofía decidió cerrar FA-02 ahora.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 182 | FA-02 construido: registrar un contrato histórico ya terminado (migración de datos), componiendo `Contrato.nuevo()` + `Contrato.terminar()` sin duplicar las reglas de CU-038; interruptor nuevo en la pantalla «Registrar contrato» | 28 sep | Aceptada · construida y verificada por HTTP como `recuca_app` (5 pruebas nuevas, suite completa 359/359) y 11/11 reglas de arquitectura · tsc/ng build/ng test (133/133) del frontend limpios · revisada en el navegador real de Sofía contra su backend local con datos reales (empleado id 3): registro histórico sin tocar el vigente, y aviso de campos incompletos |
+
+## Bloque 37 · M10 deja de depender de M15/Viafirma en tres flujos (DEC-183)
+
+Sofía recibió la lista de precios 2026 de Viafirma y encontró que el modelo
+de cobro exige un volumen mensual que nadie ha verificado, con una regla de
+redondeo que multiplica el costo real, y que es un compromiso legal que no
+le corresponde decidir sola. Revisando qué documentos de SST dependían de
+esto, aparecieron tres casos de uso de M10 que enrutaban su firma a M15,
+sin que nadie lo hubiera señalado.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 183 | CU-093, CU-101 y CU-105 (M10) dejan de enrutar su constancia de firma a CU-122 (M15/Viafirma): firma en físico, documento firmado adjunto como archivo en la biblioteca genérica (M11, CU-109), mismo patrón que el resto de M10 | 30 sep | Aceptada · editado `M10_Sistema_Gestion_SST.md.docx` (seis cambios), validado (872/872 párrafos, estructura intacta) · sin cambio de código: M10/M11/M15 no están construidos todavía · sin revisión manual de Sofía todavía |
+
+## Bloque 38 · CU-058 gana pantalla y su primera prueba HTTP (DEC-184)
+
+Antes de cerrar M07, se encontró que el backend de CU-058 —completo desde
+la sesión anterior, sin comitear— no tenía ni una prueba HTTP ni frontend.
+De paso, `AccionAuditableTest` (pre-existente) apareció roto por un literal
+de M07 que su lista no contemplaba.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 184 | `AccionAuditableTest` corregido (literal `MAPEO_IDENTIDAD_ASIGNADO`); `MapeoDeIdentidadComoAplicacionTest` nueva (14 casos); `nucleo/asistencia.ts` y pantalla `MapeoDeIdentidad` (tres paneles, wireframe de DEC-181 recuperado de Figma) nuevos, con ruta y entrada de navegación; limpieza compartida entre pruebas aprendió las tablas de M07 (rompía en cascada seis clases de otros módulos) | 30 sep | Aceptada · construida y verificada por HTTP como `recuca_app` (14 pruebas nuevas, suite completa 373/373) y 11/11 reglas de arquitectura · tsc/ng build/ng test (133/133) del frontend limpios · sin revisión manual de Sofía todavía |
+
 ---
 
 ## Decisiones no vigentes, en un solo sitio
@@ -541,6 +607,7 @@ novedades mostraba lo más reciente al final por un `.reverse()` copiado de
 | 063 | El cambio de contraseña cierra todas las sesiones | Anulada por **DEC-065**: se decidió sobre algo que CU-129 ya había resuelto |
 | 041 | Stack tecnológico | Vigente, salvo su 1.ª consecuencia (JSONB), sustituida por **DEC-044** |
 | 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
+| 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,
 conforme a la regla de inmutabilidad declarada en la cabecera de `Decisiones.md`.
