@@ -1,11 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   Asistencia,
   ConfiguracionDeMapeo,
   IdentificadorPendiente,
   ResultadoDeAsignacion,
+  ResultadoDeSincronizacion,
 } from '../../../nucleo/asistencia';
 import { codigoDeError } from '../../../nucleo/solicitudes';
 
@@ -49,8 +50,36 @@ export class MapeoDeIdentidad implements OnInit {
   /** FE-01: el identificador y el empleado que se intentaban asignar cuando el servidor rechazó. */
   readonly conflicto = signal<{ identificadorDispositivo: string; empleadoId: number } | null>(null);
 
+  private readonly zonaDeAsignacion = viewChild<ElementRef<HTMLElement>>('zonaDeAsignacion');
+
+  readonly sincronizando = signal(false);
+  readonly errorSincronizacion = signal<string | null>(null);
+  readonly resultadoSincronizacion = signal<ResultadoDeSincronizacion | null>(null);
+
   ngOnInit(): void {
     this.cargar();
+  }
+
+  /** CU-057 FA-01 · escotilla operativa: no esperar al tope de la hora. */
+  sincronizarAhora(): void {
+    if (this.sincronizando()) return;
+    this.sincronizando.set(true);
+    this.errorSincronizacion.set(null);
+    this.resultadoSincronizacion.set(null);
+
+    this.api.sincronizarAhora().subscribe({
+      next: (r) => {
+        this.sincronizando.set(false);
+        this.resultadoSincronizacion.set(r);
+        if (r.resultado !== 'FALLIDA') this.cargar();
+      },
+      error: (e: unknown) => {
+        this.sincronizando.set(false);
+        this.errorSincronizacion.set(
+          e instanceof Error ? e.message : 'No se pudo sincronizar con Hik-Connect.',
+        );
+      },
+    });
   }
 
   cargar(): void {
@@ -77,12 +106,26 @@ export class MapeoDeIdentidad implements OnInit {
     });
   }
 
-  /** CU-058 paso 3 «Resolver»: precarga el identificador, deja el empleado por elegir. */
-  resolver(identificadorDispositivo: string): void {
+  /**
+   * CU-058 paso 3 «Resolver»: precarga el identificador y, si la cédula que
+   * Hik-Connect sugirió coincide con la de un empleado activo, lo deja
+   * preseleccionado — el administrador sigue siendo quien confirma al pulsar
+   * «Asignar» (RF-ASI-03), esto solo le ahorra buscarlo en la lista.
+   *
+   * Lleva la vista hasta el formulario porque, con varios identificadores pendientes,
+   * queda fuera de la pantalla: sin el desplazamiento, precargar el campo es invisible
+   * y parece que el botón no hizo nada (defecto real, encontrado probando en vivo).
+   */
+  resolver(pendiente: IdentificadorPendiente): void {
     this.avisoExito.set(null);
     this.errorEnvio.set(null);
     this.conflicto.set(null);
-    this.form.patchValue({ identificadorDispositivo, empleadoId: 0 });
+    const sugerido = this.configuraciones().find((c) => c.cedula === pendiente.cedulaSugerida?.trim());
+    this.form.patchValue({
+      identificadorDispositivo: pendiente.identificadorDispositivo,
+      empleadoId: sugerido?.empleadoId ?? 0,
+    });
+    this.zonaDeAsignacion()?.nativeElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   asignar(): void {

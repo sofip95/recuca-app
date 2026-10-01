@@ -42,14 +42,28 @@ public class EventoAccesoNoResueltoAdaptador implements EventoAccesoNoResueltoRe
     @Override
     @Transactional(readOnly = true)
     public List<ResumenIdentificador> listarIdentificadoresPendientes() {
+        // El nombre/cédula sugeridos se toman del evento MÁS RECIENTE de cada
+        // identificador (DISTINCT ON + ORDER BY), no de cualquiera: es el dato
+        // que Hik-Connect mandó la última vez, y basta con uno por identificador
+        // porque personInfo.baseInfo no cambia entre eventos de la misma persona.
         return jdbc.query("""
-                SELECT identificador_dispositivo, COUNT(*) AS cantidad, MAX(ocurrido_en) AS mas_reciente
-                  FROM asistencia.evento_acceso_no_resuelto
-                 WHERE estado = 'NO_RESUELTO'
-                 GROUP BY identificador_dispositivo
+                SELECT * FROM (
+                    SELECT DISTINCT ON (identificador_dispositivo)
+                           identificador_dispositivo,
+                           COUNT(*) OVER (PARTITION BY identificador_dispositivo) AS cantidad,
+                           MAX(ocurrido_en) OVER (PARTITION BY identificador_dispositivo) AS mas_reciente,
+                           NULLIF(TRIM(CONCAT_WS(' ',
+                               carga_original #>> '{personInfo,baseInfo,firstName}',
+                               carga_original #>> '{personInfo,baseInfo,lastName}')), '') AS nombre_sugerido,
+                           NULLIF(carga_original #>> '{personInfo,baseInfo,personCode}', '') AS cedula_sugerida
+                      FROM asistencia.evento_acceso_no_resuelto
+                     WHERE estado = 'NO_RESUELTO'
+                     ORDER BY identificador_dispositivo, ocurrido_en DESC
+                ) resumen
                  ORDER BY mas_reciente DESC
                 """, (rs, i) -> new ResumenIdentificador(rs.getString("identificador_dispositivo"),
-                        rs.getLong("cantidad"), rs.getTimestamp("mas_reciente").toInstant()));
+                        rs.getLong("cantidad"), rs.getTimestamp("mas_reciente").toInstant(),
+                        rs.getString("nombre_sugerido"), rs.getString("cedula_sugerida")));
     }
 
     @Override

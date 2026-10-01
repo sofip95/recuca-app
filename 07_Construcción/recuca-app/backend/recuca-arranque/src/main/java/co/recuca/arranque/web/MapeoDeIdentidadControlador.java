@@ -38,9 +38,11 @@ public class MapeoDeIdentidadControlador {
         }
     }
 
-    public record RespuestaPendiente(String identificadorDispositivo, long cantidad, Instant masReciente) {
+    public record RespuestaPendiente(String identificadorDispositivo, long cantidad, Instant masReciente,
+                                     String nombreSugerido, String cedulaSugerida) {
         static RespuestaPendiente de(ResumenIdentificador r) {
-            return new RespuestaPendiente(r.identificadorDispositivo(), r.cantidad(), r.masReciente());
+            return new RespuestaPendiente(r.identificadorDispositivo(), r.cantidad(), r.masReciente(),
+                    r.nombreSugerido(), r.cedulaSugerida());
         }
     }
 

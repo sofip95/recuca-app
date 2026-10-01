@@ -25,7 +25,16 @@ public interface EventoAccesoNoResueltoRepositorio {
     /** CU-058 paso 7 · deja el evento como incorporado, ligado a la marcación que se creó a partir de él. */
     void marcarIncorporado(long eventoId, long marcacionId);
 
-    record ResumenIdentificador(String identificadorDispositivo, long cantidad, Instant masReciente) {}
+    /**
+     * {@code nombreSugerido}/{@code cedulaSugerida}: lo que Hik-Connect trae en
+     * {@code personInfo.baseInfo} del evento más reciente de ese identificador
+     * (nombre, apellido, {@code personCode}). Es un dato del proveedor, no de
+     * Recuca: una sugerencia para que el administrador confirme más rápido a
+     * quién corresponde, nunca la fuente de la verdad del paso 6 (esa sigue
+     * siendo la decisión explícita del administrador al asignar).
+     */
+    record ResumenIdentificador(String identificadorDispositivo, long cantidad, Instant masReciente,
+                                String nombreSugerido, String cedulaSugerida) {}
 
     /** {@code direccion}: la del evento original, extraída de {@code carga_original} (ver DEC-177). */
     record EventoPendiente(long id, Instant ocurridoEn, String idEventoExterno, Integer direccion) {}

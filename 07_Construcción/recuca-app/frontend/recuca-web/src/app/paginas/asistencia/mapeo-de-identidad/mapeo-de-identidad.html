@@ -10,6 +10,37 @@
     </div>
   </header>
 
+  <section class="tarjeta">
+    <h2 class="t3">Sincronización con Hik-Connect</h2>
+    <p class="peq secundario">
+      CU-057 · Corre programada cada hora. Use este botón para no esperar al tope de la hora.
+    </p>
+
+    @if (resultadoSincronizacion(); as r) {
+      @if (r.resultado === 'FALLIDA') {
+        <p class="aviso aviso--error" role="alert">No se pudo sincronizar: {{ r.detalleFallo }}</p>
+      } @else {
+        <p class="aviso aviso--marca" role="status">
+          {{ r.recibidos }} evento(s) recibido(s) · {{ r.incorporados }} incorporado(s) como marcación ·
+          {{ r.noResueltos }} sin empleado asignado todavía · {{ r.descartados }} ya estaban registrados.
+        </p>
+      }
+    }
+
+    @if (errorSincronizacion()) {
+      <p class="aviso aviso--error" role="alert">{{ errorSincronizacion() }}</p>
+    }
+
+    <button
+      class="boton boton--secundario"
+      type="button"
+      [disabled]="sincronizando()"
+      (click)="sincronizarAhora()"
+    >
+      {{ sincronizando() ? 'Sincronizando…' : 'Sincronizar ahora' }}
+    </button>
+  </section>
+
   @if (cargando()) {
     <p class="estado-vacio">Cargando…</p>
   } @else if (error()) {
@@ -33,6 +64,7 @@
             <thead>
               <tr>
                 <th>Identificador</th>
+                <th>Sugerido por Hik-Connect</th>
                 <th>Eventos</th>
                 <th>Más reciente</th>
                 <th class="tabla__numero"></th>
@@ -42,13 +74,23 @@
               @for (p of pendientes(); track p.identificadorDispositivo) {
                 <tr>
                   <td>{{ p.identificadorDispositivo }}</td>
+                  <td>
+                    @if (p.nombreSugerido) {
+                      {{ p.nombreSugerido }}
+                      @if (p.cedulaSugerida) {
+                        · CC {{ p.cedulaSugerida }}
+                      }
+                    } @else {
+                      <span class="marca marca--neutro">Sin nombre</span>
+                    }
+                  </td>
                   <td>{{ p.cantidad }}</td>
                   <td>{{ p.masReciente | date: 'dd/MM/yyyy HH:mm' }}</td>
                   <td class="tabla__numero">
                     <button
                       class="boton boton--primario boton--sm"
                       type="button"
-                      (click)="resolver(p.identificadorDispositivo)"
+                      (click)="resolver(p)"
                     >
                       Resolver
                     </button>
@@ -61,7 +103,7 @@
       }
     </section>
 
-    <section class="tarjeta">
+    <section class="tarjeta" #zonaDeAsignacion>
       <h2 class="t3">Asignar identificador a un empleado</h2>
 
       @if (avisoExito()) {
