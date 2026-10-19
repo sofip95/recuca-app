@@ -6,6 +6,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 
@@ -18,6 +20,11 @@ import java.time.LocalDate;
  * uso la lee). Clase distinta del agregado {@code Contrato}, mismo motivo
  * que en M02 y M03: el agregado no tiene constructor sin argumentos ni
  * mutadores sueltos.</p>
+ *
+ * <p>Las cinco columnas {@code archivo_*} (V18) son el documento real del
+ * contrato, subido a mano por el administrador — no las de {@code
+ * contratos.documento_contrato}, que exige una plantilla (CU-034/036, fuera
+ * de alcance, DEC-097) y no se mapea en ningún lado todavía.</p>
  */
 @Entity
 @Table(name = "contrato", schema = "contratos")
@@ -63,6 +70,22 @@ public class ContratoEntidad {
     @Column(name = "contrato_anterior_id")
     private Long contratoAnteriorId;
 
+    @Column(name = "archivo_ruta", length = 500)
+    private String archivoRuta;
+
+    @Column(name = "archivo_nombre_original")
+    private String archivoNombreOriginal;
+
+    @Column(name = "archivo_formato", length = 10)
+    private String archivoFormato;
+
+    @Column(name = "archivo_tamano_bytes")
+    private Long archivoTamanoBytes;
+
+    @Column(name = "archivo_hash", length = 64)
+    @JdbcTypeCode(SqlTypes.CHAR)
+    private String archivoHash;
+
     public Long getId()                              { return id; }
     public Long getEmpleadoId()                      { return empleadoId; }
     public void setEmpleadoId(Long v)                { this.empleadoId = v; }
@@ -88,4 +111,14 @@ public class ContratoEntidad {
     public void setFechaTerminacionEfectiva(LocalDate v) { this.fechaTerminacionEfectiva = v; }
     public Long getContratoAnteriorId()              { return contratoAnteriorId; }
     public void setContratoAnteriorId(Long v)        { this.contratoAnteriorId = v; }
+    public String getArchivoRuta()                   { return archivoRuta; }
+    public void setArchivoRuta(String v)             { this.archivoRuta = v; }
+    public String getArchivoNombreOriginal()         { return archivoNombreOriginal; }
+    public void setArchivoNombreOriginal(String v)   { this.archivoNombreOriginal = v; }
+    public String getArchivoFormato()                { return archivoFormato; }
+    public void setArchivoFormato(String v)          { this.archivoFormato = v; }
+    public Long getArchivoTamanoBytes()              { return archivoTamanoBytes; }
+    public void setArchivoTamanoBytes(Long v)        { this.archivoTamanoBytes = v; }
+    public String getArchivoHash()                   { return archivoHash; }
+    public void setArchivoHash(String v)             { this.archivoHash = v; }
 }

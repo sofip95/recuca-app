@@ -63,7 +63,20 @@ public class HikConnectClienteAdaptador implements EventosDeAccesoHikvision {
         } catch (TokenRechazado e) {
             // Un solo reintento con sesión forzosamente nueva: cubre el token
             // vencido a mitad de una ejecución larga sin reintentar en bucle.
-            return buscarConSesion(sesionVigente(true), desde, hasta, pagina, tamanoPagina);
+            try {
+                return buscarConSesion(sesionVigente(true), desde, hasta, pagina, tamanoPagina);
+            } catch (TokenRechazado otraVez) {
+                // El endpoint de búsqueda sigue rechazando el token incluso con
+                // una sesión nueva: ya no es un token vencido a mitad de
+                // camino, es una credencial/permiso revocado de verdad
+                // (CU-057 FE-02). Antes esto escapaba como TokenRechazado —una
+                // RuntimeException genérica para quien llama— y
+                // notificador.fallaDeAutenticacion() nunca se disparaba
+                // (hallazgo de revisión).
+                throw new FalloDeAutenticacion(
+                        "Hik-Connect sigue rechazando el token tras renovarlo (" + otraVez.getMessage() + ")",
+                        otraVez);
+            }
         }
     }
 
@@ -104,7 +117,17 @@ public class HikConnectClienteAdaptador implements EventosDeAccesoHikvision {
         JsonNode datos = respuesta.path("data");
         List<EventoBruto> eventos = new ArrayList<>();
         for (JsonNode registro : datos.path("recordList")) {
-            eventos.add(aEventoBruto(registro));
+            try {
+                eventos.add(aEventoBruto(registro));
+            } catch (RuntimeException e) {
+                // Un registro malformado (p. ej. sin occurTime) no debe tumbar
+                // la corrida entera: se descarta y queda registrado en el log,
+                // en vez de propagar y marcar FALLIDA toda la página —lo que
+                // antes repetía el mismo registro indefinidamente en cada
+                // corrida siguiente, sin forma de saltarlo (hallazgo de
+                // revisión).
+                LOG.warn("Registro de Hik-Connect descartado por no poderse interpretar: {}", registro, e);
+            }
         }
         // La guía del desarrollador no documenta el orden de recordList, y en la
         // práctica llega descendente (más reciente primero). El caso de uso
@@ -119,7 +142,11 @@ public class HikConnectClienteAdaptador implements EventosDeAccesoHikvision {
     private EventoBruto aEventoBruto(JsonNode registro) {
         String idEvento = textoDe(registro, "recordGuid");
         String identificadorDispositivo = textoDe(registro.path("personInfo"), "id");
-        Instant ocurridoEn = OffsetDateTime.parse(textoDe(registro, "occurTime")).toInstant();
+        String occurTime = textoDe(registro, "occurTime");
+        if (occurTime == null) {
+            throw new IllegalStateException("El registro no trae 'occurTime': " + idEvento);
+        }
+        Instant ocurridoEn = OffsetDateTime.parse(occurTime).toInstant();
         JsonNode direccionNodo = registro.path("direction");
         Integer direccion = direccionNodo.isMissingNode() || direccionNodo.isNull() ? null : direccionNodo.asInt();
         return new EventoBruto(idEvento, identificadorDispositivo, ocurridoEn, direccion, registro.toString());
@@ -157,7 +184,17 @@ public class HikConnectClienteAdaptador implements EventosDeAccesoHikvision {
 
         String errorCode = textoDe(respuesta, "errorCode");
         if (!"0".equals(errorCode)) {
-            throw new FalloDeAutenticacion("Hik-Connect rechazó el AppKey/AppSecret (" + errorCode + "): "
+            // Misma lista blanca que buscarConSesion (hallazgo de revisión):
+            // sin ella, un código transitorio/ajeno a las credenciales (una
+            // ventana de mantenimiento, un límite de tasa) se clasificaba
+            // igual que un AppKey/AppSecret rechazado, y disparaba una
+            // falsa alerta de "revise sus credenciales" para lo que en
+            // realidad era una caída pasajera y reintentable.
+            if (CODIGOS_DE_AUTENTICACION.contains(errorCode)) {
+                throw new FalloDeAutenticacion("Hik-Connect rechazó el AppKey/AppSecret (" + errorCode + "): "
+                        + textoDe(respuesta, "errorMsg"), null);
+            }
+            throw new ApiNoDisponible("Hik-Connect devolvió " + errorCode + " obteniendo el token: "
                     + textoDe(respuesta, "errorMsg"), null);
         }
 

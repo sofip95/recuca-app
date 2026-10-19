@@ -6,8 +6,12 @@ import co.recuca.compartido.auditoria.Auditor;
 import co.recuca.compartido.auditoria.Instantanea;
 import co.recuca.compartido.auditoria.OrigenDelCambio;
 import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
+import co.recuca.compartido.dominio.AlmacenDeArchivos;
+import co.recuca.compartido.dominio.ArchivoAlmacenado;
+import co.recuca.compartido.dominio.FormatoDeArchivo;
 import co.recuca.compartido.dominio.GestorDeTransacciones;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.contratos.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.contratos.aplicacion.puerto.CargoDelCatalogo;
 import co.recuca.contratos.aplicacion.puerto.ContratoRepositorio;
@@ -33,24 +37,36 @@ import java.time.LocalDate;
  * único valor que el paso 4 del caso de uso ya obliga a comparar contra la
  * terminación pactada del anterior. No es una fecha que el administrador
  * diligencie aparte.</p>
+ *
+ * <p><b>El documento real del contrato renovado es opcional</b>, mismo criterio
+ * que CU-031: si se adjunta, se guarda como copia propia de Recuca
+ * ({@link AlmacenDeArchivos}, DEC-155) antes de persistir. El contrato anterior
+ * conserva el suyo propio sin cambios.</p>
  */
 public class RenovarContrato {
 
     private final ContratoRepositorio contratos;
     private final CargoDelCatalogo cargos;
+    private final AlmacenDeArchivos almacen;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
 
-    public RenovarContrato(ContratoRepositorio contratos, CargoDelCatalogo cargos, Auditor auditor,
-                           GestorDeTransacciones transacciones) {
+    public RenovarContrato(ContratoRepositorio contratos, CargoDelCatalogo cargos, AlmacenDeArchivos almacen,
+                           Auditor auditor, GestorDeTransacciones transacciones) {
         this.contratos = contratos;
         this.cargos = cargos;
+        this.almacen = almacen;
         this.auditor = auditor;
         this.transacciones = transacciones;
     }
 
+    /**
+     * @param contenidoArchivo bytes del documento real del contrato renovado; {@code null} si no se adjunta.
+     * @param nombreArchivo nombre original del archivo; ignorado si {@code contenidoArchivo} es nulo.
+     */
     public Contrato ejecutar(ContratoId contratoVigenteId, TipoContrato tipoNuevo, CargoId cargoNuevoId,
-                             LocalDate fechaInicioNueva, LocalDate fechaTerminacionNueva, ActorDeLaOperacion actor) {
+                             LocalDate fechaInicioNueva, LocalDate fechaTerminacionNueva, byte[] contenidoArchivo,
+                             String nombreArchivo, ActorDeLaOperacion actor) {
         String areaNueva = cargos.areaDependenciaDe(cargoNuevoId).orElseThrow(
                 () -> new RecursoNoEncontrado("El cargo no existe."));
 
@@ -61,7 +77,14 @@ public class RenovarContrato {
             // FE-01 (sin contrato vigente) y FE-02 (fechas traslapadas) los
             // valida el propio dominio.
             Contrato nuevo = anterior.renovarComoNuevo(tipoNuevo, cargoNuevoId, areaNueva, fechaInicioNueva,
-                    fechaTerminacionNueva, fechaInicioNueva);
+                    fechaTerminacionNueva, fechaInicioNueva, null);
+
+            // Copia propia de Recuca del documento real, si se adjuntó. Se guarda
+            // solo después de que renovarComoNuevo validó FE-01/FE-02, para
+            // minimizar la ventana de un archivo huérfano (hallazgo de revisión).
+            if (contenidoArchivo != null) {
+                nuevo = nuevo.conArchivo(guardarArchivo(contenidoArchivo, nombreArchivo));
+            }
 
             anterior = contratos.guardar(anterior);
             // ex_contrato_sin_traslape ya no compara contra `anterior`: dejó de
@@ -92,10 +115,18 @@ public class RenovarContrato {
                         .con("cargoId", nuevo.cargoId().valor())
                         .con("fechaInicio", nuevo.fechaInicio().toString())
                         .con("fechaTerminacion", nuevo.fechaTerminacion().map(LocalDate::toString).orElse(null))
+                        .con("tieneArchivo", nuevo.archivo().isPresent())
                         .json(),
                 "Renovación de contrato (CU-032)",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 nuevo.periodoLaboralId()));
+    }
+
+    private ArchivoAlmacenado guardarArchivo(byte[] contenido, String nombreOriginal) {
+        FormatoDeArchivo formato = FormatoDeArchivo.detectar(contenido).orElseThrow(
+                () -> new ReglaDeNegocioViolada("FORMATO_NO_RECONOCIDO",
+                        "El archivo no coincide con ningún formato admitido por el sistema."));
+        return almacen.guardar("contratos", nombreOriginal, formato.name(), contenido);
     }
 }

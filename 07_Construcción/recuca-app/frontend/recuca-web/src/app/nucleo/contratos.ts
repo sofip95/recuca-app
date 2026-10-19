@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
+import { NOMBRE_POR_OMISION, nombreDeArchivo } from './descargas';
+import { ArchivoDescargado } from './documental';
 
 /**
  * M04 simplificado (DEC-097) · CU-031, CU-032, CU-033, CU-038. Espejo de
@@ -101,6 +103,8 @@ export interface Contrato {
   motivoTerminacion: MotivoTerminacion | null;
   fechaTerminacionEfectiva: string | null;
   contratoAnteriorId: number | null;
+  /** Si tiene guardada una copia propia del documento real (V18). */
+  tieneArchivoPropio: boolean;
 }
 
 /**
@@ -134,12 +138,17 @@ export class Contratos {
    * (409 `TERMINACION_INCOMPLETA`), y el motivo admite los mismos cuatro de
    * `MOTIVOS_DE_TERMINACION_SELECCIONABLES` (409 `MOTIVO_NO_DISPONIBLE` si
    * llega `RENOVACION`/`RETIRO_DEL_EMPLEADO`).
+   *
+   * `archivo` es opcional (V18): el documento real del contrato, si ya se
+   * tiene a mano. Multipart porque puede llevarlo, igual que M15.
    */
   registrar(empleadoId: number, tipo: TipoContrato, cargoId: number, fechaInicio: string,
             fechaTerminacion: string | null, motivoTerminacion: MotivoTerminacion | null = null,
-            fechaTerminacionEfectiva: string | null = null): Observable<Contrato> {
-    return this.http.post<Contrato>(`${this.baseEmpleados}/${empleadoId}/contratos`,
-        { tipo, cargoId, fechaInicio, fechaTerminacion, motivoTerminacion, fechaTerminacionEfectiva });
+            fechaTerminacionEfectiva: string | null = null, archivo: File | null = null): Observable<Contrato> {
+    const datos = datosDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion, archivo);
+    if (motivoTerminacion) datos.append('motivoTerminacion', motivoTerminacion);
+    if (fechaTerminacionEfectiva) datos.append('fechaTerminacionEfectiva', fechaTerminacionEfectiva);
+    return this.http.post<Contrato>(`${this.baseEmpleados}/${empleadoId}/contratos`, datos);
   }
 
   /** CU-033 · el historial completo, de cualquier periodo, en orden cronológico. */
@@ -150,12 +159,13 @@ export class Contratos {
   /**
    * CU-032 · crea un contrato nuevo enlazado y termina el anterior por
    * renovación. 409 `SIN_CONTRATO_VIGENTE` (FE-01),
-   * `FECHAS_TRASLAPADAS` (FE-02).
+   * `FECHAS_TRASLAPADAS` (FE-02). `archivo` es opcional (V18), igual que
+   * {@link registrar}; el contrato anterior conserva el suyo sin cambios.
    */
   renovar(contratoId: number, tipo: TipoContrato, cargoId: number, fechaInicio: string,
-          fechaTerminacion: string | null): Observable<Contrato> {
-    return this.http.post<Contrato>(`${this.baseContratos}/${contratoId}/renovacion`,
-        { tipo, cargoId, fechaInicio, fechaTerminacion });
+          fechaTerminacion: string | null, archivo: File | null = null): Observable<Contrato> {
+    const datos = datosDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion, archivo);
+    return this.http.post<Contrato>(`${this.baseContratos}/${contratoId}/renovacion`, datos);
   }
 
   /**
@@ -167,4 +177,27 @@ export class Contratos {
     return this.http.post<Contrato>(`${this.baseContratos}/${contratoId}/terminacion`,
         { fechaEfectiva, motivo });
   }
+
+  /** La copia propia de Recuca del documento real (V18). 404 si nunca se adjuntó uno. */
+  descargar(contratoId: number): Observable<ArchivoDescargado> {
+    return this.http
+        .get(`${this.baseContratos}/${contratoId}/descargar`, { observe: 'response', responseType: 'blob' })
+        .pipe(
+            map((r) => ({
+              archivo: r.body as Blob,
+              nombre: nombreDeArchivo(r.headers.get('Content-Disposition'), NOMBRE_POR_OMISION),
+            })),
+        );
+  }
+}
+
+function datosDeContrato(tipo: TipoContrato, cargoId: number, fechaInicio: string,
+                          fechaTerminacion: string | null, archivo: File | null): FormData {
+  const datos = new FormData();
+  datos.append('tipo', tipo);
+  datos.append('cargoId', String(cargoId));
+  datos.append('fechaInicio', fechaInicio);
+  if (fechaTerminacion) datos.append('fechaTerminacion', fechaTerminacion);
+  if (archivo) datos.append('archivo', archivo);
+  return datos;
 }

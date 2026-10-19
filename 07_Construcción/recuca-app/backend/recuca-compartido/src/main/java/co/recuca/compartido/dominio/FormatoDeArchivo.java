@@ -1,4 +1,4 @@
-package co.recuca.documental.dominio;
+package co.recuca.compartido.dominio;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -24,6 +24,14 @@ import java.util.zip.ZipInputStream;
  * primeros bytes. Es {@code java.util.zip} puro —parte del JDK, no de una
  * librería de infraestructura— y no rompe la regla «el dominio no conoce la
  * capa externa».</p>
+ *
+ * <h2>Por qué vive en {@code recuca-compartido} y no en {@code recuca-documental}</h2>
+ *
+ * <p>Nació en M03 (CU-021), pero M11 (biblioteca documental genérica) necesita
+ * exactamente la misma detección por contenido para CU-109: son el mismo
+ * concepto —qué es un archivo admisible— en dos contextos que no se conocen
+ * entre sí. Con un segundo consumidor real, se promueve aquí en vez de
+ * duplicarse, mismo criterio que {@code HitosDeAnticipacion} (DEC-162).</p>
  */
 public enum FormatoDeArchivo {
     PDF,

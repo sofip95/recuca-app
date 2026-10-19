@@ -270,7 +270,78 @@ public enum AccionAuditable {
      * (FE-01 posible) como la reasignación (FA-02): el estado anterior
      * conservado en el asiento distingue una de otra.
      */
-    MAPEO_IDENTIDAD_ASIGNADO;
+    MAPEO_IDENTIDAD_ASIGNADO,
+
+    // ================================================================
+    // Grupo «Biblioteca» — M11.
+    //
+    // El Anexo H tampoco tenía un grupo para M11. Mismo mecanismo que
+    // DEC-073, DEC-163, DEC-166 y DEC-172: se amplía el catálogo aquí.
+    // FA-03/FA-04 de CU-109 (exportar e importar estructuras comprimidas)
+    // no se construyeron en esta tanda, así que no llevan literal propio
+    // todavía.
+    // ================================================================
+
+    /** CU-107 paso 7 · alta de una biblioteca, con su carpeta raíz. */
+    BIBLIOTECA_CREADA,
+
+    /** CU-107 FA-01 (renombrar) o reactivación de una desactivada (mismo criterio que DEC-079). */
+    BIBLIOTECA_MODIFICADA,
+
+    /** CU-107 FA-02 · sale del menú activo; su contenido se conserva (RN-19). */
+    BIBLIOTECA_DESACTIVADA,
+
+    /** CU-108 paso 6 · alta de una carpeta o subcarpeta. */
+    CARPETA_CREADA,
+
+    /** CU-108 paso 3 (renombrar) o FA-01 (mover, con su descendencia). */
+    CARPETA_MODIFICADA,
+
+    /** CU-108 FA-02 · retiro de la vista activa; el contenido se conserva (RN-19). */
+    CARPETA_RETIRADA_DE_VISTA,
+
+    /**
+     * CU-108 FA-03 · una carpeta antes retirada vuelve a quedar visible. No
+     * estaba en el Anexo H original ni en DEC-172/DEC-185: se añade aquí, a
+     * pedido directo de Sofía, para completar la contraparte de
+     * CARPETA_RETIRADA_DE_VISTA que CU-108 no tenía (solo CU-110 FA-02 tenía
+     * un "restaurar", y es sobre versiones de archivo, no sobre carpetas).
+     */
+    CARPETA_RESTAURADA,
+
+    /** CU-109 paso 5, o FA-01 cuando el nombre ya existía y se incorpora como versión nueva. */
+    ARCHIVO_CARGADO,
+
+    /** CU-109 FA-02 · descarga de la versión vigente de un archivo. */
+    ARCHIVO_DESCARGADO,
+
+    /** CU-110 paso 4 · consulta de una versión histórica. */
+    VERSION_DE_ARCHIVO_CONSULTADA,
+
+    /** CU-110 FA-02 · restauración de una versión antigua como vigente; el historial no se revierte (INV-VAR-02). */
+    VERSION_DE_ARCHIVO_RESTAURADA,
+
+    // ================================================================
+    // Grupo «Firma» — M15 (DEC-185). CONTRATO_ENVIADO_A_FIRMA y
+    // DOCUMENTO_CONTRATO_GENERADO (Anexo H, grupo «Contratos») siguen sin
+    // activar: son de CU-034/035 (M04), fuera de alcance por DEC-097, no de
+    // este módulo.
+    // ================================================================
+
+    /** CU-122 paso 6 · el documento queda en circulación, pendiente de firma. */
+    SOLICITUD_FIRMA_ENVIADA,
+
+    /** CU-122 FE-03 · el proveedor no recibió el documento; no queda pendiente de firma. */
+    SOLICITUD_FIRMA_ENVIO_FALLIDO,
+
+    /** CU-123 paso 7 · todos los firmantes firmaron. */
+    SOLICITUD_FIRMA_COMPLETADA,
+
+    /** CU-123 FA-01 · un firmante rechaza; el motivo se conserva y la solicitud no se elimina (RN-19). */
+    SOLICITUD_FIRMA_RECHAZADA,
+
+    /** RN-14 · la solicitud se cancela como efecto del retiro del firmante, sin bloquearlo. */
+    SOLICITUD_FIRMA_CANCELADA_POR_RETIRO;
 
     /** El literal exacto que se persiste. Explícito para que nadie lo derive de {@code toString()}. */
     public String literal() {

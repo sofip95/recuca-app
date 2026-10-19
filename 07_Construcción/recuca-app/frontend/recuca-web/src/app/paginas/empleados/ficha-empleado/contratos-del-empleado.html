@@ -47,8 +47,18 @@
             }
           </p>
         }
-        @if (c.estado === 'VIGENTE') {
-          <div class="contratos-empleado__acciones">
+        <div class="contratos-empleado__acciones">
+          @if (c.tieneArchivoPropio) {
+            <button
+              class="boton boton--sutil boton--sm"
+              type="button"
+              [disabled]="descargando() !== null"
+              (click)="descargar(c)"
+            >
+              {{ descargando() === c.id ? 'Descargando…' : 'Descargar documento' }}
+            </button>
+          }
+          @if (c.estado === 'VIGENTE') {
             <a
               class="boton boton--sutil boton--sm"
               [routerLink]="['/empleados', empleadoId(), 'contratos', c.id, 'renovacion']"
@@ -58,8 +68,8 @@
             <button class="boton boton--sutil boton--sm" type="button" (click)="abrirTerminacion(c)">
               Terminar
             </button>
-          </div>
-        }
+          }
+        </div>
       </li>
     }
   </ul>

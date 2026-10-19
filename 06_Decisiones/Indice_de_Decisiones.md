@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 30 de septiembre de 2026
-· **Total: 184 decisiones**, de las cuales 179 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 14 de octubre de 2026
+· **Total: 189 decisiones**, de las cuales 184 vigentes, 3 sustituidas o anuladas
 y 2 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -78,6 +78,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-182 | `06_Decisiones/Decisiones_DEC-182.md` | Extracto |
 | DEC-183 | `06_Decisiones/Decisiones_DEC-183.md` | Extracto |
 | DEC-184 | `06_Decisiones/Decisiones_DEC-184.md` | Extracto |
+| DEC-185 a DEC-187 | `06_Decisiones/Decisiones_DEC-185_a_DEC-187.md` | Extracto |
 
 **Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
 DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
@@ -596,6 +597,38 @@ de M07 que su lista no contemplaba.
 |---|---|---|---|
 | 184 | `AccionAuditableTest` corregido (literal `MAPEO_IDENTIDAD_ASIGNADO`); `MapeoDeIdentidadComoAplicacionTest` nueva (14 casos); `nucleo/asistencia.ts` y pantalla `MapeoDeIdentidad` (tres paneles, wireframe de DEC-181 recuperado de Figma) nuevos, con ruta y entrada de navegación; limpieza compartida entre pruebas aprendió las tablas de M07 (rompía en cascada seis clases de otros módulos) | 30 sep | Aceptada · construida y verificada por HTTP como `recuca_app` (14 pruebas nuevas, suite completa 373/373) y 11/11 reglas de arquitectura · tsc/ng build/ng test (133/133) del frontend limpios · sin revisión manual de Sofía todavía |
 
+## Bloque 39 · M15 completo: Firma Digital, con OpenSign autoalojado en vez de Viafirma (DEC-185 a DEC-187)
+
+M15 no estaba en el recorte de DEC-097, pero DEC-162 (M04) y DEC-183 (M10) ya
+habían quedado con huecos esperándolo, y la «decisión pendiente de tomar»
+registrada al final de este índice —proveedor y costos de Viafirma, sin
+resolver— llevaba abierta desde entonces. Se construyó en tres tandas: el
+backend completo (CU-122/123/124, sesión previa a esta, sin comitear), las
+tres pantallas Angular que le faltaban (sesión siguiente) y, al revisarlo
+todo de nuevo, un panel de seguimiento que tampoco existía (esta tanda).
+Detalle completo en `Decisiones_DEC-185_a_DEC-187`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 185 | Se resuelve la decisión pendiente de M15: OpenSign autoalojado (Docker) en vez de Viafirma. Backend completo — módulo `recuca-firma`, CU-122 (enviar), CU-123 (sondeo programado cada 5 min, sin webhooks), CU-124 (evidencia); V16 añade `AD_HOC` a `documento_tipo` como punto de entrada manual mientras CU-034/035/036 (M04) no existan. Probado en vivo: contrato real enviado al empleado de prueba (id 3), correo de invitación capturado en MailHog | 13 oct | Aceptada · construida en sesión previa a esta, sin comitear · probada en vivo por API · **no se registró en su momento el motivo de negocio de elegir OpenSign sobre Viafirma**; si hace falta para sustentación, confirmarlo con Sofía · sin frontend hasta DEC-186 |
+| 186 | M15 gana frontend: `EnviarAFirma` (CU-122, busca empleados y resuelve su `cuentaAccesoId`), `EvidenciaDeFirma` (CU-124, por id) y `MisFirmas` (CU-124 FA-03, en `mi-ficha`, sin resaltar «mi» fila porque el frontend no conoce su propio `cuentaAccesoId`). Hueco real encontrado antes de poder construir la primera: ningún endpoint traducía `empleado.id` a `cuenta_acceso.id`, que es lo que `EnvioAFirmaControlador` exige como firmante — se agregó, de solo lectura y aditivo, `ConsultarCuentaDeEmpleado` + `GET /api/seguridad/cuentas/empleado/{id}` (404 si no tiene cuenta) | 13 oct | Aceptada · decisión de Sofía (endpoint de solo lectura, entre tres opciones planteadas) · construida y comprobada por `mvnw compile`/ArchUnit/pruebas unitarias de `recuca-seguridad` y `ng build` del frontend · **sin revisión manual de Sofía en un navegador todavía** |
+| 187 | Panel «Solicitudes en curso»: hasta entonces la única forma de llegar a una solicitud era conocer de antemano su id. Reusa `pendientesDeActualizacion()` (el mismo método que ya usaba el sondeo de CU-123) a través de un método nuevo en el caso de uso ya existente (`ConsultarEvidenciaDeTrazabilidadDeUnaFirma.enCurso`) y un endpoint nuevo, `GET /api/firma/solicitudes` (admin, solo `PENDIENTE_DE_FIRMA`); sin puerto ni adaptador nuevos. La entrada de navegación «Enviar a firma» se reemplazó por «Solicitudes de firma», que lleva al panel primero | 13 oct | Aceptada · construida y comprobada por `mvnw compile`/ArchUnit/pruebas unitarias de `recuca-firma` y `ng build` del frontend (tres chunks nuevos confirmados) · **sin revisión manual de Sofía todavía · sigue sin confirmarse que el sondeo detecte una firma real de punta a punta orquestada desde estas pantallas** |
+
+## Bloque 40 · El documento queda guardado en el sistema: de M15 a M04 (DEC-188 a DEC-189)
+
+Sofía pidió que el documento enviado a firma no fuera solo un envío a OpenSign
+sino que quedara guardado de verdad, y que antes de enviarlo el sistema supiera
+bien de qué tipo es. Eso se cerró en dos tandas sobre dos módulos: primero M15
+(DEC-188, sesión anterior a esta) y después, a instancia explícita de Sofía de
+no asumir nada sobre contratos, M04 (DEC-189, esta sesión), con tres preguntas
+resueltas antes de tocar código. Detalle completo en
+`Decisiones_DEC-188_a_DEC-189`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 188 | M15 guarda copia propia del documento enviado a firma (V17, aditiva: `nombre_documento` + cinco columnas `archivo_*` en `firma.solicitud_firma`) y resuelve el tipo de documento por tres vías excluyentes en `EnvioAFirmaControlador`: catálogo (`tipoDocumentoId`+`empleadoId`, vía `CargarDocumentoDeEmpleado`, aparece en «Documentos» de la ficha), contrato real (`documentoTipo=CONTRATO`+`documentoId`) u «otro» (`AD_HOC`, solo etiqueta). `EnviarDocumentoAFirma` guarda el archivo con `AlmacenDeArchivos` ANTES de llamar al proveedor, para no perderlo si el envío falla. De paso, se encontró y cerró un hueco real de manejo de errores: `ProveedorDeFirmaDigital.FalloDelProveedor` caía en el `@ExceptionHandler` genérico (500 opaco) en vez de uno propio (502 `PROVEEDOR_DE_FIRMA_NO_DISPONIBLE`) | 14 oct | Aceptada · construida y verificada (compilación, ArchUnit, pruebas de `recuca-firma`/`recuca-documental`/`recuca-seguridad`, `ng build`) en la sesión anterior a esta, sin comitear · **sin revisión manual de Sofía en navegador** |
+| 189 | M04 gana el documento real del contrato: `CU-031`/`CU-032` admiten un archivo opcional, guardado con el mismo `AlmacenDeArchivos` (V18, aditiva: cinco columnas `archivo_*` en `contratos.contrato` — NO en `contratos.documento_contrato`, que exige `version_plantilla_id` y sigue atada a CU-034/036 fuera de alcance). Tres decisiones de Sofía, confirmadas antes de construir: (a) renovar un contrato sigue sin abrir un periodo laboral nuevo — lo que describía ya era CU-032 tal como existe, el periodo laboral es un vínculo laboral completo de M02, no por contrato; (b) alcance reducido a «adjuntar el archivo ya hecho», sin reabrir CU-034/036 (plantillas); (c) en «Enviar a firma» modo Contrato, si el contrato ya tiene archivo propio, se pregunta en pantalla si usarlo o subir uno distinto, sin automatizarlo. Nuevo endpoint `GET /api/contratos/{id}/descargar`; `ContratoControlador.registrar`/`renovar` pasan de JSON a multipart (archivo opcional) | 14 oct | Aceptada · decisiones de Sofía vía preguntas explícitas (no asumidas) · construida y verificada: compilación completa, ArchUnit, `ng build` limpios · **prueba de integración HTTP (`ContratosComoAplicacionTest`, incluye dos casos nuevos de subir/descargar) no se pudo ejecutar: Docker Desktop no estaba activo en esta máquina** · sin revisión manual de Sofía en navegador · migración V18 no desplegada, pendiente de que Sofía reinicie el backend |
+
 ---
 
 ## Decisiones no vigentes, en un solo sitio
@@ -614,13 +647,18 @@ conforme a la regla de inmutabilidad declarada en la cabecera de `Decisiones.md`
 
 ## Decisiones pendientes de tomar
 
-Las tres siguen siendo dependencias externas, no puntos de diseño abiertos.
+Las dos que quedan siguen siendo dependencias externas, no puntos de diseño abiertos.
 
 | Tema | Bloquea | Referencia |
 |---|---|---|
-| Proveedor y costos de firma digital (Viafirma) | M15 | RF-FIR-03 |
 | Modelo de API de Hikvision, autenticación y mapeo de identidad | M07 | RF-ASI-03 |
 | Firma formal de aceptación del alcance del módulo SST | M10 | PreguntasPendientes §1.2 |
+
+**Resuelta el 13 de octubre de 2026:** proveedor y costos de firma digital
+(M15, RF-FIR-03). Se optó por OpenSign autoalojado (Docker) en vez de
+contratar Viafirma — ver **DEC-185**. El motivo de negocio de esa elección no
+quedó registrado en el momento; si hace falta para la sustentación, confirmarlo
+con Sofía.
 
 **Cuestión abierta añadida el 14 de septiembre de 2026, cerrada el mismo día:**
 dónde vive el contrato de tipos entre las plantillas de formulario y el mapeo de

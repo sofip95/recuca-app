@@ -1,0 +1,243 @@
+package co.recuca.arranque.persistencia;
+
+import co.recuca.compartido.dominio.ArchivoAlmacenado;
+import co.recuca.compartido.dominio.CuentaAccesoId;
+import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.firma.aplicacion.puerto.SolicitudDeFirmaRepositorio;
+import co.recuca.firma.dominio.EstadoDeLaSolicitud;
+import co.recuca.firma.dominio.EstadoIndividualDeFirma;
+import co.recuca.firma.dominio.EvidenciaDeFirma;
+import co.recuca.firma.dominio.Firmante;
+import co.recuca.firma.dominio.SolicitudDeFirma;
+import co.recuca.firma.dominio.SolicitudDeFirmaId;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * CU-122/123/124 · persistencia de {@code firma.solicitud_firma} y
+ * {@code firma.firmante}.
+ *
+ * <p>{@code guardar} cubre tanto el alta (CU-122) como las transiciones de
+ * estado (CU-123): el agregado completo decide en memoria qué cambió —esta
+ * clase no reimplementa ninguna regla, solo traduce el estado final del
+ * agregado a sentencias SQL. Las columnas de evidencia de
+ * {@code firma.firmante} son las únicas que {@code recuca_app} puede
+ * actualizar (V12, INV-FIR-11): no hay forma de que este adaptador reescriba
+ * nada más, aunque quisiera.</p>
+ */
+@Repository
+@Transactional
+public class SolicitudDeFirmaAdaptador implements SolicitudDeFirmaRepositorio {
+
+    private final JdbcTemplate jdbc;
+
+    public SolicitudDeFirmaAdaptador(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public SolicitudDeFirma guardar(SolicitudDeFirma solicitud) {
+        if (solicitud.id().isEmpty()) {
+            return insertar(solicitud);
+        }
+        actualizar(solicitud);
+        return porId(solicitud.id().get()).orElseThrow();
+    }
+
+    private SolicitudDeFirma insertar(SolicitudDeFirma solicitud) {
+        ArchivoAlmacenado archivo = solicitud.archivo().orElse(null);
+        Long id = jdbc.queryForObject("""
+                INSERT INTO firma.solicitud_firma
+                    (documento_tipo, documento_id, estado, orden_secuencial, enviada_en, enviada_por,
+                     referencia_proveedor, detalle_fallo, nombre_documento,
+                     archivo_ruta, archivo_nombre_original, archivo_formato, archivo_tamano_bytes, archivo_hash)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                RETURNING id
+                """, Long.class,
+                solicitud.documentoTipo(), solicitud.documentoId(), solicitud.estado().name(),
+                solicitud.ordenSecuencial(), Timestamp.from(solicitud.enviadaEn()), solicitud.enviadaPor().valor(),
+                solicitud.referenciaProveedor().orElse(null), solicitud.detalleFallo().orElse(null),
+                solicitud.nombreDocumento().orElse(null),
+                archivo == null ? null : archivo.ruta(),
+                archivo == null ? null : archivo.nombreOriginal(),
+                archivo == null ? null : archivo.formato(),
+                archivo == null ? null : archivo.tamanoBytes(),
+                archivo == null ? null : archivo.hash());
+
+        for (Firmante f : solicitud.firmantes()) {
+            jdbc.update("""
+                    INSERT INTO firma.firmante (solicitud_firma_id, cuenta_acceso_id, orden, estado, notificado_en)
+                    VALUES (?, ?, ?, ?, ?)
+                    """, id, f.cuentaId().valor(), f.orden(), f.estado().name(),
+                    f.notificadoEn().map(Timestamp::from).orElse(null));
+        }
+
+        return porId(SolicitudDeFirmaId.de(id)).orElseThrow();
+    }
+
+    private void actualizar(SolicitudDeFirma solicitud) {
+        long id = solicitud.id().orElseThrow().valor();
+        jdbc.update("UPDATE firma.solicitud_firma SET estado = ? WHERE id = ?", solicitud.estado().name(), id);
+
+        for (Firmante f : solicitud.firmantes()) {
+            EvidenciaDeFirma e = f.evidencia().orElse(null);
+            jdbc.update("""
+                    UPDATE firma.firmante
+                       SET estado = ?, evidencia_identidad = ?, evidencia_fecha_hora = ?,
+                           evidencia_datos_proveedor = ?::jsonb, evidencia_huella_documento = ?, motivo_rechazo = ?
+                     WHERE solicitud_firma_id = ? AND cuenta_acceso_id = ?
+                    """,
+                    f.estado().name(),
+                    e == null ? null : e.identidad(),
+                    e == null ? null : Timestamp.from(e.fechaHora()),
+                    e == null ? null : e.datosProveedorJson(),
+                    e == null ? null : e.huellaDocumento(),
+                    f.motivoRechazo().orElse(null),
+                    id, f.cuentaId().valor());
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<SolicitudDeFirma> porId(SolicitudDeFirmaId id) {
+        return cargar("WHERE sf.id = ?", id.valor()).stream().findFirst();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<SolicitudDeFirma> porReferenciaProveedor(String referenciaProveedor) {
+        return cargar("WHERE sf.referencia_proveedor = ?", referenciaProveedor).stream().findFirst();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existeVigenteSobre(String documentoTipo, long documentoId) {
+        Boolean existe = jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM firma.solicitud_firma
+                     WHERE documento_tipo = ? AND documento_id = ? AND estado = 'PENDIENTE_DE_FIRMA'
+                )
+                """, Boolean.class, documentoTipo, documentoId);
+        return Boolean.TRUE.equals(existe);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SolicitudDeFirma> pendientesDeActualizacion() {
+        return cargar("WHERE sf.estado = 'PENDIENTE_DE_FIRMA'");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SolicitudDeFirma> porFirmante(CuentaAccesoId cuentaId) {
+        return cargar("""
+                WHERE sf.id IN (SELECT solicitud_firma_id FROM firma.firmante WHERE cuenta_acceso_id = ?)
+                """, cuentaId.valor());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SolicitudDeFirma> todas() {
+        return cargar("");
+    }
+
+    @Override
+    public List<SolicitudDeFirma> cancelarPendientesPorRetiro(EmpleadoId empleadoId) {
+        List<Long> ids = jdbc.queryForList("""
+                UPDATE firma.solicitud_firma SET estado = 'CANCELADA_POR_RETIRO'
+                 WHERE estado = 'PENDIENTE_DE_FIRMA'
+                   AND id IN (
+                       SELECT f.solicitud_firma_id FROM firma.firmante f
+                       JOIN seguridad.cuenta_acceso ca ON ca.id = f.cuenta_acceso_id
+                       WHERE ca.empleado_id = ?
+                   )
+             RETURNING id
+                """, Long.class, empleadoId.valor());
+
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        Long[] idsArray = ids.toArray(new Long[0]);
+        jdbc.update("""
+                UPDATE firma.firmante SET estado = 'CANCELADO'
+                 WHERE estado = 'PENDIENTE'
+                   AND solicitud_firma_id = ANY (?)
+                """, ps -> ps.setArray(1, ps.getConnection().createArrayOf("bigint", idsArray)));
+
+        return ids.stream().map(id -> porId(SolicitudDeFirmaId.de(id)).orElseThrow()).toList();
+    }
+
+    private List<SolicitudDeFirma> cargar(String filtro, Object... parametros) {
+        List<Long> ids = jdbc.queryForList("SELECT sf.id FROM firma.solicitud_firma sf " + filtro + " ORDER BY sf.id",
+                Long.class, parametros);
+        List<SolicitudDeFirma> resultado = new ArrayList<>();
+        for (Long id : ids) {
+            resultado.add(cargarUna(id));
+        }
+        return resultado;
+    }
+
+    private SolicitudDeFirma cargarUna(long id) {
+        FilaCabecera cabecera = jdbc.queryForObject("SELECT * FROM firma.solicitud_firma WHERE id = ?",
+                this::aCabecera, id);
+        List<Firmante> firmantes = jdbc.query("""
+                SELECT * FROM firma.firmante WHERE solicitud_firma_id = ? ORDER BY orden
+                """, this::aFirmante, id);
+        return SolicitudDeFirma.existente(SolicitudDeFirmaId.de(id), cabecera.documentoTipo(),
+                cabecera.documentoId(), cabecera.estado(), cabecera.ordenSecuencial(), firmantes,
+                cabecera.enviadaEn(), cabecera.enviadaPor(), cabecera.referenciaProveedor(),
+                cabecera.detalleFallo(), cabecera.nombreDocumento(), cabecera.archivo());
+    }
+
+    /** Solo los escalares de {@code solicitud_firma}: los firmantes se cargan y arman aparte. */
+    private record FilaCabecera(String documentoTipo, long documentoId, EstadoDeLaSolicitud estado,
+                                boolean ordenSecuencial, Instant enviadaEn, CuentaAccesoId enviadaPor,
+                                String referenciaProveedor, String detalleFallo, String nombreDocumento,
+                                ArchivoAlmacenado archivo) {}
+
+    private FilaCabecera aCabecera(ResultSet rs, int fila) throws SQLException {
+        String archivoRuta = rs.getString("archivo_ruta");
+        ArchivoAlmacenado archivo = archivoRuta == null ? null : new ArchivoAlmacenado(
+                archivoRuta,
+                rs.getString("archivo_nombre_original"),
+                rs.getString("archivo_formato"),
+                rs.getLong("archivo_tamano_bytes"),
+                rs.getString("archivo_hash"));
+        return new FilaCabecera(
+                rs.getString("documento_tipo"),
+                rs.getLong("documento_id"),
+                EstadoDeLaSolicitud.valueOf(rs.getString("estado")),
+                rs.getBoolean("orden_secuencial"),
+                rs.getTimestamp("enviada_en").toInstant(),
+                CuentaAccesoId.de(rs.getLong("enviada_por")),
+                rs.getString("referencia_proveedor"),
+                rs.getString("detalle_fallo"),
+                rs.getString("nombre_documento"),
+                archivo);
+    }
+
+    private Firmante aFirmante(ResultSet rs, int fila) throws SQLException {
+        EstadoIndividualDeFirma estado = EstadoIndividualDeFirma.valueOf(rs.getString("estado"));
+        Timestamp notificadoEn = rs.getTimestamp("notificado_en");
+        Timestamp fechaFirma = rs.getTimestamp("evidencia_fecha_hora");
+        EvidenciaDeFirma evidencia = fechaFirma == null ? null : new EvidenciaDeFirma(
+                rs.getString("evidencia_identidad"), fechaFirma.toInstant(),
+                rs.getString("evidencia_datos_proveedor"), rs.getString("evidencia_huella_documento"));
+        return Firmante.existente(
+                CuentaAccesoId.de(rs.getLong("cuenta_acceso_id")),
+                rs.getInt("orden"),
+                estado,
+                notificadoEn == null ? null : notificadoEn.toInstant(),
+                evidencia,
+                rs.getString("motivo_rechazo"));
+    }
+}

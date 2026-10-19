@@ -170,8 +170,8 @@
                 <td>{{ c.cedula }}</td>
                 <td>{{ c.nombreCompleto }}</td>
                 <td>
-                  @if (c.identificadorDispositivo) {
-                    {{ c.identificadorDispositivo }}
+                  @if (c.identificadoresDispositivo.length) {
+                    {{ c.identificadoresDispositivo.join(', ') }}
                   } @else {
                     <span class="marca marca--neutro">Sin asignar</span>
                   }

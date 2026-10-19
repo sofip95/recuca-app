@@ -6,7 +6,10 @@ import co.recuca.compartido.auditoria.Auditor;
 import co.recuca.compartido.auditoria.Instantanea;
 import co.recuca.compartido.auditoria.OrigenDelCambio;
 import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
+import co.recuca.compartido.dominio.AlmacenDeArchivos;
+import co.recuca.compartido.dominio.ArchivoAlmacenado;
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.FormatoDeArchivo;
 import co.recuca.compartido.dominio.GestorDeTransacciones;
 import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
@@ -37,27 +40,42 @@ import java.time.LocalDate;
  * estado final, así que {@code ex_contrato_sin_traslape} (que solo mira los
  * vigentes) nunca lo ve pasar por VIGENTE. Reutiliza sin duplicar las mismas
  * reglas de CU-038 (motivo reservado, fecha no anterior al inicio).</p>
+ *
+ * <p><b>El documento real del contrato es opcional.</b> Si el administrador lo
+ * adjunta, se guarda como copia propia de Recuca ({@link AlmacenDeArchivos},
+ * DEC-155) antes de persistir el contrato, mismo criterio que CU-122. No subirlo
+ * todavía no bloquea el registro — puede adjuntarse después, al renovar, o
+ * quedar sin archivo si nunca se generó uno (sin plantillas, CU-034/036 fuera
+ * de alcance, DEC-097).</p>
  */
 public class RegistrarContrato {
 
     private final ContratoRepositorio contratos;
     private final PeriodoLaboralVigenteDelEmpleado periodoVigente;
     private final CargoDelCatalogo cargos;
+    private final AlmacenDeArchivos almacen;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
 
     public RegistrarContrato(ContratoRepositorio contratos, PeriodoLaboralVigenteDelEmpleado periodoVigente,
-                             CargoDelCatalogo cargos, Auditor auditor, GestorDeTransacciones transacciones) {
+                             CargoDelCatalogo cargos, AlmacenDeArchivos almacen, Auditor auditor,
+                             GestorDeTransacciones transacciones) {
         this.contratos = contratos;
         this.periodoVigente = periodoVigente;
         this.cargos = cargos;
+        this.almacen = almacen;
         this.auditor = auditor;
         this.transacciones = transacciones;
     }
 
+    /**
+     * @param contenidoArchivo bytes del documento real del contrato; {@code null} si no se adjunta.
+     * @param nombreArchivo nombre original del archivo; ignorado si {@code contenidoArchivo} es nulo.
+     */
     public Contrato ejecutar(EmpleadoId empleadoId, TipoContrato tipo, CargoId cargoId, LocalDate fechaInicio,
                              LocalDate fechaTerminacion, MotivoTerminacion motivoTerminacion,
-                             LocalDate fechaTerminacionEfectiva, ActorDeLaOperacion actor) {
+                             LocalDate fechaTerminacionEfectiva, byte[] contenidoArchivo, String nombreArchivo,
+                             ActorDeLaOperacion actor) {
         // CU-031 FE-03: precondición, fuera de la transacción de escritura.
         PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoId).orElseThrow(
                 () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
@@ -77,12 +95,19 @@ public class RegistrarContrato {
             // CU-031 FE-01 (traslape) lo rechaza ex_contrato_sin_traslape en la
             // base; DataIntegrityViolationException lo traduce el manejador.
             Contrato contrato = Contrato.nuevo(empleadoId, periodoLaboralId, tipo, cargoId, area, fechaInicio,
-                    fechaTerminacion);
+                    fechaTerminacion, null);
             if (motivoTerminacion != null) {
                 // FA-02: nace y termina en el mismo acto, sin pasar por la base
                 // como VIGENTE. Mismas reglas que CU-038 (motivo reservado,
                 // fecha no anterior al inicio).
                 contrato.terminar(fechaTerminacionEfectiva, motivoTerminacion);
+            }
+            // Copia propia de Recuca del documento real, si se adjuntó. Se guarda
+            // solo después de que las validaciones de dominio pasaron, justo antes
+            // del INSERT, para minimizar la ventana de un archivo huérfano si
+            // ex_contrato_sin_traslape rechaza el contrato (hallazgo de revisión).
+            if (contenidoArchivo != null) {
+                contrato = contrato.conArchivo(guardarArchivo(contenidoArchivo, nombreArchivo));
             }
             contrato = contratos.guardar(contrato);
             auditar(contrato, actor);
@@ -111,10 +136,18 @@ public class RegistrarContrato {
                                 contrato.motivoTerminacion().map(MotivoTerminacion::name).orElse(null))
                         .con("fechaTerminacionEfectiva",
                                 contrato.fechaTerminacionEfectiva().map(LocalDate::toString).orElse(null))
+                        .con("tieneArchivo", contrato.archivo().isPresent())
                         .json(),
                 "Registro de un contrato laboral (CU-031)",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 contrato.periodoLaboralId()));
+    }
+
+    private ArchivoAlmacenado guardarArchivo(byte[] contenido, String nombreOriginal) {
+        FormatoDeArchivo formato = FormatoDeArchivo.detectar(contenido).orElseThrow(
+                () -> new ReglaDeNegocioViolada("FORMATO_NO_RECONOCIDO",
+                        "El archivo no coincide con ningún formato admitido por el sistema."));
+        return almacen.guardar("contratos", nombreOriginal, formato.name(), contenido);
     }
 }

@@ -59,6 +59,32 @@
         } @else {
           <p class="peq secundario">Nadie está ausente este día.</p>
         }
+
+        <h4 class="t4">Marcaciones (M07)</h4>
+        @if (cargandoMarcaciones()) {
+          <p class="peq secundario">Cargando…</p>
+        } @else if (errorMarcaciones()) {
+          <p class="aviso aviso--error" role="alert">{{ errorMarcaciones() }}</p>
+        } @else if (marcacionesPorEmpleado().length) {
+          <ul class="pila">
+            @for (e of marcacionesPorEmpleado(); track e.empleadoId) {
+              <li class="panel-general__fila-detalle">
+                <span class="peq-fuerte">{{ e.nombre }}</span>
+                @for (par of e.pares; track par.entrada?.ocurridaEn ?? par.salida?.ocurridaEn) {
+                  <span class="peq secundario">
+                    Entrada: {{ par.entrada ? formatearHora(par.entrada.ocurridaEn) : '--' }}
+                    · Salida: {{ par.salida ? formatearHora(par.salida.ocurridaEn) : '--' }}
+                    @if (par.entrada && par.salida) {
+                      ({{ formatearDuracion(par.entrada.ocurridaEn, par.salida.ocurridaEn) }})
+                    }
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="peq secundario">Nadie registró la cara este día.</p>
+        }
       </div>
     }
   </section>

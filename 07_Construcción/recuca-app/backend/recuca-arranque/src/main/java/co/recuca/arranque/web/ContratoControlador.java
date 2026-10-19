@@ -1,5 +1,6 @@
 package co.recuca.arranque.web;
 
+import co.recuca.compartido.dominio.AlmacenDeArchivos;
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.contratos.aplicacion.casodeuso.ConsultarHistorialDeContratos;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarContrato;
@@ -12,19 +13,28 @@ import co.recuca.contratos.dominio.ContratoId;
 import co.recuca.contratos.dominio.EstadoDelContrato;
 import co.recuca.contratos.dominio.MotivoTerminacion;
 import co.recuca.contratos.dominio.TipoContrato;
+import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -49,13 +59,16 @@ public class ContratoControlador {
     private final RenovarContrato casoRenovar;
     private final ConsultarHistorialDeContratos casoHistorial;
     private final RegistrarTerminacionDeContrato casoTerminar;
+    private final AlmacenDeArchivos almacen;
 
     public ContratoControlador(RegistrarContrato casoRegistrar, RenovarContrato casoRenovar,
-                               ConsultarHistorialDeContratos casoHistorial, RegistrarTerminacionDeContrato casoTerminar) {
+                               ConsultarHistorialDeContratos casoHistorial, RegistrarTerminacionDeContrato casoTerminar,
+                               AlmacenDeArchivos almacen) {
         this.casoRegistrar = casoRegistrar;
         this.casoRenovar = casoRenovar;
         this.casoHistorial = casoHistorial;
         this.casoTerminar = casoTerminar;
+        this.almacen = almacen;
     }
 
     private static ActorDeLaOperacion actor(HttpServletRequest http) {
@@ -63,30 +76,28 @@ public class ContratoControlador {
         return ActorDeLaOperacion.de(cuenta.id().orElseThrow(), cuenta.rol().name(), cuenta.esDeRespaldo());
     }
 
+    private static byte[] contenidoDe(MultipartFile archivo) {
+        if (archivo == null || archivo.isEmpty()) return null;
+        try {
+            return archivo.getBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo leer el archivo recibido", e);
+        }
+    }
+
     public record RespuestaContrato(long id, long empleadoId, TipoContrato tipo, long cargoId,
                                     String areaDependencia, LocalDate fechaInicio, boolean tieneVencimiento,
                                     LocalDate fechaTerminacion, EstadoDelContrato estado,
                                     MotivoTerminacion motivoTerminacion, LocalDate fechaTerminacionEfectiva,
-                                    Long contratoAnteriorId) {
+                                    Long contratoAnteriorId, boolean tieneArchivoPropio) {
         static RespuestaContrato de(Contrato c) {
             return new RespuestaContrato(
                     c.id().orElseThrow().valor(), c.empleadoId().valor(), c.tipo(), c.cargoId().valor(),
                     c.areaDependencia(), c.fechaInicio(), c.tieneVencimiento(), c.fechaTerminacion().orElse(null),
                     c.estado(), c.motivoTerminacion().orElse(null), c.fechaTerminacionEfectiva().orElse(null),
-                    c.contratoAnteriorId().map(ContratoId::valor).orElse(null));
+                    c.contratoAnteriorId().map(ContratoId::valor).orElse(null), c.archivo().isPresent());
         }
     }
-
-    /**
-     * {@code motivoTerminacion}/{@code fechaTerminacionEfectiva} son solo de
-     * {@code registrar} (CU-031 FA-02, contrato histórico ya terminado); en
-     * {@code renovar} llegan siempre nulos y el caso de uso no los toca —
-     * mismo registro para las dos peticiones que ya compartían el resto de
-     * los campos.
-     */
-    public record PeticionDeContrato(@NotNull TipoContrato tipo, @NotNull Long cargoId,
-                                     @NotNull LocalDate fechaInicio, LocalDate fechaTerminacion,
-                                     MotivoTerminacion motivoTerminacion, LocalDate fechaTerminacionEfectiva) {}
 
     public record PeticionDeTerminacion(@NotNull LocalDate fechaEfectiva, @NotNull MotivoTerminacion motivo) {}
 
@@ -98,16 +109,24 @@ public class ContratoControlador {
      * Sin campo «tieneVencimiento»: lo determina el servidor a partir de si
      * llegó {@code fechaTerminacion} (FA-01: nula en los indefinidos), igual
      * que CU-021 no acepta un campo «formato» que el servidor ya puede
-     * derivar por su cuenta.
+     * derivar por su cuenta. {@code archivo} es opcional (V18): el documento
+     * real del contrato, si el administrador ya lo tiene a mano.
      */
-    @PostMapping("/api/empleados/{empleadoId}/contratos")
+    @PostMapping(value = "/api/empleados/{empleadoId}/contratos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public RespuestaContrato registrar(@PathVariable long empleadoId, @Valid @RequestBody PeticionDeContrato cuerpo,
+    public RespuestaContrato registrar(@PathVariable long empleadoId,
+                                       @RequestParam TipoContrato tipo,
+                                       @RequestParam long cargoId,
+                                       @RequestParam LocalDate fechaInicio,
+                                       @RequestParam(required = false) LocalDate fechaTerminacion,
+                                       @RequestParam(required = false) MotivoTerminacion motivoTerminacion,
+                                       @RequestParam(required = false) LocalDate fechaTerminacionEfectiva,
+                                       @RequestParam(required = false) MultipartFile archivo,
                                        HttpServletRequest http) {
-        Contrato contrato = casoRegistrar.ejecutar(EmpleadoId.de(empleadoId), cuerpo.tipo(),
-                CargoId.de(cuerpo.cargoId()), cuerpo.fechaInicio(), cuerpo.fechaTerminacion(),
-                cuerpo.motivoTerminacion(), cuerpo.fechaTerminacionEfectiva(), actor(http));
+        Contrato contrato = casoRegistrar.ejecutar(EmpleadoId.de(empleadoId), tipo, CargoId.de(cargoId),
+                fechaInicio, fechaTerminacion, motivoTerminacion, fechaTerminacionEfectiva, contenidoDe(archivo),
+                archivo != null ? archivo.getOriginalFilename() : null, actor(http));
         return RespuestaContrato.de(contrato);
     }
 
@@ -125,12 +144,18 @@ public class ContratoControlador {
     // CU-032 · renovar
     // ==================================================================
 
-    @PostMapping("/api/contratos/{id}/renovacion")
+    @PostMapping(value = "/api/contratos/{id}/renovacion", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public RespuestaContrato renovar(@PathVariable long id, @Valid @RequestBody PeticionDeContrato cuerpo,
+    public RespuestaContrato renovar(@PathVariable long id,
+                                     @RequestParam TipoContrato tipo,
+                                     @RequestParam long cargoId,
+                                     @RequestParam LocalDate fechaInicio,
+                                     @RequestParam(required = false) LocalDate fechaTerminacion,
+                                     @RequestParam(required = false) MultipartFile archivo,
                                      HttpServletRequest http) {
-        Contrato nuevo = casoRenovar.ejecutar(ContratoId.de(id), cuerpo.tipo(), CargoId.de(cuerpo.cargoId()),
-                cuerpo.fechaInicio(), cuerpo.fechaTerminacion(), actor(http));
+        Contrato nuevo = casoRenovar.ejecutar(ContratoId.de(id), tipo, CargoId.de(cargoId), fechaInicio,
+                fechaTerminacion, contenidoDe(archivo), archivo != null ? archivo.getOriginalFilename() : null,
+                actor(http));
         return RespuestaContrato.de(nuevo);
     }
 
@@ -144,5 +169,40 @@ public class ContratoControlador {
                                       HttpServletRequest http) {
         Contrato contrato = casoTerminar.ejecutar(ContratoId.de(id), cuerpo.fechaEfectiva(), cuerpo.motivo(), actor(http));
         return RespuestaContrato.de(contrato);
+    }
+
+    // ==================================================================
+    // V18 · descargar el documento real
+    // ==================================================================
+
+    /**
+     * El documento real del contrato (V18), si el administrador lo adjuntó al
+     * registrar o renovar. 404 si nunca se guardó uno (`tieneArchivoPropio: false`).
+     */
+    @GetMapping("/api/contratos/{id}/descargar")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public ResponseEntity<byte[]> descargar(@PathVariable long id) {
+        Contrato contrato = casoHistorial.porId(ContratoId.de(id));
+        var archivo = contrato.archivo().orElseThrow(
+                () -> new RecursoNoEncontrado("Este contrato no tiene un documento propio guardado."));
+        byte[] contenido = almacen.leer(archivo.ruta());
+        return ResponseEntity.ok()
+                .contentType(mediaTypeDe(archivo.formato()))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(archivo.nombreOriginal()).build().toString())
+                .body(contenido);
+    }
+
+    private static MediaType mediaTypeDe(String formato) {
+        return switch (formato) {
+            case "PDF" -> MediaType.APPLICATION_PDF;
+            case "JPG" -> MediaType.IMAGE_JPEG;
+            case "PNG" -> MediaType.IMAGE_PNG;
+            case "DOCX" -> MediaType.parseMediaType(
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+            case "XLSX" -> MediaType.parseMediaType(
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            default -> MediaType.APPLICATION_OCTET_STREAM;
+        };
     }
 }

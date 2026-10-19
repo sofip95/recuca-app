@@ -1,5 +1,6 @@
 package co.recuca.documental.dominio;
 
+import co.recuca.compartido.dominio.FormatoDeArchivo;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 
 import java.util.Collection;

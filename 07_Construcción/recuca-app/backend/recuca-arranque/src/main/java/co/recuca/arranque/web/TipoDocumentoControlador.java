@@ -2,7 +2,7 @@ package co.recuca.arranque.web;
 
 import co.recuca.documental.aplicacion.casodeuso.AdministrarTiposDeDocumento;
 import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
-import co.recuca.documental.dominio.FormatoDeArchivo;
+import co.recuca.compartido.dominio.FormatoDeArchivo;
 import co.recuca.documental.dominio.ObligatoriedadDeDocumento;
 import co.recuca.documental.dominio.TipoDocumento;
 import co.recuca.documental.dominio.TipoDocumentoId;

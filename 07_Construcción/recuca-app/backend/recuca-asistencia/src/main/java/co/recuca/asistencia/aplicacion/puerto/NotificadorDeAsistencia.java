@@ -13,4 +13,14 @@ package co.recuca.asistencia.aplicacion.puerto;
 public interface NotificadorDeAsistencia {
 
     void fallaDeAutenticacion(String detalle);
+
+    /**
+     * CU-057 · la tarea programada no pudo correr porque nunca hubo una
+     * primera sincronización manual exitosa (sin marca de la que partir): a
+     * diferencia de una caída puntual, esto se repite en cada disparo
+     * siguiente hasta que alguien corra la escotilla manual (FA-01), así que
+     * merece la misma visibilidad que un fallo de autenticación (hallazgo de
+     * revisión: antes solo quedaba en el log de la tarea, a nivel WARN).
+     */
+    void sinSincronizacionPrevia(String detalle);
 }

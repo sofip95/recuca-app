@@ -291,6 +291,51 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-122 · enviar un documento a firma (M15). Punto de entrada manual
+        // mientras CU-034/035/036 (M04) no existan (DEC-097).
+        path: 'firma/nueva',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/firma/enviar-a-firma/enviar-a-firma').then((m) => m.EnviarAFirma),
+      },
+      {
+        // Panel del administrador: solicitudes de firma en curso (M15). Antes
+        // de `firma/solicitudes/:id` para que la ruta literal gane a la variable.
+        path: 'firma/solicitudes',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/firma/solicitudes-en-curso/solicitudes-en-curso').then(
+            (m) => m.SolicitudesEnCurso,
+          ),
+      },
+      {
+        // CU-124 · evidencia de trazabilidad de una solicitud de firma (M15).
+        path: 'firma/solicitudes/:id',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/firma/evidencia-de-firma/evidencia-de-firma').then((m) => m.EvidenciaDeFirma),
+      },
+      {
+        // CU-107 · administrar el catálogo de bibliotecas (M11). Solo administrador
+        // (DEC-039), igual que todo `/api/biblioteca/...` en el backend.
+        path: 'biblioteca',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/biblioteca/listado-de-bibliotecas/listado-de-bibliotecas').then(
+            (m) => m.ListadoDeBibliotecas,
+          ),
+      },
+      {
+        // CU-108, CU-109, CU-110 · navegar una carpeta: subcarpetas, archivos,
+        // subir, descargar e historial de versiones.
+        path: 'biblioteca/carpetas/:id',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/biblioteca/explorar-carpeta/explorar-carpeta').then(
+            (m) => m.ExplorarCarpeta,
+          ),
+      },
+      {
         // CU-013 paso 1 · bandeja de solicitudes pendientes de aprobación.
         path: 'solicitudes',
         canActivate: [exigeSesionPlena, exigeAdministrador],
@@ -369,6 +414,13 @@ export const routes: Routes = [
           import('./paginas/mi-ficha/atender-solicitud/atender-solicitud').then(
             (m) => m.AtenderSolicitud,
           ),
+      },
+      {
+        // CU-124 FA-03 · lo que a la cuenta de la sesión le corresponde firmar
+        // o ya firmó (M15). Sin id: sale de la sesión (DEC-089).
+        path: 'mi-ficha/mis-firmas',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () => import('./paginas/mi-ficha/mis-firmas/mis-firmas').then((m) => m.MisFirmas),
       },
       {
         // CU-039 · radicar solicitud de ausentismo propia (M05). Sin id: el

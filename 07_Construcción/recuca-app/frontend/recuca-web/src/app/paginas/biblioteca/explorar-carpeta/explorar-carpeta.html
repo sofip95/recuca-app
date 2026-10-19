@@ -1,0 +1,236 @@
+<main class="pagina-carpeta">
+  <header class="encabezado">
+    <div class="encabezado__texto">
+      <p class="etiqueta secundario">
+        <a routerLink="/biblioteca">Bibliotecas</a>
+        @if (contenido(); as c) {
+          · {{ c.carpeta.nombre }}
+        }
+      </p>
+      <h1 class="t1">{{ contenido()?.carpeta?.nombre || 'Carpeta' }}</h1>
+    </div>
+    @if (contenido(); as c) {
+      <button class="boton boton--secundario" type="button"
+              (click)="c.carpeta.carpetaPadreId ? navegarA(c.carpeta.carpetaPadreId) : irABibliotecas()">
+        Subir un nivel
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (contenido(); as c) {
+    <label class="campo campo--linea">
+      <input type="checkbox" [checked]="incluirRetiradas()" (change)="alternarIncluirRetiradas()" />
+      <span>Incluir carpetas y archivos retirados de la vista (CU-110 FA-01)</span>
+    </label>
+
+    @if (destinosParaMover().length > 0) {
+      <section class="tarjeta">
+        <h2 class="t3">Mover esta carpeta</h2>
+        <p class="peq secundario">
+          CU-108 FA-01 · Se mueve con toda su descendencia; sus versiones y su auditoría quedan intactas.
+        </p>
+        <form class="formulario-en-linea" [formGroup]="formMover" (ngSubmit)="moverCarpetaActual()">
+          <select class="campo__caja" formControlName="destino">
+            <option [value]="0" disabled>Seleccione la carpeta destino</option>
+            @for (d of destinosParaMover(); track d.id) {
+              <option [value]="d.id">{{ d.nombre }}</option>
+            }
+          </select>
+          <button class="boton boton--secundario boton--sm" type="submit" [disabled]="moviendo()">
+            {{ moviendo() ? 'Moviendo…' : 'Mover aquí' }}
+          </button>
+        </form>
+        @if (errorDeMovimiento()) {
+          <p class="aviso aviso--error" role="alert">{{ errorDeMovimiento() }}</p>
+        }
+      </section>
+    }
+
+    <section class="tarjeta">
+      <h2 class="t3">Subcarpetas</h2>
+
+      <form class="formulario-en-linea" [formGroup]="formSubcarpeta" (ngSubmit)="crearSubcarpeta()">
+        <input class="campo__caja" type="text" formControlName="nombre" placeholder="Nombre de la subcarpeta" maxlength="160" />
+        <button class="boton boton--primario boton--sm" type="submit" [disabled]="creandoSubcarpeta()">
+          {{ creandoSubcarpeta() ? 'Creando…' : 'Crear subcarpeta' }}
+        </button>
+      </form>
+      @if (errorSubcarpeta()) {
+        <p class="aviso aviso--error" role="alert">{{ errorSubcarpeta() }}</p>
+      }
+
+      @if (c.subcarpetas.length === 0) {
+        <p class="estado-vacio">No hay subcarpetas en este nivel.</p>
+      } @else {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th class="tabla__numero"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (sub of c.subcarpetas; track sub.id) {
+                <tr>
+                  <td>{{ sub.nombre }}</td>
+                  <td>
+                    <span class="marca" [class.marca--exito]="sub.estado === 'VISIBLE'" [class.marca--neutro]="sub.estado !== 'VISIBLE'">
+                      {{ sub.estado === 'VISIBLE' ? 'Visible' : 'Retirada' }}
+                    </span>
+                  </td>
+                  <td class="tabla__numero">
+                    <div class="acciones-fila">
+                      <button class="boton boton--sutil" type="button" (click)="navegarA(sub.id)">Abrir</button>
+                      @if (sub.estado === 'VISIBLE') {
+                        <button class="boton boton--sutil" type="button" (click)="pedirRetiro(sub)">Retirar</button>
+                      } @else {
+                        <button class="boton boton--sutil" type="button"
+                                [disabled]="restaurandoCarpeta()"
+                                (click)="restaurarCarpeta(sub)">
+                          Restaurar
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="tarjeta">
+      <h2 class="t3">Archivos</h2>
+
+      <div class="formulario-en-linea">
+        <input #entradaDeArchivo type="file" (change)="subirArchivo(entradaDeArchivo)" [disabled]="subiendoArchivo()" />
+        @if (subiendoArchivo()) {
+          <span class="peq secundario">Subiendo…</span>
+        }
+      </div>
+      @if (errorDeSubida()) {
+        <p class="aviso aviso--error" role="alert">{{ errorDeSubida() }}</p>
+      }
+
+      @if (c.archivos.length === 0) {
+        <p class="estado-vacio">No hay archivos en este nivel.</p>
+      } @else {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th class="tabla__numero"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (archivo of c.archivos; track archivo.id) {
+                <tr>
+                  <td>{{ archivo.nombre }}</td>
+                  <td>
+                    <span class="marca" [class.marca--exito]="archivo.estado === 'VISIBLE'" [class.marca--neutro]="archivo.estado !== 'VISIBLE'">
+                      {{ archivo.estado === 'VISIBLE' ? 'Visible' : 'Retirado' }}
+                    </span>
+                  </td>
+                  <td class="tabla__numero">
+                    <div class="acciones-fila">
+                      <button class="boton boton--sutil" type="button" (click)="descargar(archivo)">Descargar</button>
+                      <button class="boton boton--sutil" type="button" (click)="alternarVersiones(archivo)">
+                        {{ archivoDeVersionesAbierto() === archivo.id ? 'Ocultar versiones' : 'Ver versiones' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                @if (archivoDeVersionesAbierto() === archivo.id) {
+                  <tr>
+                    <td colspan="3">
+                      @if (cargandoVersiones()) {
+                        <p class="estado-vacio">Cargando versiones…</p>
+                      } @else {
+                        <div class="tabla-scroll">
+                          <table class="tabla tabla--anidada">
+                            <thead>
+                              <tr>
+                                <th>Versión</th>
+                                <th>Archivo original</th>
+                                <th>Formato</th>
+                                <th>Cargada</th>
+                                <th class="tabla__numero"></th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (v of versiones(); track v.numero) {
+                                <tr>
+                                  <td>
+                                    {{ v.numero }}
+                                    @if (v.vigente) {
+                                      <span class="marca marca--exito">Vigente</span>
+                                    }
+                                  </td>
+                                  <td>{{ v.nombreOriginal }}</td>
+                                  <td>{{ v.formato }}</td>
+                                  <td>{{ v.fechaCarga | date: 'dd/MM/yyyy HH:mm' }}</td>
+                                  <td class="tabla__numero">
+                                    <div class="acciones-fila">
+                                      <button class="boton boton--sutil boton--sm" type="button"
+                                              (click)="descargarVersion(archivo.id, v.numero)">
+                                        Descargar
+                                      </button>
+                                      @if (!v.vigente) {
+                                        <button class="boton boton--sutil boton--sm" type="button"
+                                                [disabled]="restaurando()"
+                                                (click)="restaurar(archivo.id, v.numero)">
+                                          Restaurar
+                                        </button>
+                                      }
+                                    </div>
+                                  </td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <recuca-dialogo-confirmacion
+    [abierto]="carpetaARetirar() !== null"
+    titulo="Retirar carpeta de la vista"
+    textoConfirmar="Retirar"
+    [deshabilitado]="retirando()"
+    [confirmarDeshabilitado]="conteoParaRetiro() === null"
+    (cancelado)="cancelarRetiro()"
+    (confirmado)="confirmarRetiro()"
+  >
+    @if (errorDeRetiro()) {
+      <p class="aviso aviso--error" role="alert">{{ errorDeRetiro() }}</p>
+    } @else if (conteoParaRetiro() === null) {
+      <p>Calculando cuántos archivos hay dentro…</p>
+    } @else {
+      <p>
+        Esta carpeta y su contenido —incluidas sus subcarpetas— se conservan, pero
+        <strong>{{ conteoParaRetiro() }}</strong> archivo(s) visible(s) quedarán fuera de la vista
+        normal hasta que alguien la vuelva a consultar con «incluir retiradas» (RN-19).
+      </p>
+    }
+  </recuca-dialogo-confirmacion>
+</main>

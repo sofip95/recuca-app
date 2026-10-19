@@ -6,8 +6,12 @@ import { Empleados } from '../../../nucleo/empleados';
 import {
   Ausentismo,
   diasDelMes,
+  emparejarMarcacionesDelDia,
   ETIQUETAS_TIPO_NOVEDAD,
   FilaConsolidado,
+  formatearDuracion,
+  formatearHora,
+  MarcacionDelDia,
   mesActual,
   Novedad,
   NovedadDelMes,
@@ -57,6 +61,8 @@ export class PanelGeneralDeAusentismo implements OnInit {
   private readonly empleadosApi = inject(Empleados);
 
   readonly etiquetaTipo = ETIQUETAS_TIPO_NOVEDAD;
+  readonly formatearHora = formatearHora;
+  readonly formatearDuracion = formatearDuracion;
 
   readonly mes = signal(mesActual());
   readonly celdasVacias = computed(() => Array.from({ length: primerDiaDeSemana(this.mes()) }));
@@ -85,6 +91,25 @@ export class PanelGeneralDeAusentismo implements OnInit {
     const fecha = this.diaSeleccionado();
     if (!fecha) return [];
     return this.novedadesDelMes().filter((n) => n.fechaInicio <= fecha && n.fechaFin >= fecha);
+  });
+
+  readonly cargandoMarcaciones = signal(false);
+  readonly errorMarcaciones = signal<string | null>(null);
+  readonly marcacionesDelDiaSeleccionado = signal<MarcacionDelDia[]>([]);
+
+  /** Quién registró su llegada/salida (M07) el día seleccionado, agrupado por empleado y emparejado. */
+  readonly marcacionesPorEmpleado = computed(() => {
+    const porEmpleado = new Map<number, { nombre: string; marcaciones: MarcacionDelDia[] }>();
+    for (const m of this.marcacionesDelDiaSeleccionado()) {
+      const entrada = porEmpleado.get(m.empleadoId) ?? { nombre: m.nombreEmpleado, marcaciones: [] };
+      entrada.marcaciones.push(m);
+      porEmpleado.set(m.empleadoId, entrada);
+    }
+    return [...porEmpleado.entries()].map(([empleadoId, v]) => ({
+      empleadoId,
+      nombre: v.nombre,
+      pares: emparejarMarcacionesDelDia(v.marcaciones.map((m) => ({ ...m, fechaLocal: '' }))),
+    }));
   });
 
   readonly cargandoIndicadores = signal(true);
@@ -160,7 +185,25 @@ export class PanelGeneralDeAusentismo implements OnInit {
   }
 
   seleccionarDia(fecha: string): void {
-    this.diaSeleccionado.set(this.diaSeleccionado() === fecha ? null : fecha);
+    const yaSeleccionado = this.diaSeleccionado() === fecha;
+    this.diaSeleccionado.set(yaSeleccionado ? null : fecha);
+    this.marcacionesDelDiaSeleccionado.set([]);
+    this.errorMarcaciones.set(null);
+    if (!yaSeleccionado) this.cargarMarcacionesDelDia(fecha);
+  }
+
+  private cargarMarcacionesDelDia(fecha: string): void {
+    this.cargandoMarcaciones.set(true);
+    this.api.marcacionesDelDia(fecha).subscribe({
+      next: (m) => {
+        this.marcacionesDelDiaSeleccionado.set(m);
+        this.cargandoMarcaciones.set(false);
+      },
+      error: (e: unknown) => {
+        this.cargandoMarcaciones.set(false);
+        this.errorMarcaciones.set(e instanceof Error ? e.message : 'No se pudieron cargar las marcaciones.');
+      },
+    });
   }
 
   // -- Solicitudes pendientes -------------------------------------------

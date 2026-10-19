@@ -11,6 +11,7 @@ import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.documental.aplicacion.casodeuso.SolicitudDeCargaEnCurso;
 import co.recuca.empleados.aplicacion.casodeuso.EmpleadoEnElHistorico;
 import co.recuca.empleados.aplicacion.casodeuso.SolicitudEnCurso;
+import co.recuca.firma.aplicacion.puerto.ProveedorDeFirmaDigital;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import co.recuca.seguridad.dominio.error.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -241,6 +242,37 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
         if (mensajeTraducido) {
             p.setProperty("restriccion", restriccion);
         }
+        return p;
+    }
+
+    /**
+     * CU-122 FE-03 · el proveedor de firma (OpenSign) no recibió el
+     * documento: no se pudo contactar, o respondió con error.
+     *
+     * <p>No es «Error no controlado»: {@code EnviarDocumentoAFirma} ya
+     * previó este caso, persistió una solicitud {@code FALLIDA} con el
+     * detalle completo para la bitácora, y relanzó la excepción solo para
+     * que la petición HTTP no responda 201 sobre algo que no se envió. Sin
+     * este manejador caía en el genérico de abajo, que registra el mismo
+     * «Error no controlado» que un fallo real del sistema y le devuelve al
+     * administrador un mensaje que no dice nada sobre qué pasó ni qué
+     * intentar — contradice la misma regla que motiva el manejador de
+     * {@link DataIntegrityViolationException} dos métodos más abajo.</p>
+     *
+     * <p>502, no 500: Recuca actuó correctamente; quien falló fue el
+     * servicio del que depende. El mensaje de la excepción (que incluye la
+     * URL interna del proveedor) se queda en la traza del servidor, nunca en
+     * la respuesta — mismo criterio que el resto de este archivo.</p>
+     */
+    @ExceptionHandler(ProveedorDeFirmaDigital.FalloDelProveedor.class)
+    public ProblemDetail proveedorDeFirmaCaido(ProveedorDeFirmaDigital.FalloDelProveedor e) {
+        log.warn("El proveedor de firma (OpenSign) no recibió el documento (CU-122 FE-03)", e);
+        ProblemDetail p = ProblemDetail.forStatus(HttpStatus.BAD_GATEWAY);
+        p.setTitle(HttpStatus.BAD_GATEWAY.getReasonPhrase());
+        p.setDetail("No se pudo enviar el documento al proveedor de firma. Puede deberse a que el "
+                + "servicio está caído o no responde; intente de nuevo en unos minutos. Si persiste, "
+                + "comuníquese con el administrador del sistema.");
+        p.setProperty("codigo", "PROVEEDOR_DE_FIRMA_NO_DISPONIBLE");
         return p;
     }
 

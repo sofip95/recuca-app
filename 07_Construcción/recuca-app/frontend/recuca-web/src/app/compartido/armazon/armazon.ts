@@ -27,11 +27,14 @@ const ENTRADAS_ADMINISTRADOR: readonly EntradaDeNavegacion[] = [
   { etiqueta: 'Roles', ruta: '/seguridad/roles' },
   { etiqueta: 'Bitácora', ruta: '/seguridad/bitacora' },
   { etiqueta: 'Mapeo de identidad', ruta: '/asistencia/mapeo-de-identidad' },
+  { etiqueta: 'Bibliotecas', ruta: '/biblioteca' },
+  { etiqueta: 'Solicitudes de firma', ruta: '/firma/solicitudes' },
 ];
 const ENTRADAS_EMPLEADO: readonly EntradaDeNavegacion[] = [
   { etiqueta: 'Mi ficha', ruta: '/mi-ficha' },
   { etiqueta: 'Notificaciones', ruta: '/notificaciones' },
   { etiqueta: 'Radicar ausentismo', ruta: '/mi-ficha/radicar-ausentismo' },
+  { etiqueta: 'Mis firmas', ruta: '/mi-ficha/mis-firmas' },
 ];
 
 /**

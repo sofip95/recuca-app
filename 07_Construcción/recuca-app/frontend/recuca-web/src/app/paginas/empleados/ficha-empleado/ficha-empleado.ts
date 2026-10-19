@@ -8,6 +8,7 @@ import { AccionesDeCuenta } from './acciones-de-cuenta';
 import { AusentismoDelEmpleado } from './ausentismo-del-empleado';
 import { ContratosDelEmpleado } from './contratos-del-empleado';
 import { DocumentosDelEmpleado } from './documentos-del-empleado';
+import { FirmasDelEmpleado } from './firmas-del-empleado';
 import {
   CODIGOS_DE_CATALOGO,
   CodigoCatalogo,
@@ -56,6 +57,7 @@ import {
     DocumentosDelEmpleado,
     ContratosDelEmpleado,
     AusentismoDelEmpleado,
+    FirmasDelEmpleado,
   ],
   templateUrl: './ficha-empleado.html',
   styleUrl: './ficha-empleado.scss',

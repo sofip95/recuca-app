@@ -103,6 +103,14 @@
             Un contrato a término indefinido no lleva fecha de terminación (CU-032 FA-02).
           </p>
         }
+
+        <label class="campo">
+          <span class="campo__etiqueta">Documento del contrato renovado (opcional)</span>
+          <input class="campo__caja" type="file" accept="application/pdf" (change)="seleccionarArchivo($event)" />
+          <span class="campo__ayuda">
+            El contrato anterior conserva el suyo propio, sin cambios.
+          </span>
+        </label>
       </section>
 
       <div class="renovar-contrato__barra">

@@ -15,12 +15,16 @@ import { entorno } from '../../entornos/entorno';
  * entrega `CalendarioDeEmpleado` (DEC-179).
  */
 
-/** CU-058 paso 2 · una fila del panel de configuración del mapeo. */
+/**
+ * CU-058 paso 2 · una fila del panel de configuración del mapeo. Una lista
+ * vacía es «sin asignar»; el dominio permite más de un identificador activo
+ * por empleado (más de un dispositivo, DEC-184).
+ */
 export interface ConfiguracionDeMapeo {
   empleadoId: number;
   cedula: string;
   nombreCompleto: string;
-  identificadorDispositivo: string | null;
+  identificadoresDispositivo: string[];
 }
 
 /**

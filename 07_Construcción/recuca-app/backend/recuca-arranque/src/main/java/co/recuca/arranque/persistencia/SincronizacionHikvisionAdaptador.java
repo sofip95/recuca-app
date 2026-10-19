@@ -23,9 +23,15 @@ public class SincronizacionHikvisionAdaptador implements SincronizacionRepositor
     @Override
     @Transactional(readOnly = true)
     public Optional<Instant> marcaUltimaExitosa() {
+        // No se filtra por resultado = 'EXITOSA': finalizar() también guarda
+        // marca_ultima_exitosa en una corrida PARCIAL o FALLIDA, justo para
+        // no perder el avance de páginas ya procesadas antes del error
+        // (ver su propio javadoc). Filtrar por EXITOSA aquí (hallazgo de
+        // revisión) ignoraba ese avance y obligaba a repetir páginas ya
+        // incorporadas en cada corrida siguiente.
         return jdbc.query("""
                 SELECT marca_ultima_exitosa FROM asistencia.sincronizacion_hikvision
-                 WHERE resultado = 'EXITOSA' AND marca_ultima_exitosa IS NOT NULL
+                 WHERE marca_ultima_exitosa IS NOT NULL
                  ORDER BY finalizada_en DESC LIMIT 1
                 """, (rs, i) -> rs.getTimestamp("marca_ultima_exitosa").toInstant())
                 .stream().findFirst();

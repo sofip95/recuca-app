@@ -9,6 +9,7 @@ import co.recuca.asistencia.aplicacion.puerto.MarcacionDeDispositivoRepositorio;
 import co.recuca.asistencia.aplicacion.puerto.NotificadorDeAsistencia;
 import co.recuca.asistencia.aplicacion.puerto.SincronizacionRepositorio;
 import co.recuca.asistencia.dominio.MapeoDeIdentidad;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.compartido.dominio.Reloj;
 
 import java.time.Instant;
@@ -83,8 +84,13 @@ public class SincronizarMarcacionesDesdeHikvision {
      * @param disparoManual FA-01.
      */
     public Resultado ejecutar(Instant desde, Instant hasta, boolean disparoManual) {
+        // ReglaDeNegocioViolada (409 con código, hallazgo de revisión) en vez de
+        // IllegalStateException: esta última no tiene manejador propio en
+        // ManejadorDeErrores y caía en el genérico (500 "Error interno"),
+        // justo en el primer disparo manual tras una instalación nueva —el
+        // único camino documentado para este caso.
         Instant inicioRango = desde != null ? desde : sincronizaciones.marcaUltimaExitosa()
-                .orElseThrow(() -> new IllegalStateException(
+                .orElseThrow(() -> new ReglaDeNegocioViolada("SIN_SINCRONIZACION_PREVIA",
                         "Primera sincronización: indique 'desde' explícitamente (CU-057, sin marca previa)."));
         Instant finRango = hasta != null ? hasta : reloj.ahora();
 
@@ -123,9 +129,20 @@ public class SincronizarMarcacionesDesdeHikvision {
                     contadores.descartados, contadores.noResueltos, detalle, marcaAlcanzada);
             return new Resultado("FALLIDA", contadores.recibidos, contadores.incorporados, contadores.descartados,
                     contadores.noResueltos, detalle);
-        } catch (RuntimeException e) {
+        } catch (EventosDeAccesoHikvision.ApiNoDisponible e) {
             // FE-01: la marca NO avanza más allá de lo ya confirmado por página.
             String detalle = "API no disponible: " + e.getMessage();
+            sincronizaciones.finalizar(sincronizacionId, "FALLIDA", contadores.recibidos, contadores.incorporados,
+                    contadores.descartados, contadores.noResueltos, detalle, marcaAlcanzada);
+            return new Resultado("FALLIDA", contadores.recibidos, contadores.incorporados, contadores.descartados,
+                    contadores.noResueltos, detalle);
+        } catch (RuntimeException e) {
+            // Cualquier otro fallo —uno de verdad en Recuca (una restricción
+            // de la base, un nulo inesperado), no del proveedor— se registra
+            // como tal: etiquetarlo igual que FE-01 (hallazgo de revisión)
+            // mandaba al administrador a revisar la conectividad con
+            // Hikvision en vez del defecto real.
+            String detalle = "Error inesperado durante la sincronización: " + e.getMessage();
             sincronizaciones.finalizar(sincronizacionId, "FALLIDA", contadores.recibidos, contadores.incorporados,
                     contadores.descartados, contadores.noResueltos, detalle, marcaAlcanzada);
             return new Resultado("FALLIDA", contadores.recibidos, contadores.incorporados, contadores.descartados,

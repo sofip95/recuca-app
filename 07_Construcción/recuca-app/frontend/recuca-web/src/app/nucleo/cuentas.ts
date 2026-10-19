@@ -61,6 +61,12 @@ export interface RolesYPermisos {
   respaldo: CuentaDeRespaldo;
 }
 
+/** Coincide con `CuentaControlador.RespuestaCuentaDelEmpleado`. */
+export interface CuentaDelEmpleado {
+  cuentaId: number;
+  habilitada: boolean;
+}
+
 /**
  * Lo que el sistema NO hizo, dicho al administrador (DEC-145).
  *
@@ -163,5 +169,14 @@ export class Cuentas {
   /** CU-006 · los roles con su número de cuentas, la matriz de permisos y el respaldo. */
   roles(): Observable<RolesYPermisos> {
     return this.http.get<RolesYPermisos>(`${this.base}/roles`);
+  }
+
+  /**
+   * Resuelve el `cuentaAccesoId` de un empleado. Sin CU propio: la usa la
+   * pantalla de envío a firma (M15) para traducir el empleado elegido al
+   * firmante que `EnvioAFirmaControlador` pide. 404 si no tiene cuenta.
+   */
+  porEmpleado(empleadoId: number): Observable<CuentaDelEmpleado> {
+    return this.http.get<CuentaDelEmpleado>(`${this.base}/empleado/${empleadoId}`);
   }
 }

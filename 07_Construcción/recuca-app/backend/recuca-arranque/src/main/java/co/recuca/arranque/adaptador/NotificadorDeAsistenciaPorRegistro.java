@@ -21,4 +21,11 @@ public class NotificadorDeAsistenciaPorRegistro implements NotificadorDeAsistenc
         log.error("PENDIENTE bandeja de M14 (CU-057 FE-02) · Fallo de autenticación con Hikvision, "
                 + "NO notificado al administrador todavía: {}", detalle);
     }
+
+    @Override
+    public void sinSincronizacionPrevia(String detalle) {
+        log.error("PENDIENTE bandeja de M14 (CU-057) · La sincronización programada no pudo correr "
+                + "(sin una primera sincronización manual exitosa), NO notificado al administrador todavía: {}",
+                detalle);
+    }
 }

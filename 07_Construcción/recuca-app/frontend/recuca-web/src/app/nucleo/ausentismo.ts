@@ -100,7 +100,7 @@ export const COLOR_TIPO_NOVEDAD: Record<TipoDeNovedad, string> = {
 };
 
 /** Día con marcación de asistencia (llegó a trabajar), distinto de cualquier color de novedad. */
-export const COLOR_ASISTENCIA = '#36B37E';
+export const COLOR_ASISTENCIA = '#17ce82';
 
 export type EstadoDeNovedad = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'CANCELADA_POR_RETIRO';
 
@@ -247,6 +247,15 @@ export interface NovedadDelMes {
   fechaInicio: string;
   fechaFin: string;
   estado: EstadoDeNovedad;
+}
+
+/** Una marcación del día seleccionado en el panel general, con el nombre ya resuelto. */
+export interface MarcacionDelDia {
+  empleadoId: number;
+  nombreEmpleado: string;
+  tipo: 'ENTRADA' | 'SALIDA';
+  ocurridaEn: string;
+  origen: 'DISPOSITIVO' | 'MANUAL';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -398,6 +407,13 @@ export class Ausentismo {
     let parametros = new HttpParams();
     if (mes) parametros = parametros.set('mes', mes);
     return this.http.get<NovedadDelMes[]>(`${this.base}/calendario-general`, { params: parametros });
+  }
+
+  /** Marcaciones del día en el panel general (M07) · `fecha` sin ella, hoy. */
+  marcacionesDelDia(fecha?: string): Observable<MarcacionDelDia[]> {
+    let parametros = new HttpParams();
+    if (fecha) parametros = parametros.set('fecha', fecha);
+    return this.http.get<MarcacionDelDia[]>(`${this.base}/marcaciones-del-dia`, { params: parametros });
   }
 
   /** CU-054 · rama de marcación. 409 `FECHA_FUTURA`, `EMPLEADO_NO_ACTIVO`, `MARCACION_DE_DISPOSITIVO_EXISTENTE`. */

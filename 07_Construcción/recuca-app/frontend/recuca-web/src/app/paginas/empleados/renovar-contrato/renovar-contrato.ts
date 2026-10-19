@@ -51,6 +51,7 @@ export class RenovarContrato implements OnInit {
   readonly enviando = signal(false);
   readonly errorEnvio = signal<string | null>(null);
   readonly resultado = signal<Contrato | null>(null);
+  readonly archivo = signal<File | null>(null);
 
   readonly form = this.fb.nonNullable.group({
     tipo: ['' as TipoContrato | '', Validators.required],
@@ -116,6 +117,11 @@ export class RenovarContrato implements OnInit {
     return !!tipo && esIndefinido(tipo as TipoContrato);
   }
 
+  seleccionarArchivo(evento: Event): void {
+    const archivo = (evento.target as HTMLInputElement).files?.[0] ?? null;
+    this.archivo.set(archivo);
+  }
+
   enviar(): void {
     if (this.enviando()) return;
     const contratoId = this.contratoId();
@@ -137,7 +143,8 @@ export class RenovarContrato implements OnInit {
 
     this.enviando.set(true);
     this.contratosApi
-      .renovar(contratoId, tipo as TipoContrato, cargoId, fechaInicio, indefinido ? null : fechaTerminacion)
+      .renovar(contratoId, tipo as TipoContrato, cargoId, fechaInicio, indefinido ? null : fechaTerminacion,
+          this.archivo())
       .subscribe({
         next: (r) => {
           this.enviando.set(false);

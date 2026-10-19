@@ -78,6 +78,7 @@ import co.recuca.novedades.aplicacion.casodeuso.ConsultarAusentesDelDia;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioGeneralMensual;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioMensualDelEmpleado;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarConsolidadoGeneralMensual;
+import co.recuca.novedades.aplicacion.casodeuso.ConsultarMarcacionesDelDia;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarHistorialDeAusentismos;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarPanelDeIndicadoresDeAusentismo;
 import co.recuca.novedades.aplicacion.casodeuso.RadicarSolicitudDeAusentismo;
@@ -102,6 +103,20 @@ import co.recuca.asistencia.aplicacion.puerto.MapeoDeIdentidadRepositorio;
 import co.recuca.asistencia.aplicacion.puerto.MarcacionDeDispositivoRepositorio;
 import co.recuca.asistencia.aplicacion.puerto.NotificadorDeAsistencia;
 import co.recuca.asistencia.aplicacion.puerto.SincronizacionRepositorio;
+import co.recuca.biblioteca.aplicacion.casodeuso.AdministrarBibliotecas;
+import co.recuca.biblioteca.aplicacion.casodeuso.ConsultarVersionesDeArchivo;
+import co.recuca.biblioteca.aplicacion.casodeuso.GestionarArchivos;
+import co.recuca.biblioteca.aplicacion.casodeuso.GestionarCarpetas;
+import co.recuca.biblioteca.aplicacion.puerto.ArchivoRepositorio;
+import co.recuca.biblioteca.aplicacion.puerto.BibliotecaRepositorio;
+import co.recuca.biblioteca.aplicacion.puerto.CarpetaRepositorio;
+import co.recuca.firma.aplicacion.casodeuso.ActualizarEstadoDeSolicitudesDeFirma;
+import co.recuca.firma.aplicacion.casodeuso.CancelarSolicitudesDeFirmaPorRetiro;
+import co.recuca.firma.aplicacion.casodeuso.ConsultarEvidenciaDeTrazabilidadDeUnaFirma;
+import co.recuca.firma.aplicacion.casodeuso.EnviarDocumentoAFirma;
+import co.recuca.firma.aplicacion.puerto.EstadoDelFirmante;
+import co.recuca.firma.aplicacion.puerto.ProveedorDeFirmaDigital;
+import co.recuca.firma.aplicacion.puerto.SolicitudDeFirmaRepositorio;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -179,6 +194,11 @@ public class ConfiguracionDeCasosDeUso {
     @Bean
     public ConsultarRolesYPermisos consultarRolesYPermisos(CuentaAccesoRepositorio cuentas) {
         return new ConsultarRolesYPermisos(cuentas);
+    }
+
+    @Bean
+    public ConsultarCuentaDeEmpleado consultarCuentaDeEmpleado(CuentaAccesoRepositorio cuentas) {
+        return new ConsultarCuentaDeEmpleado(cuentas);
     }
 
     @Bean
@@ -611,15 +631,16 @@ public class ConfiguracionDeCasosDeUso {
     @Bean
     public RegistrarContrato registrarContrato(ContratoRepositorio contratos,
             co.recuca.contratos.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente,
-            CargoDelCatalogo cargos, Auditor auditor, GestorDeTransacciones transacciones) {
-        return new RegistrarContrato(contratos, periodoVigente, cargos, auditor, transacciones);
+            CargoDelCatalogo cargos, AlmacenDeArchivos almacen, Auditor auditor,
+            GestorDeTransacciones transacciones) {
+        return new RegistrarContrato(contratos, periodoVigente, cargos, almacen, auditor, transacciones);
     }
 
     /** CU-032. */
     @Bean
     public RenovarContrato renovarContrato(ContratoRepositorio contratos, CargoDelCatalogo cargos,
-            Auditor auditor, GestorDeTransacciones transacciones) {
-        return new RenovarContrato(contratos, cargos, auditor, transacciones);
+            AlmacenDeArchivos almacen, Auditor auditor, GestorDeTransacciones transacciones) {
+        return new RenovarContrato(contratos, cargos, almacen, auditor, transacciones);
     }
 
     /** CU-033. Sin {@link Auditor}: es una lectura (DEC-091). */
@@ -783,6 +804,13 @@ public class ConfiguracionDeCasosDeUso {
         return new ConsultarCalendarioGeneralMensual(novedades, empleados, reloj);
     }
 
+    /** Marcaciones del día en el panel general de ausentismo. Sin {@link Auditor}: es una consulta. */
+    @Bean
+    public ConsultarMarcacionesDelDia consultarMarcacionesDelDia(MarcacionesDelEmpleado marcaciones,
+            EmpleadosActivos empleados, Reloj reloj) {
+        return new ConsultarMarcacionesDelDia(marcaciones, empleados, reloj);
+    }
+
     /**
      * CU-054, rama de marcación. La rama de novedad delega en CU-040/CU-044,
      * ya construidos (ver la clase).
@@ -836,5 +864,87 @@ public class ConfiguracionDeCasosDeUso {
             SincronizacionRepositorio sincronizaciones, NotificadorDeAsistencia notificador, Reloj reloj) {
         return new SincronizarMarcacionesDesdeHikvision(eventos, mapeos, marcaciones, noResueltos, sincronizaciones,
                 notificador, reloj);
+    }
+
+    // ==================================================================
+    // M11 · Biblioteca documental genérica (DEC-147, DEC-171)
+    // ==================================================================
+
+    /**
+     * CU-107. Va primero en M11: no existe carpeta ni archivo sin una
+     * biblioteca que los contenga ({@code carpeta_biblioteca.biblioteca_documental_id}
+     * es {@code NOT NULL}). Misma razón que {@code AdministrarTiposDeDocumento}
+     * abre M03.
+     */
+    @Bean
+    public AdministrarBibliotecas administrarBibliotecas(BibliotecaRepositorio bibliotecas,
+            CarpetaRepositorio carpetas, Auditor auditor, GestorDeTransacciones transacciones) {
+        return new AdministrarBibliotecas(bibliotecas, carpetas, auditor, transacciones);
+    }
+
+    /** CU-108. */
+    @Bean
+    public GestionarCarpetas gestionarCarpetas(CarpetaRepositorio carpetas, Auditor auditor,
+            GestorDeTransacciones transacciones) {
+        return new GestionarCarpetas(carpetas, auditor, transacciones);
+    }
+
+    /**
+     * CU-109, pasos 1 a 6 y FA-01/FA-02. FA-03/FA-04 (exportar e importar
+     * estructuras comprimidas) quedan sin construir en esta tanda (ver la
+     * clase).
+     */
+    @Bean
+    public GestionarArchivos gestionarArchivos(ArchivoRepositorio archivos, CarpetaRepositorio carpetas,
+            AlmacenDeArchivos almacen, Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new GestionarArchivos(archivos, carpetas, almacen, auditor, transacciones, reloj);
+    }
+
+    /** CU-110. */
+    @Bean
+    public ConsultarVersionesDeArchivo consultarVersionesDeArchivo(ArchivoRepositorio archivos,
+            AlmacenDeArchivos almacen, Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new ConsultarVersionesDeArchivo(archivos, almacen, auditor, transacciones, reloj);
+    }
+
+    // ==================================================================
+    // M15 · Firma Digital (OpenSign autoalojado, sondeo — sin webhooks)
+    // ==================================================================
+
+    /**
+     * CU-122. {@link AlmacenDeArchivos} (DEC-155) guarda, desde V17, una copia
+     * propia del documento enviado — independiente de lo que OpenSign conserve.
+     */
+    @Bean
+    public EnviarDocumentoAFirma enviarDocumentoAFirma(SolicitudDeFirmaRepositorio solicitudes,
+            EstadoDelFirmante estadoDelFirmante, ProveedorDeFirmaDigital proveedor, AlmacenDeArchivos almacen,
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new EnviarDocumentoAFirma(solicitudes, estadoDelFirmante, proveedor, almacen, auditor,
+                transacciones, reloj);
+    }
+
+    /** CU-123, disparado por el sondeo programado (OpenSign autoalojado no expone webhooks). */
+    @Bean
+    public ActualizarEstadoDeSolicitudesDeFirma actualizarEstadoDeSolicitudesDeFirma(
+            SolicitudDeFirmaRepositorio solicitudes, EstadoDelFirmante estadoDelFirmante,
+            ProveedorDeFirmaDigital proveedor, Auditor auditor, GestorDeTransacciones transacciones,
+            PublicadorDeEventos eventos, Reloj reloj) {
+        return new ActualizarEstadoDeSolicitudesDeFirma(solicitudes, estadoDelFirmante, proveedor, auditor,
+                transacciones, eventos, reloj);
+    }
+
+    /** CU-124. */
+    @Bean
+    public ConsultarEvidenciaDeTrazabilidadDeUnaFirma consultarEvidenciaDeTrazabilidadDeUnaFirma(
+            SolicitudDeFirmaRepositorio solicitudes) {
+        return new ConsultarEvidenciaDeTrazabilidadDeUnaFirma(solicitudes);
+    }
+
+    /** RN-14 · reacción de M15 al retiro (quinto suscriptor de {@code EmpleadoRetirado}). */
+    @Bean
+    public CancelarSolicitudesDeFirmaPorRetiro cancelarSolicitudesDeFirmaPorRetiro(
+            SolicitudDeFirmaRepositorio solicitudes, ProveedorDeFirmaDigital proveedor, Auditor auditor,
+            PublicadorDeEventos eventos, Reloj reloj) {
+        return new CancelarSolicitudesDeFirmaPorRetiro(solicitudes, proveedor, auditor, eventos, reloj);
     }
 }

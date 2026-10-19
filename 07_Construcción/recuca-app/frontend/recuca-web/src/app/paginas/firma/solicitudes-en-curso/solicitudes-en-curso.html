@@ -1,0 +1,103 @@
+<main class="solicitudes-en-curso">
+  <header class="solicitudes-en-curso__cab">
+    <div>
+      <p class="etiqueta secundario">Firma digital</p>
+      <h1 class="t1">Solicitudes de firma</h1>
+    </div>
+    <div class="solicitudes-en-curso__acciones">
+      <button class="boton boton--secundario boton--sm" type="button" (click)="cargar()">Actualizar</button>
+      <a class="boton boton--primario boton--sm" routerLink="/firma/nueva">Enviar a firma</a>
+    </div>
+  </header>
+
+  <div class="solicitudes-en-curso__vistas" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="vista() === 'EN_CURSO'"
+      [class.boton--primario]="vista() === 'EN_CURSO'"
+      [class.boton--secundario]="vista() !== 'EN_CURSO'"
+      class="boton boton--sm"
+      (click)="cambiarVista('EN_CURSO')"
+    >
+      En curso
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="vista() === 'TODAS'"
+      [class.boton--primario]="vista() === 'TODAS'"
+      [class.boton--secundario]="vista() !== 'TODAS'"
+      class="boton boton--sm"
+      (click)="cambiarVista('TODAS')"
+    >
+      Todas (trazabilidad)
+    </button>
+  </div>
+
+  @if (vista() === 'EN_CURSO') {
+    <p class="secundario peq">
+      Solo lo pendiente de firma. El estado se actualiza cuando alguien firma de verdad en OpenSign: el
+      sondeo programado lo revisa cada 5 minutos, no al instante.
+    </p>
+  } @else {
+    <p class="secundario peq">
+      Todas las solicitudes enviadas, sin importar el estado — firmadas, rechazadas y fallidas incluidas.
+    </p>
+  }
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (solicitudes().length === 0) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">
+        {{ vista() === 'EN_CURSO' ? 'No hay ninguna solicitud de firma en curso' : 'Todavía no se ha enviado ningún documento a firma' }}
+      </p>
+    </div>
+  } @else {
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Documento</th>
+            <th>Enviada</th>
+            <th>Estado</th>
+            <th>Firmantes</th>
+            <th class="tabla__numero"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of solicitudes(); track s.id) {
+            <tr>
+              <td>
+                {{ s.nombreDocumento || (etiquetaTipo[s.documentoTipo] + ' · documento #' + s.documentoId) }}
+              </td>
+              <td>{{ s.enviadaEn | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                <span
+                  class="marca"
+                  [class.marca--exito]="s.estado === 'FIRMADO'"
+                  [class.marca--advertencia]="s.estado === 'PENDIENTE_DE_FIRMA'"
+                  [class.marca--error]="s.estado === 'RECHAZADO' || s.estado === 'FALLIDA'"
+                  [class.marca--neutro]="s.estado === 'CANCELADA_POR_RETIRO'"
+                >
+                  {{ etiquetaEstadoSolicitud[s.estado] }}
+                </span>
+              </td>
+              <td>{{ firmantesQueFirmaron(s) }} / {{ s.firmantes.length }} firmaron</td>
+              <td class="tabla__numero">
+                <a class="boton boton--sutil boton--sm" [routerLink]="['/firma/solicitudes', s.id]">
+                  Ver evidencia
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>

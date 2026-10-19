@@ -5,6 +5,7 @@ import co.recuca.novedades.aplicacion.casodeuso.BuscarEmpleadoActivoPorCedula;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarAusentesDelDia;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioGeneralMensual;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarConsolidadoGeneralMensual;
+import co.recuca.novedades.aplicacion.casodeuso.ConsultarMarcacionesDelDia;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarPanelDeIndicadoresDeAusentismo;
 import co.recuca.novedades.aplicacion.puerto.BusquedaDeEmpleadoActivo;
 import co.recuca.novedades.aplicacion.puerto.NovedadRepositorio;
@@ -29,17 +30,20 @@ public class PanelDeAusentismoControlador {
     private final ConsultarAusentesDelDia ausentes;
     private final ConsultarConsolidadoGeneralMensual consolidado;
     private final ConsultarCalendarioGeneralMensual calendarioGeneral;
+    private final ConsultarMarcacionesDelDia marcacionesDelDia;
 
     public PanelDeAusentismoControlador(BuscarEmpleadoActivoPorCedula buscarEmpleado,
                                         ConsultarPanelDeIndicadoresDeAusentismo panel,
                                         ConsultarAusentesDelDia ausentes,
                                         ConsultarConsolidadoGeneralMensual consolidado,
-                                        ConsultarCalendarioGeneralMensual calendarioGeneral) {
+                                        ConsultarCalendarioGeneralMensual calendarioGeneral,
+                                        ConsultarMarcacionesDelDia marcacionesDelDia) {
         this.buscarEmpleado = buscarEmpleado;
         this.panel = panel;
         this.ausentes = ausentes;
         this.consolidado = consolidado;
         this.calendarioGeneral = calendarioGeneral;
+        this.marcacionesDelDia = marcacionesDelDia;
     }
 
     public record RespuestaEmpleado(long id, String nombreCompleto, boolean retirado) {
@@ -107,5 +111,19 @@ public class PanelDeAusentismoControlador {
     public List<RespuestaNovedadDelMes> calendarioGeneral(@RequestParam(required = false) String mes) {
         return calendarioGeneral.ejecutar(mes == null ? null : YearMonth.parse(mes)).stream()
                 .map(RespuestaNovedadDelMes::de).toList();
+    }
+
+    public record RespuestaMarcacionDelDia(long empleadoId, String nombreEmpleado, String tipo, String ocurridaEn,
+                                           String origen) {
+        static RespuestaMarcacionDelDia de(ConsultarMarcacionesDelDia.MarcacionDelDia m) {
+            return new RespuestaMarcacionDelDia(m.empleadoId(), m.nombreEmpleado(), m.tipo(),
+                    m.ocurridaEn().toString(), m.origen());
+        }
+    }
+
+    /** Marcaciones del día en el panel general (M07) · {@code fecha} sin ella, hoy. */
+    @GetMapping("/marcaciones-del-dia")
+    public List<RespuestaMarcacionDelDia> marcacionesDelDia(@RequestParam(required = false) LocalDate fecha) {
+        return marcacionesDelDia.ejecutar(fecha).stream().map(RespuestaMarcacionDelDia::de).toList();
     }
 }

@@ -2,7 +2,7 @@ package co.recuca.arranque.persistencia;
 
 import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
 import co.recuca.documental.dominio.EstadoDeCatalogo;
-import co.recuca.documental.dominio.FormatoDeArchivo;
+import co.recuca.compartido.dominio.FormatoDeArchivo;
 import co.recuca.documental.dominio.ObligatoriedadDeDocumento;
 import co.recuca.documental.dominio.TipoDocumento;
 import co.recuca.documental.dominio.TipoDocumentoId;

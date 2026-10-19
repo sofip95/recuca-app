@@ -1,0 +1,73 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.enviar-a-firma {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.enviar-a-firma__acciones,
+.enviar-a-firma__barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-sm);
+  margin-top: var(--e-md);
+}
+
+.enviar-a-firma__barra {
+  justify-content: flex-end;
+}
+
+.enviar-a-firma__firmantes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+  padding-left: var(--e-lg);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--e-sm);
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-sm);
+}
+
+.enviar-a-firma__modos {
+  display: flex;
+  gap: var(--e-xs);
+  margin-bottom: var(--e-xs);
+}
+
+.enviar-a-firma__dueno {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+  margin: var(--e-xs) 0;
+}
+
+.enviar-a-firma__dueno-elegido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-sm);
+  padding: var(--e-xs) var(--e-sm);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-sm);
+}

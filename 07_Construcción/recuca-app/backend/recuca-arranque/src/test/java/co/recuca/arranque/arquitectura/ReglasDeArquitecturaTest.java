@@ -50,7 +50,8 @@ class ReglasDeArquitecturaTest {
         assertThat(clases).isNotEmpty();
         for (String modulo : new String[]{"co.recuca.compartido", "co.recuca.seguridad",
                 "co.recuca.empleados", "co.recuca.documental", "co.recuca.contratos",
-                "co.recuca.notificaciones", "co.recuca.novedades", "co.recuca.arranque"}) {
+                "co.recuca.notificaciones", "co.recuca.novedades", "co.recuca.asistencia",
+                "co.recuca.biblioteca", "co.recuca.firma", "co.recuca.arranque"}) {
             assertThat(clases.stream().anyMatch(c -> c.getPackageName().startsWith(modulo)))
                     .as("el módulo %s tiene que estar en el conjunto importado", modulo)
                     .isTrue();
@@ -133,6 +134,40 @@ class ReglasDeArquitecturaTest {
                 .should().dependOnClassesThat().resideInAPackage("co.recuca.novedades..")
                 .because("la frontera es simétrica: M01, M02, M03, M04 y M14 tampoco pueden depender de M05")
                 .check(clases);
+
+        noClasses().that().resideInAPackage("co.recuca.biblioteca..")
+                .should().dependOnClassesThat().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..",
+                        "co.recuca.documental..", "co.recuca.contratos..", "co.recuca.notificaciones..",
+                        "co.recuca.novedades..", "co.recuca.asistencia..")
+                .because("M11 no conoce a los módulos que lo usan (M11.md, nota de arquitectura): es "
+                        + "almacenamiento genérico, sin ninguna razón para depender de ningún otro contexto")
+                .check(clases);
+
+        noClasses().that().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..",
+                        "co.recuca.documental..", "co.recuca.contratos..", "co.recuca.notificaciones..",
+                        "co.recuca.novedades..", "co.recuca.asistencia..")
+                .should().dependOnClassesThat().resideInAPackage("co.recuca.biblioteca..")
+                .because("la frontera es simétrica: ningún módulo construido depende todavía de M11; cuando M10 "
+                        + "lo haga, será una dependencia real y deliberada, no un atajo de compilación")
+                .check(clases);
+
+        noClasses().that().resideInAPackage("co.recuca.firma..")
+                .should().dependOnClassesThat().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..",
+                        "co.recuca.documental..", "co.recuca.contratos..", "co.recuca.notificaciones..",
+                        "co.recuca.novedades..", "co.recuca.asistencia..", "co.recuca.biblioteca..")
+                .because("M15 no depende de documental ni de contratos: el documento a firmar se referencia de "
+                        + "forma polimórfica (Arquitectura.md §3, nota de arquitectura de M15); la validación de "
+                        + "firmante activo llega por un puerto pequeño que recuca-arranque implementa "
+                        + "(precedente DEC-066), nunca por dependencia directa a ningún otro contexto")
+                .check(clases);
+
+        noClasses().that().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..",
+                        "co.recuca.documental..", "co.recuca.contratos..", "co.recuca.notificaciones..",
+                        "co.recuca.novedades..", "co.recuca.asistencia..", "co.recuca.biblioteca..")
+                .should().dependOnClassesThat().resideInAPackage("co.recuca.firma..")
+                .because("la frontera es simétrica: ningún módulo construido depende todavía de M15; cuando M04 "
+                        + "lo haga (CU-034/035/036, DEC-097), será una dependencia real y deliberada")
+                .check(clases);
     }
 
     /**
@@ -148,7 +183,8 @@ class ReglasDeArquitecturaTest {
     @DisplayName("los módulos de contexto solo tienen dominio y aplicación")
     void losModulosDeContextoTienenLaEstructuraEsperada() {
         classes().that().resideInAnyPackage("co.recuca.seguridad..", "co.recuca.empleados..", "co.recuca.documental..",
-                "co.recuca.contratos..", "co.recuca.notificaciones..", "co.recuca.novedades..")
+                "co.recuca.contratos..", "co.recuca.notificaciones..", "co.recuca.novedades..",
+                "co.recuca.asistencia..", "co.recuca.biblioteca..", "co.recuca.firma..")
                 .should().resideInAnyPackage("..dominio..", "..aplicacion..")
                 .because("crear un paquete nuevo dejaría la clase fuera del alcance de todas las demás reglas")
                 .check(clases);

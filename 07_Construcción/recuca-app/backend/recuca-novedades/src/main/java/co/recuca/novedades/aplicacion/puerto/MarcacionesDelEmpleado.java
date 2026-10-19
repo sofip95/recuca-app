@@ -30,5 +30,10 @@ public interface MarcacionesDelEmpleado {
      */
     Map<Long, Long> diasConMarcacionPorEmpleado(YearMonth mes);
 
+    /** Panel general de ausentismo · todas las marcaciones de ese día, de cualquier empleado. */
+    List<MarcacionDelDia> delDia(LocalDate fecha);
+
     record Marcacion(LocalDate fechaLocal, Instant ocurridaEn, String tipo, String origen) {}
+
+    record MarcacionDelDia(long empleadoId, Instant ocurridaEn, String tipo, String origen) {}
 }

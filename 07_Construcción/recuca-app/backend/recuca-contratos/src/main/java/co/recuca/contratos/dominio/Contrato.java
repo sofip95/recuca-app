@@ -1,5 +1,6 @@
 package co.recuca.contratos.dominio;
 
+import co.recuca.compartido.dominio.ArchivoAlmacenado;
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
@@ -47,11 +48,12 @@ public final class Contrato {
     private MotivoTerminacion motivoTerminacion;
     private LocalDate fechaTerminacionEfectiva;
     private final ContratoId contratoAnteriorId;       // nulo salvo en una renovación
+    private final ArchivoAlmacenado archivo;           // nulo si no se adjuntó el documento real
 
     private Contrato(ContratoId id, EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId, TipoContrato tipo,
                      CargoId cargoId, String areaDependencia, LocalDate fechaInicio, boolean tieneVencimiento,
                      LocalDate fechaTerminacion, EstadoDelContrato estado, MotivoTerminacion motivoTerminacion,
-                     LocalDate fechaTerminacionEfectiva, ContratoId contratoAnteriorId) {
+                     LocalDate fechaTerminacionEfectiva, ContratoId contratoAnteriorId, ArchivoAlmacenado archivo) {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "El contrato necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
@@ -68,14 +70,20 @@ public final class Contrato {
         this.motivoTerminacion = motivoTerminacion;
         this.fechaTerminacionEfectiva = fechaTerminacionEfectiva;
         this.contratoAnteriorId = contratoAnteriorId;
+        this.archivo = archivo;
     }
 
-    /** CU-031 pasos 2 a 6 · contrato nuevo, en estado vigente. */
+    /**
+     * CU-031 pasos 2 a 6 · contrato nuevo, en estado vigente.
+     *
+     * @param archivo el documento real del contrato, si el administrador lo adjuntó; {@code null}
+     *        si todavía no se tiene a mano (no bloquea el registro).
+     */
     public static Contrato nuevo(EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId, TipoContrato tipo,
                                  CargoId cargoId, String areaDependencia, LocalDate fechaInicio,
-                                 LocalDate fechaTerminacion) {
+                                 LocalDate fechaTerminacion, ArchivoAlmacenado archivo) {
         return new Contrato(null, empleadoId, periodoLaboralId, tipo, cargoId, areaDependencia, fechaInicio,
-                fechaTerminacion != null, fechaTerminacion, EstadoDelContrato.VIGENTE, null, null, null);
+                fechaTerminacion != null, fechaTerminacion, EstadoDelContrato.VIGENTE, null, null, null, archivo);
     }
 
     /**
@@ -89,10 +97,11 @@ public final class Contrato {
                                       TipoContrato tipo, CargoId cargoId, String areaDependencia,
                                       LocalDate fechaInicio, boolean tieneVencimiento, LocalDate fechaTerminacion,
                                       EstadoDelContrato estado, MotivoTerminacion motivoTerminacion,
-                                      LocalDate fechaTerminacionEfectiva, ContratoId contratoAnteriorId) {
+                                      LocalDate fechaTerminacionEfectiva, ContratoId contratoAnteriorId,
+                                      ArchivoAlmacenado archivo) {
         return new Contrato(Objects.requireNonNull(id, "Un contrato rehidratado tiene identificador"),
                 empleadoId, periodoLaboralId, tipo, cargoId, areaDependencia, fechaInicio, tieneVencimiento,
-                fechaTerminacion, estado, motivoTerminacion, fechaTerminacionEfectiva, contratoAnteriorId);
+                fechaTerminacion, estado, motivoTerminacion, fechaTerminacionEfectiva, contratoAnteriorId, archivo);
     }
 
     /**
@@ -106,10 +115,12 @@ public final class Contrato {
      *        terminación del contrato anterior: el día en que empieza la
      *        continuidad del nuevo (no necesariamente su fecha de
      *        terminación pactada, que puede no existir si era indefinido).
+     * @param archivoNuevo el documento real del contrato renovado, si se adjuntó; el
+     *        contrato anterior conserva el suyo propio sin cambios.
      */
     public Contrato renovarComoNuevo(TipoContrato tipoNuevo, CargoId cargoNuevoId, String areaNueva,
                                      LocalDate fechaInicioNueva, LocalDate fechaTerminacionNueva,
-                                     LocalDate fechaTerminacionAnterior) {
+                                     LocalDate fechaTerminacionAnterior, ArchivoAlmacenado archivoNuevo) {
         if (estado != EstadoDelContrato.VIGENTE) {
             throw new ReglaDeNegocioViolada("SIN_CONTRATO_VIGENTE",
                     "Solo se renueva un contrato vigente (CU-032 FE-01).");
@@ -126,7 +137,7 @@ public final class Contrato {
 
         Contrato nuevo = new Contrato(null, empleadoId, periodoLaboralId, tipoNuevo, cargoNuevoId, areaNueva,
                 fechaInicioNueva, fechaTerminacionNueva != null, fechaTerminacionNueva, EstadoDelContrato.VIGENTE,
-                null, null, this.id);
+                null, null, this.id, archivoNuevo);
         return nuevo;
     }
 
@@ -148,6 +159,18 @@ public final class Contrato {
         this.estado = EstadoDelContrato.TERMINADO;
         this.motivoTerminacion = motivo;
         this.fechaTerminacionEfectiva = fechaEfectiva;
+    }
+
+    /**
+     * Devuelve este mismo contrato con el archivo ya guardado asignado. Se usa para cerrar la
+     * ventana de archivo huérfano (hallazgo de revisión, DEC-189): el archivo solo se guarda en
+     * {@code AlmacenDeArchivos} después de que {@link #nuevo} o {@link #renovarComoNuevo} validaron
+     * el contrato, justo antes de persistirlo.
+     */
+    public Contrato conArchivo(ArchivoAlmacenado archivo) {
+        return new Contrato(id, empleadoId, periodoLaboralId, tipo, cargoId, areaDependencia, fechaInicio,
+                tieneVencimiento, fechaTerminacion, estado, motivoTerminacion, fechaTerminacionEfectiva,
+                contratoAnteriorId, archivo);
     }
 
     /** DEC-031 · solo un contrato vigente puede mostrarse como vencido; uno terminado ya está resuelto. */
@@ -199,6 +222,7 @@ public final class Contrato {
     public Optional<MotivoTerminacion> motivoTerminacion()  { return Optional.ofNullable(motivoTerminacion); }
     public Optional<LocalDate> fechaTerminacionEfectiva()   { return Optional.ofNullable(fechaTerminacionEfectiva); }
     public Optional<ContratoId> contratoAnteriorId()        { return Optional.ofNullable(contratoAnteriorId); }
+    public Optional<ArchivoAlmacenado> archivo()            { return Optional.ofNullable(archivo); }
     public boolean estaVigente()                            { return estado == EstadoDelContrato.VIGENTE; }
 
     @Override

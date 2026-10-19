@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
@@ -51,5 +52,16 @@ public class MarcacionesDelEmpleadoAdaptador implements MarcacionesDelEmpleado {
             }
             return resultado;
         }, mes.atDay(1), mes.atEndOfMonth());
+    }
+
+    @Override
+    public List<MarcacionDelDia> delDia(LocalDate fecha) {
+        return jdbc.query("""
+                SELECT empleado_id, ocurrida_en, tipo, origen FROM asistencia.marcacion
+                 WHERE fecha_local = ?
+                 ORDER BY ocurrida_en
+                """, (rs, i) -> new MarcacionDelDia(rs.getLong("empleado_id"),
+                        rs.getTimestamp("ocurrida_en").toInstant(), rs.getString("tipo"), rs.getString("origen")),
+                fecha);
     }
 }

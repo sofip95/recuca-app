@@ -46,6 +46,14 @@
       <groupId>co.recuca</groupId>
       <artifactId>recuca-asistencia</artifactId>
     </dependency>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-biblioteca</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-firma</artifactId>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>

@@ -121,7 +121,35 @@ class AccionAuditableTest {
             "MARCACION_MANUAL_REGISTRADA",
             // Asistencia — M07, incorporado por DEC-172, mismo mecanismo.
             // Tampoco existía un grupo para M07 en el Anexo H v3.1.
-            "MAPEO_IDENTIDAD_ASIGNADO");
+            "MAPEO_IDENTIDAD_ASIGNADO",
+            // Biblioteca — M11, mismo mecanismo que M05/M07/M14: el Anexo H
+            // v3.1 tampoco traía un grupo para M11. FA-03/FA-04 de CU-109
+            // (exportar/importar estructuras comprimidas) no se construyeron
+            // en esta tanda y no llevan literal todavía.
+            "BIBLIOTECA_CREADA",
+            "BIBLIOTECA_MODIFICADA",
+            "BIBLIOTECA_DESACTIVADA",
+            "CARPETA_CREADA",
+            "CARPETA_MODIFICADA",
+            "CARPETA_RETIRADA_DE_VISTA",
+            // No es del Anexo H v3.1: se añade junto con CARPETA_RESTAURADA
+            // (CU-108 FA-03), a pedido directo de Sofía, para que retirar una
+            // carpeta tenga su contraparte de verdad.
+            "CARPETA_RESTAURADA",
+            "ARCHIVO_CARGADO",
+            "ARCHIVO_DESCARGADO",
+            "VERSION_DE_ARCHIVO_CONSULTADA",
+            "VERSION_DE_ARCHIVO_RESTAURADA",
+            // Firma — M15, incorporado por DEC-185, mismo mecanismo que
+            // M05/M07/M11/M14: el Anexo H v3.1 tampoco traía un grupo para
+            // M15. CONTRATO_ENVIADO_A_FIRMA y DOCUMENTO_CONTRATO_GENERADO
+            // (grupo «Contratos») siguen sin activar: son de CU-034/035
+            // (M04), fuera de alcance por DEC-097, no de este módulo.
+            "SOLICITUD_FIRMA_ENVIADA",
+            "SOLICITUD_FIRMA_ENVIO_FALLIDO",
+            "SOLICITUD_FIRMA_COMPLETADA",
+            "SOLICITUD_FIRMA_RECHAZADA",
+            "SOLICITUD_FIRMA_CANCELADA_POR_RETIRO");
 
     @Test
     @DisplayName("ningún literal del enumerado está fuera del Anexo H")

@@ -15,16 +15,27 @@ la forma de este repositorio.
 | Frontend | Angular 22 · 7 pantallas construidas (ver `frontend/LEEME.md`) |
 
 > **El alcance de este ciclo está recortado (DEC-097).** Se construyen ocho módulos y 67
-> casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M08, M09, M10, M12,
-> M15 y el resto de M13 quedan aplazados con su análisis intacto. El esquema, en cambio,
+> casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M08, M09, M10, M12
+> y el resto de M13 quedan aplazados con su análisis intacto. El esquema, en cambio,
 > sigue creando las 83 tablas de los quince esquemas: **que una tabla exista no significa
 > que su módulo esté construido**.
+>
+> **M15 (Firma Digital) no estaba en el recorte de DEC-097** (dependía de contratar
+> Viafirma, sin resolver — DEC-183) **pero ya está construido**: CU-122/123/124
+> completos, con OpenSign autoalojado (Docker) en vez de Viafirma (DEC-185 a
+> DEC-187). Se adelantó porque M04 (DEC-162) y M10 (DEC-183) ya habían quedado
+> con huecos esperándolo.
 
 > **Estado a 14 sep 2026.** M02 cerrado: 16 de 16 casos de uso, 282 pruebas en
 > verde (última corrida, 10 sep). El frontend Angular existe desde el 4 de
 > septiembre y consume 7 de los 16. Fotografía completa en
 > `Estado_M02_cerrado_y_estado_del_frontend`; índice de decisiones en
 > `Indice_de_Decisiones`.
+>
+> **Esta fotografía de «Estado a 14 sep» quedó congelada: M03 a M14 se construyeron
+> después y no están aquí.** Para el estado real y más reciente de cada módulo,
+> `Indice_de_Decisiones` (bloques, por tanda) y `frontend/LEEME.md` (tabla
+> «Estado», por pantalla) son las fuentes que sí se mantienen al día.
 
 ## Estructura
 

@@ -8,6 +8,9 @@ import co.recuca.asistencia.aplicacion.puerto.EventoAccesoNoResueltoRepositorio.
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,10 +34,10 @@ public class MapeoDeIdentidadControlador {
     }
 
     public record RespuestaConfiguracion(long empleadoId, String cedula, String nombreCompleto,
-                                         String identificadorDispositivo) {
+                                         List<String> identificadoresDispositivo) {
         static RespuestaConfiguracion de(Configuracion c) {
             return new RespuestaConfiguracion(c.empleadoId().valor(), c.cedula(), c.nombreCompleto(),
-                    c.identificadorDispositivo());
+                    c.identificadoresDispositivo());
         }
     }
 
@@ -46,7 +49,7 @@ public class MapeoDeIdentidadControlador {
         }
     }
 
-    public record PeticionDeAsignacion(String identificadorDispositivo, long empleadoId) {}
+    public record PeticionDeAsignacion(@NotBlank String identificadorDispositivo, @NotNull Long empleadoId) {}
 
     public record RespuestaAsignacion(long empleadoId, String identificadorDispositivo, int eventosReprocesados) {
         static RespuestaAsignacion de(ResultadoDeAsignacion r) {
@@ -69,14 +72,14 @@ public class MapeoDeIdentidadControlador {
 
     /** CU-058 pasos 4 a 8, FE-01, FE-02. */
     @PostMapping
-    public RespuestaAsignacion asignar(@RequestBody PeticionDeAsignacion peticion, HttpServletRequest http) {
+    public RespuestaAsignacion asignar(@Valid @RequestBody PeticionDeAsignacion peticion, HttpServletRequest http) {
         var resultado = mapear.asignar(peticion.identificadorDispositivo(), EmpleadoId.de(peticion.empleadoId()), actor(http));
         return RespuestaAsignacion.de(resultado);
     }
 
     /** CU-058 FA-02 · reasignación deliberada. */
     @PostMapping("/reasignar")
-    public RespuestaAsignacion reasignar(@RequestBody PeticionDeAsignacion peticion, HttpServletRequest http) {
+    public RespuestaAsignacion reasignar(@Valid @RequestBody PeticionDeAsignacion peticion, HttpServletRequest http) {
         var resultado = mapear.reasignar(peticion.identificadorDispositivo(), EmpleadoId.de(peticion.empleadoId()), actor(http));
         return RespuestaAsignacion.de(resultado);
     }

@@ -66,7 +66,7 @@
         </dl>
         <div class="registrar-contrato__acciones">
           <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Volver a la ficha</a>
-          <button class="boton boton--secundario" type="button" (click)="resultado.set(null)">
+          <button class="boton boton--secundario" type="button" (click)="registrarOtro()">
             Registrar otro contrato
           </button>
         </div>
@@ -137,6 +137,15 @@
                 de vencimientos (CU-031 FA-01).
               </p>
             }
+
+            <label class="campo">
+              <span class="campo__etiqueta">Documento del contrato (opcional)</span>
+              <input class="campo__caja" type="file" accept="application/pdf" (change)="seleccionarArchivo($event)" />
+              <span class="campo__ayuda">
+                Si ya lo tiene a la mano, puede adjuntarlo ahora. Si no, puede dejarlo para más
+                adelante, al renovar.
+              </span>
+            </label>
           </section>
 
           <section class="tarjeta">

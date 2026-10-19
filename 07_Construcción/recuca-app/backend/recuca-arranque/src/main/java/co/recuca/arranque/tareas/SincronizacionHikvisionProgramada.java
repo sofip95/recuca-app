@@ -1,6 +1,8 @@
 package co.recuca.arranque.tareas;
 
 import co.recuca.asistencia.aplicacion.casodeuso.SincronizarMarcacionesDesdeHikvision;
+import co.recuca.asistencia.aplicacion.puerto.NotificadorDeAsistencia;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -25,9 +27,12 @@ public class SincronizacionHikvisionProgramada {
     private static final Logger log = LoggerFactory.getLogger(SincronizacionHikvisionProgramada.class);
 
     private final SincronizarMarcacionesDesdeHikvision sincronizar;
+    private final NotificadorDeAsistencia notificador;
 
-    public SincronizacionHikvisionProgramada(SincronizarMarcacionesDesdeHikvision sincronizar) {
+    public SincronizacionHikvisionProgramada(SincronizarMarcacionesDesdeHikvision sincronizar,
+                                             NotificadorDeAsistencia notificador) {
         this.sincronizar = sincronizar;
+        this.notificador = notificador;
     }
 
     @Scheduled(cron = "${recuca.tareas-programadas.sincronizacion-hikvision.cron:0 0 * * * *}")
@@ -38,12 +43,17 @@ public class SincronizacionHikvisionProgramada {
             log.info("CU-057 · sincronización {}: {} recibidos, {} incorporados, {} descartados, {} no resueltos{}",
                     r.resultado(), r.recibidos(), r.incorporados(), r.descartados(), r.noResueltos(),
                     r.detalleFallo() != null ? " · " + r.detalleFallo() : "");
-        } catch (IllegalStateException e) {
+        } catch (ReglaDeNegocioViolada e) {
             // Sin marca previa (nunca se corrió la primera sincronización manual, FA-01):
-            // no hay rango que inferir, y no es un fallo del dispositivo ni de la red.
+            // no hay rango que inferir, y no es un fallo del dispositivo ni de la red. Se
+            // repite en cada disparo siguiente hasta que alguien corra la escotilla manual,
+            // así que se notifica igual que un fallo de autenticación (hallazgo de revisión),
+            // no solo se deja en el log de la tarea.
+            String detalle = e.getMessage();
             log.warn("CU-057 · sin ejecución previa exitosa; corra la sincronización manual "
                     + "(POST /api/asistencia/sincronizacion) con un rango explícito antes de que esta tarea "
-                    + "pueda mantenerla al día: {}", e.getMessage());
+                    + "pueda mantenerla al día: {}", detalle);
+            notificador.sinSincronizacionPrevia(detalle);
         } catch (RuntimeException e) {
             // No debería llegar hasta aquí: SincronizarMarcacionesDesdeHikvision atrapa
             // FE-01/FE-02 y devuelve "FALLIDA" en vez de propagar. Si aun así ocurre, se

@@ -1,8 +1,10 @@
 package co.recuca.contratos.aplicacion.casodeuso;
 
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.contratos.aplicacion.puerto.ContratoRepositorio;
 import co.recuca.contratos.dominio.Contrato;
+import co.recuca.contratos.dominio.ContratoId;
 
 import java.util.List;
 
@@ -25,5 +27,10 @@ public class ConsultarHistorialDeContratos {
     /** Todos los contratos del empleado, de cualquier periodo laboral, en orden cronológico. */
     public List<Contrato> historialDe(EmpleadoId empleadoId) {
         return contratos.porEmpleado(empleadoId);
+    }
+
+    /** Un contrato puntual, para descargar su documento real. */
+    public Contrato porId(ContratoId id) {
+        return contratos.porId(id).orElseThrow(() -> new RecursoNoEncontrado("El contrato no existe."));
     }
 }

@@ -61,6 +61,7 @@ export class RegistrarContrato implements OnInit {
   readonly enviando = signal(false);
   readonly errorEnvio = signal<string | null>(null);
   readonly resultado = signal<Contrato | null>(null);
+  readonly archivo = signal<File | null>(null);
 
   readonly form = this.fb.nonNullable.group({
     tipo: ['' as TipoContrato | '', Validators.required],
@@ -119,6 +120,34 @@ export class RegistrarContrato implements OnInit {
     return !!tipo && esIndefinido(tipo as TipoContrato);
   }
 
+  seleccionarArchivo(evento: Event): void {
+    const archivo = (evento.target as HTMLInputElement).files?.[0] ?? null;
+    this.archivo.set(archivo);
+  }
+
+  /**
+   * «Registrar otro contrato»: sin esto (hallazgo de revisión), el formulario
+   * y el archivo adjunto de la vez anterior quedaban intactos por debajo del
+   * resultado —en particular «Es un contrato histórico» con su motivo y fecha
+   * efectiva, justo el campo que CU-031 FA-02 existe para usar en una carga
+   * repetida de varios contratos— y se enviaban de nuevo sin que el
+   * administrador los viera ni los tocara.
+   */
+  registrarOtro(): void {
+    this.resultado.set(null);
+    this.errorEnvio.set(null);
+    this.archivo.set(null);
+    this.form.reset({
+      tipo: '',
+      cargoId: 0,
+      fechaInicio: '',
+      fechaTerminacion: '',
+      esHistorico: false,
+      motivoTerminacion: '',
+      fechaTerminacionEfectiva: '',
+    });
+  }
+
   enviar(): void {
     if (this.enviando()) return;
     const id = this.id();
@@ -148,7 +177,7 @@ export class RegistrarContrato implements OnInit {
     this.contratosApi
       .registrar(id, tipo as TipoContrato, cargoId, fechaInicio, indefinido ? null : fechaTerminacion,
           esHistorico ? (motivoTerminacion as MotivoTerminacion) : null,
-          esHistorico ? fechaTerminacionEfectiva : null)
+          esHistorico ? fechaTerminacionEfectiva : null, this.archivo())
       .subscribe({
         next: (r) => {
           this.enviando.set(false);

@@ -105,6 +105,23 @@ recuca:
     app-key: ${RECUCA_HIKCONNECT_APP_KEY}
     app-secret: ${RECUCA_HIKCONNECT_APP_SECRET}
 
+  # ---------------------------------------------------------------------------
+  # M15 · Firma Digital (CU-122/123/124) — OpenSign autoalojado
+  #
+  # La instancia propia de OpenSign (Parse Server + Mongo + dashboard), no la
+  # nube de opensignlabs.com. Sin valor por omisión, mismo criterio que
+  # Hik-Connect: un despliegue sin configurar debe fallar en el arranque. El
+  # correo/clave son de una cuenta de servicio dentro de esa instancia: las
+  # funciones de nube que este módulo invoca exigen un token de sesión
+  # (verificado contra el código fuente del contenedor), la Master Key sola
+  # no basta.
+  # ---------------------------------------------------------------------------
+  opensign:
+    url: ${RECUCA_OPENSIGN_URL}
+    app-id: ${RECUCA_OPENSIGN_APP_ID}
+    correo: ${RECUCA_OPENSIGN_CORREO}
+    clave: ${RECUCA_OPENSIGN_CLAVE}
+
 server:
   port: ${PORT:8080}
 

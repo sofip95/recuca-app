@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DialogoConfirmacion } from '../../../compartido/dialogo-confirmacion/dialogo-confirmacion';
+import { guardarArchivo } from '../../../nucleo/descargas';
 import {
   Contrato,
   Contratos,
@@ -49,6 +50,7 @@ export class ContratosDelEmpleado implements OnInit {
   readonly camposInvalidos = signal(false);
   readonly enviando = signal(false);
   readonly avisoAccion = signal<string | null>(null);
+  readonly descargando = signal<number | null>(null);
 
   ngOnInit(): void {
     this.cargar();
@@ -66,6 +68,23 @@ export class ContratosDelEmpleado implements OnInit {
       error: (e: unknown) => {
         this.cargando.set(false);
         this.error.set(e instanceof Error ? e.message : 'No se pudieron cargar los contratos.');
+      },
+    });
+  }
+
+  /** V18 · la copia propia de Recuca del documento real del contrato. */
+  descargar(contrato: Contrato): void {
+    if (this.descargando() !== null) return;
+    this.descargando.set(contrato.id);
+    this.api.descargar(contrato.id).subscribe({
+      next: ({ archivo, nombre }) => {
+        this.descargando.set(null);
+        this.avisoAccion.set(null);
+        guardarArchivo(archivo, nombre);
+      },
+      error: (e: unknown) => {
+        this.descargando.set(null);
+        this.avisoAccion.set(e instanceof Error ? e.message : 'No se pudo descargar el documento.');
       },
     });
   }

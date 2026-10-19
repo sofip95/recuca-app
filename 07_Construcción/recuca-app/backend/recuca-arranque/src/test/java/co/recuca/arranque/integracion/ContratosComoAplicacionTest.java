@@ -32,8 +32,13 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 import java.math.BigDecimal;
@@ -336,12 +341,13 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
     @Test @Order(19)
     @DisplayName("FA-02 · motivo sin fecha efectiva: 409 TERMINACION_INCOMPLETA")
     void motivoSinFechaEfectiva() throws Exception {
-        String cuerpoJson = "{\"tipo\":\"TERMINO_INDEFINIDO\",\"cargoId\":" + cargoId
-                + ",\"fechaInicio\":\"2021-01-01\",\"motivoTerminacion\":\"OTRO\"}";
+        MultiValueMap<String, Object> partes = parteDeContrato("TERMINO_INDEFINIDO", cargoId,
+                LocalDate.of(2021, 1, 1), null);
+        partes.add("motivoTerminacion", "OTRO");
         Respuesta r = cliente().post().uri("/api/empleados/{empleadoId}/contratos", activoId)
                 .header("Authorization", "Bearer " + tokenAdmin)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(cuerpoJson)
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(partes)
                 .exchange((pet, res) -> cuerpo(res));
         assertThat(r.estado).isEqualTo(409);
         assertThat(JSON.readTree(r.cuerpo).get("codigo").asString()).isEqualTo("TERMINACION_INCOMPLETA");
@@ -362,6 +368,36 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
         Respuesta r = registrarContratoHistorico(titularId, "TERMINO_INDEFINIDO", cargoId,
                 LocalDate.of(2019, 6, 1), null, LocalDate.of(2019, 1, 1), "OTRO", tokenAdmin);
         assertThat(r.estado).isEqualTo(409);
+    }
+
+    // ==================================================================
+    // V18 · el documento real del contrato
+    // ==================================================================
+
+    private long contratoConArchivoId;
+
+    @Test @Order(22)
+    @DisplayName("V18 · registrar con el documento real adjunto: se puede descargar después")
+    void registrarConArchivoYDescargarlo() throws Exception {
+        // Ninguno de los dos contratos previos de activoId sigue VIGENTE
+        // (Order 10 lo renovó, Order 13 terminó el renovado): sin traslape.
+        Respuesta r = registrarContratoConArchivo(activoId, "TERMINO_INDEFINIDO", cargoId,
+                LocalDate.of(2030, 1, 1), null, pdf(), tokenAdmin);
+        assertThat(r.estado).isEqualTo(201);
+        JsonNode n = JSON.readTree(r.cuerpo);
+        assertThat(n.get("tieneArchivoPropio").asBoolean()).isTrue();
+        contratoConArchivoId = n.get("id").asLong();
+
+        Respuesta descarga = descargarContrato(contratoConArchivoId, tokenAdmin);
+        assertThat(descarga.estado).isEqualTo(200);
+        assertThat(descarga.cuerpo).contains("%PDF-1.4");
+    }
+
+    @Test @Order(23)
+    @DisplayName("V18 · un contrato sin archivo no se puede descargar: 404")
+    void sinArchivoNoSeDescarga() {
+        Respuesta r = descargarContrato(contratoDelTitularId, tokenAdmin);
+        assertThat(r.estado).isEqualTo(404);
     }
 
     // ------------------------------------------------------------------
@@ -427,8 +463,8 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
                                         LocalDate fechaTerminacion, String token) {
         return cliente().post().uri("/api/empleados/{empleadoId}/contratos", empleadoId)
                 .header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(cuerpoDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion))
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(parteDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion))
                 .exchange((pet, res) -> cuerpo(res));
     }
 
@@ -436,8 +472,8 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
                                       LocalDate fechaTerminacion, String token) {
         return cliente().post().uri("/api/contratos/{id}/renovacion", contratoId)
                 .header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(cuerpoDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion))
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(parteDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion))
                 .exchange((pet, res) -> cuerpo(res));
     }
 
@@ -454,26 +490,54 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
     private Respuesta registrarContratoHistorico(long empleadoId, String tipo, long cargoId, LocalDate fechaInicio,
                                                   LocalDate fechaTerminacion, LocalDate fechaTerminacionEfectiva,
                                                   String motivoTerminacion, String token) {
+        MultiValueMap<String, Object> partes = parteDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion);
+        partes.add("motivoTerminacion", motivoTerminacion);
+        partes.add("fechaTerminacionEfectiva", fechaTerminacionEfectiva.toString());
         return cliente().post().uri("/api/empleados/{empleadoId}/contratos", empleadoId)
                 .header("Authorization", "Bearer " + token)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(cuerpoDeContratoHistorico(tipo, cargoId, fechaInicio, fechaTerminacion,
-                        fechaTerminacionEfectiva, motivoTerminacion))
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(partes)
                 .exchange((pet, res) -> cuerpo(res));
     }
 
-    private static String cuerpoDeContrato(String tipo, long cargoId, LocalDate fechaInicio, LocalDate fechaTerminacion) {
-        return "{\"tipo\":\"" + tipo + "\",\"cargoId\":" + cargoId + ",\"fechaInicio\":\"" + fechaInicio + "\""
-                + (fechaTerminacion == null ? "" : ",\"fechaTerminacion\":\"" + fechaTerminacion + "\"") + "}";
+    /** Sin el archivo (opcional, V18): estos escenarios no necesitan probarlo. */
+    private static MultiValueMap<String, Object> parteDeContrato(String tipo, long cargoId, LocalDate fechaInicio,
+                                                                  LocalDate fechaTerminacion) {
+        MultiValueMap<String, Object> partes = new LinkedMultiValueMap<>();
+        partes.add("tipo", tipo);
+        partes.add("cargoId", cargoId);
+        partes.add("fechaInicio", fechaInicio.toString());
+        if (fechaTerminacion != null) partes.add("fechaTerminacion", fechaTerminacion.toString());
+        return partes;
     }
 
-    private static String cuerpoDeContratoHistorico(String tipo, long cargoId, LocalDate fechaInicio,
-                                                     LocalDate fechaTerminacion, LocalDate fechaTerminacionEfectiva,
-                                                     String motivoTerminacion) {
-        return "{\"tipo\":\"" + tipo + "\",\"cargoId\":" + cargoId + ",\"fechaInicio\":\"" + fechaInicio + "\""
-                + (fechaTerminacion == null ? "" : ",\"fechaTerminacion\":\"" + fechaTerminacion + "\"")
-                + ",\"motivoTerminacion\":\"" + motivoTerminacion + "\""
-                + ",\"fechaTerminacionEfectiva\":\"" + fechaTerminacionEfectiva + "\"}";
+    /** V18 · registrar con el documento real adjunto. */
+    private Respuesta registrarContratoConArchivo(long empleadoId, String tipo, long cargoId, LocalDate fechaInicio,
+                                                   LocalDate fechaTerminacion, byte[] contenido, String token) {
+        MultiValueMap<String, Object> partes = parteDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion);
+        HttpHeaders cabecerasArchivo = new HttpHeaders();
+        cabecerasArchivo.setContentType(MediaType.APPLICATION_PDF);
+        ByteArrayResource recurso = new ByteArrayResource(contenido) {
+            @Override
+            public String getFilename() { return "contrato.pdf"; }
+        };
+        partes.add("archivo", new HttpEntity<>(recurso, cabecerasArchivo));
+        return cliente().post().uri("/api/empleados/{empleadoId}/contratos", empleadoId)
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(partes)
+                .exchange((pet, res) -> cuerpo(res));
+    }
+
+    private Respuesta descargarContrato(long contratoId, String token) {
+        return cliente().get().uri("/api/contratos/{id}/descargar", contratoId)
+                .header("Authorization", "Bearer " + token)
+                .exchange((pet, res) -> cuerpo(res));
+    }
+
+    private static byte[] pdf() {
+        return ("%PDF-1.4\n%%contenido de prueba, no es un PDF válido de verdad, "
+                + "solo necesita la firma de cabecera%%EOF").getBytes(StandardCharsets.UTF_8);
     }
 
     private Respuesta get(String ruta, String token) {

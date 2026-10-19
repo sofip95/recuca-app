@@ -1,0 +1,34 @@
+@if (cargando()) {
+  <p class="peq secundario">Cargando…</p>
+} @else if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+} @else if (sinCuenta()) {
+  <p class="peq secundario">
+    Este empleado no tiene cuenta de acceso; no puede ser firmante de ningún documento (CU-003).
+  </p>
+} @else if (solicitudes().length) {
+  <ul class="pila">
+    @for (s of solicitudes(); track s.id) {
+      <li class="firmas-empleado__fila">
+        <div class="firmas-empleado__cab">
+          <span class="peq-fuerte">
+            {{ s.nombreDocumento || (etiquetaTipo[s.documentoTipo] + ' · documento #' + s.documentoId) }}
+          </span>
+          <span
+            class="marca"
+            [class.marca--exito]="s.estado === 'FIRMADO'"
+            [class.marca--advertencia]="s.estado === 'PENDIENTE_DE_FIRMA'"
+            [class.marca--error]="s.estado === 'RECHAZADO' || s.estado === 'FALLIDA'"
+            [class.marca--neutro]="s.estado === 'CANCELADA_POR_RETIRO'"
+          >
+            {{ etiquetaEstado[s.estado] }}
+          </span>
+        </div>
+        <p class="peq secundario">Enviada el {{ s.enviadaEn | date: 'dd/MM/yyyy HH:mm' }}</p>
+        <a class="boton boton--sutil boton--sm" [routerLink]="['/firma/solicitudes', s.id]">Ver evidencia</a>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="peq secundario">Este empleado no tiene ningún documento enviado a firma.</p>
+}
