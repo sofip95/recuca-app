@@ -34,10 +34,10 @@ public class MapeoDeIdentidadControlador {
     }
 
     public record RespuestaConfiguracion(long empleadoId, String cedula, String nombreCompleto,
-                                         List<String> identificadoresDispositivo) {
+                                         String identificadorDispositivo) {
         static RespuestaConfiguracion de(Configuracion c) {
             return new RespuestaConfiguracion(c.empleadoId().valor(), c.cedula(), c.nombreCompleto(),
-                    c.identificadoresDispositivo());
+                    c.identificadorDispositivo());
         }
     }
 

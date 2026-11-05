@@ -16,15 +16,15 @@ import { entorno } from '../../entornos/entorno';
  */
 
 /**
- * CU-058 paso 2 · una fila del panel de configuración del mapeo. Una lista
- * vacía es «sin asignar»; el dominio permite más de un identificador activo
- * por empleado (más de un dispositivo, DEC-184).
+ * CU-058 paso 2 · una fila del panel de configuración del mapeo.
+ * `identificadorDispositivo` nulo es «sin asignar»; un empleado tiene como
+ * máximo un dispositivo activo a la vez (INV-MAP-02).
  */
 export interface ConfiguracionDeMapeo {
   empleadoId: number;
   cedula: string;
   nombreCompleto: string;
-  identificadoresDispositivo: string[];
+  identificadorDispositivo: string | null;
 }
 
 /**

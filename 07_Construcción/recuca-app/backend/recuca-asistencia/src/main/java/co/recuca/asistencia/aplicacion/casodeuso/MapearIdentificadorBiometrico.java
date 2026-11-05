@@ -20,7 +20,6 @@ import co.recuca.compartido.dominio.GestorDeTransacciones;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.compartido.dominio.Reloj;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -76,25 +75,22 @@ public class MapearIdentificadorBiometrico {
     }
 
     /**
-     * CU-058 paso 2 · empleados con sus identificadores asignados, y los que
-     * aún no tienen ninguno ({@code identificadoresDispositivo} vacío).
-     *
-     * <p>Un empleado puede tener más de un mapeo {@code ACTIVO} a la vez —el
-     * dominio lo permite, puede tener más de un dispositivo (DEC-184)—, así
-     * que se agrupan todos los suyos en vez de quedarse con uno arbitrario
-     * (hallazgo de revisión: un {@code Map} de un solo valor por empleado
-     * descartaba en silencio cualquier segundo mapeo).</p>
+     * CU-058 paso 2 · empleados con su identificador asignado, y los que aún
+     * no tienen ninguno ({@code identificadorDispositivo} nulo). Un empleado
+     * tiene como máximo un mapeo {@code ACTIVO} a la vez (INV-MAP-02): un
+     * identificador nuevo retira el anterior, igual que un identificador
+     * reasignado retira al empleado que lo tenía antes (ver {@link
+     * MapeoDeIdentidadRepositorio#asignar}).
      */
     public List<Configuracion> listarParaConfiguracion() {
         List<Resumen> activos = empleados.listarActivos();
-        Map<Long, List<String>> identificadoresPorEmpleado = new LinkedHashMap<>();
+        Map<Long, String> identificadorPorEmpleado = new LinkedHashMap<>();
         for (MapeoDeIdentidad mapeo : mapeos.listarActivos()) {
-            identificadoresPorEmpleado.computeIfAbsent(mapeo.empleadoId().valor(), k -> new ArrayList<>())
-                    .add(mapeo.identificadorDispositivo());
+            identificadorPorEmpleado.put(mapeo.empleadoId().valor(), mapeo.identificadorDispositivo());
         }
         return activos.stream()
                 .map(e -> new Configuracion(e.id(), e.cedula(), e.nombreCompleto(),
-                        identificadoresPorEmpleado.getOrDefault(e.id().valor(), List.of())))
+                        identificadorPorEmpleado.get(e.id().valor())))
                 .toList();
     }
 
@@ -203,11 +199,11 @@ public class MapearIdentificadorBiometrico {
         return pendientes.size();
     }
 
-    /** CU-058 paso 2, una fila del panel de configuración del mapeo. */
+    /** CU-058 paso 2, una fila del panel de configuración del mapeo. {@code identificadorDispositivo} nulo es «sin asignar». */
     public record Configuracion(EmpleadoId empleadoId, String cedula, String nombreCompleto,
-                                List<String> identificadoresDispositivo) {
+                                String identificadorDispositivo) {
         public boolean tieneIdentificador() {
-            return !identificadoresDispositivo.isEmpty();
+            return identificadorDispositivo != null;
         }
     }
 

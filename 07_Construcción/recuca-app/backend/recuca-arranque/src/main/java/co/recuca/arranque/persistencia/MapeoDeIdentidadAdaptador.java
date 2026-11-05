@@ -16,13 +16,16 @@ import java.util.Optional;
 /**
  * CU-058 · escritura y lectura de {@code asistencia.mapeo_identidad}.
  *
- * <p>{@link #asignar} hace en una sola operación lo que INV-MAP-01 exige:
- * como máximo un mapeo {@code ACTIVO} por identificador. Reasignar dentro de
- * la misma sentencia (marcar {@code REASIGNADO} el que hubiera, insertar el
- * nuevo) evita la ventana entre un UPDATE y un INSERT separados donde dos
- * asignaciones concurrentes del mismo identificador podrían dejar dos filas
- * {@code ACTIVO} —justo lo que el índice único parcial {@code
- * uq_mapeo_identificador_activo} existe para impedir.</p>
+ * <p>{@link #asignar} hace en una sola operación lo que INV-MAP-01 e
+ * INV-MAP-02 exigen: como máximo un mapeo {@code ACTIVO} por identificador,
+ * y como máximo un mapeo {@code ACTIVO} por empleado (a pedido directo de
+ * Sofía: un empleado tiene un solo dispositivo). Retirar ambos —el que tenía
+ * el identificador, si era de otro empleado, y el que tenía el empleado, si
+ * era otro dispositivo— dentro de la misma sentencia que el INSERT evita la
+ * ventana entre un UPDATE y un INSERT separados donde dos asignaciones
+ * concurrentes podrían dejar dos filas {@code ACTIVO} —justo lo que los
+ * índices únicos parciales {@code uq_mapeo_identificador_activo} y {@code
+ * uq_mapeo_empleado_activo} existen para impedir.</p>
  */
 @Repository
 @Transactional
@@ -70,8 +73,11 @@ public class MapeoDeIdentidadAdaptador implements MapeoDeIdentidadRepositorio {
     public MapeoDeIdentidad asignar(String identificadorDispositivo, EmpleadoId empleadoId, Instant ahora) {
         jdbc.update("""
                 UPDATE asistencia.mapeo_identidad SET estado = 'REASIGNADO'
-                 WHERE identificador_dispositivo = ? AND estado = 'ACTIVO' AND empleado_id <> ?
-                """, identificadorDispositivo, empleadoId.valor());
+                 WHERE estado = 'ACTIVO' AND (
+                     (identificador_dispositivo = ? AND empleado_id <> ?)
+                     OR (empleado_id = ? AND identificador_dispositivo <> ?)
+                 )
+                """, identificadorDispositivo, empleadoId.valor(), empleadoId.valor(), identificadorDispositivo);
 
         Long id = jdbc.queryForObject("""
                 INSERT INTO asistencia.mapeo_identidad (identificador_dispositivo, empleado_id, asignado_en, estado)
