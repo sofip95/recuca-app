@@ -130,6 +130,24 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
             sentencia.execute("DELETE FROM asistencia.evento_acceso_no_resuelto");
             sentencia.execute("DELETE FROM asistencia.mapeo_identidad");
             sentencia.execute("DELETE FROM asistencia.marcacion");
+            // M11: version_archivo.cargado_por referencia cuenta_acceso; se limpia
+            // antes, mismo motivo que version_documento arriba. carpeta_biblioteca es
+            // jerárquica y autorreferenciada (carpeta_padre_id, RESTRICT) y además
+            // forma un ciclo con biblioteca_documental.carpeta_raiz_id (también
+            // RESTRICT): un solo DELETE sin orden puede intentar borrar un padre antes
+            // que su hijo dentro del mismo statement y fallar, así que primero se
+            // rompe el ciclo con la raíz y luego se borra por niveles, de hoja hacia
+            // la raíz, hasta que no quede ninguna.
+            sentencia.execute("DELETE FROM biblioteca.version_archivo");
+            sentencia.execute("DELETE FROM biblioteca.archivo_biblioteca");
+            sentencia.execute("UPDATE biblioteca.biblioteca_documental SET carpeta_raiz_id = NULL");
+            int carpetasBorradas;
+            do {
+                carpetasBorradas = sentencia.executeUpdate(
+                        "DELETE FROM biblioteca.carpeta_biblioteca c WHERE NOT EXISTS "
+                      + "(SELECT 1 FROM biblioteca.carpeta_biblioteca h WHERE h.carpeta_padre_id = c.id)");
+            } while (carpetasBorradas > 0);
+            sentencia.execute("DELETE FROM biblioteca.biblioteca_documental");
             sentencia.execute("DELETE FROM seguridad.cuenta_acceso");
             // CU-121 puede dejar la configuración de anticipación en cualquier
             // estado; se restablece a los tres hitos por defecto (RF-NOT-07)
