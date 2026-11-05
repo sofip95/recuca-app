@@ -1,5 +1,8 @@
 package co.recuca.arranque.web;
 
+import static co.recuca.arranque.web.UtilidadesExcel.numero;
+import static co.recuca.arranque.web.UtilidadesExcel.texto;
+
 import co.recuca.empleados.aplicacion.casodeuso.DescargarPerfilSociodemografico;
 import co.recuca.empleados.aplicacion.puerto.PerfilSociodemografico;
 import org.apache.poi.ss.usermodel.BorderStyle;
@@ -18,7 +21,6 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -104,7 +106,7 @@ final class LibroDePerfilSociodemografico {
             texto(fila, c++, f.esCabezaDeFamilia() == null ? null
                     : (Boolean.TRUE.equals(f.esCabezaDeFamilia()) ? "Sí" : "No"));
             texto(fila, c++, f.profesion());
-            importe(fila, c++, f.ingresosAdicionales());
+            numero(fila, c++, f.ingresosAdicionales());
             texto(fila, c++, f.habitosVidaSalud());
             texto(fila, c++, f.desplazamientoCasaTrabajo());
             texto(fila, c++, f.hobby());
@@ -183,21 +185,4 @@ final class LibroDePerfilSociodemografico {
         return estilo;
     }
 
-    private static void texto(Row fila, int columna, String valor) {
-        if (valor != null) {
-            fila.createCell(columna).setCellValue(valor);
-        }
-    }
-
-    private static void numero(Row fila, int columna, Integer valor) {
-        if (valor != null) {
-            fila.createCell(columna).setCellValue(valor);
-        }
-    }
-
-    private static void importe(Row fila, int columna, BigDecimal valor) {
-        if (valor != null) {
-            fila.createCell(columna).setCellValue(valor.doubleValue());
-        }
-    }
 }

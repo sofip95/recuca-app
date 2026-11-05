@@ -9,6 +9,7 @@ import co.recuca.documental.aplicacion.casodeuso.RetirarDocumentoDeVista;
 import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.documental.dominio.DocumentoEmpleado;
 import co.recuca.documental.dominio.DocumentoId;
+import co.recuca.documental.dominio.TipoDocumentoId;
 import co.recuca.documental.dominio.VersionDocumento;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import jakarta.servlet.http.HttpServletRequest;
@@ -170,7 +171,8 @@ public class DocumentoControlador {
     // ==================================================================
 
     private static RespuestaDocumento sinVersion(DocumentoEmpleado documento) {
-        return new RespuestaDocumento(documento.id().orElseThrow().valor(), documento.tipoDocumentoId().valor(),
+        return new RespuestaDocumento(documento.id().orElseThrow().valor(),
+                documento.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null),
                 documento.nombre(), documento.tieneVencimiento(), documento.fechaVencimiento().orElse(null),
                 documento.estado().name(), null);
     }

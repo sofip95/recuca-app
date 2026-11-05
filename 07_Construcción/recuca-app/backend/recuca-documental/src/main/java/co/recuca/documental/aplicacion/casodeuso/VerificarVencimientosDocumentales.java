@@ -16,6 +16,7 @@ import co.recuca.documental.aplicacion.puerto.NotificadorDocumental;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.dominio.DocumentoEmpleado;
 import co.recuca.documental.dominio.DocumentoId;
+import co.recuca.documental.dominio.TipoDocumentoId;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -152,7 +153,7 @@ public class VerificarVencimientosDocumentales {
                 documento.empleadoId(),
                 null,
                 Instantanea.de()
-                        .con("tipoDocumentoId", documento.tipoDocumentoId().valor())
+                        .con("tipoDocumentoId", documento.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null))
                         .con("hitoCantidad", (int) hito.cantidad())
                         .con("hitoUnidad", hito.unidad())
                         .con("fechaVencimiento", documento.fechaVencimiento().map(LocalDate::toString).orElse(null))

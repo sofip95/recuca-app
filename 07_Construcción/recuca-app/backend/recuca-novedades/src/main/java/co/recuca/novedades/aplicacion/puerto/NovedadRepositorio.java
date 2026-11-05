@@ -61,6 +61,37 @@ public interface NovedadRepositorio {
                                               LocalDate hoy);
 
     /**
+     * Exportar caracterización de ausentismo (RGH-008), a pedido directo de
+     * Sofía: todas las novedades {@code APROBADA} de un año que tocan ese
+     * año (una novedad que empieza en diciembre y termina en enero entra en
+     * los dos), con los datos del empleado que el reporte necesita — mismo
+     * criterio que {@link #resumenDeIndicadores}, que ya cruza con
+     * {@code empleados.empleado}/{@code cargo} para sus filtros.
+     */
+    List<FilaDeCaracterizacion> caracterizacionDeAusentismo(int anio);
+
+    /**
+     * N° total de trabajadores por mes del año (N.T.T. de la caracterización):
+     * empleados con un periodo laboral vigente en algún día de ese mes. Insumo
+     * para las horas-hombre-trabajadas (H.H.T.), que el llamador deriva
+     * multiplicando por 8 horas y los días hábiles del mes — esta clase no
+     * conoce esa fórmula, solo cuenta cabezas.
+     */
+    Map<YearMonth, Long> empleadosActivosPorMes(int anio);
+
+    /**
+     * CU-047 (ampliado) · una fila de la caracterización de ausentismo: el
+     * empleado, su tipo de novedad y los datos que el reporte necesita, sin
+     * las columnas de costo (fuera de esta primera entrega).
+     */
+    record FilaDeCaracterizacion(String nombreEmpleado, String cedula, String cargo, String area,
+                                 co.recuca.novedades.dominio.TipoDeNovedad tipo, LocalDate fechaInicio,
+                                 LocalDate fechaFin, java.math.BigDecimal diasHabiles,
+                                 java.math.BigDecimal diasTotales, boolean remunerada, String motivo,
+                                 String codigoEnfermedad, String entidadExpedidora,
+                                 java.math.BigDecimal salarioBase) {}
+
+    /**
      * CU-047 paso 3 (RF-AUS-07).
      *
      * @param diasPerdidos    suma de días totales digitados en el periodo (RN-12, RN-17)

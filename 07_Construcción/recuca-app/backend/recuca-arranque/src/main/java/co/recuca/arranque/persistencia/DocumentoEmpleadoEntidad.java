@@ -30,7 +30,8 @@ public class DocumentoEmpleadoEntidad {
     @Column(name = "periodo_laboral_id", nullable = false)
     private Long periodoLaboralId;
 
-    @Column(name = "tipo_documento_id", nullable = false)
+    /** Nulo cuando el documento es «Otro»: una carga con nombre libre, sin tipo del catálogo (CU-021 FA-04). */
+    @Column(name = "tipo_documento_id")
     private Long tipoDocumentoId;
 
     @Column(name = "nombre", nullable = false, length = 255)

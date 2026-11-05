@@ -96,6 +96,10 @@ try {
     # esta corrupto o truncado, igual que valida respaldo-bd.ps1.
     & $pgRestore --list $volcado | Out-Null
     if ($LASTEXITCODE -ne 0) {
+        # Sin esto (hallazgo de revision), un volcado corrupto que fallaba
+        # solo en esta verificacion (pg_dump si habia terminado con codigo 0)
+        # se quedaba en Respaldos/ indistinguible de uno bueno.
+        Remove-Item $volcado -Force -ErrorAction SilentlyContinue
         Write-Host "El volcado no pasa la verificacion (pg_restore --list fallo)." -ForegroundColor Red
         exit 1
     }

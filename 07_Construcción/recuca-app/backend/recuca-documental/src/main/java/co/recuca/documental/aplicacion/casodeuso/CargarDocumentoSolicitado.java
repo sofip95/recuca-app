@@ -21,6 +21,7 @@ import co.recuca.documental.dominio.DocumentoId;
 import co.recuca.documental.dominio.OrigenDeLaVersion;
 import co.recuca.documental.dominio.SolicitudDeCargaDeDocumento;
 import co.recuca.documental.dominio.SolicitudDeCargaId;
+import co.recuca.documental.dominio.TipoDocumentoId;
 import co.recuca.documental.dominio.VersionDocumento;
 
 import java.util.List;
@@ -137,7 +138,7 @@ public class CargarDocumentoSolicitado {
                 documento.empleadoId(),
                 null,
                 Instantanea.de()
-                        .con("tipoDocumentoId", documento.tipoDocumentoId().valor())
+                        .con("tipoDocumentoId", documento.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null))
                         .con("version", version.numero())
                         .con("origen", version.origen().name())
                         .json(),

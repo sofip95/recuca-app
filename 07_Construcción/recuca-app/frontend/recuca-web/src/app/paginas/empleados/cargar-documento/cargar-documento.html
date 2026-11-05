@@ -75,31 +75,66 @@
         </div>
       </header>
 
-      @if (tipos().length === 0) {
-        <p class="aviso aviso--advertencia" role="alert">
-          No hay ningún tipo de documento activo en el catálogo. Cree uno primero en
-          <a class="enlace" routerLink="/documental/tipos-documento">Tipos de documento</a> (CU-020).
-        </p>
-      } @else {
-        @if (errorEnvio()) {
-          <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
-        }
+      @if (errorEnvio()) {
+        <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+      }
 
-        <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+      <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
           <section class="tarjeta">
-            <label class="campo">
-              <span class="campo__etiqueta">Tipo de documento</span>
-              <select class="campo__caja" formControlName="tipoDocumentoId">
-                <option [value]="0" disabled>Seleccione un tipo</option>
-                @for (t of tipos(); track t.id) {
-                  <option [value]="t.id">{{ t.nombre }}</option>
-                }
-              </select>
-            </label>
+            <div class="cargar-documento__modos" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="modo() === 'CATALOGO'"
+                [class.boton--primario]="modo() === 'CATALOGO'"
+                [class.boton--secundario]="modo() !== 'CATALOGO'"
+                class="boton boton--sm"
+                (click)="cambiarModo('CATALOGO')"
+              >
+                Del catálogo
+              </button>
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="modo() === 'OTRO'"
+                [class.boton--primario]="modo() === 'OTRO'"
+                [class.boton--secundario]="modo() !== 'OTRO'"
+                class="boton boton--sm"
+                (click)="cambiarModo('OTRO')"
+              >
+                Otro
+              </button>
+            </div>
+
+            @if (modo() === 'CATALOGO') {
+              @if (tipos().length === 0) {
+                <p class="aviso aviso--advertencia" role="alert">
+                  No hay ningún tipo de documento activo en el catálogo. Cree uno primero en
+                  <a class="enlace" routerLink="/documental/tipos-documento">Tipos de documento</a>
+                  (CU-020), o cargue este documento como «Otro».
+                </p>
+              } @else {
+                <label class="campo">
+                  <span class="campo__etiqueta">Tipo de documento</span>
+                  <select class="campo__caja" formControlName="tipoDocumentoId">
+                    <option [value]="0" disabled>Seleccione un tipo</option>
+                    @for (t of tipos(); track t.id) {
+                      <option [value]="t.id">{{ t.nombre }}</option>
+                    }
+                  </select>
+                </label>
+              }
+            }
 
             <label class="campo">
               <span class="campo__etiqueta">Nombre del documento</span>
               <input class="campo__caja" type="text" formControlName="nombre" maxlength="255" autocomplete="off" />
+              @if (modo() === 'OTRO') {
+                <span class="campo__ayuda">
+                  Sin tipo del catálogo: no cuenta para la obligatoriedad de documentos de ese tipo
+                  (CU-021 FA-04).
+                </span>
+              }
             </label>
 
             <label class="interruptor">
@@ -131,7 +166,6 @@
             </button>
           </div>
         </form>
-      }
     }
   }
 </main>

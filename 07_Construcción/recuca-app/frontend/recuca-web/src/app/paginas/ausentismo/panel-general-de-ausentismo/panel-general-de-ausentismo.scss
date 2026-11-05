@@ -20,7 +20,10 @@
 
 .panel-general__cab {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: var(--e-2xs);
 }
 

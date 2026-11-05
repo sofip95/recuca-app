@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DialogoConfirmacion } from '../../../compartido/dialogo-confirmacion/dialogo-confirmacion';
 import { guardarArchivo } from '../../../nucleo/descargas';
@@ -37,6 +37,9 @@ export class ContratosDelEmpleado implements OnInit {
   readonly cargando = signal(true);
   readonly error = signal<string | null>(null);
   readonly contratos = signal<Contrato[]>([]);
+
+  /** Ni uno «VIGENTE» entre los suyos: ni tiene contratos, ni el que tenía sigue activo (RN-21). */
+  readonly sinContratoVigente = computed(() => !this.contratos().some((c) => c.estado === 'VIGENTE'));
 
   readonly etiquetaTipo = ETIQUETAS_TIPO_CONTRATO;
   readonly etiquetaEstado = ETIQUETAS_ESTADO_CONTRATO;

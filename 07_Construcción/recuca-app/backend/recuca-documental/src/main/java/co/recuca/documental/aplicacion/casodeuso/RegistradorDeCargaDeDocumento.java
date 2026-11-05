@@ -77,10 +77,16 @@ class RegistradorDeCargaDeDocumento {
     /**
      * Comprueba el tipo y el formato sin tocar el almacenamiento, para que
      * quien llama pueda rechazar la carga (FE-01) antes de escribir nada.
+     *
+     * <p>{@code tipoDocumentoId} nulo es CU-021 FA-04 («Otro»): sin tipo del
+     * catálogo no hay admisión de formato que comprobar más allá del dominio
+     * cerrado que {@link co.recuca.compartido.dominio.FormatoDeArchivo} ya
+     * exige a cualquier carga.</p>
      */
     ValidacionDeFormato validar(TipoDocumentoId tipoDocumentoId, byte[] contenido) {
-        TipoDocumento tipo = tipos.porId(tipoDocumentoId).orElseThrow(
-                () -> new RecursoNoEncontrado("El tipo de documento no existe."));
+        TipoDocumento tipo = tipoDocumentoId == null ? null
+                : tipos.porId(tipoDocumentoId).orElseThrow(
+                        () -> new RecursoNoEncontrado("El tipo de documento no existe."));
 
         // Arquitectura.md §6, DEC-030: el formato se determina por el contenido
         // real, nunca por el nombre ni por una declaración del cliente.
@@ -89,7 +95,7 @@ class RegistradorDeCargaDeDocumento {
                         "El archivo no corresponde a ninguno de los formatos admitidos por el sistema: PDF, "
                         + "JPG, PNG, DOCX o XLSX (RF-DOC-05)."));
 
-        if (!tipo.admite(formato)) {
+        if (tipo != null && !tipo.admite(formato)) {
             throw new ReglaDeNegocioViolada("FORMATO_NO_ADMITIDO",
                     "El formato " + formato + " no está admitido para «" + tipo.nombre()
                     + "»; admite: " + tipo.formatosAdmitidos() + " (RF-DOC-05).");
@@ -119,7 +125,11 @@ class RegistradorDeCargaDeDocumento {
                         Clasificacion clasificacion, boolean reclasificarSiExiste,
                         String nombreArchivoOriginal, FormatoDeArchivo formato, byte[] contenido,
                         CuentaAccesoId cargadoPor, OrigenDeLaVersion origenVersion, Long solicitudHabilitacionId) {
-        Optional<DocumentoEmpleado> existente = documentos.vigenteDe(periodoLaboralId, tipoDocumentoId);
+        // «Otro» (tipoDocumentoId nulo, CU-021 FA-04) no tiene con qué buscar
+        // un vigente del mismo tipo: cada carga nace como documento nuevo, no
+        // como una versión de uno existente.
+        Optional<DocumentoEmpleado> existente = tipoDocumentoId == null ? Optional.empty()
+                : documentos.vigenteDe(periodoLaboralId, tipoDocumentoId);
 
         // FE-04: si el almacenamiento falla, la excepción sale de aquí y nada
         // de lo que sigue en esta transacción llega a ejecutarse.

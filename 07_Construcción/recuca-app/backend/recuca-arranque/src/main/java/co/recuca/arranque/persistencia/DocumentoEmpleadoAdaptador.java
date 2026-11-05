@@ -42,7 +42,7 @@ public class DocumentoEmpleadoAdaptador implements DocumentoEmpleadoRepositorio 
 
         e.setEmpleadoId(documento.empleadoId().valor());
         e.setPeriodoLaboralId(documento.periodoLaboralId().valor());
-        e.setTipoDocumentoId(documento.tipoDocumentoId().valor());
+        e.setTipoDocumentoId(documento.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null));
         e.setNombre(documento.nombre());
         e.setTieneVencimiento(documento.tieneVencimiento());
         e.setFechaVencimiento(documento.fechaVencimiento().orElse(null));
@@ -124,7 +124,7 @@ public class DocumentoEmpleadoAdaptador implements DocumentoEmpleadoRepositorio 
                 DocumentoId.de(e.getId()),
                 EmpleadoId.de(e.getEmpleadoId()),
                 PeriodoLaboralId.de(e.getPeriodoLaboralId()),
-                TipoDocumentoId.de(e.getTipoDocumentoId()),
+                e.getTipoDocumentoId() == null ? null : TipoDocumentoId.de(e.getTipoDocumentoId()),
                 e.getNombre(),
                 e.isTieneVencimiento(),
                 e.getFechaVencimiento(),

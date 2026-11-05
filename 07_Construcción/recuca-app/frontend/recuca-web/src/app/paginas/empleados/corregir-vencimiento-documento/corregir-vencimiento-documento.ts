@@ -90,7 +90,9 @@ export class CorregirVencimientoDocumento implements OnInit {
     });
   }
 
-  nombreDeTipo(tipoDocumentoId: number): string {
+  /** `null` es CU-021 FA-04: el documento es «Otro», sin tipo del catálogo. */
+  nombreDeTipo(tipoDocumentoId: number | null): string {
+    if (tipoDocumentoId === null) return 'Otro';
     return this.tipos().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
   }
 

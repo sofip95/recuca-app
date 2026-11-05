@@ -8,6 +8,12 @@
   <p class="aviso aviso--info" role="status">{{ avisoAccion() }}</p>
 }
 
+@if (!cargando() && !error() && sinContratoVigente()) {
+  <p class="aviso aviso--advertencia" role="status">
+    Este empleado no tiene un contrato vigente — regístrelo arriba para completar su vinculación.
+  </p>
+}
+
 @if (cargando()) {
   <p class="peq secundario">Cargando…</p>
 } @else if (error()) {

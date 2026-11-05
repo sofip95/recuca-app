@@ -60,10 +60,12 @@ public class DocumentoEmpleadoControlador {
         }
     }
 
-    public record RespuestaDocumento(long id, long tipoDocumentoId, String nombre, boolean tieneVencimiento,
+    /** {@code tipoDocumentoId} nulo es CU-021 FA-04: el documento es «Otro», sin tipo del catálogo. */
+    public record RespuestaDocumento(long id, Long tipoDocumentoId, String nombre, boolean tieneVencimiento,
                                      LocalDate fechaVencimiento, String estado, RespuestaVersion versionActual) {
         static RespuestaDocumento de(DocumentoEmpleado d, VersionDocumento v) {
-            return new RespuestaDocumento(d.id().orElseThrow().valor(), d.tipoDocumentoId().valor(), d.nombre(),
+            return new RespuestaDocumento(d.id().orElseThrow().valor(),
+                    d.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null), d.nombre(),
                     d.tieneVencimiento(), d.fechaVencimiento().orElse(null), d.estado().name(),
                     RespuestaVersion.de(v));
         }
@@ -73,12 +75,16 @@ public class DocumentoEmpleadoControlador {
      * CU-021 pasos 2 a 9. Formato validado por contenido, no por el nombre del
      * archivo ni por ningún campo que el formulario declare (Arquitectura.md
      * §6, DEC-030): por eso esta petición no lleva un campo «formato».
+     *
+     * <p>CU-021 FA-04 · {@code tipoDocumentoId} es opcional: sin él, el
+     * documento se carga como «Otro» (solo {@code nombre}, sin tipo del
+     * catálogo).</p>
      */
     @PostMapping(value = "/{empleadoId}/documentos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public RespuestaDocumento cargar(@PathVariable long empleadoId,
-                                     @RequestParam long tipoDocumentoId,
+                                     @RequestParam(required = false) Long tipoDocumentoId,
                                      @RequestParam String nombre,
                                      @RequestParam boolean tieneVencimiento,
                                      @RequestParam(required = false) LocalDate fechaVencimiento,
@@ -92,8 +98,8 @@ public class DocumentoEmpleadoControlador {
         }
 
         CargarDocumentoDeEmpleado.Resultado resultado = cargarDocumento.ejecutar(
-                EmpleadoId.de(empleadoId), TipoDocumentoId.de(tipoDocumentoId), nombre,
-                tieneVencimiento, fechaVencimiento, archivo.getOriginalFilename(), contenido, actor(http));
+                EmpleadoId.de(empleadoId), tipoDocumentoId == null ? null : TipoDocumentoId.de(tipoDocumentoId),
+                nombre, tieneVencimiento, fechaVencimiento, archivo.getOriginalFilename(), contenido, actor(http));
 
         return RespuestaDocumento.de(resultado.documento(), resultado.version());
     }

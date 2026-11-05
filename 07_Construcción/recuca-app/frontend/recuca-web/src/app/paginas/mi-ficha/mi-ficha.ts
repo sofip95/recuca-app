@@ -194,7 +194,9 @@ export class MiFicha implements OnInit {
     });
   }
 
-  nombreDeTipoDeDocumento(tipoDocumentoId: number): string {
+  /** `null` es CU-021 FA-04: el documento es «Otro», sin tipo del catálogo. */
+  nombreDeTipoDeDocumento(tipoDocumentoId: number | null): string {
+    if (tipoDocumentoId === null) return 'Otro';
     return this.tiposDeDocumento().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
   }
 

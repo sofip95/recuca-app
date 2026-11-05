@@ -12,6 +12,7 @@ import {
   Version,
 } from '../../../nucleo/biblioteca';
 import { guardarArchivo } from '../../../nucleo/descargas';
+import { creaEstadoDeCarga } from '../../../nucleo/estado-de-carga';
 
 /**
  * CU-108 (navegar, crear subcarpetas, retirar, restaurar), CU-109 (subir,
@@ -39,8 +40,9 @@ export class ExplorarCarpeta implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly carpetaId = signal<number | null>(null);
-  readonly cargando = signal(true);
-  readonly error = signal<string | null>(null);
+  private readonly estado = creaEstadoDeCarga();
+  readonly cargando = this.estado.cargando;
+  readonly error = this.estado.error;
   readonly contenido = signal<ContenidoDeCarpeta | null>(null);
   readonly incluirRetiradas = signal(false);
 
@@ -93,18 +95,19 @@ export class ExplorarCarpeta implements OnInit {
       this.cargando.set(false);
       return;
     }
-    this.cargando.set(true);
-    this.error.set(null);
+    // El token descarta una respuesta vieja si para cuando llega ya no
+    // coincide (hallazgo de revisión, este componente se reutiliza al
+    // navegar entre carpetas — DEC-131 — y sin esto una respuesta lenta de
+    // la carpeta anterior podía sobreescribir la carpeta nueva ya en pantalla).
+    const token = this.estado.empezar();
     this.api.contenidoDeCarpeta(id, this.incluirRetiradas()).subscribe({
       next: (c) => {
+        if (!this.estado.vigente(token)) return;
         this.contenido.set(c);
-        this.cargando.set(false);
-        this.cargarDestinosParaMover(c);
+        this.estado.terminar(token);
+        this.cargarDestinosParaMover(c, token);
       },
-      error: (e: Error) => {
-        this.error.set(e.message);
-        this.cargando.set(false);
-      },
+      error: (e: unknown) => this.estado.marcarError(token, e, 'No se pudo cargar la carpeta.'),
     });
   }
 
@@ -114,7 +117,7 @@ export class ExplorarCarpeta implements OnInit {
    * propias descendientes (el servidor rechaza el ciclo igual, FE-02, pero no
    * tiene sentido ofrecer en la lista una opción que siempre se va a rechazar).
    */
-  private cargarDestinosParaMover(c: ContenidoDeCarpeta): void {
+  private cargarDestinosParaMover(c: ContenidoDeCarpeta, token: number): void {
     this.errorDeMovimiento.set(null);
     this.formMover.reset({ destino: 0 });
     // Se limpia antes de pedir la lista nueva: este componente se reutiliza al
@@ -128,10 +131,14 @@ export class ExplorarCarpeta implements OnInit {
     }
     this.api.carpetasDe(c.carpeta.bibliotecaId).subscribe({
       next: (todas) => {
+        if (!this.estado.vigente(token)) return;
         const excluidas = this.idYDescendientes(c.carpeta.id, todas);
         this.destinosParaMover.set(todas.filter((carpeta) => !excluidas.has(carpeta.id)));
       },
-      error: (e: Error) => this.errorDeMovimiento.set(e.message),
+      error: (e: Error) => {
+        if (!this.estado.vigente(token)) return;
+        this.errorDeMovimiento.set(e.message);
+      },
     });
   }
 
@@ -218,8 +225,14 @@ export class ExplorarCarpeta implements OnInit {
     this.conteoParaRetiro.set(null);
     this.errorDeRetiro.set(null);
     this.api.conteoDeArchivos(subcarpeta.id).subscribe({
-      next: (n) => this.conteoParaRetiro.set(n),
+      next: (n) => {
+        // Descarta la respuesta si entretanto se pidió retirar otra carpeta
+        // (hallazgo de revisión).
+        if (this.carpetaARetirar()?.id !== subcarpeta.id) return;
+        this.conteoParaRetiro.set(n);
+      },
       error: (e: Error) => {
+        if (this.carpetaARetirar()?.id !== subcarpeta.id) return;
         // Sin esto (hallazgo de revisión), un fallo aquí dejaba el diálogo
         // atascado en «Calculando…» para siempre: conteoParaRetiro nunca
         // salía de null, y con él el botón Confirmar deshabilitado sin
@@ -324,10 +337,14 @@ export class ExplorarCarpeta implements OnInit {
     this.cargandoVersiones.set(true);
     this.api.versiones(archivo.id).subscribe({
       next: (v) => {
+        // Descarta la respuesta si entretanto se abrió el panel de otro
+        // archivo (hallazgo de revisión).
+        if (this.archivoDeVersionesAbierto() !== archivo.id) return;
         this.versiones.set(v);
         this.cargandoVersiones.set(false);
       },
       error: (e: Error) => {
+        if (this.archivoDeVersionesAbierto() !== archivo.id) return;
         this.error.set(e.message);
         this.cargandoVersiones.set(false);
       },

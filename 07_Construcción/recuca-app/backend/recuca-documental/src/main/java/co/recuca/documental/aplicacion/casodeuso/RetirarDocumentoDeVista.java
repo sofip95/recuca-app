@@ -12,6 +12,7 @@ import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
 import co.recuca.documental.dominio.DocumentoEmpleado;
 import co.recuca.documental.dominio.DocumentoId;
+import co.recuca.documental.dominio.TipoDocumentoId;
 
 /**
  * CU-026 · Retirar documento de la vista activa.
@@ -66,7 +67,7 @@ public class RetirarDocumentoDeVista {
                 documento.empleadoId(),
                 null,
                 Instantanea.de()
-                        .con("tipoDocumentoId", documento.tipoDocumentoId().valor())
+                        .con("tipoDocumentoId", documento.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null))
                         .con("nombre", documento.nombre())
                         .json(),
                 documento.motivoRetiro().orElse(null),

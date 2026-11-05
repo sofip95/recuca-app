@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
+import { NOMBRE_POR_OMISION, nombreDeArchivo } from './descargas';
 
 /**
  * M05 (DEC-166) · CU-039 a CU-045, CU-047 a CU-049, CU-051 a CU-054. Espejo
@@ -40,9 +41,10 @@ export type TipoDeNovedad =
   | 'AUSENCIA_INJUSTIFICADA'
   | 'EVENTO_CAPACITACION'
   | 'ACCIDENTE_DE_TRABAJO'
-  | 'ENFERMEDAD_LABORAL';
+  | 'ENFERMEDAD_LABORAL'
+  | 'SANCION_DISCIPLINARIA';
 
-/** Los once tipos del Anexo E, en el orden en que se ofrecen. */
+/** Los doce tipos del Anexo E, en el orden en que se ofrecen (V19 agrega SANCION_DISCIPLINARIA). */
 export const TIPOS_DE_NOVEDAD: readonly TipoDeNovedad[] = [
   'VACACIONES',
   'PERMISO',
@@ -52,6 +54,7 @@ export const TIPOS_DE_NOVEDAD: readonly TipoDeNovedad[] = [
   'LICENCIA_DE_CALAMIDAD_DOMESTICA',
   'AUSENCIA_INJUSTIFICADA',
   'EVENTO_CAPACITACION',
+  'SANCION_DISCIPLINARIA',
 ];
 
 /** CU-039 paso 2 · lo único que el empleado puede radicar (RF-AUS-06). */
@@ -76,6 +79,23 @@ export const ETIQUETAS_TIPO_NOVEDAD: Record<TipoDeNovedad, string> = {
   EVENTO_CAPACITACION: 'Evento o capacitación',
   ACCIDENTE_DE_TRABAJO: 'Accidente de trabajo',
   ENFERMEDAD_LABORAL: 'Enfermedad laboral',
+  SANCION_DISCIPLINARIA: 'Sanción disciplinaria',
+};
+
+/** Código de tres dígitos para la caracterización de ausentismo (RGH-008), espejo de {@code TipoDeNovedad.codigo()}. */
+export const CODIGO_TIPO_NOVEDAD: Record<TipoDeNovedad, string> = {
+  VACACIONES: '001',
+  PERMISO: '002',
+  LICENCIA_DE_MATERNIDAD: '003',
+  LICENCIA_DE_PATERNIDAD: '004',
+  LICENCIA_DE_LUTO: '005',
+  LICENCIA_DE_CALAMIDAD_DOMESTICA: '006',
+  INCAPACIDAD_DE_ORIGEN_COMUN: '007',
+  AUSENCIA_INJUSTIFICADA: '008',
+  EVENTO_CAPACITACION: '009',
+  ACCIDENTE_DE_TRABAJO: '010',
+  ENFERMEDAD_LABORAL: '011',
+  SANCION_DISCIPLINARIA: '012',
 };
 
 /**
@@ -97,6 +117,7 @@ export const COLOR_TIPO_NOVEDAD: Record<TipoDeNovedad, string> = {
   EVENTO_CAPACITACION: '#00B8D9',
   ACCIDENTE_DE_TRABAJO: '#BF2600',
   ENFERMEDAD_LABORAL: '#403294',
+  SANCION_DISCIPLINARIA: '#5E4200',
 };
 
 /** Día con marcación de asistencia (llegó a trabajar), distinto de cualquier color de novedad. */
@@ -161,6 +182,11 @@ export interface ResumenDeIndicadores {
   causas: CausaDeAusentismo[];
 }
 
+export interface ArchivoDescargado {
+  archivo: Blob;
+  nombre: string;
+}
+
 export interface Marcacion {
   fechaLocal: string;
   ocurridaEn: string;
@@ -186,7 +212,7 @@ export function formatearHora(ocurridaEn: string): string {
 /** Duración entre dos marcaciones, ej. «8h 50min». */
 export function formatearDuracion(entrada: string, salida: string): string {
   const minutos = Math.round((new Date(salida).getTime() - new Date(entrada).getTime()) / 60000);
-  const horas = Math.floor(minutos / 60);
+  const horas = Math.floor(minutos / 60) - 1; // -1 porque la hora de almuerzo no se cuenta
   const resto = minutos % 60;
   return horas > 0 ? `${horas}h ${resto}min` : `${resto}min`;
 }
@@ -201,7 +227,7 @@ export interface ParDeMarcacion {
  * correspondiente. Varios pares en el mismo día (FA-01, ej. salir y volver)
  * quedan como varias filas. Una entrada sin salida, o una salida sin
  * entrada, queda con el otro lado en `null` (FE-01/FE-02): el llamador la
- * muestra como «--», nunca inventa la que falta.
+ * muestra como «--», nunca inventa la que falta. 
  */
 export function emparejarMarcacionesDelDia(marcaciones: Marcacion[]): ParDeMarcacion[] {
   const ordenadas = [...marcaciones].sort((a, b) => a.ocurridaEn.localeCompare(b.ocurridaEn));
@@ -414,6 +440,23 @@ export class Ausentismo {
     let parametros = new HttpParams();
     if (fecha) parametros = parametros.set('fecha', fecha);
     return this.http.get<MarcacionDelDia[]>(`${this.base}/marcaciones-del-dia`, { params: parametros });
+  }
+
+  /**
+   * Caracterización de ausentismo (RGH-008) · `anio` sin él, el año en curso.
+   * 409 `SIN_NOVEDADES_EN_EL_ANIO` si ningún año tiene novedades aprobadas.
+   */
+  descargarCaracterizacion(anio?: number): Observable<ArchivoDescargado> {
+    let parametros = new HttpParams();
+    if (anio) parametros = parametros.set('anio', anio);
+    return this.http
+      .get(`${this.base}/caracterizacion`, { params: parametros, observe: 'response', responseType: 'blob' })
+      .pipe(
+        map((r) => ({
+          archivo: r.body as Blob,
+          nombre: nombreDeArchivo(r.headers.get('Content-Disposition'), NOMBRE_POR_OMISION),
+        })),
+      );
   }
 
   /** CU-054 · rama de marcación. 409 `FECHA_FUTURA`, `EMPLEADO_NO_ACTIVO`, `MARCACION_DE_DISPOSITIVO_EXISTENTE`. */

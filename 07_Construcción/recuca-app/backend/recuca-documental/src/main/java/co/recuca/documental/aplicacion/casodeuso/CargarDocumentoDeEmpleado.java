@@ -43,6 +43,14 @@ import java.time.LocalDate;
  * {@code uq_documento_tipo_vigente}— sino que agrega una
  * {@link VersionDocumento} al mismo documento y actualiza su clasificación
  * (nombre, vencimiento) con lo que se acaba de diligenciar.</p>
+ *
+ * <h2>CU-021 FA-04 · «Otro», sin tipo del catálogo</h2>
+ *
+ * <p>{@code tipoDocumentoId} nulo carga el documento como «Otro»: solo el
+ * nombre que se digitó, sin ningún tipo de {@code documental.tipo_documento}
+ * ni las reglas de obligatoriedad o formato por tipo que ese catálogo trae.
+ * Siempre nace como documento nuevo (ver {@link
+ * RegistradorDeCargaDeDocumento#registrar}).</p>
  */
 public class CargarDocumentoDeEmpleado {
 
@@ -97,7 +105,7 @@ public class CargarDocumentoDeEmpleado {
                 documento.empleadoId(),
                 null,
                 Instantanea.de()
-                        .con("tipoDocumentoId", documento.tipoDocumentoId().valor())
+                        .con("tipoDocumentoId", documento.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null))
                         .con("nombre", documento.nombre())
                         .con("version", version.numero())
                         .con("origen", version.origen().name())

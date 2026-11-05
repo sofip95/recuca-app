@@ -100,7 +100,8 @@ export interface FilaDeVersion {
  */
 export interface FilaDeDocumento {
   id: number;
-  tipoDocumentoId: number;
+  /** Nulo cuando el documento es «Otro»: nombre libre, sin tipo del catálogo (CU-021 FA-04). */
+  tipoDocumentoId: number | null;
   nombre: string;
   tieneVencimiento: boolean;
   fechaVencimiento: string | null;
@@ -157,11 +158,14 @@ export class DocumentosDeEmpleadoAdmin {
    * con ningún formato admitido por el sistema), 409 `FORMATO_NO_ADMITIDO`
    * (coincide con un formato, pero el tipo no lo admite), 409
    * `EMPLEADO_NO_ACTIVO` (CU-021 FE-03), 404 si el tipo no existe.
+   *
+   * CU-021 FA-04 · `tipoDocumentoId` nulo carga el documento como «Otro»: sin
+   * tipo del catálogo, solo el nombre libre.
    */
-  cargar(empleadoId: number, tipoDocumentoId: number, nombre: string, tieneVencimiento: boolean,
+  cargar(empleadoId: number, tipoDocumentoId: number | null, nombre: string, tieneVencimiento: boolean,
          fechaVencimiento: string | null, archivo: File): Observable<FilaDeDocumento> {
     const datos = new FormData();
-    datos.set('tipoDocumentoId', String(tipoDocumentoId));
+    if (tipoDocumentoId !== null) datos.set('tipoDocumentoId', String(tipoDocumentoId));
     datos.set('nombre', nombre);
     datos.set('tieneVencimiento', String(tieneVencimiento));
     if (fechaVencimiento) datos.set('fechaVencimiento', fechaVencimiento);

@@ -16,6 +16,15 @@ import java.util.Optional;
  * nombre, vencimiento— y el punto donde vive RN-19: retirar de la vista es un
  * cambio de estado, nunca un borrado.</p>
  *
+ * <h2>«Otro»: sin tipo del catálogo (CU-021 FA-04)</h2>
+ *
+ * <p>{@link #tipoDocumentoId()} es opcional: nulo cuando el documento se
+ * carga como «Otro», con solo un nombre libre y sin ninguno de los tipos de
+ * {@code documental.tipo_documento}. No participa en {@code
+ * uq_documento_tipo_vigente} ni en las reglas de obligatoriedad o formato por
+ * tipo —no hay tipo con el cual aplicarlas— así que cada carga «Otro» nace
+ * como un documento nuevo, nunca como una versión de uno existente.</p>
+ *
  * <h2>«Vencido» no se almacena (DEC-031)</h2>
  *
  * <p>{@link #estaVencido(LocalDate)} compara la fecha de vencimiento con una
@@ -46,7 +55,9 @@ public final class DocumentoEmpleado {
         this.empleadoId = Objects.requireNonNull(empleadoId, "El documento necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
                 "El documento pertenece a un periodo laboral (criterio C7)");
-        this.tipoDocumentoId = Objects.requireNonNull(tipoDocumentoId, "El tipo de documento es obligatorio");
+        // Nulo cuando el documento es «Otro»: una carga con nombre libre, sin
+        // tipo del catálogo (hallazgo de producto, CU-021 FA-04).
+        this.tipoDocumentoId = tipoDocumentoId;
         this.nombre = exigirNombre(nombre);
         exigirCoherenciaDeVencimiento(tieneVencimiento, fechaVencimiento);
         this.tieneVencimiento = tieneVencimiento;
@@ -139,7 +150,7 @@ public final class DocumentoEmpleado {
     public Optional<DocumentoId> id()             { return Optional.ofNullable(id); }
     public EmpleadoId empleadoId()                { return empleadoId; }
     public PeriodoLaboralId periodoLaboralId()    { return periodoLaboralId; }
-    public TipoDocumentoId tipoDocumentoId()      { return tipoDocumentoId; }
+    public Optional<TipoDocumentoId> tipoDocumentoId() { return Optional.ofNullable(tipoDocumentoId); }
     public String nombre()                        { return nombre; }
     public boolean tieneVencimiento()             { return tieneVencimiento; }
     public Optional<LocalDate> fechaVencimiento() { return Optional.ofNullable(fechaVencimiento); }

@@ -258,6 +258,14 @@ public enum AccionAuditable {
     /** CU-054 paso 7 · registro manual de una marcación o novedad desde el calendario. */
     MARCACION_MANUAL_REGISTRADA,
 
+    /**
+     * Descarga de la caracterización de ausentismo (RGH-008), a pedido
+     * directo de Sofía: igual que {@code PERFIL_SOCIODEMOGRAFICO_DESCARGADO},
+     * el archivo sale del sistema y lleva código de diagnóstico (dato de
+     * salud, artículo 5 de la Ley 1581), así que la descarga se audita.
+     */
+    CARACTERIZACION_DE_AUSENTISMO_DESCARGADA,
+
     // ================================================================
     // El Anexo H tampoco tenía un grupo para M07. Mismo mecanismo que
     // DEC-073, DEC-163 y DEC-166: se amplía el catálogo aquí, documentado

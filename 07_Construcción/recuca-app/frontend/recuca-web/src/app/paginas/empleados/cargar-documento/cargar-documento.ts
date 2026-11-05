@@ -9,6 +9,9 @@ import { Empleados, ETIQUETAS_TIPO_DOCUMENTO, FichaCompleta } from '../../../nuc
 import { DocumentosDeEmpleadoAdmin, FilaDeDocumento, FilaDeTipoDocumento, TiposDeDocumentoAdmin } from '../../../nucleo/documental';
 import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
 
+/** Documento del catálogo administrable, u «Otro»: nombre libre, sin tipo (CU-021 FA-04). */
+type ModoTipoDocumento = 'CATALOGO' | 'OTRO';
+
 /**
  * CU-021 · Cargar documento de un empleado. Se abre desde «Cargar documento»
  * en la ficha (CU-009), visible solo si el empleado está activo (RN-11,
@@ -21,6 +24,11 @@ import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
  * **Sin selector de formato.** El servidor determina el formato inspeccionando
  * el contenido real del archivo (Arquitectura.md §6); este formulario solo
  * pide el archivo, no le pregunta a la persona qué formato es.
+ *
+ * **CU-021 FA-04 · «Otro».** Un documento que no vale la pena meter al
+ * catálogo: solo nombre y archivo, sin tipo de `documental.tipo_documento` ni
+ * sus reglas de obligatoriedad o formato por tipo (mismo criterio que el modo
+ * «Otro» de `EnviarAFirma`, sin catálogo).
  */
 @Component({
   selector: 'recuca-cargar-documento',
@@ -50,12 +58,20 @@ export class CargarDocumento implements OnInit {
   readonly errorEnvio = signal<string | null>(null);
   readonly resultado = signal<FilaDeDocumento | null>(null);
 
+  readonly modo = signal<ModoTipoDocumento>('CATALOGO');
+
   readonly form = this.fb.nonNullable.group({
-    tipoDocumentoId: [0, [Validators.required, Validators.min(1)]],
+    tipoDocumentoId: [0],
     nombre: ['', Validators.required],
     tieneVencimiento: [false],
     fechaVencimiento: [''],
   });
+
+  cambiarModo(modo: ModoTipoDocumento): void {
+    if (modo === this.modo()) return;
+    this.modo.set(modo);
+    this.form.patchValue({ tipoDocumentoId: 0 });
+  }
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametros) => {
@@ -112,16 +128,21 @@ export class CargarDocumento implements OnInit {
     this.errorEnvio.set(null);
 
     if (id === null) return;
-    if (this.form.invalid || !this.form.controls.tipoDocumentoId.value) {
+    const { tipoDocumentoId, nombre, tieneVencimiento, fechaVencimiento } = this.form.getRawValue();
+    if (this.form.invalid || !nombre.trim()) {
       this.form.markAllAsTouched();
-      this.errorEnvio.set('Seleccione un tipo de documento y escriba un nombre.');
+      this.errorEnvio.set('Escriba un nombre para el documento.');
+      return;
+    }
+    if (this.modo() === 'CATALOGO' && !tipoDocumentoId) {
+      this.form.markAllAsTouched();
+      this.errorEnvio.set('Seleccione un tipo de documento, o cambie a «Otro».');
       return;
     }
     if (archivo === null) {
       this.errorEnvio.set('Adjunte un archivo.');
       return;
     }
-    const { tipoDocumentoId, nombre, tieneVencimiento, fechaVencimiento } = this.form.getRawValue();
     if (tieneVencimiento && !fechaVencimiento) {
       this.errorEnvio.set('Indique la fecha de vencimiento, o desmarque el indicador (CU-021 FE-02).');
       return;
@@ -129,7 +150,8 @@ export class CargarDocumento implements OnInit {
 
     this.enviando.set(true);
     this.documentosApi
-      .cargar(id, tipoDocumentoId, nombre, tieneVencimiento, tieneVencimiento ? fechaVencimiento : null, archivo)
+      .cargar(id, this.modo() === 'CATALOGO' ? tipoDocumentoId : null, nombre, tieneVencimiento,
+          tieneVencimiento ? fechaVencimiento : null, archivo)
       .subscribe({
         next: (r) => {
           this.enviando.set(false);

@@ -7,6 +7,7 @@ import {
   Firma,
   SolicitudDeFirma,
 } from '../../../nucleo/firma';
+import { creaEstadoDeCarga } from '../../../nucleo/estado-de-carga';
 
 /**
  * CU-124 FA-03 · lo que a la cuenta de la sesión le corresponde firmar o ya
@@ -30,8 +31,9 @@ export class MisFirmas implements OnInit {
   readonly etiquetaEstadoSolicitud = ETIQUETAS_ESTADO_SOLICITUD;
   readonly etiquetaEstadoFirmante = ETIQUETAS_ESTADO_FIRMANTE;
 
-  readonly cargando = signal(true);
-  readonly error = signal<string | null>(null);
+  private readonly estado = creaEstadoDeCarga();
+  readonly cargando = this.estado.cargando;
+  readonly error = this.estado.error;
   readonly solicitudes = signal<SolicitudDeFirma[]>([]);
 
   ngOnInit(): void {
@@ -39,17 +41,17 @@ export class MisFirmas implements OnInit {
   }
 
   cargar(): void {
-    this.cargando.set(true);
-    this.error.set(null);
+    const token = this.estado.empezar();
     this.api.misFirmas().subscribe({
       next: (s) => {
-        this.solicitudes.set(s);
-        this.cargando.set(false);
+        if (!this.estado.vigente(token)) return;
+        // Más reciente primero, igual que las demás pantallas de firmas
+        // (hallazgo de revisión: esta era la única que mostraba la más
+        // antigua primero).
+        this.solicitudes.set([...s].reverse());
+        this.estado.terminar(token);
       },
-      error: (e: Error) => {
-        this.error.set(e.message);
-        this.cargando.set(false);
-      },
+      error: (e: unknown) => this.estado.marcarError(token, e, 'No se pudieron cargar las firmas.'),
     });
   }
 }

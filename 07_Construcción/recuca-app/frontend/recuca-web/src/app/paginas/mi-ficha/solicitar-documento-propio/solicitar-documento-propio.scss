@@ -47,3 +47,12 @@
   gap: var(--e-sm);
   margin-top: var(--e-md);
 }
+
+// .tarjeta no trae espaciado propio entre lo que lleva adentro (es solo
+// fondo y borde); la del formulario apila los campos y sin esto quedaban
+// pegados unos con otros.
+.formulario .tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-md);
+}

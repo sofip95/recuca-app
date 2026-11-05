@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Cuentas } from '../../../nucleo/cuentas';
+import { creaEstadoDeCarga } from '../../../nucleo/estado-de-carga';
 import { ErrorDeApi } from '../../../nucleo/interceptores';
 import { ETIQUETAS_ESTADO_SOLICITUD, ETIQUETAS_TIPO_DOCUMENTO_FIRMA, Firma, SolicitudDeFirma } from '../../../nucleo/firma';
 
@@ -22,7 +23,7 @@ import { ETIQUETAS_ESTADO_SOLICITUD, ETIQUETAS_TIPO_DOCUMENTO_FIRMA, Firma, Soli
   templateUrl: './firmas-del-empleado.html',
   styleUrl: './firmas-del-empleado.scss',
 })
-export class FirmasDelEmpleado implements OnInit {
+export class FirmasDelEmpleado {
   private readonly cuentasApi = inject(Cuentas);
   private readonly firmaApi = inject(Firma);
 
@@ -31,37 +32,47 @@ export class FirmasDelEmpleado implements OnInit {
   readonly etiquetaTipo = ETIQUETAS_TIPO_DOCUMENTO_FIRMA;
   readonly etiquetaEstado = ETIQUETAS_ESTADO_SOLICITUD;
 
-  readonly cargando = signal(true);
-  readonly error = signal<string | null>(null);
+  private readonly estado = creaEstadoDeCarga();
+  readonly cargando = this.estado.cargando;
+  readonly error = this.estado.error;
   readonly sinCuenta = signal(false);
   readonly solicitudes = signal<SolicitudDeFirma[]>([]);
 
-  ngOnInit(): void {
-    this.cargar();
+  constructor() {
+    // Antes solo cargaba una vez en ngOnInit: si el router reutilizaba este
+    // componente al navegar de una ficha de empleado a otra (mismo patrón que
+    // ExplorarCarpeta, DEC-131), se quedaba mostrando las firmas del empleado
+    // anterior (hallazgo de revisión).
+    effect(() => {
+      this.empleadoId();
+      this.cargar();
+    });
   }
 
   cargar(): void {
-    this.cargando.set(true);
-    this.error.set(null);
+    const token = this.estado.empezar();
     this.sinCuenta.set(false);
     this.cuentasApi.porEmpleado(this.empleadoId()).subscribe({
       next: (c) => {
+        if (!this.estado.vigente(token)) return;
         this.firmaApi.porFirmante(c.cuentaId).subscribe({
           next: (s) => {
+            if (!this.estado.vigente(token)) return;
             // Más reciente primero, igual que el panel de solicitudes en curso.
             this.solicitudes.set([...s].reverse());
-            this.cargando.set(false);
+            this.estado.terminar(token);
           },
-          error: (e: unknown) => {
-            this.cargando.set(false);
-            this.error.set(e instanceof Error ? e.message : 'No se pudieron cargar las firmas.');
-          },
+          error: (e: unknown) => this.estado.marcarError(token, e, 'No se pudieron cargar las firmas.'),
         });
       },
       error: (e: unknown) => {
-        this.cargando.set(false);
-        if (e instanceof ErrorDeApi && e.estado === 404) this.sinCuenta.set(true);
-        else this.error.set(e instanceof Error ? e.message : 'No se pudieron cargar las firmas.');
+        if (e instanceof ErrorDeApi && e.estado === 404) {
+          if (!this.estado.vigente(token)) return;
+          this.sinCuenta.set(true);
+          this.estado.terminar(token);
+        } else {
+          this.estado.marcarError(token, e, 'No se pudieron cargar las firmas.');
+        }
       },
     });
   }

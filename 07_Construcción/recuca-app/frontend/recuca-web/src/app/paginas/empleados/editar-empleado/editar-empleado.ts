@@ -50,8 +50,8 @@ import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
  *   principio de «puerto diminuto» es el que DEC-066 aplica a otro puerto
  *   —`EstadoDelEmpleado`, de CU-003 y CU-130—; aquí se sigue por analogía.
  * - **Tipo de contrato y fecha de ingreso** (paso 2, RN-21): derivados; se
- *   muestran de solo lectura con la nota de dónde se corrigen (M04 no existe: el
- *   mismo marcador de posición de la ficha).
+ *   muestran de solo lectura con la nota de dónde se corrigen (M04), igual que
+ *   en la ficha (CU-009).
  *
  * RN-04 · un empleado retirado no se edita: si `editable` es falso, la pantalla
  * se queda en modo consulta y remite a la ficha.

@@ -81,6 +81,7 @@ import co.recuca.novedades.aplicacion.casodeuso.ConsultarConsolidadoGeneralMensu
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarMarcacionesDelDia;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarHistorialDeAusentismos;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarPanelDeIndicadoresDeAusentismo;
+import co.recuca.novedades.aplicacion.casodeuso.ExportarCaracterizacionDeAusentismo;
 import co.recuca.novedades.aplicacion.casodeuso.RadicarSolicitudDeAusentismo;
 import co.recuca.novedades.aplicacion.casodeuso.RegistrarIncapacidad;
 import co.recuca.novedades.aplicacion.casodeuso.RegistrarMarcacionManual;
@@ -771,6 +772,13 @@ public class ConfiguracionDeCasosDeUso {
     @Bean
     public ConsultarAusentesDelDia consultarAusentesDelDia(NovedadRepositorio novedades, Reloj reloj) {
         return new ConsultarAusentesDelDia(novedades, reloj);
+    }
+
+    /** Caracterización de ausentismo (RGH-008), a pedido directo de Sofía. Con {@link Auditor}: el archivo sale del sistema. */
+    @Bean
+    public ExportarCaracterizacionDeAusentismo exportarCaracterizacionDeAusentismo(NovedadRepositorio novedades,
+            Auditor auditor) {
+        return new ExportarCaracterizacionDeAusentismo(novedades, auditor);
     }
 
     /** CU-049. Sin {@link Auditor}: es una consulta. */

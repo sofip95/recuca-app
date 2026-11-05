@@ -7,6 +7,7 @@ import { Cuentas } from '../../../nucleo/cuentas';
 import { FilaDeTipoDocumento, TiposDeDocumentoAdmin } from '../../../nucleo/documental';
 import { Empleados, FilaDeEmpleado } from '../../../nucleo/empleados';
 import { Firma, SolicitudDeFirmaEnviada } from '../../../nucleo/firma';
+import { ErrorDeApi } from '../../../nucleo/interceptores';
 import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
 
 /** Un firmante ya resuelto a su cuentaAccesoId, listo para enviar en la petición. */
@@ -177,10 +178,15 @@ export class EnviarAFirma {
       this.cargandoContratos.set(true);
       this.contratosApi.historial(empleado.id).subscribe({
         next: (c) => {
+          // Descarta la respuesta si entretanto se eligió otro dueño
+          // (hallazgo de revisión): sin esto, el historial de contratos de un
+          // empleado más lento en responder podía pisar al del elegido después.
+          if (this.empleadoDueno()?.id !== empleado.id) return;
           this.cargandoContratos.set(false);
           this.contratosDelDueno.set(c);
         },
         error: (e: Error) => {
+          if (this.empleadoDueno()?.id !== empleado.id) return;
           // Sin distinguir esto (hallazgo de revisión), un fallo de red se
           // veía exactamente igual que «este empleado no tiene contratos» —
           // un estado real y uno de error quedaban indistinguibles en pantalla.
@@ -287,11 +293,21 @@ export class EnviarAFirma {
           { empleadoId: empleado.id, nombreCompleto: `${empleado.nombres} ${empleado.apellidos}`, cuentaId: c.cuentaId },
         ]);
       },
-      error: () => {
+      error: (e: unknown) => {
         this.resolviendoEmpleadoId.set(null);
-        this.errorDeFirmante.set(
-          `${empleado.nombres} ${empleado.apellidos} no tiene cuenta de acceso (CU-003); no puede ser firmante.`,
-        );
+        // Distinguir el 404 real (sin cuenta) de un fallo transitorio
+        // (hallazgo de revisión, mismo criterio que firmas-del-empleado.ts):
+        // antes cualquier error se reportaba como «no tiene cuenta de acceso»,
+        // incluso un timeout o un 5xx pasajero.
+        if (e instanceof ErrorDeApi && e.estado === 404) {
+          this.errorDeFirmante.set(
+            `${empleado.nombres} ${empleado.apellidos} no tiene cuenta de acceso (CU-003); no puede ser firmante.`,
+          );
+        } else {
+          this.errorDeFirmante.set(
+            `No se pudo verificar la cuenta de ${empleado.nombres} ${empleado.apellidos}; intente de nuevo.`,
+          );
+        }
       },
     });
   }

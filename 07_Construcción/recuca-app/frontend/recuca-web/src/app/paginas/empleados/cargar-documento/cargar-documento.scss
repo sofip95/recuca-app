@@ -67,3 +67,18 @@ form {
   flex-direction: column;
   gap: var(--e-sm);
 }
+
+// .tarjeta no trae espaciado propio entre lo que lleva adentro (es solo fondo
+// y borde, pensada también para tarjetas de una sola pieza); la del
+// formulario apila el selector de modo, cada campo y el interruptor de
+// vencimiento, y sin esto quedaban pegados unos con otros.
+.formulario .tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-md);
+}
+
+.cargar-documento__modos {
+  display: flex;
+  gap: var(--e-xs);
+}

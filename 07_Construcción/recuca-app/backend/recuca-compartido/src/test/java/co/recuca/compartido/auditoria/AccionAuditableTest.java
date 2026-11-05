@@ -119,6 +119,10 @@ class AccionAuditableTest {
             "SOPORTE_DE_NOVEDAD_CARGADO",
             "SALDO_DE_VACACIONES_AJUSTADO",
             "MARCACION_MANUAL_REGISTRADA",
+            // No es del Anexo H v3.1: se añade a pedido directo de Sofía,
+            // junto con SANCION_DISCIPLINARIA (V19) y la caracterización de
+            // ausentismo exportable (RGH-008).
+            "CARACTERIZACION_DE_AUSENTISMO_DESCARGADA",
             // Asistencia — M07, incorporado por DEC-172, mismo mecanismo.
             // Tampoco existía un grupo para M07 en el Anexo H v3.1.
             "MAPEO_IDENTIDAD_ASIGNADO",

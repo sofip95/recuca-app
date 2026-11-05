@@ -11,6 +11,7 @@ import co.recuca.firma.dominio.Firmante;
 import co.recuca.firma.dominio.SolicitudDeFirma;
 import co.recuca.firma.dominio.SolicitudDeFirmaId;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +20,9 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -179,23 +182,47 @@ public class SolicitudDeFirmaAdaptador implements SolicitudDeFirmaRepositorio {
     private List<SolicitudDeFirma> cargar(String filtro, Object... parametros) {
         List<Long> ids = jdbc.queryForList("SELECT sf.id FROM firma.solicitud_firma sf " + filtro + " ORDER BY sf.id",
                 Long.class, parametros);
-        List<SolicitudDeFirma> resultado = new ArrayList<>();
-        for (Long id : ids) {
-            resultado.add(cargarUna(id));
+        if (ids.isEmpty()) {
+            return List.of();
         }
-        return resultado;
+        return cargarVarias(ids);
     }
 
-    private SolicitudDeFirma cargarUna(long id) {
-        FilaCabecera cabecera = jdbc.queryForObject("SELECT * FROM firma.solicitud_firma WHERE id = ?",
-                this::aCabecera, id);
-        List<Firmante> firmantes = jdbc.query("""
-                SELECT * FROM firma.firmante WHERE solicitud_firma_id = ? ORDER BY orden
-                """, this::aFirmante, id);
-        return SolicitudDeFirma.existente(SolicitudDeFirmaId.de(id), cabecera.documentoTipo(),
-                cabecera.documentoId(), cabecera.estado(), cabecera.ordenSecuencial(), firmantes,
-                cabecera.enviadaEn(), cabecera.enviadaPor(), cabecera.referenciaProveedor(),
-                cabecera.detalleFallo(), cabecera.nombreDocumento(), cabecera.archivo());
+    /**
+     * Carga cabeceras y firmantes de varias solicitudes en dos consultas
+     * (hallazgo de revisión): antes {@code cargar} llamaba a una versión por
+     * id de este método (2 consultas cada una), un patrón N+1 que en el
+     * sondeo programado cada 5 minutos ({@code pendientesDeActualizacion})
+     * multiplicaba las idas y vueltas a la base por el número de solicitudes
+     * pendientes.
+     */
+    private List<SolicitudDeFirma> cargarVarias(List<Long> ids) {
+        Long[] idsArray = ids.toArray(new Long[0]);
+
+        Map<Long, FilaCabecera> cabeceras = new LinkedHashMap<>();
+        jdbc.query("SELECT * FROM firma.solicitud_firma WHERE id = ANY (?)",
+                ps -> ps.setArray(1, ps.getConnection().createArrayOf("bigint", idsArray)),
+                (RowCallbackHandler) rs -> cabeceras.put(rs.getLong("id"), aCabecera(rs, 0)));
+
+        Map<Long, List<Firmante>> firmantesPorSolicitud = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT * FROM firma.firmante WHERE solicitud_firma_id = ANY (?) ORDER BY solicitud_firma_id, orden
+                """,
+                ps -> ps.setArray(1, ps.getConnection().createArrayOf("bigint", idsArray)),
+                (RowCallbackHandler) rs -> firmantesPorSolicitud
+                        .computeIfAbsent(rs.getLong("solicitud_firma_id"), k -> new ArrayList<>())
+                        .add(aFirmante(rs, 0)));
+
+        List<SolicitudDeFirma> resultado = new ArrayList<>();
+        for (Long id : ids) {
+            FilaCabecera cabecera = cabeceras.get(id);
+            List<Firmante> firmantes = firmantesPorSolicitud.getOrDefault(id, List.of());
+            resultado.add(SolicitudDeFirma.existente(SolicitudDeFirmaId.de(id), cabecera.documentoTipo(),
+                    cabecera.documentoId(), cabecera.estado(), cabecera.ordenSecuencial(), firmantes,
+                    cabecera.enviadaEn(), cabecera.enviadaPor(), cabecera.referenciaProveedor(),
+                    cabecera.detalleFallo(), cabecera.nombreDocumento(), cabecera.archivo()));
+        }
+        return resultado;
     }
 
     /** Solo los escalares de {@code solicitud_firma}: los firmantes se cargan y arman aparte. */

@@ -7,8 +7,16 @@ import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioGeneralMensua
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarConsolidadoGeneralMensual;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarMarcacionesDelDia;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarPanelDeIndicadoresDeAusentismo;
+import co.recuca.novedades.aplicacion.casodeuso.ExportarCaracterizacionDeAusentismo;
+import co.recuca.novedades.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.novedades.aplicacion.puerto.BusquedaDeEmpleadoActivo;
 import co.recuca.novedades.aplicacion.puerto.NovedadRepositorio;
+import co.recuca.seguridad.dominio.CuentaAcceso;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.List;
 
 /** CU-042 (buscar), CU-047 (panel), CU-048 (ausentes del día), CU-053 (consolidado). Solo administrador. */
@@ -25,25 +34,35 @@ import java.util.List;
 @PreAuthorize("hasRole('ADMINISTRADOR')")
 public class PanelDeAusentismoControlador {
 
+    private static final ZoneId ZONA_DEL_NEGOCIO = ZoneId.of("America/Bogota");
+
     private final BuscarEmpleadoActivoPorCedula buscarEmpleado;
     private final ConsultarPanelDeIndicadoresDeAusentismo panel;
     private final ConsultarAusentesDelDia ausentes;
     private final ConsultarConsolidadoGeneralMensual consolidado;
     private final ConsultarCalendarioGeneralMensual calendarioGeneral;
     private final ConsultarMarcacionesDelDia marcacionesDelDia;
+    private final ExportarCaracterizacionDeAusentismo caracterizacion;
 
     public PanelDeAusentismoControlador(BuscarEmpleadoActivoPorCedula buscarEmpleado,
                                         ConsultarPanelDeIndicadoresDeAusentismo panel,
                                         ConsultarAusentesDelDia ausentes,
                                         ConsultarConsolidadoGeneralMensual consolidado,
                                         ConsultarCalendarioGeneralMensual calendarioGeneral,
-                                        ConsultarMarcacionesDelDia marcacionesDelDia) {
+                                        ConsultarMarcacionesDelDia marcacionesDelDia,
+                                        ExportarCaracterizacionDeAusentismo caracterizacion) {
         this.buscarEmpleado = buscarEmpleado;
         this.panel = panel;
         this.ausentes = ausentes;
         this.consolidado = consolidado;
         this.calendarioGeneral = calendarioGeneral;
         this.marcacionesDelDia = marcacionesDelDia;
+        this.caracterizacion = caracterizacion;
+    }
+
+    private static ActorDeLaOperacion actor(HttpServletRequest http) {
+        CuentaAcceso cuenta = (CuentaAcceso) http.getAttribute(FiltroDeSesion.ATRIBUTO_CUENTA);
+        return ActorDeLaOperacion.de(cuenta.id().orElseThrow(), cuenta.rol().name(), cuenta.esDeRespaldo());
     }
 
     public record RespuestaEmpleado(long id, String nombreCompleto, boolean retirado) {
@@ -125,5 +144,28 @@ public class PanelDeAusentismoControlador {
     @GetMapping("/marcaciones-del-dia")
     public List<RespuestaMarcacionDelDia> marcacionesDelDia(@RequestParam(required = false) LocalDate fecha) {
         return marcacionesDelDia.ejecutar(fecha).stream().map(RespuestaMarcacionDelDia::de).toList();
+    }
+
+    /**
+     * Exportar caracterización de ausentismo (RGH-008), a pedido directo de
+     * Sofía · {@code anio} sin parámetro, el año en curso. 409
+     * {@code SIN_NOVEDADES_EN_EL_ANIO} si ningún año tiene novedades aprobadas.
+     */
+    @GetMapping("/caracterizacion")
+    public ResponseEntity<byte[]> caracterizacion(@RequestParam(required = false) Integer anio,
+                                                  HttpServletRequest http) {
+        LocalDate hoy = LocalDate.now(ZONA_DEL_NEGOCIO);
+        int anioEfectivo = anio == null ? hoy.getYear() : anio;
+
+        ExportarCaracterizacionDeAusentismo.Resultado resultado = caracterizacion.ejecutar(anioEfectivo, actor(http));
+        byte[] archivo = LibroDeCaracterizacionDeAusentismo.armar(resultado, hoy);
+
+        String nombre = "caracterizacion-ausentismo-" + anioEfectivo + ".xlsx";
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(nombre).build().toString())
+                .body(archivo);
     }
 }

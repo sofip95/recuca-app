@@ -67,15 +67,18 @@ export class DocumentosDelEmpleado implements OnInit {
     });
   }
 
-  nombreDeTipo(tipoDocumentoId: number): string {
+  /** `null` es CU-021 FA-04: el documento es «Otro», sin tipo del catálogo. */
+  nombreDeTipo(tipoDocumentoId: number | null): string {
+    if (tipoDocumentoId === null) return 'Otro';
     return this.tipos().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
   }
 
   /** CU-030 paso 5, DEC-031 · «vencido» se calcula aquí, no lo envía el servidor. */
   readonly estaVencido = estaVencido;
 
-  /** CU-026 FE-01 · advertencia de interfaz para un tipo obligatorio; el servidor no la comprueba. */
-  esObligatorio(tipoDocumentoId: number): boolean {
+  /** CU-026 FE-01 · advertencia de interfaz para un tipo obligatorio; el servidor no la comprueba. «Otro» nunca es obligatorio: no hay tipo de catálogo con esa regla. */
+  esObligatorio(tipoDocumentoId: number | null): boolean {
+    if (tipoDocumentoId === null) return false;
     return this.tipos().get(tipoDocumentoId)?.obligatoriedad === 'OBLIGATORIO';
   }
 

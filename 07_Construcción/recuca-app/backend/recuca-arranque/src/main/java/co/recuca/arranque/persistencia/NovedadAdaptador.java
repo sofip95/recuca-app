@@ -224,6 +224,54 @@ public class NovedadAdaptador implements NovedadRepositorio {
 
     @Override
     @Transactional(readOnly = true)
+    public List<FilaDeCaracterizacion> caracterizacionDeAusentismo(int anio) {
+        LocalDate inicioDelAnio = LocalDate.of(anio, 1, 1);
+        LocalDate finDelAnio = LocalDate.of(anio, 12, 31);
+        return jdbc.query("""
+                SELECT (e.nombres || ' ' || e.apellidos) AS nombre_empleado, e.identidad_numero AS cedula,
+                       car.nombre AS cargo, car.area_dependencia AS area,
+                       n.tipo, n.fecha_inicio, n.fecha_fin, n.dias_habiles, n.dias_totales, n.remunerada, n.motivo,
+                       CASE WHEN n.codigo_enfermedad IS NULL THEN NULL
+                            ELSE pgp_sym_decrypt(n.codigo_enfermedad, ?::text) END AS codigo_enfermedad,
+                       n.entidad_expedidora, e.salario_base
+                  FROM novedades.novedad_ausentismo n
+                  JOIN empleados.empleado e ON e.id = n.empleado_id
+                  LEFT JOIN empleados.cargo car ON car.id = e.cargo_id
+                 WHERE n.estado = 'APROBADA' AND n.periodo && daterange(?, ?, '[]')
+                 ORDER BY n.fecha_inicio
+                """, (rs, i) -> new FilaDeCaracterizacion(
+                        rs.getString("nombre_empleado"), rs.getString("cedula"), rs.getString("cargo"),
+                        rs.getString("area"), TipoDeNovedad.valueOf(rs.getString("tipo")),
+                        fecha(rs, "fecha_inicio"), fecha(rs, "fecha_fin"), rs.getBigDecimal("dias_habiles"),
+                        rs.getBigDecimal("dias_totales"), rs.getBoolean("remunerada"), rs.getString("motivo"),
+                        rs.getString("codigo_enfermedad"), rs.getString("entidad_expedidora"),
+                        rs.getBigDecimal("salario_base")),
+                claveDeCifrado, inicioDelAnio, finDelAnio);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<YearMonth, Long> empleadosActivosPorMes(int anio) {
+        LocalDate inicioDelAnio = LocalDate.of(anio, 1, 1);
+        return jdbc.query("""
+                SELECT m.mes::date AS mes, count(DISTINCT p.empleado_id) AS activos
+                  FROM generate_series(?::date, ?::date + interval '11 months', interval '1 month') AS m(mes)
+                  LEFT JOIN empleados.periodo_laboral p
+                    ON p.fecha_inicio <= (m.mes + interval '1 month' - interval '1 day')::date
+                   AND (p.fecha_retiro IS NULL OR p.fecha_retiro >= m.mes::date)
+                 GROUP BY m.mes
+                 ORDER BY m.mes
+                """, rs -> {
+            Map<YearMonth, Long> resultado = new java.util.LinkedHashMap<>();
+            while (rs.next()) {
+                resultado.put(YearMonth.from(rs.getDate("mes").toLocalDate()), rs.getLong("activos"));
+            }
+            return resultado;
+        }, inicioDelAnio, inicioDelAnio);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Map<Long, Long> diasCubiertosPorEmpleado(YearMonth mes) {
         LocalDate inicioDelMes = mes.atDay(1);
         LocalDate finDelMes = mes.atEndOfMonth();

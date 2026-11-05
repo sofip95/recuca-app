@@ -15,6 +15,7 @@ import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.dominio.DocumentoEmpleado;
 import co.recuca.documental.dominio.DocumentoId;
+import co.recuca.documental.dominio.TipoDocumentoId;
 import co.recuca.documental.dominio.VersionDocumento;
 
 import java.util.List;
@@ -85,7 +86,9 @@ public class ConsultarDocumentosPropios {
                 actor.conCuentaDeRespaldo(),
                 documento.empleadoId(),
                 null,
-                Instantanea.de().con("tipoDocumentoId", documento.tipoDocumentoId().valor()).json(),
+                Instantanea.de()
+                        .con("tipoDocumentoId", documento.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null))
+                        .json(),
                 "Descarga de un documento propio (CU-027)",
                 // null y no uno de los tres valores de OrigenDelCambio: ninguno
                 // describe «el empleado consultando lo suyo, sin mediar una

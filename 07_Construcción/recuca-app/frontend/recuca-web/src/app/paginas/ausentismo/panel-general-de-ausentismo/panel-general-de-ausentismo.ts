@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { DialogoConfirmacion } from '../../../compartido/dialogo-confirmacion/dialogo-confirmacion';
 import { Empleados } from '../../../nucleo/empleados';
+import { guardarArchivo } from '../../../nucleo/descargas';
 import {
   Ausentismo,
   diasDelMes,
@@ -133,6 +134,9 @@ export class PanelGeneralDeAusentismo implements OnInit {
   readonly errorConsolidado = signal<string | null>(null);
   readonly consolidado = signal<FilaConsolidado[]>([]);
   readonly mostrarConsolidado = signal(false);
+
+  readonly exportandoCaracterizacion = signal(false);
+  readonly errorCaracterizacion = signal<string | null>(null);
 
   ngOnInit(): void {
     this.cargarMes();
@@ -323,6 +327,28 @@ export class PanelGeneralDeAusentismo implements OnInit {
       error: (e: unknown) => {
         this.cargandoConsolidado.set(false);
         this.errorConsolidado.set(e instanceof Error ? e.message : 'No se pudo cargar el consolidado.');
+      },
+    });
+  }
+
+  // -- Caracterización de ausentismo (RGH-008) -----------------------------
+
+  /** Exporta el año del mes que el calendario tiene abierto, no necesariamente el año en curso. */
+  exportarCaracterizacion(): void {
+    if (this.exportandoCaracterizacion()) return;
+    const anio = Number(this.mes().split('-')[0]);
+    this.exportandoCaracterizacion.set(true);
+    this.errorCaracterizacion.set(null);
+    this.api.descargarCaracterizacion(anio).subscribe({
+      next: (d) => {
+        this.exportandoCaracterizacion.set(false);
+        guardarArchivo(d.archivo, d.nombre);
+      },
+      error: (e: unknown) => {
+        this.exportandoCaracterizacion.set(false);
+        this.errorCaracterizacion.set(
+          e instanceof Error ? e.message : 'No se pudo generar la caracterización de ausentismo.',
+        );
       },
     });
   }

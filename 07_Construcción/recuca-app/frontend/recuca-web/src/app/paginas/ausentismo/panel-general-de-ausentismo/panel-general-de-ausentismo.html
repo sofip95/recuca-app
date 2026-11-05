@@ -1,7 +1,18 @@
 <main class="panel-general">
   <header class="panel-general__cab">
-    <p class="etiqueta secundario">Inicio</p>
-    <h1 class="t1">Ausentismo</h1>
+    <div>
+      <p class="etiqueta secundario">Inicio</p>
+      <h1 class="t1">Ausentismo</h1>
+    </div>
+    <div>
+      <button class="boton boton--secundario boton--sm" type="button"
+              [disabled]="exportandoCaracterizacion()" (click)="exportarCaracterizacion()">
+        {{ exportandoCaracterizacion() ? 'Generando…' : 'Exportar caracterización de ausentismo' }}
+      </button>
+      @if (errorCaracterizacion()) {
+        <p class="aviso aviso--error" role="alert">{{ errorCaracterizacion() }}</p>
+      }
+    </div>
   </header>
 
   <!-- Calendario general -------------------------------------------- -->
