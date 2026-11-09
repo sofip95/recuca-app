@@ -53,6 +53,15 @@
               <dd class="dato__v">{{ r.fechaTerminacion }}</dd>
             </div>
           }
+          @if (r.tienePeriodoDePrueba) {
+            <div class="dato">
+              <dt class="dato__k">Periodo de prueba</dt>
+              <dd class="dato__v">
+                {{ r.duracionPeriodoDePrueba }} {{ r.unidadPeriodoDePrueba ? etiquetaUnidadPeriodoDePrueba[r.unidadPeriodoDePrueba] : '' }}
+                (hasta {{ r.fechaFinPeriodoDePrueba }})
+              </dd>
+            </div>
+          }
           @if (r.estado !== 'VIGENTE') {
             <div class="dato">
               <dt class="dato__k">Motivo de terminación</dt>
@@ -135,6 +144,31 @@
               <p class="peq secundario">
                 Un contrato a término indefinido no lleva fecha de terminación ni entra al control
                 de vencimientos (CU-031 FA-01).
+              </p>
+            }
+
+            <label class="interruptor">
+              <input type="checkbox" formControlName="tienePeriodoDePrueba" />
+              Tiene periodo de prueba
+            </label>
+
+            @if (form.controls.tienePeriodoDePrueba.value) {
+              <div class="registrar-contrato__periodo-prueba">
+                <label class="campo">
+                  <span class="campo__etiqueta">Duración</span>
+                  <input class="campo__caja" type="number" min="1" formControlName="duracionPeriodoDePrueba" />
+                </label>
+                <label class="campo">
+                  <span class="campo__etiqueta">Unidad</span>
+                  <select class="campo__caja" formControlName="unidadPeriodoDePrueba">
+                    <option value="MESES">{{ etiquetaUnidadPeriodoDePrueba['MESES'] }}</option>
+                    <option value="DIAS_CALENDARIO">{{ etiquetaUnidadPeriodoDePrueba['DIAS_CALENDARIO'] }}</option>
+                  </select>
+                </label>
+              </div>
+              <p class="peq secundario">
+                Se cuenta desde la fecha de inicio de arriba. El sistema avisará al administrador 1
+                mes, 15 días y 8 días antes de que se cumpla, y también el día exacto.
               </p>
             }
 

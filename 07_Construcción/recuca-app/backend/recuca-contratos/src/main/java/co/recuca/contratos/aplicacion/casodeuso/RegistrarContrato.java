@@ -69,11 +69,16 @@ public class RegistrarContrato {
     }
 
     /**
+     * @param duracionPeriodoDePrueba cuánto dura el periodo de prueba de este contrato, o
+     *        {@code null} si no lleva uno (ampliación de CU-031, V25, opcional).
+     * @param unidadPeriodoDePrueba {@code "DIAS_CALENDARIO"} o {@code "MESES"}; ignorado si
+     *        {@code duracionPeriodoDePrueba} es nulo.
      * @param contenidoArchivo bytes del documento real del contrato; {@code null} si no se adjunta.
      * @param nombreArchivo nombre original del archivo; ignorado si {@code contenidoArchivo} es nulo.
      */
     public Contrato ejecutar(EmpleadoId empleadoId, TipoContrato tipo, CargoId cargoId, LocalDate fechaInicio,
-                             LocalDate fechaTerminacion, MotivoTerminacion motivoTerminacion,
+                             LocalDate fechaTerminacion, Integer duracionPeriodoDePrueba,
+                             String unidadPeriodoDePrueba, MotivoTerminacion motivoTerminacion,
                              LocalDate fechaTerminacionEfectiva, byte[] contenidoArchivo, String nombreArchivo,
                              ActorDeLaOperacion actor) {
         // CU-031 FE-03: precondición, fuera de la transacción de escritura.
@@ -95,7 +100,7 @@ public class RegistrarContrato {
             // CU-031 FE-01 (traslape) lo rechaza ex_contrato_sin_traslape en la
             // base; DataIntegrityViolationException lo traduce el manejador.
             Contrato contrato = Contrato.nuevo(empleadoId, periodoLaboralId, tipo, cargoId, area, fechaInicio,
-                    fechaTerminacion, null);
+                    fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba, null);
             if (motivoTerminacion != null) {
                 // FA-02: nace y termina en el mismo acto, sin pasar por la base
                 // como VIGENTE. Mismas reglas que CU-038 (motivo reservado,
@@ -131,6 +136,8 @@ public class RegistrarContrato {
                         .con("cargoId", contrato.cargoId().valor())
                         .con("fechaInicio", contrato.fechaInicio().toString())
                         .con("fechaTerminacion", contrato.fechaTerminacion().map(LocalDate::toString).orElse(null))
+                        .con("duracionPeriodoDePrueba", contrato.duracionPeriodoDePrueba().orElse(null))
+                        .con("unidadPeriodoDePrueba", contrato.unidadPeriodoDePrueba().orElse(null))
                         .con("estado", contrato.estado().name())
                         .con("motivoTerminacion",
                                 contrato.motivoTerminacion().map(MotivoTerminacion::name).orElse(null))

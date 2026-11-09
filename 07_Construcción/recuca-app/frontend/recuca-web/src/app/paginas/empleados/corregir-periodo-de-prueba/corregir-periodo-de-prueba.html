@@ -1,0 +1,96 @@
+<main class="corregir-periodo-prueba">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (empleadoId() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', empleadoId()]">Ficha</a>
+    }
+    · Corregir periodo de prueba
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Contrato no encontrado</p>
+      <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (contrato(); as c) {
+    @if (c.estado !== 'VIGENTE') {
+      <div class="tarjeta estado-vacio">
+        <p class="t3">No se puede corregir este contrato</p>
+        <p class="secundario">
+          Solo se corrige el periodo de prueba de un contrato vigente.
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
+      </div>
+    } @else if (resultado(); as r) {
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Periodo de prueba corregido para «{{ etiquetaTipoContrato[r.tipo] }}».
+        </p>
+        <p class="peq secundario">
+          @if (r.tienePeriodoDePrueba) {
+            Nueva duración: {{ r.duracionPeriodoDePrueba }}
+            {{ r.unidadPeriodoDePrueba ? etiquetaUnidadPeriodoDePrueba[r.unidadPeriodoDePrueba] : '' }}
+            (hasta {{ r.fechaFinPeriodoDePrueba }})
+          } @else {
+            El contrato quedó sin periodo de prueba: sus alertas pendientes se cancelaron.
+          }
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
+      </section>
+    } @else {
+      <header class="corregir-periodo-prueba__cab">
+        <h1 class="t1">Corregir periodo de prueba</h1>
+        <p class="peq secundario">{{ etiquetaTipoContrato[c.tipo] }} · desde {{ c.fechaInicio }}</p>
+      </header>
+
+      @if (errorEnvio()) {
+        <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+      }
+
+      <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+        <section class="tarjeta">
+          <label class="interruptor">
+            <input type="checkbox" formControlName="tienePeriodoDePrueba" />
+            Tiene periodo de prueba
+          </label>
+
+          @if (form.controls.tienePeriodoDePrueba.value) {
+            <div class="corregir-periodo-prueba__campos">
+              <label class="campo">
+                <span class="campo__etiqueta">Duración</span>
+                <input class="campo__caja" type="number" min="1" formControlName="duracionPeriodoDePrueba" />
+              </label>
+              <label class="campo">
+                <span class="campo__etiqueta">Unidad</span>
+                <select class="campo__caja" formControlName="unidadPeriodoDePrueba">
+                  <option value="MESES">{{ etiquetaUnidadPeriodoDePrueba['MESES'] }}</option>
+                  <option value="DIAS_CALENDARIO">{{ etiquetaUnidadPeriodoDePrueba['DIAS_CALENDARIO'] }}</option>
+                </select>
+              </label>
+            </div>
+            <p class="peq secundario">Se cuenta desde la fecha de inicio del contrato ({{ c.fechaInicio }}).</p>
+          } @else {
+            <p class="peq secundario">
+              Al guardar sin marcar el indicador, el contrato queda sin periodo de prueba y se
+              cancelan sus alertas pendientes.
+            </p>
+          }
+        </section>
+
+        <div class="corregir-periodo-prueba__barra">
+          <a class="boton boton--sutil" [routerLink]="['/empleados', empleadoId()]">Cancelar</a>
+          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Guardando…' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    }
+  }
+</main>

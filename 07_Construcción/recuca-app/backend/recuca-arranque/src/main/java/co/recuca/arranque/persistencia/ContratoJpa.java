@@ -18,4 +18,8 @@ public interface ContratoJpa extends JpaRepository<ContratoEntidad, Long> {
     /** CU-037 paso 2 · candidatos a verificación. */
     @Query("select c from ContratoEntidad c where c.estado = 'VIGENTE' and c.tieneVencimiento = true")
     List<ContratoEntidad> vigentesConVencimiento();
+
+    /** Ampliación de CU-037 · candidatos a la verificación del periodo de prueba. */
+    @Query("select c from ContratoEntidad c where c.estado = 'VIGENTE' and c.tienePeriodoDePrueba = true")
+    List<ContratoEntidad> vigentesConPeriodoDePrueba();
 }

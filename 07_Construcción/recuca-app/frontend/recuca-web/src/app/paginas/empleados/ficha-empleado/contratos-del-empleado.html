@@ -44,6 +44,13 @@
             sin fecha de terminación
           }
         </p>
+        @if (c.tienePeriodoDePrueba) {
+          <p class="peq secundario">
+            Periodo de prueba: {{ c.duracionPeriodoDePrueba }}
+            {{ c.unidadPeriodoDePrueba ? etiquetaUnidadPeriodoDePrueba[c.unidadPeriodoDePrueba] : '' }}
+            (hasta {{ c.fechaFinPeriodoDePrueba | date: 'dd/MM/yyyy' }})
+          </p>
+        }
         @if (c.estado !== 'VIGENTE' && c.motivoTerminacion) {
           <p class="peq secundario">
             {{ c.estado === 'TERMINADO_POR_RENOVACION' ? 'Renovado' : 'Terminado' }}:
@@ -70,6 +77,12 @@
               [routerLink]="['/empleados', empleadoId(), 'contratos', c.id, 'renovacion']"
             >
               Renovar
+            </a>
+            <a
+              class="boton boton--sutil boton--sm"
+              [routerLink]="['/empleados', empleadoId(), 'contratos', c.id, 'periodo-de-prueba']"
+            >
+              {{ c.tienePeriodoDePrueba ? 'Corregir periodo de prueba' : 'Agregar periodo de prueba' }}
             </a>
             <button class="boton boton--sutil boton--sm" type="button" (click)="abrirTerminacion(c)">
               Terminar

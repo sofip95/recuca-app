@@ -41,6 +41,9 @@ public class ContratoAdaptador implements ContratoRepositorio {
         e.setFechaInicio(contrato.fechaInicio());
         e.setTieneVencimiento(contrato.tieneVencimiento());
         e.setFechaTerminacion(contrato.fechaTerminacion().orElse(null));
+        e.setTienePeriodoDePrueba(contrato.tienePeriodoDePrueba());
+        e.setDuracionPeriodoDePrueba(contrato.duracionPeriodoDePrueba().orElse(null));
+        e.setUnidadPeriodoDePrueba(contrato.unidadPeriodoDePrueba().orElse(null));
         e.setEstado(contrato.estado().name());
         e.setMotivoTerminacion(contrato.motivoTerminacion().map(MotivoTerminacion::name).orElse(null));
         e.setFechaTerminacionEfectiva(contrato.fechaTerminacionEfectiva().orElse(null));
@@ -84,6 +87,12 @@ public class ContratoAdaptador implements ContratoRepositorio {
         return contratos.vigentesConVencimiento().stream().map(this::aDominio).toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<Contrato> vigentesConPeriodoDePrueba() {
+        return contratos.vigentesConPeriodoDePrueba().stream().map(this::aDominio).toList();
+    }
+
     private Contrato aDominio(ContratoEntidad e) {
         return Contrato.rehidratar(
                 ContratoId.de(e.getId()),
@@ -95,6 +104,8 @@ public class ContratoAdaptador implements ContratoRepositorio {
                 e.getFechaInicio(),
                 e.isTieneVencimiento(),
                 e.getFechaTerminacion(),
+                e.getDuracionPeriodoDePrueba(),
+                e.getUnidadPeriodoDePrueba(),
                 EstadoDelContrato.valueOf(e.getEstado()),
                 e.getMotivoTerminacion() == null ? null : MotivoTerminacion.valueOf(e.getMotivoTerminacion()),
                 e.getFechaTerminacionEfectiva(),

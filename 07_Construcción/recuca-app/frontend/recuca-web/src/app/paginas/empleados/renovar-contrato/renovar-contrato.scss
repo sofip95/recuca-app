@@ -43,3 +43,12 @@ form {
   flex-direction: column;
   gap: var(--e-sm);
 }
+
+.renovar-contrato__periodo-prueba {
+  display: flex;
+  gap: var(--e-sm);
+
+  .campo {
+    flex: 1;
+  }
+}

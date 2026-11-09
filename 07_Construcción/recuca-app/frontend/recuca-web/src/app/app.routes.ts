@@ -202,6 +202,17 @@ export const routes: Routes = [
           ),
       },
       {
+        // Ampliación de CU-031/CU-032 · corregir el periodo de prueba de un
+        // contrato vigente (M04). Enlace desde la tarjeta «Contratos» de la
+        // ficha.
+        path: 'empleados/:id/contratos/:contratoId/periodo-de-prueba',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/corregir-periodo-de-prueba/corregir-periodo-de-prueba').then(
+            (m) => m.CorregirPeriodoDePrueba,
+          ),
+      },
+      {
         // CU-022 · solicitar que el empleado cargue un documento (M03). Acción
         // en la ficha, visible solo si está activo.
         path: 'empleados/:id/solicitudes-de-carga/nueva',

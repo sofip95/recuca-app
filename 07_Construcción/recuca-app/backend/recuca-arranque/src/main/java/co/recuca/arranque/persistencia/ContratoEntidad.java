@@ -15,9 +15,11 @@ import java.time.LocalDate;
  * Reflejo JPA de {@code contratos.contrato} (CU-031).
  *
  * <p>No mapea {@code pendiente_de_firma} (tiene valor por omisión, CU-035 no
- * construido este ciclo) ni {@code vigencia} (columna generada por la base,
- * solo existe para sostener {@code ex_contrato_sin_traslape}; ningún caso de
- * uso la lee). Clase distinta del agregado {@code Contrato}, mismo motivo
+ * construido este ciclo) ni {@code vigencia} ni {@code fecha_fin_periodo_de_prueba}
+ * (columnas generadas por la base; el dominio recalcula esta última desde
+ * {@code fecha_inicio}/{@code duracion_periodo_de_prueba}/{@code
+ * unidad_periodo_de_prueba}, V25, así que mapearla sería una segunda fuente
+ * de verdad). Clase distinta del agregado {@code Contrato}, mismo motivo
  * que en M02 y M03: el agregado no tiene constructor sin argumentos ni
  * mutadores sueltos.</p>
  *
@@ -57,6 +59,15 @@ public class ContratoEntidad {
 
     @Column(name = "fecha_terminacion")
     private LocalDate fechaTerminacion;
+
+    @Column(name = "tiene_periodo_de_prueba", nullable = false)
+    private boolean tienePeriodoDePrueba;
+
+    @Column(name = "duracion_periodo_de_prueba")
+    private Integer duracionPeriodoDePrueba;
+
+    @Column(name = "unidad_periodo_de_prueba", length = 20)
+    private String unidadPeriodoDePrueba;
 
     @Column(name = "estado", nullable = false, length = 30)
     private String estado;
@@ -103,6 +114,12 @@ public class ContratoEntidad {
     public void setTieneVencimiento(boolean v)       { this.tieneVencimiento = v; }
     public LocalDate getFechaTerminacion()           { return fechaTerminacion; }
     public void setFechaTerminacion(LocalDate v)     { this.fechaTerminacion = v; }
+    public boolean isTienePeriodoDePrueba()          { return tienePeriodoDePrueba; }
+    public void setTienePeriodoDePrueba(boolean v)   { this.tienePeriodoDePrueba = v; }
+    public Integer getDuracionPeriodoDePrueba()      { return duracionPeriodoDePrueba; }
+    public void setDuracionPeriodoDePrueba(Integer v) { this.duracionPeriodoDePrueba = v; }
+    public String getUnidadPeriodoDePrueba()         { return unidadPeriodoDePrueba; }
+    public void setUnidadPeriodoDePrueba(String v)   { this.unidadPeriodoDePrueba = v; }
     public String getEstado()                        { return estado; }
     public void setEstado(String v)                  { this.estado = v; }
     public String getMotivoTerminacion()             { return motivoTerminacion; }

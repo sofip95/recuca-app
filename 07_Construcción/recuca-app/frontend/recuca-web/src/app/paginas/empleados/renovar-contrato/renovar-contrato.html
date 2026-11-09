@@ -42,6 +42,15 @@
             <dd class="dato__v">{{ r.fechaTerminacion }}</dd>
           </div>
         }
+        @if (r.tienePeriodoDePrueba) {
+          <div class="dato">
+            <dt class="dato__k">Periodo de prueba</dt>
+            <dd class="dato__v">
+              {{ r.duracionPeriodoDePrueba }} {{ r.unidadPeriodoDePrueba ? etiquetaUnidadPeriodoDePrueba[r.unidadPeriodoDePrueba] : '' }}
+              (hasta {{ r.fechaFinPeriodoDePrueba }})
+            </dd>
+          </div>
+        }
       </dl>
       <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
     </section>
@@ -102,6 +111,30 @@
           <p class="peq secundario">
             Un contrato a término indefinido no lleva fecha de terminación (CU-032 FA-02).
           </p>
+        }
+
+        <label class="interruptor">
+          <input type="checkbox" formControlName="tienePeriodoDePrueba" />
+          Tiene periodo de prueba
+        </label>
+        <p class="peq secundario">
+          No se hereda del contrato anterior: indíquelo de nuevo si el contrato renovado lo lleva.
+        </p>
+
+        @if (form.controls.tienePeriodoDePrueba.value) {
+          <div class="renovar-contrato__periodo-prueba">
+            <label class="campo">
+              <span class="campo__etiqueta">Duración</span>
+              <input class="campo__caja" type="number" min="1" formControlName="duracionPeriodoDePrueba" />
+            </label>
+            <label class="campo">
+              <span class="campo__etiqueta">Unidad</span>
+              <select class="campo__caja" formControlName="unidadPeriodoDePrueba">
+                <option value="MESES">{{ etiquetaUnidadPeriodoDePrueba['MESES'] }}</option>
+                <option value="DIAS_CALENDARIO">{{ etiquetaUnidadPeriodoDePrueba['DIAS_CALENDARIO'] }}</option>
+              </select>
+            </label>
+          </div>
         }
 
         <label class="campo">

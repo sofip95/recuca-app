@@ -1,5 +1,6 @@
 package co.recuca.arranque.tareas;
 
+import co.recuca.contratos.aplicacion.casodeuso.VerificarPeriodosDePruebaPorVencer;
 import co.recuca.contratos.aplicacion.casodeuso.VerificarVencimientosDeContratos;
 import co.recuca.documental.aplicacion.casodeuso.VerificarSolicitudesDeCargaAtrasadas;
 import co.recuca.documental.aplicacion.casodeuso.VerificarVencimientosDocumentales;
@@ -34,16 +35,19 @@ public class VerificacionDeVencimientosProgramada {
 
     private final VerificarVencimientosDocumentales verificarDocumentos;
     private final VerificarVencimientosDeContratos verificarContratos;
+    private final VerificarPeriodosDePruebaPorVencer verificarPeriodosDePrueba;
     private final VerificarSolicitudesDeCargaAtrasadas verificarSolicitudesDeCarga;
     private final VerificarSolicitudesDeActualizacionAtrasadas verificarSolicitudesDeActualizacion;
 
     public VerificacionDeVencimientosProgramada(VerificarVencimientosDocumentales verificarDocumentos,
                                                 VerificarVencimientosDeContratos verificarContratos,
+                                                VerificarPeriodosDePruebaPorVencer verificarPeriodosDePrueba,
                                                 VerificarSolicitudesDeCargaAtrasadas verificarSolicitudesDeCarga,
                                                 VerificarSolicitudesDeActualizacionAtrasadas
                                                         verificarSolicitudesDeActualizacion) {
         this.verificarDocumentos = verificarDocumentos;
         this.verificarContratos = verificarContratos;
+        this.verificarPeriodosDePrueba = verificarPeriodosDePrueba;
         this.verificarSolicitudesDeCarga = verificarSolicitudesDeCarga;
         this.verificarSolicitudesDeActualizacion = verificarSolicitudesDeActualizacion;
     }
@@ -52,6 +56,7 @@ public class VerificacionDeVencimientosProgramada {
     public void ejecutar() {
         ejecutarDocumentos();
         ejecutarContratos();
+        ejecutarPeriodosDePrueba();
         ejecutarSolicitudesDeCarga();
         ejecutarSolicitudesDeActualizacion();
     }
@@ -81,6 +86,19 @@ public class VerificacionDeVencimientosProgramada {
                     + "{} contratos con error", r.contratosEvaluados(), r.alertasEmitidas(), r.contratosConError());
         } catch (RuntimeException e) {
             log.error("CU-037 · fallo no controlado en la verificación programada", e);
+        }
+    }
+
+    /** Ampliación de CU-037, a pedido directo de Sofía. */
+    private void ejecutarPeriodosDePrueba() {
+        log.info("CU-037 ampliado · iniciando la verificación programada de periodos de prueba por vencer");
+        try {
+            VerificarPeriodosDePruebaPorVencer.Resultado r = verificarPeriodosDePrueba.ejecutar(
+                    co.recuca.contratos.aplicacion.puerto.ActorDeLaOperacion.SISTEMA);
+            log.info("CU-037 ampliado · verificación completada: {} contratos evaluados, {} alertas emitidas, "
+                    + "{} contratos con error", r.contratosEvaluados(), r.alertasEmitidas(), r.contratosConError());
+        } catch (RuntimeException e) {
+            log.error("CU-037 ampliado · fallo no controlado en la verificación programada", e);
         }
     }
 

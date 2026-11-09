@@ -65,8 +65,9 @@ public class RenovarContrato {
      * @param nombreArchivo nombre original del archivo; ignorado si {@code contenidoArchivo} es nulo.
      */
     public Contrato ejecutar(ContratoId contratoVigenteId, TipoContrato tipoNuevo, CargoId cargoNuevoId,
-                             LocalDate fechaInicioNueva, LocalDate fechaTerminacionNueva, byte[] contenidoArchivo,
-                             String nombreArchivo, ActorDeLaOperacion actor) {
+                             LocalDate fechaInicioNueva, LocalDate fechaTerminacionNueva,
+                             Integer duracionPeriodoDePrueba, String unidadPeriodoDePrueba,
+                             byte[] contenidoArchivo, String nombreArchivo, ActorDeLaOperacion actor) {
         String areaNueva = cargos.areaDependenciaDe(cargoNuevoId).orElseThrow(
                 () -> new RecursoNoEncontrado("El cargo no existe."));
 
@@ -77,7 +78,7 @@ public class RenovarContrato {
             // FE-01 (sin contrato vigente) y FE-02 (fechas traslapadas) los
             // valida el propio dominio.
             Contrato nuevo = anterior.renovarComoNuevo(tipoNuevo, cargoNuevoId, areaNueva, fechaInicioNueva,
-                    fechaTerminacionNueva, fechaInicioNueva, null);
+                    fechaTerminacionNueva, duracionPeriodoDePrueba, unidadPeriodoDePrueba, fechaInicioNueva, null);
 
             // Copia propia de Recuca del documento real, si se adjuntó. Se guarda
             // solo después de que renovarComoNuevo validó FE-01/FE-02, para
@@ -115,6 +116,8 @@ public class RenovarContrato {
                         .con("cargoId", nuevo.cargoId().valor())
                         .con("fechaInicio", nuevo.fechaInicio().toString())
                         .con("fechaTerminacion", nuevo.fechaTerminacion().map(LocalDate::toString).orElse(null))
+                        .con("duracionPeriodoDePrueba", nuevo.duracionPeriodoDePrueba().orElse(null))
+                        .con("unidadPeriodoDePrueba", nuevo.unidadPeriodoDePrueba().orElse(null))
                         .con("tieneArchivo", nuevo.archivo().isPresent())
                         .json(),
                 "Renovación de contrato (CU-032)",

@@ -30,10 +30,21 @@ import java.util.Optional;
  * vencido — uno ya terminado simplemente está terminado, y CU-037 paso 5 es
  * explícito en que un contrato vencido conserva su estado vigente hasta que
  * se resuelva.</p>
+ *
+ * <h2>Periodo de prueba (ampliación de CU-031/CU-032, V25)</h2>
+ *
+ * <p>A pedido directo de Sofía: opcional, igual que {@code tieneVencimiento}.
+ * Lo que diligencia el administrador es una DURACIÓN —{@link
+ * #duracionPeriodoDePrueba()} más {@link #unidadPeriodoDePrueba()}—, no una
+ * fecha directa; {@link #fechaFinPeriodoDePrueba()} la deriva sumando esa
+ * duración a {@link #fechaInicio()} (DEC-035: un mes no son 30 días, por eso
+ * la unidad importa y no se normaliza todo a días).</p>
  */
 public final class Contrato {
 
     private static final int MAXIMO_AREA = 120;
+    static final String MESES = "MESES";
+    static final String DIAS_CALENDARIO = "DIAS_CALENDARIO";
 
     private final ContratoId id;                      // nulo mientras no se ha persistido
     private final EmpleadoId empleadoId;
@@ -44,6 +55,9 @@ public final class Contrato {
     private final LocalDate fechaInicio;
     private boolean tieneVencimiento;
     private LocalDate fechaTerminacion;
+    private boolean tienePeriodoDePrueba;
+    private Integer duracionPeriodoDePrueba;
+    private String unidadPeriodoDePrueba;
     private EstadoDelContrato estado;
     private MotivoTerminacion motivoTerminacion;
     private LocalDate fechaTerminacionEfectiva;
@@ -52,7 +66,8 @@ public final class Contrato {
 
     private Contrato(ContratoId id, EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId, TipoContrato tipo,
                      CargoId cargoId, String areaDependencia, LocalDate fechaInicio, boolean tieneVencimiento,
-                     LocalDate fechaTerminacion, EstadoDelContrato estado, MotivoTerminacion motivoTerminacion,
+                     LocalDate fechaTerminacion, Integer duracionPeriodoDePrueba, String unidadPeriodoDePrueba,
+                     EstadoDelContrato estado, MotivoTerminacion motivoTerminacion,
                      LocalDate fechaTerminacionEfectiva, ContratoId contratoAnteriorId, ArchivoAlmacenado archivo) {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "El contrato necesita un empleado");
@@ -66,6 +81,12 @@ public final class Contrato {
         exigirCoherenciaDeFechas(fechaInicio, fechaTerminacion);
         this.tieneVencimiento = tieneVencimiento;
         this.fechaTerminacion = fechaTerminacion;
+        exigirCoherenciaDePeriodoDePrueba(duracionPeriodoDePrueba, unidadPeriodoDePrueba);
+        this.tienePeriodoDePrueba = duracionPeriodoDePrueba != null;
+        this.duracionPeriodoDePrueba = duracionPeriodoDePrueba;
+        this.unidadPeriodoDePrueba = unidadPeriodoDePrueba;
+        exigirPeriodoDePruebaDentroDelContrato(fechaInicio, fechaTerminacion, duracionPeriodoDePrueba,
+                unidadPeriodoDePrueba);
         this.estado = Objects.requireNonNull(estado, "El estado es obligatorio");
         this.motivoTerminacion = motivoTerminacion;
         this.fechaTerminacionEfectiva = fechaTerminacionEfectiva;
@@ -78,12 +99,18 @@ public final class Contrato {
      *
      * @param archivo el documento real del contrato, si el administrador lo adjuntó; {@code null}
      *        si todavía no se tiene a mano (no bloquea el registro).
+     * @param duracionPeriodoDePrueba cuánto dura el periodo de prueba, o {@code null} si este
+     *        contrato no lleva uno (ampliación de CU-031, V25).
+     * @param unidadPeriodoDePrueba {@code "DIAS_CALENDARIO"} o {@code "MESES"}; ignorado si
+     *        {@code duracionPeriodoDePrueba} es nulo.
      */
     public static Contrato nuevo(EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId, TipoContrato tipo,
                                  CargoId cargoId, String areaDependencia, LocalDate fechaInicio,
-                                 LocalDate fechaTerminacion, ArchivoAlmacenado archivo) {
+                                 LocalDate fechaTerminacion, Integer duracionPeriodoDePrueba,
+                                 String unidadPeriodoDePrueba, ArchivoAlmacenado archivo) {
         return new Contrato(null, empleadoId, periodoLaboralId, tipo, cargoId, areaDependencia, fechaInicio,
-                fechaTerminacion != null, fechaTerminacion, EstadoDelContrato.VIGENTE, null, null, null, archivo);
+                fechaTerminacion != null, fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba,
+                EstadoDelContrato.VIGENTE, null, null, null, archivo);
     }
 
     /**
@@ -91,17 +118,20 @@ public final class Contrato {
      * {@code TipoDocumento.rehidratar} (DEC-157): la coherencia que
      * comprueba el constructor la garantizan también los CHECK de la base
      * ({@code ck_contrato_indefinido}, {@code ck_contrato_fijo}, {@code
-     * ck_contrato_fechas}), de modo que ninguna fila real puede incumplirla.
+     * ck_contrato_fechas}, {@code ck_contrato_periodo_prueba}), de modo que
+     * ninguna fila real puede incumplirla.
      */
     public static Contrato rehidratar(ContratoId id, EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId,
                                       TipoContrato tipo, CargoId cargoId, String areaDependencia,
                                       LocalDate fechaInicio, boolean tieneVencimiento, LocalDate fechaTerminacion,
+                                      Integer duracionPeriodoDePrueba, String unidadPeriodoDePrueba,
                                       EstadoDelContrato estado, MotivoTerminacion motivoTerminacion,
                                       LocalDate fechaTerminacionEfectiva, ContratoId contratoAnteriorId,
                                       ArchivoAlmacenado archivo) {
         return new Contrato(Objects.requireNonNull(id, "Un contrato rehidratado tiene identificador"),
                 empleadoId, periodoLaboralId, tipo, cargoId, areaDependencia, fechaInicio, tieneVencimiento,
-                fechaTerminacion, estado, motivoTerminacion, fechaTerminacionEfectiva, contratoAnteriorId, archivo);
+                fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba, estado, motivoTerminacion,
+                fechaTerminacionEfectiva, contratoAnteriorId, archivo);
     }
 
     /**
@@ -117,9 +147,13 @@ public final class Contrato {
      *        terminación pactada, que puede no existir si era indefinido).
      * @param archivoNuevo el documento real del contrato renovado, si se adjuntó; el
      *        contrato anterior conserva el suyo propio sin cambios.
+     * @param duracionPeriodoDePruebaNueva el periodo de prueba del contrato nuevo, o {@code null}
+     *        si no lleva uno — una renovación no hereda el del contrato anterior en automático: el
+     *        administrador decide cada vez, igual que con el resto de los datos del contrato nuevo.
      */
     public Contrato renovarComoNuevo(TipoContrato tipoNuevo, CargoId cargoNuevoId, String areaNueva,
                                      LocalDate fechaInicioNueva, LocalDate fechaTerminacionNueva,
+                                     Integer duracionPeriodoDePruebaNueva, String unidadPeriodoDePruebaNueva,
                                      LocalDate fechaTerminacionAnterior, ArchivoAlmacenado archivoNuevo) {
         if (estado != EstadoDelContrato.VIGENTE) {
             throw new ReglaDeNegocioViolada("SIN_CONTRATO_VIGENTE",
@@ -136,7 +170,8 @@ public final class Contrato {
         this.fechaTerminacionEfectiva = fechaTerminacionAnterior;
 
         Contrato nuevo = new Contrato(null, empleadoId, periodoLaboralId, tipoNuevo, cargoNuevoId, areaNueva,
-                fechaInicioNueva, fechaTerminacionNueva != null, fechaTerminacionNueva, EstadoDelContrato.VIGENTE,
+                fechaInicioNueva, fechaTerminacionNueva != null, fechaTerminacionNueva,
+                duracionPeriodoDePruebaNueva, unidadPeriodoDePruebaNueva, EstadoDelContrato.VIGENTE,
                 null, null, this.id, archivoNuevo);
         return nuevo;
     }
@@ -169,14 +204,51 @@ public final class Contrato {
      */
     public Contrato conArchivo(ArchivoAlmacenado archivo) {
         return new Contrato(id, empleadoId, periodoLaboralId, tipo, cargoId, areaDependencia, fechaInicio,
-                tieneVencimiento, fechaTerminacion, estado, motivoTerminacion, fechaTerminacionEfectiva,
-                contratoAnteriorId, archivo);
+                tieneVencimiento, fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba, estado,
+                motivoTerminacion, fechaTerminacionEfectiva, contratoAnteriorId, archivo);
+    }
+
+    /**
+     * Ampliación de CU-029 (sobre contratos, no documentos) · corrige la
+     * duración del periodo de prueba, o lo retira por completo. Mismo
+     * criterio que {@code DocumentoEmpleado.corregirVencimiento}: el llamador
+     * es responsable de reiniciar los avisos ya emitidos sobre el valor
+     * anterior ({@code RegistroDeAvisosDeVencimiento#reiniciarPara}), este
+     * método solo cambia el dato.
+     */
+    public void corregirPeriodoDePrueba(Integer duracionNueva, String unidadNueva) {
+        if (estado != EstadoDelContrato.VIGENTE) {
+            throw new ReglaDeNegocioViolada("SIN_CONTRATO_VIGENTE",
+                    "Solo se corrige el periodo de prueba de un contrato vigente.");
+        }
+        exigirCoherenciaDePeriodoDePrueba(duracionNueva, unidadNueva);
+        exigirPeriodoDePruebaDentroDelContrato(fechaInicio, fechaTerminacion, duracionNueva, unidadNueva);
+        this.tienePeriodoDePrueba = duracionNueva != null;
+        this.duracionPeriodoDePrueba = duracionNueva;
+        this.unidadPeriodoDePrueba = unidadNueva;
     }
 
     /** DEC-031 · solo un contrato vigente puede mostrarse como vencido; uno terminado ya está resuelto. */
     public boolean estaVencido(LocalDate hoy) {
         return estado == EstadoDelContrato.VIGENTE && tieneVencimiento && fechaTerminacion != null
                 && fechaTerminacion.isBefore(hoy);
+    }
+
+    /** Derivada de {@link #fechaInicio()} + duración/unidad (DEC-035); vacío si no tiene periodo de prueba. */
+    public Optional<LocalDate> fechaFinPeriodoDePrueba() {
+        return calcularFechaFinPeriodoDePrueba(fechaInicio, duracionPeriodoDePrueba, unidadPeriodoDePrueba);
+    }
+
+    private static Optional<LocalDate> calcularFechaFinPeriodoDePrueba(LocalDate fechaInicio, Integer duracion,
+                                                                       String unidad) {
+        if (duracion == null) {
+            return Optional.empty();
+        }
+        return Optional.of(switch (unidad) {
+            case MESES -> fechaInicio.plusMonths(duracion);
+            case DIAS_CALENDARIO -> fechaInicio.plusDays(duracion);
+            default -> throw new IllegalStateException("Unidad de periodo de prueba desconocida: " + unidad);
+        });
     }
 
     private static String exigirArea(String valor) {
@@ -209,6 +281,36 @@ public final class Contrato {
         }
     }
 
+    /** Ambos o ninguno (igual que {@code tieneVencimiento}/{@code fechaTerminacion}), y la unidad debe ser una válida. */
+    private static void exigirCoherenciaDePeriodoDePrueba(Integer duracion, String unidad) {
+        if ((duracion != null) != (unidad != null)) {
+            throw new ReglaDeNegocioViolada("PERIODO_DE_PRUEBA_INCOHERENTE",
+                    "El periodo de prueba necesita la duración y la unidad juntas, o ninguna de las dos.");
+        }
+        if (duracion != null && duracion <= 0) {
+            throw new ReglaDeNegocioViolada("PERIODO_DE_PRUEBA_INCOHERENTE",
+                    "La duración del periodo de prueba debe ser mayor que cero.");
+        }
+        if (unidad != null && !unidad.equals(MESES) && !unidad.equals(DIAS_CALENDARIO)) {
+            throw new ReglaDeNegocioViolada("PERIODO_DE_PRUEBA_INCOHERENTE",
+                    "La unidad del periodo de prueba debe ser " + DIAS_CALENDARIO + " o " + MESES + ".");
+        }
+    }
+
+    /** El periodo de prueba no puede durar más que el contrato mismo, cuando este sí tiene fecha de terminación. */
+    private static void exigirPeriodoDePruebaDentroDelContrato(LocalDate fechaInicio, LocalDate fechaTerminacion,
+                                                               Integer duracion, String unidad) {
+        if (fechaTerminacion == null || duracion == null) {
+            return;
+        }
+        LocalDate fin = calcularFechaFinPeriodoDePrueba(fechaInicio, duracion, unidad).orElseThrow();
+        if (fin.isAfter(fechaTerminacion)) {
+            throw new ReglaDeNegocioViolada("PERIODO_DE_PRUEBA_MAS_LARGO_QUE_EL_CONTRATO",
+                    "El periodo de prueba (hasta " + fin + ") no puede terminar después que el contrato "
+                    + "(" + fechaTerminacion + ").");
+        }
+    }
+
     public Optional<ContratoId> id()                        { return Optional.ofNullable(id); }
     public EmpleadoId empleadoId()                          { return empleadoId; }
     public PeriodoLaboralId periodoLaboralId()              { return periodoLaboralId; }
@@ -218,6 +320,9 @@ public final class Contrato {
     public LocalDate fechaInicio()                          { return fechaInicio; }
     public boolean tieneVencimiento()                       { return tieneVencimiento; }
     public Optional<LocalDate> fechaTerminacion()           { return Optional.ofNullable(fechaTerminacion); }
+    public boolean tienePeriodoDePrueba()                   { return tienePeriodoDePrueba; }
+    public Optional<Integer> duracionPeriodoDePrueba()      { return Optional.ofNullable(duracionPeriodoDePrueba); }
+    public Optional<String> unidadPeriodoDePrueba()         { return Optional.ofNullable(unidadPeriodoDePrueba); }
     public EstadoDelContrato estado()                       { return estado; }
     public Optional<MotivoTerminacion> motivoTerminacion()  { return Optional.ofNullable(motivoTerminacion); }
     public Optional<LocalDate> fechaTerminacionEfectiva()   { return Optional.ofNullable(fechaTerminacionEfectiva); }

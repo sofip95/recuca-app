@@ -32,4 +32,10 @@ public interface ContratoRepositorio {
 
     /** CU-037 paso 2 · candidatos a verificación: vigentes con fecha de terminación, de cualquier empleado. */
     List<Contrato> vigentesConVencimiento();
+
+    /**
+     * Ampliación de CU-037 · candidatos a la verificación del periodo de
+     * prueba: vigentes con periodo de prueba, de cualquier empleado.
+     */
+    List<Contrato> vigentesConPeriodoDePrueba();
 }

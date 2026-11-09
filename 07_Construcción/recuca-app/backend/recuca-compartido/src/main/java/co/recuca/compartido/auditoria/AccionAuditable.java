@@ -177,6 +177,12 @@ public enum AccionAuditable {
     /** Terminación de un contrato, sin que ello implique el retiro del empleado (CU-038). */
     CONTRATO_TERMINADO,
 
+    /**
+     * Corrección de la duración del periodo de prueba de un contrato, o su
+     * retiro (ampliación de CU-031/CU-032, a pedido directo de Sofía, V25).
+     */
+    PERIODO_DE_PRUEBA_CORREGIDO,
+
     // ================================================================
     // Literales del Anexo H, grupo «Procesos automáticos» — CU-030 de M03,
     // CU-037 de M04.

@@ -58,9 +58,11 @@ import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
 import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
 import co.recuca.contratos.aplicacion.casodeuso.ConsultarHistorialDeContratos;
+import co.recuca.contratos.aplicacion.casodeuso.CorregirPeriodoDePrueba;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarTerminacionDeContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RenovarContrato;
+import co.recuca.contratos.aplicacion.casodeuso.VerificarPeriodosDePruebaPorVencer;
 import co.recuca.contratos.aplicacion.casodeuso.VerificarVencimientosDeContratos;
 import co.recuca.contratos.aplicacion.puerto.CargoDelCatalogo;
 import co.recuca.contratos.aplicacion.puerto.ContratoRepositorio;
@@ -696,6 +698,27 @@ public class ConfiguracionDeCasosDeUso {
             NotificadorContractual notificador, Auditor auditor, Reloj reloj) {
         return new VerificarVencimientosDeContratos(contratos, periodoVigente, avisos, anticipacion, notificador,
                 auditor, reloj);
+    }
+
+    /**
+     * Ampliación de CU-037, a pedido directo de Sofía. Mismo motivo que
+     * {@link #verificarVencimientosDeContratos}: cada aviso se confirma por
+     * su cuenta.
+     */
+    @Bean
+    public VerificarPeriodosDePruebaPorVencer verificarPeriodosDePruebaPorVencer(ContratoRepositorio contratos,
+            co.recuca.contratos.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado periodoVigente,
+            RegistroDeAvisosDeVencimiento avisos, ConfiguracionDeAnticipacion anticipacion,
+            NotificadorContractual notificador, Auditor auditor, Reloj reloj) {
+        return new VerificarPeriodosDePruebaPorVencer(contratos, periodoVigente, avisos, anticipacion, notificador,
+                auditor, reloj);
+    }
+
+    /** Ampliación de CU-031/CU-032, a pedido directo de Sofía. */
+    @Bean
+    public CorregirPeriodoDePrueba corregirPeriodoDePrueba(ContratoRepositorio contratos,
+            RegistroDeAvisosDeVencimiento avisos, Auditor auditor, GestorDeTransacciones transacciones) {
+        return new CorregirPeriodoDePrueba(contratos, avisos, auditor, transacciones);
     }
 
     // ==================================================================

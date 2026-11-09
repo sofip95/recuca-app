@@ -98,6 +98,9 @@ class AccionAuditableTest {
             "CONTRATO_TERMINADO",
             "DOCUMENTO_CONTRATO_GENERADO",
             "CONTRATO_ENVIADO_A_FIRMA",
+            // No es del Anexo H v3.1: se añade a pedido directo de Sofía, el
+            // periodo de prueba del contrato (V25).
+            "PERIODO_DE_PRUEBA_CORREGIDO",
             // Procesos automáticos
             "VERIFICACION_DE_VENCIMIENTOS_EJECUTADA",
             "ALERTA_EMITIDA",

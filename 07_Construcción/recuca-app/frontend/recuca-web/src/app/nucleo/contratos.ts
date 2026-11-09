@@ -80,6 +80,14 @@ export const MOTIVOS_DE_TERMINACION_SELECCIONABLES: readonly MotivoTerminacion[]
   'OTRO',
 ];
 
+/** Mismo vocabulario que `notificaciones.hito_anticipacion.unidad` (DEC-035: un mes no son 30 días). */
+export type UnidadPeriodoDePrueba = 'DIAS_CALENDARIO' | 'MESES';
+
+export const ETIQUETAS_UNIDAD_PERIODO_DE_PRUEBA: Record<UnidadPeriodoDePrueba, string> = {
+  DIAS_CALENDARIO: 'días',
+  MESES: 'meses',
+};
+
 export const ETIQUETAS_MOTIVO_TERMINACION: Record<MotivoTerminacion, string> = {
   VENCIMIENTO_DEL_PLAZO: 'Vencimiento del plazo',
   MUTUO_ACUERDO: 'Mutuo acuerdo',
@@ -99,6 +107,10 @@ export interface Contrato {
   fechaInicio: string;
   tieneVencimiento: boolean;
   fechaTerminacion: string | null;
+  tienePeriodoDePrueba: boolean;
+  duracionPeriodoDePrueba: number | null;
+  unidadPeriodoDePrueba: UnidadPeriodoDePrueba | null;
+  fechaFinPeriodoDePrueba: string | null;
   estado: EstadoDelContrato;
   motivoTerminacion: MotivoTerminacion | null;
   fechaTerminacionEfectiva: string | null;
@@ -143,9 +155,12 @@ export class Contratos {
    * tiene a mano. Multipart porque puede llevarlo, igual que M15.
    */
   registrar(empleadoId: number, tipo: TipoContrato, cargoId: number, fechaInicio: string,
-            fechaTerminacion: string | null, motivoTerminacion: MotivoTerminacion | null = null,
+            fechaTerminacion: string | null, duracionPeriodoDePrueba: number | null = null,
+            unidadPeriodoDePrueba: UnidadPeriodoDePrueba | null = null,
+            motivoTerminacion: MotivoTerminacion | null = null,
             fechaTerminacionEfectiva: string | null = null, archivo: File | null = null): Observable<Contrato> {
-    const datos = datosDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion, archivo);
+    const datos = datosDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion, duracionPeriodoDePrueba,
+        unidadPeriodoDePrueba, archivo);
     if (motivoTerminacion) datos.append('motivoTerminacion', motivoTerminacion);
     if (fechaTerminacionEfectiva) datos.append('fechaTerminacionEfectiva', fechaTerminacionEfectiva);
     return this.http.post<Contrato>(`${this.baseEmpleados}/${empleadoId}/contratos`, datos);
@@ -163,9 +178,23 @@ export class Contratos {
    * {@link registrar}; el contrato anterior conserva el suyo sin cambios.
    */
   renovar(contratoId: number, tipo: TipoContrato, cargoId: number, fechaInicio: string,
-          fechaTerminacion: string | null, archivo: File | null = null): Observable<Contrato> {
-    const datos = datosDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion, archivo);
+          fechaTerminacion: string | null, duracionPeriodoDePrueba: number | null = null,
+          unidadPeriodoDePrueba: UnidadPeriodoDePrueba | null = null,
+          archivo: File | null = null): Observable<Contrato> {
+    const datos = datosDeContrato(tipo, cargoId, fechaInicio, fechaTerminacion, duracionPeriodoDePrueba,
+        unidadPeriodoDePrueba, archivo);
     return this.http.post<Contrato>(`${this.baseContratos}/${contratoId}/renovacion`, datos);
+  }
+
+  /**
+   * Ampliación de CU-031/CU-032 · corrige la duración del periodo de prueba,
+   * o lo retira (`duracionPeriodoDePrueba: null`). 409 `SIN_CONTRATO_VIGENTE`,
+   * `PERIODO_DE_PRUEBA_INCOHERENTE`, `PERIODO_DE_PRUEBA_MAS_LARGO_QUE_EL_CONTRATO`.
+   */
+  corregirPeriodoDePrueba(contratoId: number, duracionPeriodoDePrueba: number | null,
+                          unidadPeriodoDePrueba: UnidadPeriodoDePrueba | null): Observable<Contrato> {
+    return this.http.post<Contrato>(`${this.baseContratos}/${contratoId}/periodo-de-prueba`,
+        { duracionPeriodoDePrueba, unidadPeriodoDePrueba });
   }
 
   /**
@@ -192,12 +221,15 @@ export class Contratos {
 }
 
 function datosDeContrato(tipo: TipoContrato, cargoId: number, fechaInicio: string,
-                          fechaTerminacion: string | null, archivo: File | null): FormData {
+                          fechaTerminacion: string | null, duracionPeriodoDePrueba: number | null,
+                          unidadPeriodoDePrueba: UnidadPeriodoDePrueba | null, archivo: File | null): FormData {
   const datos = new FormData();
   datos.append('tipo', tipo);
   datos.append('cargoId', String(cargoId));
   datos.append('fechaInicio', fechaInicio);
   if (fechaTerminacion) datos.append('fechaTerminacion', fechaTerminacion);
+  if (duracionPeriodoDePrueba) datos.append('duracionPeriodoDePrueba', String(duracionPeriodoDePrueba));
+  if (unidadPeriodoDePrueba) datos.append('unidadPeriodoDePrueba', unidadPeriodoDePrueba);
   if (archivo) datos.append('archivo', archivo);
   return datos;
 }

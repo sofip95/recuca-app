@@ -9,6 +9,7 @@ import {
   ETIQUETAS_ESTADO_CONTRATO,
   ETIQUETAS_MOTIVO_TERMINACION,
   ETIQUETAS_TIPO_CONTRATO,
+  ETIQUETAS_UNIDAD_PERIODO_DE_PRUEBA,
   MOTIVOS_DE_TERMINACION_SELECCIONABLES,
   MotivoTerminacion,
   contratoVencido,
@@ -44,6 +45,7 @@ export class ContratosDelEmpleado implements OnInit {
   readonly etiquetaTipo = ETIQUETAS_TIPO_CONTRATO;
   readonly etiquetaEstado = ETIQUETAS_ESTADO_CONTRATO;
   readonly etiquetaMotivo = ETIQUETAS_MOTIVO_TERMINACION;
+  readonly etiquetaUnidadPeriodoDePrueba = ETIQUETAS_UNIDAD_PERIODO_DE_PRUEBA;
   readonly motivosSeleccionables = MOTIVOS_DE_TERMINACION_SELECCIONABLES;
   readonly contratoVencido = contratoVencido;
 

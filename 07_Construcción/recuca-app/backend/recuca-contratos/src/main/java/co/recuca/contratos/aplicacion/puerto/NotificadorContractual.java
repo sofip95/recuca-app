@@ -15,6 +15,13 @@ public interface NotificadorContractual {
     /** CU-037 paso 4 · un contrato alcanzó uno de los hitos de anticipación de su terminación. */
     void vencimientoProximo(Contrato contrato, short hitoCantidad, String hitoUnidad);
 
+    /**
+     * Ampliación de CU-037, a pedido directo de Sofía · el periodo de prueba
+     * de un contrato alcanzó uno de los hitos de anticipación, o se cumple
+     * hoy mismo ({@code hitoCantidad == 0}).
+     */
+    void periodoDePruebaPorVencer(Contrato contrato, short hitoCantidad, String hitoUnidad);
+
     /** CU-037 FE-02 · el recorrido falló al evaluar un contrato; se continúa con el siguiente. */
     void fallaEnLaVerificacion(Contrato contrato, String detalle);
 }

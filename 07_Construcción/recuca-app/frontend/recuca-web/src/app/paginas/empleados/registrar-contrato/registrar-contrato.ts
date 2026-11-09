@@ -8,10 +8,12 @@ import {
   Contratos,
   ETIQUETAS_MOTIVO_TERMINACION,
   ETIQUETAS_TIPO_CONTRATO,
+  ETIQUETAS_UNIDAD_PERIODO_DE_PRUEBA,
   MOTIVOS_DE_TERMINACION_SELECCIONABLES,
   MotivoTerminacion,
   TIPOS_DE_CONTRATO,
   TipoContrato,
+  UnidadPeriodoDePrueba,
   esIndefinido,
 } from '../../../nucleo/contratos';
 import { ErrorDeApi } from '../../../nucleo/interceptores';
@@ -50,6 +52,7 @@ export class RegistrarContrato implements OnInit {
   readonly tipos = TIPOS_DE_CONTRATO;
   readonly etiquetaMotivo = ETIQUETAS_MOTIVO_TERMINACION;
   readonly motivosSeleccionables = MOTIVOS_DE_TERMINACION_SELECCIONABLES;
+  readonly etiquetaUnidadPeriodoDePrueba = ETIQUETAS_UNIDAD_PERIODO_DE_PRUEBA;
 
   readonly id = signal<number | null>(null);
   readonly cargando = signal(true);
@@ -68,6 +71,9 @@ export class RegistrarContrato implements OnInit {
     cargoId: [0, [Validators.required, Validators.min(1)]],
     fechaInicio: ['', Validators.required],
     fechaTerminacion: [''],
+    tienePeriodoDePrueba: [false],
+    duracionPeriodoDePrueba: [0],
+    unidadPeriodoDePrueba: ['MESES' as UnidadPeriodoDePrueba],
     esHistorico: [false],
     motivoTerminacion: ['' as MotivoTerminacion | ''],
     fechaTerminacionEfectiva: [''],
@@ -142,6 +148,9 @@ export class RegistrarContrato implements OnInit {
       cargoId: 0,
       fechaInicio: '',
       fechaTerminacion: '',
+      tienePeriodoDePrueba: false,
+      duracionPeriodoDePrueba: 0,
+      unidadPeriodoDePrueba: 'MESES',
       esHistorico: false,
       motivoTerminacion: '',
       fechaTerminacionEfectiva: '',
@@ -160,11 +169,17 @@ export class RegistrarContrato implements OnInit {
       return;
     }
 
-    const { tipo, cargoId, fechaInicio, fechaTerminacion, esHistorico, motivoTerminacion, fechaTerminacionEfectiva } =
-      this.form.getRawValue();
+    const {
+      tipo, cargoId, fechaInicio, fechaTerminacion, tienePeriodoDePrueba, duracionPeriodoDePrueba,
+      unidadPeriodoDePrueba, esHistorico, motivoTerminacion, fechaTerminacionEfectiva,
+    } = this.form.getRawValue();
     const indefinido = esIndefinido(tipo as TipoContrato);
     if (!indefinido && !fechaTerminacion) {
       this.errorEnvio.set('Este tipo de contrato exige fecha de terminación (CU-031 FE-04).');
+      return;
+    }
+    if (tienePeriodoDePrueba && !duracionPeriodoDePrueba) {
+      this.errorEnvio.set('Indique la duración del periodo de prueba, o desmarque el indicador.');
       return;
     }
     if (esHistorico && (!motivoTerminacion || !fechaTerminacionEfectiva)) {
@@ -176,6 +191,8 @@ export class RegistrarContrato implements OnInit {
     this.enviando.set(true);
     this.contratosApi
       .registrar(id, tipo as TipoContrato, cargoId, fechaInicio, indefinido ? null : fechaTerminacion,
+          tienePeriodoDePrueba ? duracionPeriodoDePrueba : null,
+          tienePeriodoDePrueba ? unidadPeriodoDePrueba : null,
           esHistorico ? (motivoTerminacion as MotivoTerminacion) : null,
           esHistorico ? fechaTerminacionEfectiva : null, this.archivo())
       .subscribe({

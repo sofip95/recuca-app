@@ -57,6 +57,34 @@ public class NotificadorContractualPorNotificaciones implements NotificadorContr
     }
 
     @Override
+    public void periodoDePruebaPorVencer(Contrato contrato, short hitoCantidad, String hitoUnidad) {
+        Optional<CuentaAccesoId> administrador = cuentas.administradorPrincipal().flatMap(c -> c.id());
+        if (administrador.isEmpty()) {
+            log.warn("CU-037 ampliado/CU-119 · sin cuenta administradora principal: notificación de periodo de "
+                   + "prueba del contrato {} no emitida", contrato.id().orElse(null));
+            return;
+        }
+
+        LocalDate finPeriodoDePrueba = contrato.fechaFinPeriodoDePrueba().orElse(null);
+        String titulo;
+        String descripcion;
+        if (hitoCantidad == 0) {
+            titulo = "Periodo de prueba cumplido hoy";
+            descripcion = "El periodo de prueba del empleado " + contrato.empleadoId() + " se cumple hoy ("
+                    + finPeriodoDePrueba + "). Decida si confirma o termina el vínculo.";
+        } else {
+            titulo = "Periodo de prueba próximo a vencer";
+            descripcion = "El periodo de prueba del empleado " + contrato.empleadoId() + " vence el "
+                    + finPeriodoDePrueba + " (aviso de " + hitoCantidad + " " + hitoUnidad + " antes).";
+        }
+
+        EventoNotificable evento = new EventoNotificable(TipoDeNotificacion.PERIODO_DE_PRUEBA_POR_VENCER,
+                List.of(administrador.get()), titulo, descripcion, "contrato",
+                contrato.id().map(id -> id.valor()).orElse(null), CanalDeNotificacion.INTERNO);
+        generar.ejecutar(evento, ActorDeLaOperacion.SISTEMA);
+    }
+
+    @Override
     public void fallaEnLaVerificacion(Contrato contrato, String detalle) {
         log.warn("CU-037 FE-02 · fallo al verificar el vencimiento del contrato {} — {} (ya en la bitácora "
                + "como PROCESO_PROGRAMADO_FALLIDO, no se encamina a la bandeja)", contrato.id().orElse(null),

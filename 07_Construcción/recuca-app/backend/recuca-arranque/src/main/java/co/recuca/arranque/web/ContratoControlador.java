@@ -3,6 +3,7 @@ package co.recuca.arranque.web;
 import co.recuca.compartido.dominio.AlmacenDeArchivos;
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.contratos.aplicacion.casodeuso.ConsultarHistorialDeContratos;
+import co.recuca.contratos.aplicacion.casodeuso.CorregirPeriodoDePrueba;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarTerminacionDeContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RenovarContrato;
@@ -59,15 +60,17 @@ public class ContratoControlador {
     private final RenovarContrato casoRenovar;
     private final ConsultarHistorialDeContratos casoHistorial;
     private final RegistrarTerminacionDeContrato casoTerminar;
+    private final CorregirPeriodoDePrueba casoCorregirPeriodoDePrueba;
     private final AlmacenDeArchivos almacen;
 
     public ContratoControlador(RegistrarContrato casoRegistrar, RenovarContrato casoRenovar,
                                ConsultarHistorialDeContratos casoHistorial, RegistrarTerminacionDeContrato casoTerminar,
-                               AlmacenDeArchivos almacen) {
+                               CorregirPeriodoDePrueba casoCorregirPeriodoDePrueba, AlmacenDeArchivos almacen) {
         this.casoRegistrar = casoRegistrar;
         this.casoRenovar = casoRenovar;
         this.casoHistorial = casoHistorial;
         this.casoTerminar = casoTerminar;
+        this.casoCorregirPeriodoDePrueba = casoCorregirPeriodoDePrueba;
         this.almacen = almacen;
     }
 
@@ -87,19 +90,31 @@ public class ContratoControlador {
 
     public record RespuestaContrato(long id, long empleadoId, TipoContrato tipo, long cargoId,
                                     String areaDependencia, LocalDate fechaInicio, boolean tieneVencimiento,
-                                    LocalDate fechaTerminacion, EstadoDelContrato estado,
+                                    LocalDate fechaTerminacion, boolean tienePeriodoDePrueba,
+                                    Integer duracionPeriodoDePrueba, String unidadPeriodoDePrueba,
+                                    LocalDate fechaFinPeriodoDePrueba, EstadoDelContrato estado,
                                     MotivoTerminacion motivoTerminacion, LocalDate fechaTerminacionEfectiva,
                                     Long contratoAnteriorId, boolean tieneArchivoPropio) {
         static RespuestaContrato de(Contrato c) {
             return new RespuestaContrato(
                     c.id().orElseThrow().valor(), c.empleadoId().valor(), c.tipo(), c.cargoId().valor(),
                     c.areaDependencia(), c.fechaInicio(), c.tieneVencimiento(), c.fechaTerminacion().orElse(null),
+                    c.tienePeriodoDePrueba(), c.duracionPeriodoDePrueba().orElse(null),
+                    c.unidadPeriodoDePrueba().orElse(null), c.fechaFinPeriodoDePrueba().orElse(null),
                     c.estado(), c.motivoTerminacion().orElse(null), c.fechaTerminacionEfectiva().orElse(null),
                     c.contratoAnteriorId().map(ContratoId::valor).orElse(null), c.archivo().isPresent());
         }
     }
 
     public record PeticionDeTerminacion(@NotNull LocalDate fechaEfectiva, @NotNull MotivoTerminacion motivo) {}
+
+    /**
+     * Ampliación de CU-031/CU-032 · {@code duracionPeriodoDePrueba} nulo
+     * retira el periodo de prueba (ambos campos van juntos, o ninguno; el
+     * dominio rechaza cualquier otra combinación).
+     */
+    public record PeticionDeCorreccionDePeriodoDePrueba(Integer duracionPeriodoDePrueba,
+                                                         String unidadPeriodoDePrueba) {}
 
     // ==================================================================
     // CU-031 · registrar
@@ -120,12 +135,15 @@ public class ContratoControlador {
                                        @RequestParam long cargoId,
                                        @RequestParam LocalDate fechaInicio,
                                        @RequestParam(required = false) LocalDate fechaTerminacion,
+                                       @RequestParam(required = false) Integer duracionPeriodoDePrueba,
+                                       @RequestParam(required = false) String unidadPeriodoDePrueba,
                                        @RequestParam(required = false) MotivoTerminacion motivoTerminacion,
                                        @RequestParam(required = false) LocalDate fechaTerminacionEfectiva,
                                        @RequestParam(required = false) MultipartFile archivo,
                                        HttpServletRequest http) {
         Contrato contrato = casoRegistrar.ejecutar(EmpleadoId.de(empleadoId), tipo, CargoId.de(cargoId),
-                fechaInicio, fechaTerminacion, motivoTerminacion, fechaTerminacionEfectiva, contenidoDe(archivo),
+                fechaInicio, fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba, motivoTerminacion,
+                fechaTerminacionEfectiva, contenidoDe(archivo),
                 archivo != null ? archivo.getOriginalFilename() : null, actor(http));
         return RespuestaContrato.de(contrato);
     }
@@ -151,11 +169,13 @@ public class ContratoControlador {
                                      @RequestParam long cargoId,
                                      @RequestParam LocalDate fechaInicio,
                                      @RequestParam(required = false) LocalDate fechaTerminacion,
+                                     @RequestParam(required = false) Integer duracionPeriodoDePrueba,
+                                     @RequestParam(required = false) String unidadPeriodoDePrueba,
                                      @RequestParam(required = false) MultipartFile archivo,
                                      HttpServletRequest http) {
         Contrato nuevo = casoRenovar.ejecutar(ContratoId.de(id), tipo, CargoId.de(cargoId), fechaInicio,
-                fechaTerminacion, contenidoDe(archivo), archivo != null ? archivo.getOriginalFilename() : null,
-                actor(http));
+                fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba, contenidoDe(archivo),
+                archivo != null ? archivo.getOriginalFilename() : null, actor(http));
         return RespuestaContrato.de(nuevo);
     }
 
@@ -168,6 +188,20 @@ public class ContratoControlador {
     public RespuestaContrato terminar(@PathVariable long id, @Valid @RequestBody PeticionDeTerminacion cuerpo,
                                       HttpServletRequest http) {
         Contrato contrato = casoTerminar.ejecutar(ContratoId.de(id), cuerpo.fechaEfectiva(), cuerpo.motivo(), actor(http));
+        return RespuestaContrato.de(contrato);
+    }
+
+    // ==================================================================
+    // Ampliación de CU-031/CU-032 · corregir el periodo de prueba
+    // ==================================================================
+
+    @PostMapping("/api/contratos/{id}/periodo-de-prueba")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public RespuestaContrato corregirPeriodoDePrueba(@PathVariable long id,
+                                                      @RequestBody PeticionDeCorreccionDePeriodoDePrueba cuerpo,
+                                                      HttpServletRequest http) {
+        Contrato contrato = casoCorregirPeriodoDePrueba.ejecutar(ContratoId.de(id), cuerpo.duracionPeriodoDePrueba(),
+                cuerpo.unidadPeriodoDePrueba(), actor(http));
         return RespuestaContrato.de(contrato);
     }
 
