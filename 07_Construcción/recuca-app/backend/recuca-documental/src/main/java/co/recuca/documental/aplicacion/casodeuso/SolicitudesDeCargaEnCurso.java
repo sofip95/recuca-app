@@ -5,6 +5,8 @@ import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
 import co.recuca.documental.dominio.SolicitudDeCargaDeDocumento;
 import co.recuca.documental.dominio.TipoDocumentoId;
 
+import java.util.Optional;
+
 /**
  * La comprobación que CU-022 y CU-024 hacen igual antes de crear una
  * solicitud: que el empleado no tenga ya una en curso para el mismo tipo de
@@ -26,9 +28,19 @@ class SolicitudesDeCargaEnCurso {
         this.solicitudes = solicitudes;
     }
 
+    /**
+     * {@code tipoDocumentoId} nulo es «Otro» (V23): sin tipo del catálogo no
+     * hay "mismo tipo" con el que comparar, así que varias solicitudes «Otro»
+     * en curso del mismo empleado sí pueden coexistir — cada una pide un
+     * documento libre distinto, y no hay forma de saber si son "la misma
+     * petición" sin ese tipo.
+     */
     void exigirQueNoHayaOtraEnCurso(EmpleadoId empleadoId, TipoDocumentoId tipoDocumentoId) {
+        if (tipoDocumentoId == null) {
+            return;
+        }
         for (SolicitudDeCargaDeDocumento enCurso : solicitudes.enCursoDe(empleadoId)) {
-            if (enCurso.tipoDocumentoId().equals(tipoDocumentoId)) {
+            if (enCurso.tipoDocumentoId().equals(Optional.of(tipoDocumentoId))) {
                 throw new SolicitudDeCargaEnCurso(enCurso.id().orElseThrow(), enCurso.estado(), tipoDocumentoId);
             }
         }

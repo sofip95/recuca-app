@@ -3,7 +3,13 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { Empleados } from '../../../nucleo/empleados';
-import { FilaDeTipoDocumento, SolicitudDeCarga, SolicitudesDeCarga, TiposDeDocumentoAdmin } from '../../../nucleo/documental';
+import {
+  FilaDeTipoDocumento,
+  SolicitudDeCarga,
+  SolicitudesDeCarga,
+  TiposDeDocumentoAdmin,
+  nombreDeTipoDeSolicitud,
+} from '../../../nucleo/documental';
 
 interface Persona {
   nombre: string;
@@ -88,7 +94,7 @@ export class BandejaSolicitudesDeCarga implements OnInit {
     return this.personas().get(empleadoId) ?? null;
   }
 
-  nombreDeTipo(tipoDocumentoId: number): string {
-    return this.tipos().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
+  nombreDeTipo(s: SolicitudDeCarga): string {
+    return nombreDeTipoDeSolicitud(s, (id) => this.tipos().get(id)?.nombre);
   }
 }

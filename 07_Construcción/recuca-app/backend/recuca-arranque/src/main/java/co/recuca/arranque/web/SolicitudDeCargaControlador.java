@@ -77,22 +77,25 @@ public class SolicitudDeCargaControlador {
                 + "tiene ficha propia sobre la que solicitar la carga de un documento (RF-USR-16, DEC-025)."));
     }
 
-    public record SolicitudDto(long id, long empleadoId, long tipoDocumentoId, String origen, String estado,
-                               String observacion, String motivoEmpleado, String motivoResolucion,
+    public record SolicitudDto(long id, long empleadoId, Long tipoDocumentoId, String nombreDocumento, String origen,
+                               String estado, String observacion, String motivoEmpleado, String motivoResolucion,
                                Instant creadaEn, Instant resueltaEn, Instant atendidaEn) {
         static SolicitudDto de(SolicitudDeCargaDeDocumento s) {
             return new SolicitudDto(
-                    s.id().orElseThrow().valor(), s.empleadoId().valor(), s.tipoDocumentoId().valor(),
+                    s.id().orElseThrow().valor(), s.empleadoId().valor(),
+                    s.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null), s.nombreDocumento().orElse(null),
                     s.origen().name(), s.estado().name(), s.observacion().orElse(null),
                     s.motivoEmpleado().orElse(null), s.motivoResolucion().orElse(null),
                     s.creadaEn(), s.resueltaEn().orElse(null), s.atendidaEn().orElse(null));
         }
     }
 
-    public record PeticionDelAdministrador(@NotNull Long empleadoId, @NotNull Long tipoDocumentoId,
+    /** {@code tipoDocumentoId} nulo pide «Otro»: entonces {@code nombreDocumento} es obligatorio (CU-022 FA-04, V23). */
+    public record PeticionDelAdministrador(@NotNull Long empleadoId, Long tipoDocumentoId, String nombreDocumento,
                                            String observacion) {}
 
-    public record PeticionDelEmpleado(@NotNull Long tipoDocumentoId, @NotBlank String motivo) {}
+    /** {@code tipoDocumentoId} nulo pide «Otro»: entonces {@code nombreDocumento} es obligatorio (CU-024 FA-04, V23). */
+    public record PeticionDelEmpleado(Long tipoDocumentoId, String nombreDocumento, @NotBlank String motivo) {}
 
     public record PeticionDeRechazo(@NotBlank String motivo) {}
 
@@ -105,8 +108,10 @@ public class SolicitudDeCargaControlador {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public SolicitudDto generarParaEmpleado(@Valid @RequestBody PeticionDelAdministrador cuerpo,
                                             HttpServletRequest http) {
-        return SolicitudDto.de(generar.ejecutar(EmpleadoId.de(cuerpo.empleadoId()),
-                TipoDocumentoId.de(cuerpo.tipoDocumentoId()), cuerpo.observacion(), actor(http)));
+        TipoDocumentoId tipoDocumentoId = cuerpo.tipoDocumentoId() == null ? null
+                : TipoDocumentoId.de(cuerpo.tipoDocumentoId());
+        return SolicitudDto.de(generar.ejecutar(EmpleadoId.de(cuerpo.empleadoId()), tipoDocumentoId,
+                cuerpo.nombreDocumento(), cuerpo.observacion(), actor(http)));
     }
 
     // ==================================================================
@@ -116,8 +121,10 @@ public class SolicitudDeCargaControlador {
     @PostMapping("/propias")
     @ResponseStatus(HttpStatus.CREATED)
     public SolicitudDto iniciarPropia(@Valid @RequestBody PeticionDelEmpleado cuerpo, HttpServletRequest http) {
-        return SolicitudDto.de(iniciar.ejecutar(empleadoDeLaSesion(http),
-                TipoDocumentoId.de(cuerpo.tipoDocumentoId()), cuerpo.motivo(), actor(http)));
+        TipoDocumentoId tipoDocumentoId = cuerpo.tipoDocumentoId() == null ? null
+                : TipoDocumentoId.de(cuerpo.tipoDocumentoId());
+        return SolicitudDto.de(iniciar.ejecutar(empleadoDeLaSesion(http), tipoDocumentoId,
+                cuerpo.nombreDocumento(), cuerpo.motivo(), actor(http)));
     }
 
     /**

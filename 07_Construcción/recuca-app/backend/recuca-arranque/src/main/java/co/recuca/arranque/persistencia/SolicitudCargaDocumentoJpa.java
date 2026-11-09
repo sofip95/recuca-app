@@ -34,4 +34,10 @@ public interface SolicitudCargaDocumentoJpa extends JpaRepository<SolicitudCarga
          + "and s.estado = 'PENDIENTE_DE_APROBACION' "
          + "order by s.creadaEn")
     List<SolicitudCargaDocumentoEntidad> pendientesDeAprobacion();
+
+    @Query("select s from SolicitudCargaDocumentoEntidad s "
+         + "where s.tipo = 'CARGA_DE_DOCUMENTO' "
+         + "and s.estado = 'VIGENTE' "
+         + "order by s.creadaEn")
+    List<SolicitudCargaDocumentoEntidad> vigentes();
 }

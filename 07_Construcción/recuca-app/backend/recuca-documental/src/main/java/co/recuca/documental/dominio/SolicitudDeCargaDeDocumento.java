@@ -29,15 +29,27 @@ import java.util.Optional;
  * <p>Una solicitud vigente no carga ningún archivo: habilita al empleado sobre
  * un único tipo de documento y una sola vez. Cargar el archivo es CU-023, que
  * al hacerlo consume la llave ({@link #atender}).</p>
+ *
+ * <h2>«Otro»: sin tipo del catálogo (CU-022/CU-024, V23)</h2>
+ *
+ * <p>{@link #tipoDocumentoId()} es opcional: nulo cuando la solicitud pide
+ * «Otro», con solo un {@link #nombreDocumento()} libre y sin ninguno de los
+ * tipos de {@code documental.tipo_documento} — mismo criterio que {@code
+ * DocumentoEmpleado} para la carga directa (CU-021 FA-04). Exactamente uno de
+ * los dos está presente, nunca ambos ni ninguno: lo exige {@code
+ * ck_solicitud_documento_exclusivo} en la base y lo repite aquí el
+ * constructor para que ninguna instancia en memoria pueda incumplirlo.</p>
  */
 public final class SolicitudDeCargaDeDocumento {
 
     private static final int MAXIMO_TEXTO = 500;
+    private static final int MAXIMO_NOMBRE = 255;
 
     private final SolicitudDeCargaId id;              // nulo mientras no se ha persistido
     private final EmpleadoId empleadoId;
     private final PeriodoLaboralId periodoLaboralId;
-    private final TipoDocumentoId tipoDocumentoId;
+    private final TipoDocumentoId tipoDocumentoId;     // nulo si es «Otro» (V23)
+    private final String nombreDocumento;              // nulo salvo que sea «Otro» (V23)
     private final OrigenDeSolicitud origen;
     private final String observacion;                 // del administrador, opcional (CU-022 paso 3)
     private final String motivoEmpleado;               // obligatorio si la inició el empleado (CU-024 paso 3)
@@ -50,14 +62,16 @@ public final class SolicitudDeCargaDeDocumento {
 
     private SolicitudDeCargaDeDocumento(SolicitudDeCargaId id, EmpleadoId empleadoId,
                                         PeriodoLaboralId periodoLaboralId, TipoDocumentoId tipoDocumentoId,
-                                        OrigenDeSolicitud origen, EstadoDeSolicitud estado, String observacion,
-                                        String motivoEmpleado, String motivoResolucion, Instant creadaEn,
-                                        Instant resueltaEn, Instant atendidaEn) {
+                                        String nombreDocumento, OrigenDeSolicitud origen, EstadoDeSolicitud estado,
+                                        String observacion, String motivoEmpleado, String motivoResolucion,
+                                        Instant creadaEn, Instant resueltaEn, Instant atendidaEn) {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "La solicitud necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
                 "La solicitud pertenece a un periodo laboral (criterio C7)");
-        this.tipoDocumentoId = Objects.requireNonNull(tipoDocumentoId, "El tipo de documento es obligatorio");
+        this.tipoDocumentoId = tipoDocumentoId;
+        this.nombreDocumento = Textos.opcional(nombreDocumento, "el nombre del documento", MAXIMO_NOMBRE);
+        exigirExactamenteUnTipo(tipoDocumentoId, this.nombreDocumento);
         this.origen = Objects.requireNonNull(origen, "El origen es obligatorio");
         this.estado = Objects.requireNonNull(estado, "El estado es obligatorio");
         this.observacion = Textos.opcional(observacion, "la observación", MAXIMO_TEXTO);
@@ -68,12 +82,31 @@ public final class SolicitudDeCargaDeDocumento {
         this.atendidaEn = atendidaEn;
     }
 
+    private static void exigirExactamenteUnTipo(TipoDocumentoId tipoDocumentoId, String nombreDocumento) {
+        boolean tieneTipo = tipoDocumentoId != null;
+        boolean tieneNombre = nombreDocumento != null;
+        if (tieneTipo == tieneNombre) {
+            throw new ReglaDeNegocioViolada("TIPO_DE_DOCUMENTO_INCOHERENTE",
+                    "La solicitud debe tener exactamente uno: un tipo del catálogo, o un nombre libre de «Otro» "
+                    + "(CU-022/CU-024, V23).");
+        }
+    }
+
     /** CU-022 · el administrador habilita al empleado sobre un tipo de documento concreto. */
     public static SolicitudDeCargaDeDocumento generadaPorElAdministrador(EmpleadoId empleadoId,
                                                                          PeriodoLaboralId periodoLaboralId,
                                                                          TipoDocumentoId tipoDocumentoId,
                                                                          String observacion, Instant ahora) {
-        return new SolicitudDeCargaDeDocumento(null, empleadoId, periodoLaboralId, tipoDocumentoId,
+        return new SolicitudDeCargaDeDocumento(null, empleadoId, periodoLaboralId, tipoDocumentoId, null,
+                OrigenDeSolicitud.ADMINISTRADOR, EstadoDeSolicitud.VIGENTE, observacion, null, null, ahora, null, null);
+    }
+
+    /** CU-022 FA-04 · igual, pero pidiendo «Otro» con un nombre libre en vez de un tipo del catálogo. */
+    public static SolicitudDeCargaDeDocumento generadaPorElAdministradorOtro(EmpleadoId empleadoId,
+                                                                              PeriodoLaboralId periodoLaboralId,
+                                                                              String nombreDocumento,
+                                                                              String observacion, Instant ahora) {
+        return new SolicitudDeCargaDeDocumento(null, empleadoId, periodoLaboralId, null, nombreDocumento,
                 OrigenDeSolicitud.ADMINISTRADOR, EstadoDeSolicitud.VIGENTE, observacion, null, null, ahora, null, null);
     }
 
@@ -87,7 +120,17 @@ public final class SolicitudDeCargaDeDocumento {
                                                                     PeriodoLaboralId periodoLaboralId,
                                                                     TipoDocumentoId tipoDocumentoId,
                                                                     String motivo, Instant ahora) {
-        return new SolicitudDeCargaDeDocumento(null, empleadoId, periodoLaboralId, tipoDocumentoId,
+        return new SolicitudDeCargaDeDocumento(null, empleadoId, periodoLaboralId, tipoDocumentoId, null,
+                OrigenDeSolicitud.EMPLEADO, EstadoDeSolicitud.PENDIENTE_DE_APROBACION, null,
+                Textos.obligatorio(motivo, "el motivo de la solicitud", MAXIMO_TEXTO), null, ahora, null, null);
+    }
+
+    /** CU-024 FA-04 · igual, pero pidiendo «Otro» con un nombre libre en vez de un tipo del catálogo. */
+    public static SolicitudDeCargaDeDocumento iniciadaPorElEmpleadoOtro(EmpleadoId empleadoId,
+                                                                        PeriodoLaboralId periodoLaboralId,
+                                                                        String nombreDocumento, String motivo,
+                                                                        Instant ahora) {
+        return new SolicitudDeCargaDeDocumento(null, empleadoId, periodoLaboralId, null, nombreDocumento,
                 OrigenDeSolicitud.EMPLEADO, EstadoDeSolicitud.PENDIENTE_DE_APROBACION, null,
                 Textos.obligatorio(motivo, "el motivo de la solicitud", MAXIMO_TEXTO), null, ahora, null, null);
     }
@@ -95,14 +138,15 @@ public final class SolicitudDeCargaDeDocumento {
     /** Reconstrucción desde la base. No revalida: ver el razonamiento en {@code TipoDocumento.rehidratar}. */
     public static SolicitudDeCargaDeDocumento rehidratar(SolicitudDeCargaId id, EmpleadoId empleadoId,
                                                          PeriodoLaboralId periodoLaboralId,
-                                                         TipoDocumentoId tipoDocumentoId, OrigenDeSolicitud origen,
-                                                         EstadoDeSolicitud estado, String observacion,
-                                                         String motivoEmpleado, String motivoResolucion,
-                                                         Instant creadaEn, Instant resueltaEn, Instant atendidaEn) {
+                                                         TipoDocumentoId tipoDocumentoId, String nombreDocumento,
+                                                         OrigenDeSolicitud origen, EstadoDeSolicitud estado,
+                                                         String observacion, String motivoEmpleado,
+                                                         String motivoResolucion, Instant creadaEn,
+                                                         Instant resueltaEn, Instant atendidaEn) {
         return new SolicitudDeCargaDeDocumento(
                 Objects.requireNonNull(id, "Una solicitud rehidratada tiene identificador"),
-                empleadoId, periodoLaboralId, tipoDocumentoId, origen, estado, observacion, motivoEmpleado,
-                motivoResolucion, creadaEn, resueltaEn, atendidaEn);
+                empleadoId, periodoLaboralId, tipoDocumentoId, nombreDocumento, origen, estado, observacion,
+                motivoEmpleado, motivoResolucion, creadaEn, resueltaEn, atendidaEn);
     }
 
     /** CU-025 · el administrador aprueba, y con ello la solicitud empieza a habilitar. */
@@ -143,7 +187,8 @@ public final class SolicitudDeCargaDeDocumento {
     public Optional<SolicitudDeCargaId> id()     { return Optional.ofNullable(id); }
     public EmpleadoId empleadoId()               { return empleadoId; }
     public PeriodoLaboralId periodoLaboralId()   { return periodoLaboralId; }
-    public TipoDocumentoId tipoDocumentoId()     { return tipoDocumentoId; }
+    public Optional<TipoDocumentoId> tipoDocumentoId() { return Optional.ofNullable(tipoDocumentoId); }
+    public Optional<String> nombreDocumento()    { return Optional.ofNullable(nombreDocumento); }
     public OrigenDeSolicitud origen()            { return origen; }
     public EstadoDeSolicitud estado()            { return estado; }
     public boolean estaVigente()                 { return estado == EstadoDeSolicitud.VIGENTE; }
@@ -155,6 +200,15 @@ public final class SolicitudDeCargaDeDocumento {
     public Instant creadaEn()                    { return creadaEn; }
     public Optional<Instant> resueltaEn()        { return Optional.ofNullable(resueltaEn); }
     public Optional<Instant> atendidaEn()        { return Optional.ofNullable(atendidaEn); }
+
+    /**
+     * Desde cuándo está vigente, para "cuánto lleva sin atender" (alerta de
+     * solicitud atrasada). La del administrador nace vigente ({@code
+     * creadaEn}); la del empleado solo queda vigente al aprobarse ({@code
+     * resueltaEn}) — antes estaba pendiente de aprobación, no en manos del
+     * empleado todavía.
+     */
+    public Instant vigenteDesde()                 { return resueltaEn != null ? resueltaEn : creadaEn; }
 
     @Override
     public String toString() {

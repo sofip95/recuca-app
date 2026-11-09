@@ -61,6 +61,12 @@ public class NotificadorDeSolicitudesDeCargaPorNotificaciones implements Notific
                 "Su solicitud para cargar un documento fue " + estado + ".");
     }
 
+    @Override
+    public void recordatorioDePendiente(SolicitudDeCargaDeDocumento solicitud) {
+        notificarAlEmpleado(solicitud, ActorDeLaOperacion.SISTEMA, "Documento pendiente de cargar",
+                "Sigue pendiente de cargar un documento que se le habilitó hace más de 8 días.");
+    }
+
     private void notificarAlEmpleado(SolicitudDeCargaDeDocumento solicitud, ActorDeLaOperacion actor, String titulo,
                                      String descripcion) {
         Optional<CuentaAccesoId> cuentaDelEmpleado = cuentas.porEmpleado(solicitud.empleadoId()).flatMap(c -> c.id());

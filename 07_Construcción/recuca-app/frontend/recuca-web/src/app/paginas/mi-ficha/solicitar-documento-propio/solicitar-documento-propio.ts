@@ -7,8 +7,12 @@ import {
   SolicitudDeCarga,
   SolicitudesDeCarga,
   conflictoDeSolicitudDeCarga,
+  nombreDeTipoDeSolicitud,
 } from '../../../nucleo/documental';
 import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
+
+/** Tipo del catálogo administrable, u «Otro»: nombre libre, sin tipo (CU-024 FA-04, V23). */
+type ModoTipoDocumento = 'CATALOGO' | 'OTRO';
 
 /**
  * CU-024 · Iniciar solicitud de carga de documento propio. Se abre desde
@@ -18,6 +22,10 @@ import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
  * Nace `PENDIENTE_DE_APROBACION`: no habilita nada hasta que el
  * administrador la apruebe (CU-025, RN-02). Sin `empleadoId`: sale de la
  * sesión (DEC-089).
+ *
+ * **CU-024 FA-04 · «Otro».** Mismo criterio que `SolicitarDocumento`
+ * (CU-022 FA-04): el empleado fija el nombre libre al pedir, porque quien
+ * atiende (CU-023, él mismo) no diligencia clasificación (RF-DOC-03).
  */
 @Component({
   selector: 'recuca-solicitar-documento-propio',
@@ -39,10 +47,19 @@ export class SolicitarDocumentoPropio implements OnInit {
   readonly conflicto = signal<ConflictoDeSolicitudDeCarga | null>(null);
   readonly resultado = signal<SolicitudDeCarga | null>(null);
 
+  readonly modo = signal<ModoTipoDocumento>('CATALOGO');
+
   readonly form = this.fb.nonNullable.group({
-    tipoDocumentoId: [0, [Validators.required, Validators.min(1)]],
+    tipoDocumentoId: [0],
+    nombreDocumento: ['', Validators.maxLength(255)],
     motivo: ['', [Validators.required, Validators.maxLength(500), textoNoVacio]],
   });
+
+  cambiarModo(modo: ModoTipoDocumento): void {
+    if (modo === this.modo()) return;
+    this.modo.set(modo);
+    this.form.patchValue({ tipoDocumentoId: 0, nombreDocumento: '' });
+  }
 
   ngOnInit(): void {
     this.cargando.set(true);
@@ -64,15 +81,28 @@ export class SolicitarDocumentoPropio implements OnInit {
     this.errorEnvio.set(null);
     this.conflicto.set(null);
 
-    if (this.form.invalid || !this.form.controls.tipoDocumentoId.value) {
+    const { tipoDocumentoId, nombreDocumento, motivo } = this.form.getRawValue();
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorEnvio.set('Seleccione un tipo de documento y describa el motivo.');
+      this.errorEnvio.set('Revise los datos del formulario.');
+      return;
+    }
+    if (this.modo() === 'CATALOGO' && !tipoDocumentoId) {
+      this.form.markAllAsTouched();
+      this.errorEnvio.set('Seleccione un tipo de documento, o cambie a «Otro».');
+      return;
+    }
+    if (this.modo() === 'OTRO' && !nombreDocumento.trim()) {
+      this.form.markAllAsTouched();
+      this.errorEnvio.set('Escriba un nombre para el documento.');
       return;
     }
 
-    const { tipoDocumentoId, motivo } = this.form.getRawValue();
     this.enviando.set(true);
-    this.api.iniciarPropia(tipoDocumentoId, motivo.trim()).subscribe({
+    this.api
+      .iniciarPropia(this.modo() === 'CATALOGO' ? tipoDocumentoId : null,
+          this.modo() === 'OTRO' ? nombreDocumento.trim() : null, motivo.trim())
+      .subscribe({
       next: (s) => {
         this.enviando.set(false);
         this.resultado.set(s);
@@ -88,8 +118,8 @@ export class SolicitarDocumentoPropio implements OnInit {
     });
   }
 
-  nombreDeTipo(tipoDocumentoId: number): string {
-    return this.tipos().find((t) => t.id === tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
+  nombreDeTipo(s: SolicitudDeCarga): string {
+    return nombreDeTipoDeSolicitud(s, (id) => this.tipos().find((t) => t.id === id)?.nombre);
   }
 }
 

@@ -398,6 +398,64 @@ class SolicitudesDeCargaComoAplicacionTest extends BaseDeDatosDePruebasComoAplic
         assertThat(auditado).isEqualTo(1);
     }
 
+    private long solicitudOtroId;
+
+    @Test @Order(19)
+    @DisplayName("CU-022 FA-04 · «Otro»: el administrador pide un documento sin tipo del catálogo, con nombre libre")
+    void generarSolicitudOtro() throws Exception {
+        Respuesta r = post("/api/documental/solicitudes-de-carga",
+                """
+                {"empleadoId":%d,"nombreDocumento":"Carta de recomendación HTTP"}""".formatted(empleadoAId),
+                tokenAdmin);
+        assertThat(r.estado).isEqualTo(201);
+        JsonNode n = JSON.readTree(r.cuerpo);
+        assertThat(n.get("estado").asString()).isEqualTo("VIGENTE");
+        assertThat(n.get("tipoDocumentoId").isNull()).isTrue();
+        assertThat(n.get("nombreDocumento").asString()).isEqualTo("Carta de recomendación HTTP");
+        solicitudOtroId = n.get("id").asLong();
+    }
+
+    @Test @Order(20)
+    @DisplayName("CU-023 · «Otro»: el empleado carga el documento, que nace sin tipo y con el nombre de la solicitud")
+    void cargarDocumentoSolicitadoOtro() throws Exception {
+        Respuesta r = subirArchivo(solicitudOtroId, pdf(), tokenEmpleadoA);
+        assertThat(r.estado).isEqualTo(201);
+        JsonNode n = JSON.readTree(r.cuerpo);
+        assertThat(n.get("tipoDocumentoId").isNull()).isTrue();
+        assertThat(n.get("nombre").asString()).isEqualTo("Carta de recomendación HTTP");
+
+        Respuesta solicitudLuego = get("/api/documental/solicitudes-de-carga/" + solicitudOtroId, tokenEmpleadoA);
+        assertThat(JSON.readTree(solicitudLuego.cuerpo).get("estado").asString()).isEqualTo("ATENDIDA");
+    }
+
+    @Test @Order(21)
+    @DisplayName("CU-022 FA-04 · ni tipo del catálogo ni nombre libre: 409, tipo de documento incoherente")
+    void niTipoNiNombreEsRechazado() throws Exception {
+        Respuesta r = post("/api/documental/solicitudes-de-carga",
+                """
+                {"empleadoId":%d}""".formatted(empleadoBId), tokenAdmin);
+        assertThat(r.estado).isEqualTo(409);
+        assertThat(codigo(r)).isEqualTo("TIPO_DE_DOCUMENTO_INCOHERENTE");
+    }
+
+    @Test @Order(22)
+    @DisplayName("CU-022 FA-04 · tipo del catálogo Y nombre libre a la vez: 409, no se crea ninguna solicitud")
+    void tipoYNombreALaVezEsRechazado() throws Exception {
+        Respuesta r = post("/api/documental/solicitudes-de-carga",
+                """
+                {"empleadoId":%d,"tipoDocumentoId":%d,"nombreDocumento":"Carta especial"}"""
+                        .formatted(empleadoBId, tipoDocumentoId), tokenAdmin);
+        assertThat(r.estado).isEqualTo(409);
+        assertThat(codigo(r)).isEqualTo("TIPO_DE_DOCUMENTO_INCOHERENTE");
+
+        // No quedó creada a medias con el tipo del catálogo, descartando en silencio nombreDocumento.
+        Integer enCursoDeB = jdbc.queryForObject("""
+                SELECT count(*) FROM empleados.solicitud_habilitacion
+                 WHERE empleado_id = ? AND tipo_documento_id = ? AND estado = 'VIGENTE'
+                """, Integer.class, empleadoBId, tipoDocumentoId);
+        assertThat(enCursoDeB).isEqualTo(0);
+    }
+
     // ------------------------------------------------------------------
     // Ayudantes
     // ------------------------------------------------------------------

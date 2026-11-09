@@ -103,17 +103,26 @@ public class CargarDocumentoSolicitado {
                     + ", y no habilita ninguna carga (CU-023 FE-01, RN-05).");
         }
 
+        TipoDocumentoId tipoDocumentoId = solicitud.tipoDocumentoId().orElse(null);
+
         // CU-023 paso 4 / FE-02: el formato se comprueba antes de tocar el almacenamiento.
-        RegistradorDeCargaDeDocumento.ValidacionDeFormato validacion =
-                registrador.validar(solicitud.tipoDocumentoId(), contenido);
+        RegistradorDeCargaDeDocumento.ValidacionDeFormato validacion = registrador.validar(tipoDocumentoId, contenido);
+
+        // «Otro» (V23): sin tipo del catálogo del cual tomar el nombre, se usa
+        // el nombre libre que quien creó la solicitud ya fijó — el empleado
+        // sigue sin diligenciar clasificación (RF-DOC-03), solo que aquí la
+        // trajo la solicitud y no el tipo.
+        RegistradorDeCargaDeDocumento.Clasificacion clasificacion = tipoDocumentoId != null
+                ? RegistradorDeCargaDeDocumento.Clasificacion.porDefecto(validacion.tipo())
+                : new RegistradorDeCargaDeDocumento.Clasificacion(solicitud.nombreDocumento().orElseThrow(),
+                        false, null);
 
         return transacciones.enTransaccion(() -> {
             // reclasificarSiExiste = false: el empleado no diligencia nombre ni
             // vencimiento (RF-DOC-03); si ya había un documento vigente de ese
             // tipo, su clasificación se conserva tal cual estaba.
             RegistradorDeCargaDeDocumento.Resultado r = registrador.registrar(empleadoDeLaSesion,
-                    solicitud.periodoLaboralId(), solicitud.tipoDocumentoId(),
-                    RegistradorDeCargaDeDocumento.Clasificacion.porDefecto(validacion.tipo()), false,
+                    solicitud.periodoLaboralId(), tipoDocumentoId, clasificacion, false,
                     nombreArchivoOriginal, validacion.formato(), contenido, actor.cuentaId(),
                     OrigenDeLaVersion.EMPLEADO_BAJO_SOLICITUD, solicitud.id().orElseThrow().valor());
 

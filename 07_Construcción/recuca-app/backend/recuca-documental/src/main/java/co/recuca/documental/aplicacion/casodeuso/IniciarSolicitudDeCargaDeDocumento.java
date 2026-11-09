@@ -61,8 +61,19 @@ public class IniciarSolicitudDeCargaDeDocumento {
         this.reloj = reloj;
     }
 
+    /**
+     * {@code tipoDocumentoId} nulo pide «Otro» (V23): en ese caso
+     * {@code nombreDocumento} es obligatorio, y viceversa.
+     */
     public SolicitudDeCargaDeDocumento ejecutar(EmpleadoId empleadoDeLaSesion, TipoDocumentoId tipoDocumentoId,
-                                                String motivo, ActorDeLaOperacion actor) {
+                                                String nombreDocumento, String motivo, ActorDeLaOperacion actor) {
+        // Ambos a la vez es tan incoherente como ninguno: ver el mismo
+        // razonamiento en GenerarSolicitudDeCargaDeDocumento (CU-022).
+        if (tipoDocumentoId != null && nombreDocumento != null && !nombreDocumento.isBlank()) {
+            throw new ReglaDeNegocioViolada("TIPO_DE_DOCUMENTO_INCOHERENTE",
+                    "La solicitud debe tener exactamente uno: un tipo del catálogo, o un nombre libre de «Otro» "
+                    + "(CU-024 FA-04, V23).");
+        }
         return transacciones.enTransaccion(() -> {
             // No debería llegar aquí retirado (el retiro cierra la sesión), pero
             // "no debería" no es "no puede": mismo criterio defensivo que
@@ -71,15 +82,20 @@ public class IniciarSolicitudDeCargaDeDocumento {
                     () -> new ReglaDeNegocioViolada("EMPLEADO_RETIRADO",
                             "El vínculo del empleado está terminado y no admite solicitudes (RN-14)."));
 
-            if (tipos.porId(tipoDocumentoId).isEmpty()) {
-                throw new RecursoNoEncontrado("El tipo de documento no existe.");
+            SolicitudDeCargaDeDocumento nueva;
+            if (tipoDocumentoId != null) {
+                if (tipos.porId(tipoDocumentoId).isEmpty()) {
+                    throw new RecursoNoEncontrado("El tipo de documento no existe.");
+                }
+                enCurso.exigirQueNoHayaOtraEnCurso(empleadoDeLaSesion, tipoDocumentoId);
+                nueva = SolicitudDeCargaDeDocumento.iniciadaPorElEmpleado(
+                        empleadoDeLaSesion, periodoLaboralId, tipoDocumentoId, motivo, reloj.ahora());
+            } else {
+                nueva = SolicitudDeCargaDeDocumento.iniciadaPorElEmpleadoOtro(
+                        empleadoDeLaSesion, periodoLaboralId, nombreDocumento, motivo, reloj.ahora());
             }
 
-            enCurso.exigirQueNoHayaOtraEnCurso(empleadoDeLaSesion, tipoDocumentoId);
-
-            SolicitudDeCargaDeDocumento creada = solicitudes.guardar(
-                    SolicitudDeCargaDeDocumento.iniciadaPorElEmpleado(
-                            empleadoDeLaSesion, periodoLaboralId, tipoDocumentoId, motivo, reloj.ahora()));
+            SolicitudDeCargaDeDocumento creada = solicitudes.guardar(nueva);
 
             auditar(creada, actor);
             notificador.pendienteDeAprobacion(creada, actor);
@@ -94,7 +110,8 @@ public class IniciarSolicitudDeCargaDeDocumento {
      */
     private void auditar(SolicitudDeCargaDeDocumento solicitud, ActorDeLaOperacion actor) {
         Instantanea detalle = Instantanea.de()
-                .con("tipoDocumentoId", solicitud.tipoDocumentoId().valor())
+                .con("tipoDocumentoId", solicitud.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null))
+                .con("nombreDocumento", solicitud.nombreDocumento().orElse(null))
                 .con("estado", solicitud.estado().name());
         solicitud.motivoEmpleado().ifPresent(m -> detalle.con("motivo_empleado", m));
 

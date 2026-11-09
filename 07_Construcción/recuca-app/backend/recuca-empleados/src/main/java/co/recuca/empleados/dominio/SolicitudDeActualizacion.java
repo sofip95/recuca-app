@@ -269,6 +269,15 @@ public final class SolicitudDeActualizacion {
     public Optional<Instant> resueltaEn()        { return Optional.ofNullable(resueltaEn); }
     public Optional<Instant> atendidaEn()        { return Optional.ofNullable(atendidaEn); }
 
+    /**
+     * Desde cuándo está vigente, para "cuánto lleva sin atender" (alerta de
+     * solicitud atrasada). La del administrador nace vigente ({@code
+     * creadaEn}); la del empleado solo queda vigente al aprobarse ({@code
+     * resueltaEn}) — antes estaba pendiente de aprobación, no en manos del
+     * empleado todavía.
+     */
+    public Instant vigenteDesde()                 { return resueltaEn != null ? resueltaEn : creadaEn; }
+
     @Override
     public String toString() {
         return "Solicitud[" + (id == null ? "nueva" : id) + " " + estado

@@ -19,4 +19,11 @@ public interface NotificadorDeSolicitudesDeCarga {
 
     /** CU-025 · resuelta (aprobada o rechazada): se notifica al empleado. */
     void resuelta(SolicitudDeCargaDeDocumento solicitud, ActorDeLaOperacion actor);
+
+    /**
+     * Ampliación de CU-025/CU-030 · la solicitud sigue vigente hace más de 8
+     * días calendario sin que el empleado cargue el documento: se le
+     * recuerda (a pedido directo de Sofía).
+     */
+    void recordatorioDePendiente(SolicitudDeCargaDeDocumento solicitud);
 }

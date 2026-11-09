@@ -15,6 +15,7 @@ import co.recuca.documental.aplicacion.puerto.SolicitudDeCargaRepositorio;
 import co.recuca.documental.dominio.EstadoDeSolicitud;
 import co.recuca.documental.dominio.SolicitudDeCargaDeDocumento;
 import co.recuca.documental.dominio.SolicitudDeCargaId;
+import co.recuca.documental.dominio.TipoDocumentoId;
 
 import java.util.List;
 
@@ -94,7 +95,8 @@ public class ResolverSolicitudDeCarga {
         Instantanea antes = Instantanea.de().con("estado", EstadoDeSolicitud.PENDIENTE_DE_APROBACION.name());
         Instantanea despues = Instantanea.de()
                 .con("estado", solicitud.estado().name())
-                .con("tipoDocumentoId", solicitud.tipoDocumentoId().valor());
+                .con("tipoDocumentoId", solicitud.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null))
+                .con("nombreDocumento", solicitud.nombreDocumento().orElse(null));
         solicitud.motivoResolucion().ifPresent(m -> despues.con("motivo_resolucion", m));
 
         auditor.registrarConLaOperacion(new AsientoAuditoria(

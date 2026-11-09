@@ -38,7 +38,8 @@ public class SolicitudDeCargaAdaptador implements SolicitudDeCargaRepositorio {
 
         e.setEmpleadoId(solicitud.empleadoId().valor());
         e.setPeriodoLaboralId(solicitud.periodoLaboralId().valor());
-        e.setTipoDocumentoId(solicitud.tipoDocumentoId().valor());
+        e.setTipoDocumentoId(solicitud.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null));
+        e.setNombreDocumento(solicitud.nombreDocumento().orElse(null));
         e.setOrigen(solicitud.origen().name());
         e.setEstado(solicitud.estado().name());
         e.setObservacion(solicitud.observacion().orElse(null));
@@ -79,6 +80,12 @@ public class SolicitudDeCargaAdaptador implements SolicitudDeCargaRepositorio {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<SolicitudDeCargaDeDocumento> vigentes() {
+        return jpa.vigentes().stream().map(this::aDominio).toList();
+    }
+
+    @Override
     public List<SolicitudDeCargaDeDocumento> cancelarPorRetiro(EmpleadoId empleadoId) {
         // resuelta_en se diligencia porque queda resuelta de forma automática y
         // terminal, no abandonada (mismo criterio que SolicitudesDeActualizacionJdbc,
@@ -103,7 +110,8 @@ public class SolicitudDeCargaAdaptador implements SolicitudDeCargaRepositorio {
                 SolicitudDeCargaId.de(e.getId()),
                 EmpleadoId.de(e.getEmpleadoId()),
                 PeriodoLaboralId.de(e.getPeriodoLaboralId()),
-                TipoDocumentoId.de(e.getTipoDocumentoId()),
+                e.getTipoDocumentoId() == null ? null : TipoDocumentoId.de(e.getTipoDocumentoId()),
+                e.getNombreDocumento(),
                 OrigenDeSolicitud.valueOf(e.getOrigen()),
                 EstadoDeSolicitud.valueOf(e.getEstado()),
                 e.getObservacion(),

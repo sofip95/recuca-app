@@ -1,7 +1,9 @@
 package co.recuca.arranque.tareas;
 
 import co.recuca.contratos.aplicacion.casodeuso.VerificarVencimientosDeContratos;
+import co.recuca.documental.aplicacion.casodeuso.VerificarSolicitudesDeCargaAtrasadas;
 import co.recuca.documental.aplicacion.casodeuso.VerificarVencimientosDocumentales;
+import co.recuca.empleados.aplicacion.casodeuso.VerificarSolicitudesDeActualizacionAtrasadas;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -32,17 +34,26 @@ public class VerificacionDeVencimientosProgramada {
 
     private final VerificarVencimientosDocumentales verificarDocumentos;
     private final VerificarVencimientosDeContratos verificarContratos;
+    private final VerificarSolicitudesDeCargaAtrasadas verificarSolicitudesDeCarga;
+    private final VerificarSolicitudesDeActualizacionAtrasadas verificarSolicitudesDeActualizacion;
 
     public VerificacionDeVencimientosProgramada(VerificarVencimientosDocumentales verificarDocumentos,
-                                                VerificarVencimientosDeContratos verificarContratos) {
+                                                VerificarVencimientosDeContratos verificarContratos,
+                                                VerificarSolicitudesDeCargaAtrasadas verificarSolicitudesDeCarga,
+                                                VerificarSolicitudesDeActualizacionAtrasadas
+                                                        verificarSolicitudesDeActualizacion) {
         this.verificarDocumentos = verificarDocumentos;
         this.verificarContratos = verificarContratos;
+        this.verificarSolicitudesDeCarga = verificarSolicitudesDeCarga;
+        this.verificarSolicitudesDeActualizacion = verificarSolicitudesDeActualizacion;
     }
 
     @Scheduled(cron = "${recuca.tareas-programadas.verificacion-vencimientos.cron:0 0 6 * * *}")
     public void ejecutar() {
         ejecutarDocumentos();
         ejecutarContratos();
+        ejecutarSolicitudesDeCarga();
+        ejecutarSolicitudesDeActualizacion();
     }
 
     private void ejecutarDocumentos() {
@@ -70,6 +81,34 @@ public class VerificacionDeVencimientosProgramada {
                     + "{} contratos con error", r.contratosEvaluados(), r.alertasEmitidas(), r.contratosConError());
         } catch (RuntimeException e) {
             log.error("CU-037 · fallo no controlado en la verificación programada", e);
+        }
+    }
+
+    /** Ampliación de CU-025/CU-030, a pedido directo de Sofía. */
+    private void ejecutarSolicitudesDeCarga() {
+        log.info("CU-025/CU-030 · iniciando la verificación programada de solicitudes de carga atrasadas");
+        try {
+            VerificarSolicitudesDeCargaAtrasadas.Resultado r = verificarSolicitudesDeCarga.ejecutar(
+                    co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion.SISTEMA);
+            log.info("CU-025/CU-030 · verificación completada: {} solicitudes evaluadas, {} alertas emitidas, "
+                    + "{} solicitudes con error", r.solicitudesEvaluadas(), r.alertasEmitidas(),
+                    r.solicitudesConError());
+        } catch (RuntimeException e) {
+            log.error("CU-025/CU-030 · fallo no controlado en la verificación programada", e);
+        }
+    }
+
+    /** Ampliación de CU-013/CU-030, a pedido directo de Sofía. */
+    private void ejecutarSolicitudesDeActualizacion() {
+        log.info("CU-013/CU-030 · iniciando la verificación programada de solicitudes de actualización atrasadas");
+        try {
+            VerificarSolicitudesDeActualizacionAtrasadas.Resultado r = verificarSolicitudesDeActualizacion.ejecutar(
+                    co.recuca.empleados.aplicacion.puerto.ActorDeLaOperacion.SISTEMA);
+            log.info("CU-013/CU-030 · verificación completada: {} solicitudes evaluadas, {} alertas emitidas, "
+                    + "{} solicitudes con error", r.solicitudesEvaluadas(), r.alertasEmitidas(),
+                    r.solicitudesConError());
+        } catch (RuntimeException e) {
+            log.error("CU-013/CU-030 · fallo no controlado en la verificación programada", e);
         }
     }
 }

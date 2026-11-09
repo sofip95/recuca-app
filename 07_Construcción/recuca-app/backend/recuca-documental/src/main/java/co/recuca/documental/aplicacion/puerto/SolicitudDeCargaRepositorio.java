@@ -34,6 +34,15 @@ public interface SolicitudDeCargaRepositorio {
     List<SolicitudDeCargaDeDocumento> pendientesDeAprobacion();
 
     /**
+     * Todas las vigentes, de cualquier empleado: lo que el empleado todavía
+     * no ha atendido (CU-023) porque ya fue habilitado. Alimenta la alerta de
+     * solicitud atrasada (ampliación de CU-025/CU-030): sin esta consulta,
+     * nada en el sistema sabe «qué sigue esperando una acción del empleado»
+     * fuera de la bandeja de un empleado concreto.
+     */
+    List<SolicitudDeCargaDeDocumento> vigentes();
+
+    /**
      * RN-14 · cancela por retiro las que estén en curso (vigentes y pendientes
      * de aprobación) y devuelve las que fueron canceladas.
      *

@@ -17,7 +17,7 @@
         que pueda cargar el documento.
       </p>
       <h2 class="t3">Tipo de documento</h2>
-      <p class="peq">{{ nombreDeTipo(r.tipoDocumentoId) }}</p>
+      <p class="peq">{{ nombreDeTipo(r) }}</p>
       @if (r.motivoEmpleado) {
         <p class="peq secundario">Motivo: {{ r.motivoEmpleado }}</p>
       }
@@ -43,35 +43,70 @@
       <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
     }
 
-    @if (tipos().length === 0) {
-      <p class="estado-vacio">No hay ningún tipo de documento disponible por ahora.</p>
-    } @else {
-      <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
-        <section class="tarjeta">
-          <label class="campo">
-            <span class="campo__etiqueta">Tipo de documento</span>
-            <select class="campo__caja" formControlName="tipoDocumentoId">
-              <option [value]="0" disabled>Seleccione un tipo</option>
-              @for (t of tipos(); track t.id) {
-                <option [value]="t.id">{{ t.nombre }}</option>
-              }
-            </select>
-          </label>
-
-          <label class="campo">
-            <span class="campo__etiqueta">Motivo</span>
-            <textarea class="campo__caja campo__caja--area" rows="4" formControlName="motivo" maxlength="500"></textarea>
-            <span class="campo__ayuda">Por qué necesita cargar este documento. Hasta 500 caracteres.</span>
-          </label>
-        </section>
-
-        <div class="propia__barra">
-          <a class="boton boton--sutil" routerLink="/mi-ficha">Cancelar</a>
-          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
-            {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
+    <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+      <section class="tarjeta">
+        <div class="propia__modos" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="modo() === 'CATALOGO'"
+            [class.boton--primario]="modo() === 'CATALOGO'"
+            [class.boton--secundario]="modo() !== 'CATALOGO'"
+            class="boton boton--sm"
+            (click)="cambiarModo('CATALOGO')"
+          >
+            Del catálogo
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="modo() === 'OTRO'"
+            [class.boton--primario]="modo() === 'OTRO'"
+            [class.boton--secundario]="modo() !== 'OTRO'"
+            class="boton boton--sm"
+            (click)="cambiarModo('OTRO')"
+          >
+            Otro
           </button>
         </div>
-      </form>
-    }
+
+        @if (modo() === 'CATALOGO') {
+          @if (tipos().length === 0) {
+            <p class="aviso aviso--advertencia" role="alert">
+              No hay ningún tipo de documento disponible por ahora, o pida este documento como «Otro».
+            </p>
+          } @else {
+            <label class="campo">
+              <span class="campo__etiqueta">Tipo de documento</span>
+              <select class="campo__caja" formControlName="tipoDocumentoId">
+                <option [value]="0" disabled>Seleccione un tipo</option>
+                @for (t of tipos(); track t.id) {
+                  <option [value]="t.id">{{ t.nombre }}</option>
+                }
+              </select>
+            </label>
+          }
+        } @else {
+          <label class="campo">
+            <span class="campo__etiqueta">Nombre del documento</span>
+            <input class="campo__caja" type="text" formControlName="nombreDocumento" maxlength="255" autocomplete="off" />
+            <span class="campo__ayuda">Sin tipo del catálogo (CU-024 FA-04).</span>
+          </label>
+        }
+
+        <label class="campo">
+          <span class="campo__etiqueta">Motivo</span>
+          <textarea class="campo__caja campo__caja--area" rows="4" formControlName="motivo" maxlength="500"></textarea>
+          <span class="campo__ayuda">Por qué necesita cargar este documento. Hasta 500 caracteres.</span>
+        </label>
+      </section>
+
+      <div class="propia__barra">
+        <a class="boton boton--sutil" routerLink="/mi-ficha">Cancelar</a>
+        <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar solicitud' }}
+        </button>
+      </div>
+    </form>
   }
 </main>

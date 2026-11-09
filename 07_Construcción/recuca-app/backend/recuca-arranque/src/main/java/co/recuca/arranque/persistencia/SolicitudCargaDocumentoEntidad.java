@@ -20,9 +20,9 @@ import java.time.Instant;
  * tabla. {@code campos} (la colección de M02, tabla {@code solicitud_campo})
  * no se mapea aquí: ninguna fila de tipo {@code CARGA_DE_DOCUMENTO} la usa, y
  * no tenerla es la forma más simple de no poder diligenciarla por error.
- * {@code tipo_documento_id}, en cambio, sí es obligatorio aquí — {@code
- * ck_solicitud_documento} exige que esté presente si y solo si el tipo es
- * {@code CARGA_DE_DOCUMENTO}.</p>
+ * {@code tipo_documento_id} y {@code nombre_documento} son mutuamente
+ * excluyentes (V23, «Otro»): exactamente uno de los dos está presente,
+ * {@code ck_solicitud_documento_exclusivo} lo exige en la base.</p>
  */
 @Entity
 @Table(name = "solicitud_habilitacion", schema = "empleados")
@@ -44,8 +44,11 @@ public class SolicitudCargaDocumentoEntidad {
     @Column(name = "tipo", nullable = false, length = 30)
     private String tipo = TIPO_CARGA_DE_DOCUMENTO;
 
-    @Column(name = "tipo_documento_id", nullable = false)
+    @Column(name = "tipo_documento_id")
     private Long tipoDocumentoId;
+
+    @Column(name = "nombre_documento", length = 255)
+    private String nombreDocumento;
 
     @Column(name = "origen", nullable = false, length = 15)
     private String origen;
@@ -76,6 +79,7 @@ public class SolicitudCargaDocumentoEntidad {
     public Long getPeriodoLaboralId()      { return periodoLaboralId; }
     public String getTipo()                { return tipo; }
     public Long getTipoDocumentoId()       { return tipoDocumentoId; }
+    public String getNombreDocumento()     { return nombreDocumento; }
     public String getOrigen()              { return origen; }
     public String getEstado()              { return estado; }
     public String getObservacion()         { return observacion; }
@@ -88,6 +92,7 @@ public class SolicitudCargaDocumentoEntidad {
     public void setEmpleadoId(Long v)         { this.empleadoId = v; }
     public void setPeriodoLaboralId(Long v)   { this.periodoLaboralId = v; }
     public void setTipoDocumentoId(Long v)    { this.tipoDocumentoId = v; }
+    public void setNombreDocumento(String v)  { this.nombreDocumento = v; }
     public void setOrigen(String v)           { this.origen = v; }
     public void setEstado(String v)           { this.estado = v; }
     public void setObservacion(String v)      { this.observacion = v; }

@@ -206,11 +206,15 @@ export const ETIQUETAS_ESTADO_SOLICITUD_DE_CARGA: Record<EstadoDeSolicitudDeCarg
   CANCELADA_POR_RETIRO: 'Cancelada por retiro',
 };
 
-/** Coincide con `SolicitudDeCargaControlador.SolicitudDto`. */
+/**
+ * Coincide con `SolicitudDeCargaControlador.SolicitudDto`. `tipoDocumentoId`
+ * nulo es «Otro» (V23): entonces `nombreDocumento` trae el nombre libre.
+ */
 export interface SolicitudDeCarga {
   id: number;
   empleadoId: number;
-  tipoDocumentoId: number;
+  tipoDocumentoId: number | null;
+  nombreDocumento: string | null;
   origen: OrigenDeSolicitudDeCarga;
   estado: EstadoDeSolicitudDeCarga;
   observacion: string | null;
@@ -219,6 +223,21 @@ export interface SolicitudDeCarga {
   creadaEn: string;
   resueltaEn: string | null;
   atendidaEn: string | null;
+}
+
+/**
+ * El nombre a mostrar del documento que una solicitud pide: del catálogo, o
+ * el nombre libre de «Otro» (V23). Única implementación de este criterio
+ * (hallazgo de revisión: cinco pantallas lo repetían cada una con su propio
+ * fallback) — `nombreDelTipo` deja que cada pantalla resuelva el catálogo
+ * con su propia estructura (`Map` o arreglo) sin que esta función lo sepa.
+ */
+export function nombreDeTipoDeSolicitud(
+  s: SolicitudDeCarga,
+  nombreDelTipo: (tipoDocumentoId: number) => string | undefined,
+): string {
+  if (s.tipoDocumentoId === null) return s.nombreDocumento ?? 'Otro';
+  return nombreDelTipo(s.tipoDocumentoId) ?? `Tipo #${s.tipoDocumentoId}`;
 }
 
 /**
@@ -260,17 +279,20 @@ export class SolicitudesDeCarga {
   private readonly base = `${entorno.baseApi}/api/documental/solicitudes-de-carga`;
 
   /**
-   * CU-022 · el administrador habilita. Nace `VIGENTE`. 409 con `codigo`:
-   * `EMPLEADO_NO_ACTIVO`, `SOLICITUD_DE_CARGA_EN_CURSO` (FE-01).
+   * CU-022 · el administrador habilita. Nace `VIGENTE`. `tipoDocumentoId`
+   * nulo pide «Otro»: entonces `nombreDocumento` es obligatorio (V23). 409
+   * con `codigo`: `EMPLEADO_NO_ACTIVO`, `SOLICITUD_DE_CARGA_EN_CURSO` (FE-01).
    */
-  generarParaEmpleado(empleadoId: number, tipoDocumentoId: number,
+  generarParaEmpleado(empleadoId: number, tipoDocumentoId: number | null, nombreDocumento: string | null,
                       observacion: string | null): Observable<SolicitudDeCarga> {
-    return this.http.post<SolicitudDeCarga>(this.base, { empleadoId, tipoDocumentoId, observacion });
+    return this.http.post<SolicitudDeCarga>(this.base,
+        { empleadoId, tipoDocumentoId, nombreDocumento, observacion });
   }
 
   /** CU-024 · el empleado pide. Nace `PENDIENTE_DE_APROBACION`. Mismos 409 que CU-022. */
-  iniciarPropia(tipoDocumentoId: number, motivo: string): Observable<SolicitudDeCarga> {
-    return this.http.post<SolicitudDeCarga>(`${this.base}/propias`, { tipoDocumentoId, motivo });
+  iniciarPropia(tipoDocumentoId: number | null, nombreDocumento: string | null,
+                motivo: string): Observable<SolicitudDeCarga> {
+    return this.http.post<SolicitudDeCarga>(`${this.base}/propias`, { tipoDocumentoId, nombreDocumento, motivo });
   }
 
   /** CU-025 paso 1 · la bandeja del administrador. */

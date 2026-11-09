@@ -13,6 +13,7 @@ import co.recuca.empleados.aplicacion.casodeuso.DescargarPerfilSociodemografico;
 import co.recuca.empleados.aplicacion.casodeuso.GenerarSolicitudDeActualizacion;
 import co.recuca.empleados.aplicacion.casodeuso.IniciarSolicitudDeActualizacion;
 import co.recuca.empleados.aplicacion.casodeuso.ResolverSolicitudDeActualizacion;
+import co.recuca.empleados.aplicacion.casodeuso.VerificarSolicitudesDeActualizacionAtrasadas;
 import co.recuca.empleados.aplicacion.puerto.NotificadorDeSolicitudes;
 import co.recuca.empleados.aplicacion.casodeuso.ConsultarFichaDeEmpleado;
 import co.recuca.empleados.aplicacion.casodeuso.EditarEmpleado;
@@ -49,6 +50,7 @@ import co.recuca.documental.aplicacion.casodeuso.IniciarSolicitudDeCargaDeDocume
 import co.recuca.documental.aplicacion.casodeuso.ResolverSolicitudDeCarga;
 import co.recuca.documental.aplicacion.puerto.NotificadorDeSolicitudesDeCarga;
 import co.recuca.documental.aplicacion.casodeuso.RetirarDocumentoDeVista;
+import co.recuca.documental.aplicacion.casodeuso.VerificarSolicitudesDeCargaAtrasadas;
 import co.recuca.documental.aplicacion.casodeuso.VerificarVencimientosDocumentales;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
 import co.recuca.documental.aplicacion.puerto.NotificadorDocumental;
@@ -445,6 +447,19 @@ public class ConfiguracionDeCasosDeUso {
     }
 
     /**
+     * Ampliación de CU-013/CU-030, a pedido directo de Sofía. Sin
+     * {@link GestorDeTransacciones}, mismo motivo que {@link
+     * #verificarVencimientosDocumentales} (CU-030): cada aviso se confirma
+     * por su cuenta.
+     */
+    @Bean
+    public VerificarSolicitudesDeActualizacionAtrasadas verificarSolicitudesDeActualizacionAtrasadas(
+            SolicitudRepositorio solicitudes, RegistroDeAvisosDeVencimiento avisos,
+            NotificadorDeSolicitudes notificador, Auditor auditor, Reloj reloj) {
+        return new VerificarSolicitudesDeActualizacionAtrasadas(solicitudes, avisos, notificador, auditor, reloj);
+    }
+
+    /**
      * CU-014. Recibe los mismos catálogos que CU-008 porque cinco de los campos
      * habilitables son selecciones —estado civil, tipo de vivienda, medio de
      * transporte, nivel de Sisbén y nivel de escolaridad— y hay que comprobar que
@@ -617,6 +632,18 @@ public class ConfiguracionDeCasosDeUso {
             NotificadorDocumental notificador, Auditor auditor, Reloj reloj) {
         return new VerificarVencimientosDocumentales(documentos, periodoVigente, avisos, anticipacion, notificador,
                 auditor, reloj);
+    }
+
+    /**
+     * Ampliación de CU-025/CU-030, a pedido directo de Sofía. Sin
+     * {@link GestorDeTransacciones}, mismo motivo que {@link
+     * #verificarVencimientosDocumentales}: cada aviso se confirma por su cuenta.
+     */
+    @Bean
+    public VerificarSolicitudesDeCargaAtrasadas verificarSolicitudesDeCargaAtrasadas(
+            SolicitudDeCargaRepositorio solicitudes, RegistroDeAvisosDeVencimiento avisos,
+            NotificadorDeSolicitudesDeCarga notificador, Auditor auditor, Reloj reloj) {
+        return new VerificarSolicitudesDeCargaAtrasadas(solicitudes, avisos, notificador, auditor, reloj);
     }
 
     // ==================================================================

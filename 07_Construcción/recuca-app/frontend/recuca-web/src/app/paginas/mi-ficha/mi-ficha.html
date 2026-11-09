@@ -396,7 +396,7 @@
                 </span>
                 <span class="peq secundario">{{ s.creadaEn | date: 'dd/MM/yyyy' }}</span>
               </div>
-              <p class="peq">{{ nombreDeTipoDeDocumento(s.tipoDocumentoId) }}</p>
+              <p class="peq">{{ nombreDeTipoDeLaSolicitud(s) }}</p>
               @if (s.motivoResolucion) {
                 <p class="peq secundario">Motivo del rechazo: {{ s.motivoResolucion }}</p>
               }

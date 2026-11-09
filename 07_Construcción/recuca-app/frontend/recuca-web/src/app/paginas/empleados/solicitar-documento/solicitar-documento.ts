@@ -13,12 +13,20 @@ import {
 } from '../../../nucleo/documental';
 import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
 
+/** Tipo del catálogo administrable, u «Otro»: nombre libre, sin tipo (CU-022 FA-04, V23). */
+type ModoTipoDocumento = 'CATALOGO' | 'OTRO';
+
 /**
  * CU-022 · Solicitar actualización (carga) de un documento. Se abre desde
  * «Solicitar documento» en la ficha (CU-009), visible solo si el empleado
  * está activo (RN-11, CU-022 precondición).
  *
  * Sin diseño de Figma: sigue el patrón de `SolicitarActualizacion` (CU-011).
+ *
+ * **CU-022 FA-04 · «Otro».** Mismo criterio que `CargarDocumento` (CU-021
+ * FA-04): un documento que no vale la pena meter al catálogo. Aquí el nombre
+ * libre lo fija quien solicita (el administrador), porque quien atiende la
+ * solicitud (CU-023) no diligencia clasificación (RF-DOC-03).
  */
 @Component({
   selector: 'recuca-solicitar-documento',
@@ -48,10 +56,19 @@ export class SolicitarDocumento implements OnInit {
   readonly conflicto = signal<ConflictoDeSolicitudDeCarga | null>(null);
   readonly resultado = signal<SolicitudDeCarga | null>(null);
 
+  readonly modo = signal<ModoTipoDocumento>('CATALOGO');
+
   readonly form = this.fb.nonNullable.group({
-    tipoDocumentoId: [0, [Validators.required, Validators.min(1)]],
+    tipoDocumentoId: [0],
+    nombreDocumento: ['', Validators.maxLength(255)],
     observacion: ['', [Validators.maxLength(500)]],
   });
+
+  cambiarModo(modo: ModoTipoDocumento): void {
+    if (modo === this.modo()) return;
+    this.modo.set(modo);
+    this.form.patchValue({ tipoDocumentoId: 0, nombreDocumento: '' });
+  }
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametros) => {
@@ -103,27 +120,40 @@ export class SolicitarDocumento implements OnInit {
     this.errorEnvio.set(null);
     this.conflicto.set(null);
 
-    if (this.form.invalid || !this.form.controls.tipoDocumentoId.value) {
+    const { tipoDocumentoId, nombreDocumento, observacion } = this.form.getRawValue();
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorEnvio.set('Seleccione un tipo de documento.');
+      this.errorEnvio.set('Revise los datos del formulario.');
+      return;
+    }
+    if (this.modo() === 'CATALOGO' && !tipoDocumentoId) {
+      this.form.markAllAsTouched();
+      this.errorEnvio.set('Seleccione un tipo de documento, o cambie a «Otro».');
+      return;
+    }
+    if (this.modo() === 'OTRO' && !nombreDocumento.trim()) {
+      this.form.markAllAsTouched();
+      this.errorEnvio.set('Escriba un nombre para el documento.');
       return;
     }
 
-    const { tipoDocumentoId, observacion } = this.form.getRawValue();
     const obs = observacion.trim();
     this.enviando.set(true);
-    this.solicitudesApi.generarParaEmpleado(id, tipoDocumentoId, obs === '' ? null : obs).subscribe({
-      next: (s) => {
-        this.enviando.set(false);
-        this.resultado.set(s);
-        subirAlPrincipio();
-      },
-      error: (e: unknown) => {
-        this.enviando.set(false);
-        this.manejarError(e);
-        subirAlPrincipio();
-      },
-    });
+    this.solicitudesApi
+      .generarParaEmpleado(id, this.modo() === 'CATALOGO' ? tipoDocumentoId : null,
+          this.modo() === 'OTRO' ? nombreDocumento.trim() : null, obs === '' ? null : obs)
+      .subscribe({
+        next: (s) => {
+          this.enviando.set(false);
+          this.resultado.set(s);
+          subirAlPrincipio();
+        },
+        error: (e: unknown) => {
+          this.enviando.set(false);
+          this.manejarError(e);
+          subirAlPrincipio();
+        },
+      });
   }
 
   private manejarError(e: unknown): void {

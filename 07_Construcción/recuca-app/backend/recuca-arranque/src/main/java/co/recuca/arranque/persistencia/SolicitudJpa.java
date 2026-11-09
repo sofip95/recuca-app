@@ -38,4 +38,10 @@ public interface SolicitudJpa extends JpaRepository<SolicitudHabilitacionEntidad
          + "and s.estado = 'PENDIENTE_DE_APROBACION' "
          + "order by s.creadaEn")
     List<SolicitudHabilitacionEntidad> pendientesDeAprobacion();
+
+    @Query("select s from SolicitudHabilitacionEntidad s "
+         + "where s.tipo = 'ACTUALIZACION_DE_DATOS' "
+         + "and s.estado = 'VIGENTE' "
+         + "order by s.creadaEn")
+    List<SolicitudHabilitacionEntidad> vigentes();
 }

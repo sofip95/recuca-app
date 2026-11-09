@@ -51,4 +51,12 @@ public interface SolicitudRepositorio {
 
     /** La bandeja del administrador: lo que espera decisión (CU-013 paso 1). */
     List<SolicitudDeActualizacion> pendientesDeAprobacion();
+
+    /**
+     * Todas las vigentes, de cualquier empleado: lo que el empleado todavía
+     * no ha atendido (CU-014) porque ya fue habilitado. Alimenta la alerta de
+     * solicitud atrasada (ampliación de CU-013/CU-030), mismo motivo que
+     * {@code SolicitudDeCargaRepositorio.vigentes()} en M03.
+     */
+    List<SolicitudDeActualizacion> vigentes();
 }

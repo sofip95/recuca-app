@@ -64,6 +64,13 @@ public class NotificadorDeSolicitudesPorNotificaciones implements NotificadorDeS
                 "Su solicitud para actualizar " + etiquetaDeCampos(solicitud) + " fue " + estado + ".");
     }
 
+    @Override
+    public void recordatorioDePendiente(SolicitudDeActualizacion solicitud) {
+        notificarAlEmpleado(solicitud, ActorDeLaOperacion.SISTEMA, "Actualización de datos pendiente",
+                "Sigue pendiente de actualizar " + etiquetaDeCampos(solicitud)
+                + " que se le habilitó hace más de 8 días.");
+    }
+
     private void notificarAlEmpleado(SolicitudDeActualizacion solicitud, ActorDeLaOperacion actor, String titulo,
                                      String descripcion) {
         Optional<CuentaAccesoId> cuentaDelEmpleado = cuentas.porEmpleado(solicitud.empleadoId()).flatMap(c -> c.id());

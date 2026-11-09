@@ -56,39 +56,76 @@
         <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
       }
 
-      @if (tipos().length === 0) {
-        <p class="aviso aviso--advertencia" role="alert">
-          No hay ningún tipo de documento activo en el catálogo. Cree uno primero en
-          <a class="enlace" routerLink="/documental/tipos-documento">Tipos de documento</a> (CU-020).
-        </p>
-      } @else {
-        <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
-          <section class="tarjeta">
-            <label class="campo">
-              <span class="campo__etiqueta">Tipo de documento</span>
-              <select class="campo__caja" formControlName="tipoDocumentoId">
-                <option [value]="0" disabled>Seleccione un tipo</option>
-                @for (t of tipos(); track t.id) {
-                  <option [value]="t.id">{{ t.nombre }}</option>
-                }
-              </select>
-            </label>
-
-            <label class="campo">
-              <span class="campo__etiqueta">Observación para el empleado <span class="secundario">(opcional)</span></span>
-              <textarea class="campo__caja campo__caja--area" rows="3" formControlName="observacion" maxlength="500"></textarea>
-              <span class="campo__ayuda">Hasta 500 caracteres.</span>
-            </label>
-          </section>
-
-          <div class="solicitar__barra">
-            <a class="boton boton--sutil" [routerLink]="['/empleados', f.id]">Cancelar</a>
-            <button class="boton boton--primario" type="submit" [disabled]="enviando()">
-              {{ enviando() ? 'Creando…' : 'Solicitar' }}
+      <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+        <section class="tarjeta">
+          <div class="solicitar__modos" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="modo() === 'CATALOGO'"
+              [class.boton--primario]="modo() === 'CATALOGO'"
+              [class.boton--secundario]="modo() !== 'CATALOGO'"
+              class="boton boton--sm"
+              (click)="cambiarModo('CATALOGO')"
+            >
+              Del catálogo
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="modo() === 'OTRO'"
+              [class.boton--primario]="modo() === 'OTRO'"
+              [class.boton--secundario]="modo() !== 'OTRO'"
+              class="boton boton--sm"
+              (click)="cambiarModo('OTRO')"
+            >
+              Otro
             </button>
           </div>
-        </form>
-      }
+
+          @if (modo() === 'CATALOGO') {
+            @if (tipos().length === 0) {
+              <p class="aviso aviso--advertencia" role="alert">
+                No hay ningún tipo de documento activo en el catálogo. Cree uno primero en
+                <a class="enlace" routerLink="/documental/tipos-documento">Tipos de documento</a>
+                (CU-020), o solicite este documento como «Otro».
+              </p>
+            } @else {
+              <label class="campo">
+                <span class="campo__etiqueta">Tipo de documento</span>
+                <select class="campo__caja" formControlName="tipoDocumentoId">
+                  <option [value]="0" disabled>Seleccione un tipo</option>
+                  @for (t of tipos(); track t.id) {
+                    <option [value]="t.id">{{ t.nombre }}</option>
+                  }
+                </select>
+              </label>
+            }
+          } @else {
+            <label class="campo">
+              <span class="campo__etiqueta">Nombre del documento</span>
+              <input class="campo__caja" type="text" formControlName="nombreDocumento" maxlength="255" autocomplete="off" />
+              <span class="campo__ayuda">
+                Sin tipo del catálogo: el empleado carga un documento con este nombre libre, sin las
+                reglas de obligatoriedad o formato de un tipo (CU-022 FA-04).
+              </span>
+            </label>
+          }
+
+          <label class="campo">
+            <span class="campo__etiqueta">Observación para el empleado <span class="secundario">(opcional)</span></span>
+            <textarea class="campo__caja campo__caja--area" rows="3" formControlName="observacion" maxlength="500"></textarea>
+            <span class="campo__ayuda">Hasta 500 caracteres.</span>
+          </label>
+        </section>
+
+        <div class="solicitar__barra">
+          <a class="boton boton--sutil" [routerLink]="['/empleados', f.id]">Cancelar</a>
+          <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Creando…' : 'Solicitar' }}
+          </button>
+        </div>
+      </form>
     }
   }
 </main>

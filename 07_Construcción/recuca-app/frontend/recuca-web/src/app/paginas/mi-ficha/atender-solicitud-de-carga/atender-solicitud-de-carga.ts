@@ -9,6 +9,7 @@ import {
   SolicitudDeCarga,
   SolicitudesDeCarga,
   TiposDeDocumentoAdmin,
+  nombreDeTipoDeSolicitud,
 } from '../../../nucleo/documental';
 import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
 
@@ -84,8 +85,8 @@ export class AtenderSolicitudDeCarga implements OnInit {
     });
   }
 
-  nombreDeTipo(tipoDocumentoId: number): string {
-    return this.tipos().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
+  nombreDeTipo(s: SolicitudDeCarga): string {
+    return nombreDeTipoDeSolicitud(s, (id) => this.tipos().get(id)?.nombre);
   }
 
   seleccionarArchivo(evento: Event): void {

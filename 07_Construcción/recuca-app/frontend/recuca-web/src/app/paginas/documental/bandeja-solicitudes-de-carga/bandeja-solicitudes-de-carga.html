@@ -44,7 +44,7 @@
                       <span class="secundario">Empleado n.º {{ s.empleadoId }}</span>
                     }
                   </td>
-                  <td>{{ nombreDeTipo(s.tipoDocumentoId) }}</td>
+                  <td>{{ nombreDeTipo(s) }}</td>
                   <td><span class="bandeja__motivo">{{ s.motivoEmpleado ?? '—' }}</span></td>
                   <td>{{ s.creadaEn | date: 'dd/MM/yyyy HH:mm' }}</td>
                   <td class="tabla__numero">

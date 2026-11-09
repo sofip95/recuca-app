@@ -80,3 +80,8 @@ form {
   flex-direction: column;
   gap: var(--e-md);
 }
+
+.solicitar__modos {
+  display: flex;
+  gap: var(--e-xs);
+}

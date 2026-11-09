@@ -20,6 +20,7 @@ import {
   SolicitudesDeCarga,
   TiposDeDocumentoAdmin,
   estaVencido,
+  nombreDeTipoDeSolicitud,
 } from '../../nucleo/documental';
 import { guardarArchivo } from '../../nucleo/descargas';
 
@@ -198,6 +199,11 @@ export class MiFicha implements OnInit {
   nombreDeTipoDeDocumento(tipoDocumentoId: number | null): string {
     if (tipoDocumentoId === null) return 'Otro';
     return this.tiposDeDocumento().get(tipoDocumentoId)?.nombre ?? `Tipo #${tipoDocumentoId}`;
+  }
+
+  /** Para una solicitud de carga (distinto de un documento ya cargado: ver {@link nombreDeTipoDeDocumento}). */
+  nombreDeTipoDeLaSolicitud(s: SolicitudDeCarga): string {
+    return nombreDeTipoDeSolicitud(s, (id) => this.tiposDeDocumento().get(id)?.nombre);
   }
 
   /** CU-030 paso 5, DEC-031 · «vencido» se calcula aquí, no lo envía el servidor. */
