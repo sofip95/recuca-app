@@ -1,5 +1,11 @@
 # Estado de M02 (cerrado) y del frontend Angular
 
+> **Documento histórico (nota del 12 nov 2026).** Es la fotografía de M02 a
+> mediados de septiembre y no se actualiza más. El estado del proyecto está en
+> `README.md` (raíz), `07_Construcción/recuca-app/LEEME.md` y
+> `frontend/LEEME.md`; el de las decisiones, en `Indice_de_Decisiones.md`. Lo
+> mismo vale para `Arranque_M02_Gestion_Empleados.docx`.
+
 > **Aviso del 18 de septiembre, segunda tanda: la sección 3 (frontend) de este
 > documento quedó desactualizada** el mismo 16 de septiembre, unas horas
 > después de escrita — dos tandas ese día y una más el 18 construyeron el

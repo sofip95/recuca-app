@@ -1,11 +1,9 @@
 # recuca-web · frontend de Recuca
 
-Aplicación Angular 22 del Sistema de gestión de RRHH y SST. Cubre el frente de
-acceso de M01 (CU-001, CU-128, CU-129) y el núcleo de la ficha de M02: el
-listado y el histórico (CU-016, CU-018), la ficha completa (CU-009), el alta y
-la edición (CU-007, CU-008), el retiro y el reingreso (CU-017, CU-127), la ficha
-propia del empleado (CU-010) y el ciclo completo de solicitudes de actualización
-de datos (CU-011 a CU-014).
+Aplicación Angular 22 del Sistema de gestión de RRHH y SST. Cubre los ocho
+módulos del ciclo (M01 seguridad, M02 empleados, M03 gestión documental, M04
+contratos simplificado, M05 novedades y tiempos, M07 asistencia, M11
+biblioteca documental, M14 notificaciones) y M15 firma digital.
 
 El estado pantalla por pantalla, con lo que está verificado y lo que no, está en
 `../LEEME.md`. Este archivo describe cómo está organizado el código.

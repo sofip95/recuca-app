@@ -1,6 +1,8 @@
 # Índice de diagramas — Recuca
 
-**Última actualización:** 20 ago 2026 · **43 imágenes, 24 fuentes**
+**Última actualización:** 12 nov 2026 · **43 imágenes, 24 fuentes**
+
+> **12 nov 2026.** Se regeneraron desde su fuente, con `@mermaid-js/mermaid-cli` y el tema `neutral`: `MER_04_Documental` (V20 deja `tipo_documento_id` opcional: «Otro»), `CicloDeVidaSolicitudFirma` (sondeo y orden secuencial; la nota de nomenclatura ya no dice «arreglarlo al empezar M15») y `CicloDeVidaContrato` (periodo de prueba, DEC-195). Los demás MER se compararon contra la base con V25 y no cambian. **Los diecinueve diagramas dibujados a mano no se revisaron en esta pasada**: siguen describiendo el diseño de agosto.
 
 Este índice existe porque los diagramas exportados desde Mermaid Live llegan con el nombre
 `Untitled diagram-<fecha>.png`. Un PNG sin nombre es un diagrama perdido: nadie sabe si sigue

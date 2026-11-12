@@ -34,7 +34,7 @@ erDiagram
     }
     empleado ||--o{ documento_empleado : "empleado"
     periodo_laboral ||--o{ documento_empleado : "periodo_laboral"
-    tipo_documento ||--o{ documento_empleado : "tipo_documento"
+    tipo_documento |o--o{ documento_empleado : "tipo_documento"
     cargo ||--o{ tipo_documento_cargo : "cargo"
     tipo_documento ||--o{ tipo_documento_cargo : "tipo_documento"
     tipo_documento ||--o{ tipo_documento_formato : "tipo_documento"
