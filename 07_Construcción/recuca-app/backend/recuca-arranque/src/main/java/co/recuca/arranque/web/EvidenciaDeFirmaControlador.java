@@ -46,11 +46,12 @@ public class EvidenciaDeFirmaControlador {
     }
 
     public record RespuestaFirmante(long cuentaId, String estado, String identidad, Instant fechaFirma,
-                                    String motivoRechazo) {
+                                    String huellaDocumento, String motivoRechazo) {
         static RespuestaFirmante de(Firmante f) {
             EvidenciaDeFirma e = f.evidencia().orElse(null);
             return new RespuestaFirmante(f.cuentaId().valor(), f.estado().name(),
                     e == null ? null : e.identidad(), e == null ? null : e.fechaHora(),
+                    e == null ? null : e.huellaDocumento(),
                     f.motivoRechazo().orElse(null));
         }
     }

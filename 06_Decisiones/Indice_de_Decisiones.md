@@ -699,7 +699,7 @@ local de OpenSign. Detalle en `Decisiones_DEC-199`.
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 199 | CU-123 detecta el rechazo por `IsDeclined`/`DeclineReason`/`DeclineBy` del documento (resuelto a firmante vía `Signers` → `UserId`), porque un rechazo real de OpenSign no deja entrada en el `AuditTrail`. Corrige además la descripción del orden secuencial de DEC-190: todos reciben la invitación; `SendInOrderStrict` impide finalizar fuera de turno | 12 nov | Aceptada · firma secuencial (#12) verificada en vivo de punta a punta · arreglo compilado con ArchUnit en verde · **detección del rechazo (#13) pendiente de reiniciar el backend** |
+| 199 | CU-123 detecta el rechazo por `IsDeclined`/`DeclineReason`/`DeclineBy` del documento (resuelto a firmante vía `Signers` → `UserId`), porque un rechazo real de OpenSign no deja entrada en el `AuditTrail`. Corrige además la descripción del orden secuencial de DEC-190: todos reciben la invitación; `SendInOrderStrict` impide finalizar fuera de turno . Además: huella SHA-256 del documento firmado en la evidencia (API y pantalla de CU-124), búsqueda de empleados por nombre completo en ambos órdenes (CU-016 y firmantes), y la pantalla de envío lista el orden secuencial completo | 12 nov | Aceptada · firma secuencial (#12) y detección del rechazo (#13) verificadas en vivo · los tres arreglos adicionales con pruebas, pendientes de verificar en vivo tras reiniciar el backend |
 
 ---
 

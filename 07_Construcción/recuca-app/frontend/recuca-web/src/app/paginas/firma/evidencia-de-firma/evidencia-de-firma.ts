@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, SlicePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -22,7 +22,7 @@ import {
  */
 @Component({
   selector: 'recuca-evidencia-de-firma',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, SlicePipe],
   templateUrl: './evidencia-de-firma.html',
   styleUrl: './evidencia-de-firma.scss',
 })

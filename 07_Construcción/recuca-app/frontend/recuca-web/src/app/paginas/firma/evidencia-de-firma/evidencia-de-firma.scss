@@ -27,3 +27,9 @@
     flex-wrap: wrap;
   }
 }
+
+// DEC-199 · huella SHA-256 del documento firmado: se muestra truncada, completa en el title.
+.huella {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8125rem;
+}

@@ -165,6 +165,13 @@ class ConsultasDeM02Test extends BaseDeDatosDePruebas {
         assertThat(buscar.ejecutar(criterios("bruno", null, null, null, false)).total()).isEqualTo(1);
     }
 
+    @Test @Order(4)
+    @DisplayName("DEC-199 · el nombre completo se encuentra escrito en cualquier orden (nombres apellidos o apellidos nombres)")
+    void busquedaPorNombreCompletoEnAmbosOrdenes() {
+        assertThat(buscar.ejecutar(criterios("Bruno Zapata", null, null, null, false)).total()).isEqualTo(1);
+        assertThat(buscar.ejecutar(criterios("zapata bruno", null, null, null, false)).total()).isEqualTo(1);
+    }
+
     @Test @Order(5)
     @DisplayName("los comodines que escriba el usuario se escapan y no devuelven a todo el mundo")
     void losComodinesSeEscapan() {

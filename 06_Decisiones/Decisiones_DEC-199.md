@@ -53,13 +53,31 @@ DEC-190, en `Decisiones.md` y en el anexo del caso de uso M15.
   firmante correcto.
 - El arreglo compila y pasan ArchUnit y las pruebas de dominio de `recuca-firma`.
 
-**No verificado todavía.** Que el sondeo con el arreglo pase la #13 a
-`RECHAZADO`. Para eso hay que reiniciar el backend, y eso lo decide Sofía.
+**Rechazo verificado en vivo (12 nov, tras reiniciar el backend).** En el
+primer ciclo del sondeo con el arreglo, la #13 pasó a `RECHAZADO` con el
+motivo escrito en OpenSign. El rechazo guarda el motivo y no una evidencia de
+firma, tal como está diseñado (`Firmante.registrarRechazo`).
 
-**Visto de paso, sin cambiar.**
+**Arreglado también el mismo día, a pedido de Sofía.** La prueba dejó ver tres
+detalles más, y los tres se corrigieron:
 
-- La búsqueda de firmantes no encuentra a «prueba contrato» escribiendo el
-  nombre completo (nombres + apellidos); sí por cédula o por una sola palabra.
-- La evidencia de la #12 no guarda la huella del documento
-  (`evidencia_huella_documento` vacío).
-- La pantalla de envío, en orden secuencial, solo nombra al primer firmante.
+1. **Huella del documento firmado.** `evidencia_huella_documento` quedaba
+   siempre vacía: el caso de uso pasaba `null` y el puerto no tenía de dónde
+   sacarla. `EvidenciaExterna` gana `huellaDocumento`. Al registrar una firma,
+   el adaptador descarga el `SignedUrl` del documento en esa misma vuelta del
+   sondeo y guarda su SHA-256. Ese enlace trae un token que OpenSign regenera
+   en cada consulta y que vence en minutos; los `SignedUrl` de cada entrada de
+   auditoría ya están vencidos (400). Por eso la huella es la del documento
+   **tal como el proveedor lo entrega cuando Recuca registra la firma**. Si la
+   descarga falla, la firma se registra igual, sin huella. La API de CU-124
+   (`huellaDocumento`) y la pantalla de evidencia la muestran (16 caracteres y
+   la huella completa al pasar el cursor). La #12 se queda sin huella: la
+   evidencia es inmutable (INV-FIR-11).
+2. **Búsqueda por nombre completo.** `ConsultaDeEmpleadosJdbc` solo comparaba
+   contra «apellidos nombres», así que «prueba contrato» (nombres apellidos) no
+   aparecía. Esto afectaba también al listado de empleados (CU-016), que usa la
+   misma consulta. Ahora compara en los dos órdenes. Prueba nueva en
+   `ConsultasDeM02Test`.
+3. **Pantalla de envío.** Con orden secuencial solo nombraba al primer
+   firmante. Ahora lista el orden completo y explica cómo funciona de verdad:
+   todos reciben la invitación, y nadie puede firmar antes que el anterior.

@@ -334,7 +334,11 @@
           </ol>
           @if (form.controls.ordenSecuencial.value) {
             <p class="peq secundario">
-              Con orden secuencial, firman en este mismo orden: primero {{ firmantes()[0].nombreCompleto }}.
+              Con orden secuencial, firman en este orden:
+              @for (f of firmantes(); track f.empleadoId; let i = $index, ultimo = $last) {
+                {{ i + 1 }}. {{ f.nombreCompleto }}{{ ultimo ? '.' : ',' }}
+              }
+              Todos reciben la invitación al enviar, pero nadie puede firmar antes que el anterior.
             </p>
           }
         }
