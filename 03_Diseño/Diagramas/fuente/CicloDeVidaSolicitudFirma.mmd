@@ -35,6 +35,14 @@ stateDiagram-v2
         agregado es SolicitudFirma, lo correcto seria el femenino
         en los cuatro. No se corrige aun porque estos literales ya
         estan en la restriccion ck_solicitud_firma_estado del
-        esquema aplicado; el momento de arreglarlo es al empezar
-        M15, cuando aun no haya datos.
+        esquema aplicado. M15 se construyo (DEC-185) sin
+        corregirlo y ya hay datos: queda como deuda conocida.
+    end note
+
+    note left of PENDIENTE_DE_FIRMA
+        Recuca no recibe avisos de OpenSign (sin webhooks):
+        el sondeo programado de CU-123, cada 5 min, es quien
+        detecta firmas y rechazos (DEC-185). Con orden
+        secuencial, cada firmante recibe la invitacion
+        despues de que firme el anterior (DEC-190).
     end note

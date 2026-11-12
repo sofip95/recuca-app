@@ -2,7 +2,8 @@
 
 **Para una máquina Windows recién formateada, sin nada instalado.**
 Escrita el 4 de septiembre de 2026, verificada contra los archivos reales del
-proyecto.
+proyecto. **Actualizada el 12 de noviembre de 2026**: variables de M07 y M15
+(B.2), OpenSign local (B.4) y cómo correr las pruebas hoy (B.10).
 
 Son dos partes. La **Parte A** instala los programas (una vez en la vida de la
 máquina). La **Parte B** pone el sistema en marcha (una vez en la vida del
@@ -264,8 +265,8 @@ Copy-Item .env.ejemplo .env
 notepad .env
 ```
 
-Se abre el Bloc de notas. Complete **las tres claves vacías** para que quede así
-(cambie los valores por los suyos de B.1):
+Se abre el Bloc de notas. Complete las claves para que quede así (cambie los
+valores por los suyos de B.1):
 
 ```
 RECUCA_BD_URL=jdbc:postgresql://localhost:5432/recuca
@@ -278,9 +279,31 @@ RECUCA_BD_MIGRACION_CLAVE=clave_migracion_123
 RECUCA_BD_POOL_MAXIMO=10
 
 RECUCA_CLAVE_DATOS_SENSIBLES=una-frase-larga-que-no-voy-a-cambiar-nunca-2026
+
+RECUCA_HIKCONNECT_URL=...
+RECUCA_HIKCONNECT_APP_KEY=...
+RECUCA_HIKCONNECT_APP_SECRET=...
+
+RECUCA_OPENSIGN_URL=http://localhost:3011
+RECUCA_OPENSIGN_APP_ID=...
+RECUCA_OPENSIGN_CORREO=...
+RECUCA_OPENSIGN_CLAVE=...
 ```
 
 Guarde (Ctrl+S) y cierre.
+
+**Las siete de Hik-Connect y OpenSign son obligatorias para arrancar**, aunque
+no vaya a sincronizar asistencia ni a firmar nada: no tienen valor por omisión
+y sin ellas Spring no levanta. Si todavía no tiene las credenciales reales,
+ponga cualquier valor: el backend arranca, y solo fallarán (con un mensaje
+claro) la sincronización de M07 y el envío a firma de M15.
+
+- **Hik-Connect (M07):** el AppKey y el AppSecret se generan en el portal de
+  Hik-Connect for Teams (Open API). La URL es la de la API, no la de la
+  página de inicio de sesión (DEC-175 a DEC-177).
+- **OpenSign (M15):** en desarrollo, la URL del proxy Caddy de la pila local
+  (ver B.4); el App ID, el correo y la clave son los de la cuenta creada en esa
+  instancia de OpenSign.
 
 **Sobre `RECUCA_CLAVE_DATOS_SENSIBLES`.** Es la clave con la que pgcrypto cifra
 `empleados.empleado.habitos_vida_salud`, que es dato de salud bajo el artículo 5
@@ -320,7 +343,7 @@ Las siguientes veces tarda menos de un minuto.
 Termina bien si ve `BUILD SUCCESS`.
 
 *(El `-DskipTests` es solo para esta primera vez, para separar "compila" de
-"pasan las pruebas". Las 280 pruebas se corren después, en B.8.)*
+"pasan las pruebas". Las pruebas (520) se corren después, en B.10.)*
 
 ---
 
@@ -343,7 +366,7 @@ sola vez:
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
-En este arranque **Flyway aplica las doce migraciones**. Va a ver muchas líneas
+En este arranque **Flyway aplica las veinticinco migraciones** (V1 a V25). Va a ver muchas líneas
 de log. Sabe que salió bien cuando aparece algo como
 `Started AplicacionRecuca in X seconds`.
 
@@ -356,6 +379,20 @@ psql -U recuca_migracion -d recuca -c "SELECT count(*) FROM information_schema.t
 ```
 
 Debe dar **83**.
+
+**Si va a usar firma digital (M15) en esta máquina**, la pila local de
+OpenSign tiene que estar corriendo. La receta está en
+`07_Construcción\recuca-app\puesta_en_marcha\opensign\`:
+
+```powershell
+cd "$env:USERPROFILE\Downloads\RECUCA\07_Construcción\recuca-app\puesta_en_marcha\opensign"
+docker compose up -d
+```
+
+La primera vez hay que copiar `.env.ejemplo` a `.env` en esa carpeta y llenarlo,
+y crear en `http://localhost:3011` la cuenta que usará Recuca. Los pasos
+completos están en el `LEEME.md` de esa carpeta. Si se detiene (pasa al
+reiniciar Docker Desktop), basta con volver a correr `docker compose up -d`.
 
 ---
 
@@ -484,11 +521,15 @@ cruza orígenes y no hay CORS que configurar.)*
 
 ```powershell
 cd "C:\Users\recur\Downloads\RECUCA\07_Construcción\recuca-app"
+Get-Content .env | Where-Object { $_ -match '^\s*([A-Z_]+)=(.+)$' } | ForEach-Object { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], "Process") }
 .\mvnw.cmd test
 ```
 
-Son **280 pruebas**. Por omisión, las de integración **levantan un contenedor
-Docker** con PostgreSQL, así que sin Docker instalado fallarán.
+Son **520 pruebas** (12 nov 2026). La segunda línea carga el `.env` en la
+terminal: **sin ella fallan todas las de integración**, porque levantan Spring
+completo y Spring no arranca sin las variables de B.2. Por omisión, además,
+**levantan un contenedor Docker** con PostgreSQL, así que sin Docker Desktop
+corriendo también fallarán.
 
 Para correrlas sin Docker, cree una base vacía:
 
@@ -542,7 +583,8 @@ abiertas en pestañas con el botón `+` del panel inferior.
 | `se ha denegado el permiso para crear el rol` / `permission denied to create role` en `V12` | Falta `recuca_lectura`. `V12` intenta crearlo y `recuca_migracion` no tiene `CREATEROLE` | `psql -U postgres -c "CREATE ROLE recuca_lectura NOLOGIN;"` y vuelva a arrancar. Flyway retoma en `V12` sola. **No** le dé `CREATEROLE` a `recuca_migracion`: rompería el privilegio mínimo de RN-19 |
 | `permission denied to create extension` | `recuca_migracion` no es dueño | Como `postgres`: `ALTER DATABASE recuca OWNER TO recuca_migracion;` |
 | No arranca y menciona `clave-datos-sensibles` | Falta `RECUCA_CLAVE_DATOS_SENSIBLES` | Complétela en `.env` |
-| `Could not resolve placeholder 'RECUCA_...'` | Arrancó sin el guion | Use `.\puesta_en_marcha\arrancar_backend.ps1`, no `mvnw` directo |
+| `Could not resolve placeholder 'RECUCA_...'` | Arrancó sin el guion, o falta una variable en `.env` (las de Hik-Connect y OpenSign también son obligatorias) | Use `.\puesta_en_marcha\arrancar_backend.ps1`, no `mvnw` directo, y revise B.2 |
+| «Enviar a firma» responde 502 `PROVEEDOR_DE_FIRMA_NO_DISPONIBLE` | La pila local de OpenSign está detenida | `docker compose up -d` en `puesta_en_marcha\opensign` (final de B.4) |
 | `Port 8080 was already in use` | Quedó un backend corriendo | Cierre la otra terminal, o `Get-Process java \| Stop-Process` |
 | `no se puede cargar el archivo ... ps1` | Política de ejecución | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` |
 | El navegador muestra la página pero el login falla | El backend no está corriendo | Revise la Terminal 1 |

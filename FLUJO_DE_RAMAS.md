@@ -63,6 +63,13 @@ git push origin main --follow-tags
 
 ## Lo que este flujo todavía no tiene
 
+- **Del 30 de septiembre al 9 de noviembre la regla «nunca commit directo a
+  `develop`» no se cumplió**: los once commits de ese periodo (`750fa9e` a
+  `ec9b0d2`) se hicieron directamente sobre `develop`. El 12 de noviembre Sofía
+  decidió volver a trabajar por ramas (**DEC-197**): la regla de arriba sigue
+  vigente tal cual, y esos once commits se quedan como están, porque reescribir
+  historia ya publicada está prohibido aquí mismo (`push --force`).
+
 - **No hay integración continua** (`.github/` no trae flujos de trabajo): «las
   suites pasan» significa que se corrieron en la máquina de quien mezcla.
 - **No hay protección de ramas en GitHub.** Lo que impide un commit directo a

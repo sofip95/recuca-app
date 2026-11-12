@@ -26,14 +26,14 @@ import java.util.Map;
  * armar el libro de cálculo es formato, no negocio, y vive en la capa externa
  * (recuca-arranque, que sí puede depender de Apache POI).</p>
  *
- * <h2>Primera entrega: sin las columnas de costo ni los índices legales</h2>
+ * <h2>Costos e índices: los calcula el libro, no este caso de uso</h2>
  *
- * <p>El formato original (T.A., I.F., I.S., I.L.I., P.I.G., P.P.G., con sus
- * doce hojas de gráficas) también calcula costos asegurados/asumidos por
- * salario y clasifica el diagnóstico por categoría contra un catálogo CIE de
- * más de doce mil códigos. Ninguna de las dos cosas está en esta primera
- * entrega — quedan para una siguiente, una vez Sofía confirme que esta parte
- * (el detalle de novedades y el conteo por causa médica) está correcta.</p>
+ * <p>La primera entrega no traía las columnas de costo ni los índices legales
+ * (T.A., I.F., I.S., I.L.I., P.I.G., P.P.G.). Hoy sí están: cada fila lleva el
+ * salario base y {@code LibroDeCaracterizacionDeAusentismo} escribe las
+ * fórmulas de costos asegurados/asumidos e índices del formato original, y
+ * clasifica el diagnóstico contra el catálogo CIE-10 incluido como recurso
+ * (DEC-196).</p>
  *
  * <h2>Por qué se audita</h2>
  *

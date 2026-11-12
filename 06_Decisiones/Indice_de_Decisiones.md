@@ -1,8 +1,8 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 14 de octubre de 2026
-· **Total: 189 decisiones**, de las cuales 184 vigentes, 3 sustituidas o anuladas
-y 2 sustituidas parcialmente.
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 12 de noviembre de 2026
+· **Total: 198 decisiones**, de las cuales 192 vigentes, 3 sustituidas o anuladas
+y 3 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
 > de septiembre de 2026.** Ese nombre caducaba en cada tanda —ya declaraba
@@ -16,11 +16,13 @@ y 2 sustituidas parcialmente.
 
 ## Para qué existe este documento
 
-El registro consolidado `Decisiones.md` contiene el texto íntegro de las
-decisiones **DEC-001 a DEC-081** y se dejó de actualizar el 21 de agosto de 2026.
-A partir de esa fecha las decisiones se documentaron en extractos por tanda, que
+El registro consolidado `Decisiones.md` contuvo solo el texto íntegro de las
+decisiones **DEC-001 a DEC-081** desde el 21 de agosto hasta el 12 de noviembre de
+2026. En ese tiempo las decisiones se documentaron en extractos por tanda, que
 es una práctica razonable —cada tanda entrega su propio documento— pero dejó al
-proyecto **sin ningún lugar donde consten todas**.
+proyecto **sin ningún lugar donde constaran todas**. El 12 de noviembre el
+registro se completó hasta DEC-198 copiando cada extracto tal cual (ver más
+abajo).
 
 Eso tuvo una consecuencia concreta y no teórica: el 14 de septiembre se
 descubrieron **cuatro números asignados dos veces** (DEC-097 a DEC-100), porque
@@ -37,7 +39,8 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md` (y su `.docx`) | Registro consolidado |
+| **DEC-001 a DEC-198** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
 | DEC-073 a DEC-078 | `Extractos_por_tanda/Decisiones_DEC-073_a_DEC-078` | Extracto |
@@ -68,6 +71,11 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-157 | `06_Decisiones/Decisiones_DEC-157.md` | Extracto |
 | DEC-158 | `06_Decisiones/Decisiones_DEC-158.md` | Extracto |
 | DEC-159 | `06_Decisiones/Decisiones_DEC-159.md` | Extracto |
+| DEC-160 | `06_Decisiones/Decisiones_DEC-160.md` | Extracto |
+| DEC-161 | `06_Decisiones/Decisiones_DEC-161.md` | Extracto |
+| DEC-162 | `06_Decisiones/Decisiones_DEC-162.md` | Extracto |
+| DEC-163 | `06_Decisiones/Decisiones_DEC-163.md` | Extracto |
+| DEC-164 | `06_Decisiones/Decisiones_DEC-164.md` | Extracto |
 | DEC-165 | `06_Decisiones/Decisiones_DEC-165.md` | Extracto |
 | DEC-166 | `06_Decisiones/Decisiones_DEC-166.md` | Extracto |
 | DEC-167 | `06_Decisiones/Decisiones_DEC-167.md` | Extracto |
@@ -75,16 +83,32 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-169 | `06_Decisiones/Decisiones_DEC-169.md` | Extracto |
 | DEC-170 | `06_Decisiones/Decisiones_DEC-170.md` | Extracto |
 | DEC-171 a DEC-173 | `06_Decisiones/Decisiones_DEC-171_a_DEC-173.md` | Extracto |
+| DEC-174 a DEC-181 | **Solo este índice** (Bloque 35) | Fila del índice, sin extracto propio |
 | DEC-182 | `06_Decisiones/Decisiones_DEC-182.md` | Extracto |
 | DEC-183 | `06_Decisiones/Decisiones_DEC-183.md` | Extracto |
 | DEC-184 | `06_Decisiones/Decisiones_DEC-184.md` | Extracto |
 | DEC-185 a DEC-187 | `06_Decisiones/Decisiones_DEC-185_a_DEC-187.md` | Extracto |
+| DEC-188 a DEC-189 | `06_Decisiones/Decisiones_DEC-188_a_DEC-189.md` | Extracto |
+| DEC-190 a DEC-196 | `06_Decisiones/Decisiones_DEC-190_a_DEC-196.md` | Extracto |
+| DEC-197 a DEC-198 | `06_Decisiones/Decisiones_DEC-197_a_DEC-198.md` | Extracto |
 
-**Deuda documental conocida:** el registro consolidado debería absorber DEC-082 a
-DEC-110. No se hizo en esta tanda para no transcribir a mano veintinueve
-decisiones ya escritas, que es donde se introducen errores de copia. Mientras
-tanto, este índice es la fuente autorizada de **qué decisiones existen**; los
-documentos de la tabla anterior lo son de **qué dicen**.
+**DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
+septiembre durante la construcción de M07 y se registraron directamente como
+filas del Bloque 35, con más detalle que una fila corriente; el extracto
+`Decisiones_DEC-171_a_DEC-173` no las cubre. Para esas ocho, el texto de la
+fila es el texto completo. No se escribió un extracto después para no
+inventar una redacción que no existió en su momento.
+
+**Registro consolidado, completado el 12 nov 2026.** `Decisiones.md` reúne
+ahora las 198: la Parte I es el texto que ya tenía (DEC-001 a DEC-081) y la
+Parte II copia completo y en orden cada extracto de la tabla anterior, sin
+redactarlo de nuevo, más las filas de DEC-174 a DEC-181. Se comprobó palabra por
+palabra que el texto de cada fuente está en el registro. **Regla desde ahora:**
+una decisión nueva toma su número de este índice, tiene su extracto y se añade
+al final de `Decisiones.md` (y se regenera el `.docx` con
+`pandoc -f markdown-smart Decisiones.md --reference-doc=Decisiones.md.docx -o Decisiones.md.docx`),
+todo en el mismo commit. Este índice sigue siendo la fuente autorizada de
+**qué decisiones existen y si están vigentes**.
 
 ---
 
@@ -629,6 +653,44 @@ resueltas antes de tocar código. Detalle completo en
 | 188 | M15 guarda copia propia del documento enviado a firma (V17, aditiva: `nombre_documento` + cinco columnas `archivo_*` en `firma.solicitud_firma`) y resuelve el tipo de documento por tres vías excluyentes en `EnvioAFirmaControlador`: catálogo (`tipoDocumentoId`+`empleadoId`, vía `CargarDocumentoDeEmpleado`, aparece en «Documentos» de la ficha), contrato real (`documentoTipo=CONTRATO`+`documentoId`) u «otro» (`AD_HOC`, solo etiqueta). `EnviarDocumentoAFirma` guarda el archivo con `AlmacenDeArchivos` ANTES de llamar al proveedor, para no perderlo si el envío falla. De paso, se encontró y cerró un hueco real de manejo de errores: `ProveedorDeFirmaDigital.FalloDelProveedor` caía en el `@ExceptionHandler` genérico (500 opaco) en vez de uno propio (502 `PROVEEDOR_DE_FIRMA_NO_DISPONIBLE`) | 14 oct | Aceptada · construida y verificada (compilación, ArchUnit, pruebas de `recuca-firma`/`recuca-documental`/`recuca-seguridad`, `ng build`) en la sesión anterior a esta, sin comitear · **sin revisión manual de Sofía en navegador** |
 | 189 | M04 gana el documento real del contrato: `CU-031`/`CU-032` admiten un archivo opcional, guardado con el mismo `AlmacenDeArchivos` (V18, aditiva: cinco columnas `archivo_*` en `contratos.contrato` — NO en `contratos.documento_contrato`, que exige `version_plantilla_id` y sigue atada a CU-034/036 fuera de alcance). Tres decisiones de Sofía, confirmadas antes de construir: (a) renovar un contrato sigue sin abrir un periodo laboral nuevo — lo que describía ya era CU-032 tal como existe, el periodo laboral es un vínculo laboral completo de M02, no por contrato; (b) alcance reducido a «adjuntar el archivo ya hecho», sin reabrir CU-034/036 (plantillas); (c) en «Enviar a firma» modo Contrato, si el contrato ya tiene archivo propio, se pregunta en pantalla si usarlo o subir uno distinto, sin automatizarlo. Nuevo endpoint `GET /api/contratos/{id}/descargar`; `ContratoControlador.registrar`/`renovar` pasan de JSON a multipart (archivo opcional) | 14 oct | Aceptada · decisiones de Sofía vía preguntas explícitas (no asumidas) · construida y verificada: compilación completa, ArchUnit, `ng build` limpios · **prueba de integración HTTP (`ContratosComoAplicacionTest`, incluye dos casos nuevos de subir/descargar) no se pudo ejecutar: Docker Desktop no estaba activo en esta máquina** · sin revisión manual de Sofía en navegador · migración V18 no desplegada, pendiente de que Sofía reinicie el backend |
 
+## Bloque 41 · Cierre de M11, segunda revisión y ampliaciones de noviembre (DEC-190 a DEC-196)
+
+Seis tandas de código comiteadas entre el 19 de octubre y el 9 de noviembre
+sin decisión registrada; se reconstruyeron el 12 de noviembre desde los
+mensajes de commit, las migraciones V19 a V25 y el javadoc. Con DEC-190 los
+**ocho módulos comprometidos en DEC-097 quedan construidos**, más M15. Detalle
+en `Decisiones_DEC-190_a_DEC-196`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 190 | M11 completo (CU-107 a CU-110, módulo `recuca-biblioteca`; sin CU-109 FA-03/FA-04, exportar/importar carpetas) y segunda revisión de M15 (orden secuencial, cancelación por retiro, bucle de rechazos), M07 (409 en la primera sincronización, notificación cuando la tarea no puede correr, validación del mapeo) y M04 (ventana de archivo huérfano, mapeo de `archivo_hash`) | 19 oct | Aceptada · comiteada (`9cc2b2b`) · revisada por Sofía |
+| 191 | Tipo de novedad `SANCION_DISCIPLINARIA` (V19) y documento «Otro» con nombre libre en CU-021 (V20) | 5 nov | Aceptada · decisión de Sofía · comiteada (`824da9c`) |
+| 192 | CU-058 vuelve a **un solo dispositivo activo por empleado** (V22, `uq_mapeo_empleado_activo`); **sustituye parcialmente a DEC-184**. De paso, V21 completa comentarios de V17 y la limpieza entre pruebas aprende el esquema `biblioteca` | 5 nov | Aceptada · decisión de Sofía · comiteada (`a966453`, `a118d00`) |
+| 193 | «Otro» al solicitar un documento (CU-022, CU-024; V23): exactamente uno entre tipo del catálogo y nombre libre, 409 si llegan los dos | 9 nov | Aceptada · decisión de Sofía · comiteada (`79bb8a4`) · verificada en vivo |
+| 194 | Alerta de solicitud `VIGENTE` sin atender en 8 días (ampliación de CU-013/CU-025; V24), un caso de uso por módulo con escotilla operativa | 9 nov | Aceptada · decisión de Sofía · comiteada (`79bb8a4`) |
+| 195 | Periodo de prueba opcional del contrato (CU-031/CU-032; V25), alertas a 1 mes, 15 días, 8 días y el día exacto (CU-037), pantalla para corregirlo | 9 nov | Aceptada · decisión de Sofía · comiteada (`ec9b0d2`) · verificada en vivo por Sofía |
+| 196 | Caracterización de ausentismo RGH-008 en Excel, reconstruyendo el formato original (19 hojas + 2, 14 gráficos, fórmulas) con datos reales; auditada | 5 nov | Aceptada · decisión de Sofía · comiteada (`824da9c`) |
+
+**Revisión manual, confirmada el 12 nov.** Sofía revisó a mano, en el
+navegador y contra su backend real, todo lo construido hasta esa fecha:
+M03, M04, M05, M07, M11, M14 y M15 de punta a punta (envío, firma en
+OpenSign y detección por el sondeo). Las filas anteriores que dicen «sin
+revisión manual de Sofía todavía» conservan su texto, pero esa condición
+quedó cumplida.
+
+**Pruebas, medidas el 12 nov:** suite completa del backend, **520 pruebas, 0
+fallos** (`mvnw test` con el `.env` cargado y Docker activo).
+
+## Bloque 42 · Cierre de la revisión documental: ramas y receta de OpenSign (DEC-197 a DEC-198)
+
+Dos preguntas que la revisión documental del 12 nov dejó abiertas y que Sofía
+contestó ese mismo día. Detalle en `Decisiones_DEC-197_a_DEC-198`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 197 | Se vuelve a trabajar por ramas: **DEC-144 sigue vigente** sin cambios. Los once commits directos a `develop` (30 sep a 9 nov) se quedan como están, sin reescribir historia publicada; la primera rama de esta etapa es `docs/actualizacion-12-nov` | 12 nov | Aceptada · decisión de Sofía |
+| 198 | La pila local de OpenSign se versiona en `recuca-app/puesta_en_marcha/opensign/` (`docker-compose.yml`, `Caddyfile`, `.env.ejemplo`, `LEEME.md`), reconstruida desde los contenedores de agosto porque el original se había perdido; los secretos van en un `.env` local que no se versiona | 12 nov | Aceptada · decisión de Sofía · receta levantada y comprobada con otro nombre de proyecto · **no recreada todavía sobre los contenedores reales de Sofía** |
+
 ---
 
 ## Decisiones no vigentes, en un solo sitio
@@ -640,6 +702,7 @@ resueltas antes de tocar código. Detalle completo en
 | 063 | El cambio de contraseña cierra todas las sesiones | Anulada por **DEC-065**: se decidió sobre algo que CU-129 ya había resuelto |
 | 041 | Stack tecnológico | Vigente, salvo su 1.ª consecuencia (JSONB), sustituida por **DEC-044** |
 | 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
+| 184 | Un empleado puede tener más de un mapeo `ACTIVO` | Sustituida parcialmente por **DEC-192**: un solo dispositivo activo por empleado, reforzado en la base (V22); el resto de DEC-184 sigue vigente |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,
@@ -647,18 +710,14 @@ conforme a la regla de inmutabilidad declarada en la cabecera de `Decisiones.md`
 
 ## Decisiones pendientes de tomar
 
-Las dos que quedan siguen siendo dependencias externas, no puntos de diseño abiertos.
+**Ninguna, al 12 de noviembre de 2026.** Las tres dependencias externas que
+llegó a tener el proyecto quedaron resueltas:
 
-| Tema | Bloquea | Referencia |
+| Tema | Resuelta | Cómo |
 |---|---|---|
-| Modelo de API de Hikvision, autenticación y mapeo de identidad | M07 | RF-ASI-03 |
-| Firma formal de aceptación del alcance del módulo SST | M10 | PreguntasPendientes §1.2 |
-
-**Resuelta el 13 de octubre de 2026:** proveedor y costos de firma digital
-(M15, RF-FIR-03). Se optó por OpenSign autoalojado (Docker) en vez de
-contratar Viafirma — ver **DEC-185**. El motivo de negocio de esa elección no
-quedó registrado en el momento; si hace falta para la sustentación, confirmarlo
-con Sofía.
+| Modelo de API de Hikvision, autenticación y mapeo de identidad (M07, RF-ASI-03) | 24–25 sep 2026 | Hik-Connect for Teams OpenAPI, token por AppKey/AppSecret, sondeo programado; CU-058 sí es necesario (DEC-172 a DEC-178) |
+| Proveedor y costos de firma digital (M15, RF-FIR-03) | 13 oct 2026 | OpenSign autoalojado en vez de Viafirma (DEC-185). **Motivo, confirmado por Sofía el 12 nov: el costo de Viafirma** (volumen mensual mínimo sin verificar y un redondeo que multiplicaba el costo, DEC-183) |
+| Firma formal de aceptación del alcance del módulo SST (M10, PreguntasPendientes §1.2) | Antes del 12 nov 2026 (fecha exacta no registrada) | Firmada, confirmado por Sofía. M10 sigue aplazado por DEC-097 |
 
 **Cuestión abierta añadida el 14 de septiembre de 2026, cerrada el mismo día:**
 dónde vive el contrato de tipos entre las plantillas de formulario y el mapeo de
@@ -667,14 +726,15 @@ tipo (sin `type="number"` en los controles de la ficha); el ayudante de mapeo
 queda como defensa en profundidad, no como la garantía principal.
 
 **Cuestiones abiertas añadidas el 16 de septiembre de 2026** (detalle en
-`Decisiones_DEC-122_a_DEC-126`). Eran tres; **una se cerró el 18 de
-septiembre**:
+`Decisiones_DEC-122_a_DEC-126`). Eran tres; **las tres están cerradas**
+(la tercera el 18 de septiembre, las otras dos el 21):
 
 1. Si `campos-habilitables` ofrece el correo a un empleado que ya inició sesión
-   (CU-011 paso 2). **Abierta.** Se responde leyendo
-   `CamposHabilitables.disponibles()`.
+   (CU-011 paso 2). **Cerrada el 21 sep:** no lo ofrece a nadie, nunca
+   (`habilitable_por_solicitud = false`), y el servidor rechaza pedirlo a mano
+   con 409 `CAMPO_NO_HABILITABLE`.
 2. Los valores posibles de `accionSugerida` en el 409 `SOLICITUD_EN_CURSO`.
-   **Abierta.** Se responde leyendo el manejador de ese 409.
+   **Cerrada el 21 sep:** uno solo, `CONSULTAR_SOLICITUD`.
 3. Cómo fijar la barra inferior del armazón a 390 px (defecto frente a
    DEC-104). **Cerrada como DEC-130:** no era la barra, era `min-height: 100vh`
    en el contenedor del armazón, que crecía con el contenido y dejaba a
@@ -683,4 +743,6 @@ septiembre**:
 **Nota de archivo.** `Decisiones_DEC-122_a_DEC-126.md` estuvo guardado en
 `07_Construcción/recuca-app/frontend/recuca-web/Claude outputs/` en lugar de en
 `06_Decisiones/`. Se copió a su sitio el 18 de septiembre; la copia de «Claude
-outputs» quedó como duplicado y puede borrarse.
+outputs» quedó como duplicado y puede borrarse. **El 12 de noviembre las dos
+carpetas «Claude outputs» (raíz y `recuca-web`) se movieron a `_a_borrar/`**,
+la carpeta de descartes que `.gitignore` ya excluye.

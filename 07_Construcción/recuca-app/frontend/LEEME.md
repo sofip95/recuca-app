@@ -1,7 +1,9 @@
 # Frontend
 
 La aplicación Angular 22 vive en **`recuca-web/`**. Creada el 4 de septiembre de
-2026; cubre el frente de acceso de M01 y el núcleo de la ficha de M02.
+2026; al 12 de noviembre cubre los ocho módulos del ciclo (M01, M02, M03, M04
+simplificado, M05, M07, M11, M14) y M15. La tabla «Estado» dice qué pantalla
+cubre cada caso de uso.
 
 ```bash
 cd recuca-web
@@ -59,12 +61,25 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 - **El selector de campos de las solicitudes** (`compartido/selector-de-campos/`,
   DEC-119, DEC-122) es el tercer componente fuera de `paginas/`: lo usan CU-011
   y CU-012, agrupado por las seis categorías reales del Anexo D.
+- **Las cargas asíncronas comparten `EstadoDeCarga`** (DEC-191): descarta una
+  respuesta que llega después de que el usuario ya navegó a otro `:id`, el
+  defecto de DEC-131 que antes se corregía pantalla por pantalla.
+- **Un servicio por módulo del backend en `nucleo/`**: `documental.ts`,
+  `contratos.ts`, `ausentismo.ts`, `asistencia.ts`, `biblioteca.ts`,
+  `notificaciones.ts`, `firma.ts`, además de los de M01/M02.
 - **El rol empleado lee `seleccionables`, nunca `valores`** (DEC-127).
   `/catalogos/{codigo}/valores` y `/cargos` son **solo de administrador**; a un
   empleado le responden 403. Los métodos de `Empleados` lo dicen en su Javadoc,
   porque el nombre no lo delata.
 
 ## Estado
+
+> **Al 12 de noviembre de 2026 todas las pantallas de esta tabla están
+> revisadas a mano por Sofía en el navegador contra su backend real**,
+> incluido M15 de punta a punta. Donde una fila dice «sin revisión manual de
+> Sofía todavía», es el texto de la fecha en que se construyó y esa
+> condición ya se cumplió. `ng build` limpio y **133 pruebas en 12 archivos**
+> (`ng test`).
 
 | Pantalla | Caso de uso | Estado |
 |---|---|---|
@@ -101,6 +116,13 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Enviar documento a firma (M15) | CU-122 | Construida el 13 oct · punto de entrada manual/genérico mientras CU-034/035/036 (M04) no existan (DEC-097) · busca empleados por cédula/nombre (como CU-042) y resuelve el `cuentaAccesoId` de cada uno al agregarlo como firmante, con `Cuentas.porEmpleado` (endpoint nuevo, ver abajo) · Reactive Forms · `tsc`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-185, DEC-186) · **14 oct: reconstruida con tres modos** para decir de qué documento se trata antes de enviarlo (Catálogo → aparece en «Documentos» de la ficha, Contrato → vinculado a un contrato real, Otro → solo etiqueta), con un buscador de «dueño del documento» separado del de firmantes; el documento queda guardado como copia propia de Recuca en los tres casos (V17) (DEC-188) · **14 oct: si el contrato elegido ya tiene su propio archivo (V18), pregunta en pantalla si usarlo o subir uno distinto** (DEC-189) |
 | Evidencia de trazabilidad de una solicitud de firma (M15) | CU-124 | Construida el 13 oct, por id de solicitud (lo entrega la pantalla de envío o el panel de abajo) · sin acciones: la firma ocurre en OpenSign, esta pantalla solo refresca lo que el sondeo programado (cada 5 min) ya trajo · `tsc`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-186) · **14 oct: botón «Descargar documento»** (la copia propia de Recuca, V17; 404 si es anterior a esa migración) (DEC-188) |
 | Mis firmas (M15) | CU-124 FA-03 | Construida el 13 oct, en `mi-ficha` · sin id en la ruta (DEC-089): sale de la sesión · el backend no distingue cuál firmante es «yo» en la respuesta (el frontend no conoce su propio `cuentaAccesoId`), así que lista todos los firmantes de cada solicitud sin resaltar ninguna fila como propia · `tsc`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-186) |
+| Mapeo de identidad biométrica y sincronización con Hik-Connect (M07) | CU-058 · CU-057 | Construida el 30 sep a partir del wireframe de Figma (DEC-181, DEC-184), en `/asistencia/mapeo-de-identidad`: identificadores pendientes con «Resolver», asignar y reasignar (FA-02), tabla de empleados con su identificador, botón para sincronizar · **5 nov: un solo dispositivo activo por empleado** (DEC-192) · revisada por Sofía |
+| Horas de entrada y salida en el calendario del empleado (M07) | CU-059 (parte visible) | En el calendario del empleado: empareja entrada/salida por día, en hora de Colombia, «--» si falta un lado (DEC-179); desfase de una hora corregido el 19 oct (DEC-190) |
+| Biblioteca documental: listado y explorar carpeta (M11) | CU-107 a CU-110 | Construidas en octubre (DEC-190), en `/biblioteca` y `/biblioteca/carpetas/:id`: crear, renombrar, desactivar bibliotecas; subcarpetas, mover, retirar y **restaurar** carpetas; subir, versionar, descargar y restaurar versiones de archivo · sin exportar/importar carpetas completas (CU-109 FA-03/FA-04) · revisada por Sofía |
+| Firmas de un empleado, en su ficha (M15) | CU-124 | Sección «Firmas» de la ficha (`firmas-del-empleado`): resuelve la cuenta del empleado (sin cuenta es un estado neutro, no un error) y lista lo que firmó o debe firmar |
+| Corregir el periodo de prueba (M04) | CU-031/CU-032 ampliados | Construida el 9 nov (DEC-195), en `/empleados/:id/contratos/:contratoId/periodo-de-prueba`: corregir la duración o quitarla, reiniciando los avisos · «Registrar» y «Renovar» contrato ganan los campos de periodo de prueba · verificada en vivo por Sofía |
+| «Otro» al cargar y al solicitar un documento (M03) | CU-021 · CU-022 · CU-024 | 5 y 9 nov (DEC-191, DEC-193): nombre libre en vez de tipo del catálogo; el nombre de la solicitud sale de una sola función compartida (`nombreDeTipoDeSolicitud`) |
+| Caracterización de ausentismo RGH-008 (M05) | — (formato propio de Recuca) | 5 nov (DEC-196): botón de descarga en el panel general de ausentismo, por año · el tipo `SANCION_DISCIPLINARIA` aparece en los formularios de novedad (DEC-191) |
 | Panel de solicitudes en curso (M15) | — (vacío de seguimiento, sin CU propio) | Construido el 13 oct: hasta entonces la única forma de ver una solicitud era conociendo de antemano su id · lista lo `PENDIENTE_DE_FIRMA` (endpoint nuevo `GET /api/firma/solicitudes`), con enlace a la evidencia de cada una y botón «Enviar a firma» · reemplazó la entrada de navegación «Enviar a firma» por «Solicitudes de firma» · `tsc`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-187) |
 
 **M15 (Firma Digital) usa OpenSign autoalojado (Docker), no Viafirma** (DEC-185):
@@ -108,10 +130,11 @@ con un proveedor sin webhooks, el estado de una solicitud solo se actualiza
 cuando el sondeo programado la revisa, cada 5 minutos — ninguna pantalla de
 arriba tiene una acción para «marcar como firmado». Probado en vivo el envío
 de un contrato real a un empleado de prueba, con el correo de invitación
-capturado en MailHog; **sin confirmar todavía que el sondeo detecte una firma
-real hecha de punta a punta desde estas pantallas** (antes solo se probó
-OpenSign aislado). No hay (todavía) un endpoint que liste *todas* las
-solicitudes, solo las que siguen en curso — ver DEC-187.
+capturado en MailHog. **Confirmado por Sofía el 12 nov: el sondeo detecta la
+firma real hecha de punta a punta desde estas pantallas.** El panel
+`/firma/solicitudes` tiene dos pestañas, «En curso» (por omisión) y «Todas»
+(`GET /api/firma/solicitudes/todas`), y «Enviar a firma» admite orden
+secuencial de firmantes (DEC-190).
 
 **El ciclo de solicitudes de actualización (CU-011 a CU-014) quedó cerrado en
 el cliente el 18 de septiembre, y en el sistema completo unas horas después,
@@ -571,3 +594,16 @@ nadie la busque de nuevo sin salida.
     (archivo real) y consolidado general. Aprobar/rechazar y radicar como
     empleado quedaron sin probar en vivo — necesitan credenciales de una
     cuenta de empleado, que Claude no maneja.
+13. **M07 cerrado el 30 sep y el 1 oct** (DEC-184, DEC-190): pantalla de mapeo
+    de identidad y sincronización con Hik-Connect; **el 5 nov vuelve a un solo
+    dispositivo por empleado** (DEC-192).
+14. **M15 y M11 cerrados el 19 oct** (DEC-185 a DEC-190): cuatro pantallas de
+    firma más la sección «Firmas» de la ficha, y las dos de la biblioteca.
+15. **Ampliaciones de noviembre, a pedido de Sofía** (DEC-191 a DEC-196):
+    «Otro» al cargar y al solicitar documentos, alerta de solicitud atrasada
+    (sin pantalla: llega a la bandeja de notificaciones), periodo de prueba
+    del contrato con su pantalla de corrección, `SANCION_DISCIPLINARIA` y la
+    descarga de la caracterización de ausentismo RGH-008.
+16. **Con esto, los ocho módulos del ciclo tienen su frontend completo y
+    revisado** (confirmado el 12 nov). No queda ninguna pantalla pendiente
+    dentro del alcance de DEC-097.
