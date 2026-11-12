@@ -14,7 +14,7 @@ RECUCA\
 ├── 03_Diseño\                     Dominio, arquitectura, MER y los diagramas
 ├── 04_Base_de_datos\              Diccionario de datos (regenerado contra V25) y esquema físico original
 ├── 05_Infraestructura\            Stack, despliegue y respaldos
-├── 06_Decisiones\                 Las 198 decisiones; empiece por Indice_de_Decisiones.md
+├── 06_Decisiones\                 Las 199 decisiones; empiece por Indice_de_Decisiones.md
 ├── 07_Construcción\
 │   └── recuca-app\                ← usted está aquí (LEEME.md: arranque, endpoints, estado)
 └── 08_Sustentación\               El documento que explica el proyecto entero

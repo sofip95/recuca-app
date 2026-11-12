@@ -1,0 +1,65 @@
+# Decisión DEC-199 (12 nov 2026)
+
+**Proyecto:** SG de SST y RRHH – Recuca · **Tanda:** prueba en vivo de M15
+(firma digital) con los dos empleados de prueba, pedida por Sofía.
+
+El número se tomó de `Indice_de_Decisiones`, que registraba 198 decisiones.
+
+---
+
+## DEC-199 — CU-123 detecta el rechazo por el documento, no por la auditoría (12 nov)
+
+**Contexto.** Sofía pidió probar en vivo la firma digital con los empleados de
+prueba (#3 «Prueba QA Empleado De Prueba» y #47 «prueba contrato»). Se hicieron
+dos envíos «Otro» desde la pantalla de Recuca, contra la pila local de
+OpenSign, y se firmó o rechazó desde los enlaces que llegaron a MailHog.
+
+| Solicitud | Qué se probó | Resultado |
+|---|---|---|
+| #12 | Dos firmantes, orden secuencial; la segunda intenta firmar primero | OpenSign lo impide («Strict signing order is enabled»). Después firman en orden; el sondeo marca la solicitud `FIRMADO` en el siguiente ciclo, con hora e identidad de cada firma |
+| #13 | Un firmante rechaza con motivo | OpenSign registra el rechazo, pero **Recuca la dejó en `PENDIENTE_DE_FIRMA` indefinidamente** |
+
+**El defecto.** `ProveedorDeFirmaDigitalOpenSign.consultarEstado` buscaba el
+rechazo como una entrada `Declined`/`Rejected` en el `AuditTrail` del
+documento. El propio código advertía que eso no se había verificado contra un
+rechazo real. Un rechazo real no deja esa entrada: el `AuditTrail` solo dice
+`Viewed`, y el rechazo queda en el documento con `IsDeclined = true`,
+`DeclineReason` (el motivo escrito) y `DeclineBy`, que apunta al `_User` del
+firmante y no a su contacto. CU-123 nunca habría detectado un rechazo.
+
+**Decisión.** Si el documento trae `IsDeclined = true` y la auditoría no dio
+ningún rechazo, el adaptador busca entre los `Signers` el contacto cuyo
+`UserId` es `DeclineBy`. Con su correo arma la evidencia de rechazo (motivo =
+`DeclineReason`, fecha = `updatedAt`). El `_User` no se puede leer con la
+sesión de Recuca (responde 404), por eso se pasa por los contactos. Si
+`DeclineBy` no corresponde a ningún firmante, por ejemplo porque fue Recuca
+quien anuló el documento al retirar al empleado (RN-14), no se inventa un
+rechazo. La lectura por auditoría se conserva por si otra versión de OpenSign
+sí la escribe.
+
+**Corrección de documentación.** DEC-190 decía que en orden secuencial «cada
+uno recibe la invitación cuando firma el anterior». La prueba mostró otra
+cosa: Recuca envía la invitación a todos al crear la solicitud, OpenSign
+reenvía la del siguiente cuando firma el anterior, y lo que garantiza el orden
+es `SendInOrderStrict`, que impide finalizar fuera de turno. Se corrigió en
+DEC-190, en `Decisiones.md` y en el anexo del caso de uso M15.
+
+**Verificado.**
+
+- La solicitud #12 de punta a punta en vivo.
+- El bloqueo de orden.
+- La forma real de un rechazo en OpenSign, leída del documento de la #13.
+- Que la correspondencia `DeclineBy` → `Signers` → `UserId` → correo da el
+  firmante correcto.
+- El arreglo compila y pasan ArchUnit y las pruebas de dominio de `recuca-firma`.
+
+**No verificado todavía.** Que el sondeo con el arreglo pase la #13 a
+`RECHAZADO`. Para eso hay que reiniciar el backend, y eso lo decide Sofía.
+
+**Visto de paso, sin cambiar.**
+
+- La búsqueda de firmantes no encuentra a «prueba contrato» escribiendo el
+  nombre completo (nombres + apellidos); sí por cédula o por una sola palabra.
+- La evidencia de la #12 no guarda la huella del documento
+  (`evidencia_huella_documento` vacío).
+- La pantalla de envío, en orden secuencial, solo nombra al primer firmante.

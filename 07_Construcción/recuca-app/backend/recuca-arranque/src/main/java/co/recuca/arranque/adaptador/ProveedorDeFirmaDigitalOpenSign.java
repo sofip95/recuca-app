@@ -135,17 +135,65 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
                 evidencias.add(new EvidenciaExterna(correoFirmante, true, false, firmadoEn, identidad, null,
                         entrada.toString()));
             } else if ("Declined".equalsIgnoreCase(actividad) || "Rejected".equalsIgnoreCase(actividad)) {
-                // No verificado contra un rechazo real en esta sesión: el campo
-                // del motivo se intenta leer con varios nombres plausibles
-                // (DeclineReason/Reason/Message); confirmar contra una prueba
-                // real de rechazo antes de depender de este dato en producción.
                 String motivo = primero(entrada, "DeclineReason", "Reason", "Message");
                 Instant cuando = parseInstant(entrada.path("ViewedOn").asText(null));
                 evidencias.add(new EvidenciaExterna(correoFirmante, false, true, cuando, identidad,
                         motivo == null ? "Rechazado por el firmante" : motivo, entrada.toString()));
             }
         }
+        if (doc.path("IsDeclined").asBoolean(false)
+                && evidencias.stream().noneMatch(EvidenciaExterna::rechazado)) {
+            EvidenciaExterna rechazo = rechazoDelDocumento(doc);
+            if (rechazo != null) {
+                evidencias.add(rechazo);
+            }
+        }
         return new EstadoExternoDeSolicitud(completado, signedUrl, evidencias);
+    }
+
+    /**
+     * CU-123 · rechazo. Verificado contra un rechazo real el 12 nov 2026: OpenSign
+     * NO deja una entrada "Declined" en el {@code AuditTrail} (solo queda "Viewed").
+     * El rechazo vive en el propio documento: {@code IsDeclined = true},
+     * {@code DeclineReason} (el motivo escrito por el firmante) y {@code DeclineBy},
+     * un puntero al {@code _User} del firmante, no a su contacto. Ese usuario no se
+     * puede leer con la sesión de Recuca (404), así que se resuelve recorriendo los
+     * contactos de {@code Signers}, cuyo {@code UserId} apunta al mismo usuario.
+     *
+     * <p>Si {@code DeclineBy} no coincide con ningún firmante (por ejemplo, porque fue
+     * Recuca quien anuló el documento en {@link #cancelar}), no se inventa un rechazo.</p>
+     */
+    private EvidenciaExterna rechazoDelDocumento(JsonNode doc) {
+        String usuarioQueRechazo = doc.path("DeclineBy").path("objectId").asText(null);
+        if (usuarioQueRechazo == null) {
+            return null;
+        }
+        String motivo = doc.path("DeclineReason").asText(null);
+        Instant cuando = parseInstant(doc.path("updatedAt").asText(null));
+        for (JsonNode firmante : doc.path("Signers")) {
+            String contactId = firmante.path("objectId").asText(null);
+            if (contactId == null) {
+                continue;
+            }
+            JsonNode contacto = llamar("GET", "/classes/contracts_Contactbook/" + contactId, null);
+            if (!usuarioQueRechazo.equals(contacto.path("UserId").path("objectId").asText(null))) {
+                continue;
+            }
+            String correoFirmante = contacto.path("Email").asText(null);
+            if (correoFirmante == null) {
+                return null;
+            }
+            ObjectNode crudo = mapper.createObjectNode()
+                    .put("IsDeclined", true)
+                    .put("DeclineReason", motivo)
+                    .put("DeclineBy", usuarioQueRechazo)
+                    .put("updatedAt", doc.path("updatedAt").asText(null));
+            return new EvidenciaExterna(correoFirmante, false, true, cuando,
+                    contacto.path("Name").asText(null),
+                    motivo == null || motivo.isBlank() ? "Rechazado por el firmante" : motivo,
+                    crudo.toString());
+        }
+        return null;
     }
 
     /**

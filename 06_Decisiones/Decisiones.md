@@ -1,6 +1,6 @@
 # Registro de Decisiones — SG de SST y RRHH "Recuca"
 
-**Última actualización:** 12 nov 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 198 decisiones (DEC-001 a DEC-198).
+**Última actualización:** 12 nov 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 199 decisiones (DEC-001 a DEC-199).
 
 Este archivo registra las decisiones de negocio y de arquitectura tomadas durante el proyecto, con su justificación y sus consecuencias. Cada decisión es inmutable: si se revierte, no se borra — se marca como *Sustituida* y se crea una nueva entrada.
 
@@ -21,7 +21,7 @@ Este archivo registra las decisiones de negocio y de arquitectura tomadas durant
 Hasta el 21 de agosto de 2026 este registro se escribía a mano y llegaba a DEC-081. Desde entonces cada tanda de trabajo escribió su propio extracto (`Decisiones_DEC-NNN_a_DEC-MMM`) y el registro dejó de crecer. El 12 de noviembre de 2026 se completó así:
 
 - **Parte I (DEC-001 a DEC-081):** el texto que este registro ya tenía, sin cambios. Solo se movió al final la sección «Decisiones pendientes de tomar», que se actualizó.
-- **Parte II (DEC-082 a DEC-198):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
+- **Parte II (DEC-082 a DEC-199):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
 - **DEC-174 a DEC-181** nunca tuvieron extracto: su texto completo es la fila del índice, y así se copia.
 
 Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro los reúne. **El número de una decisión nueva se sigue tomando de `Indice_de_Decisiones.md`**, y una decisión nueva entra aquí en el mismo acto en que se escribe su extracto.
@@ -79,6 +79,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 | Decisiones DEC-188 a DEC-189 (14 oct 2026) | `Decisiones_DEC-188_a_DEC-189.md` |
 | Decisiones DEC-190 a DEC-196 (19 oct a 9 nov 2026) | `Decisiones_DEC-190_a_DEC-196.md` |
 | Decisiones DEC-197 a DEC-198 (12 nov 2026) | `Decisiones_DEC-197_a_DEC-198.md` |
+| Decisión DEC-199 (12 nov 2026) | `Decisiones_DEC-199.md` |
 
 # Parte I · Análisis, diseño y seguridad (DEC-001 a DEC-081)
 
@@ -1640,7 +1641,7 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
 
 *Nota del 12 nov 2026: las dependencias externas que este párrafo da por pendientes quedaron resueltas (DEC-175 a DEC-178 para Hikvision, DEC-185 para la firma digital). El estado actual está en «Decisiones pendientes de tomar», al final de este registro.*
 
-# Parte II · Construcción (DEC-082 a DEC-198)
+# Parte II · Construcción (DEC-082 a DEC-199)
 
 ## Decisiones de diseño — DEC-082 a DEC-087
 
@@ -8194,8 +8195,10 @@ comitearlo se hizo una revisión completa con pruebas en vivo.
   subir, descargar, versiones, retirar y restaurar).
 
 **Decisión — revisión de M15.** Envío con **orden secuencial** opcional de
-firmantes (`SendinOrder` de OpenSign: cada uno recibe la invitación cuando
-firma el anterior); **cancelación real** de las solicitudes pendientes cuando
+firmantes (`SendinOrder` + `SendInOrderStrict` de OpenSign: nadie puede
+finalizar su firma antes que el anterior; *corregido el 12 nov tras la prueba
+en vivo, DEC-199: todos reciben la invitación de Recuca al enviar, y OpenSign
+reenvía la del siguiente cuando firma el anterior*); **cancelación real** de las solicitudes pendientes cuando
 se retira un firmante (`CancelarSolicitudesDeFirmaPorRetiro`, RN-14, sin
 bloquear el retiro); corrección de un bucle que marcaba como rechazados a
 todos los firmantes cuando uno rechazaba.
@@ -8490,6 +8493,76 @@ recrearlos. Debería, porque los volúmenes son los mismos.
 - Sigue siendo solo para desarrollo: las imágenes son `:main` y `:latest` sin
   versión fija, el correo va a MailHog y el certificado es de prueba.
   Producción necesita una instancia propia.
+
+------------------------------------------------------------------------
+
+## Decisión DEC-199 (12 nov 2026)
+
+*Texto copiado de `Decisiones_DEC-199.md`.*
+
+**Proyecto:** SG de SST y RRHH – Recuca · **Tanda:** prueba en vivo de M15
+(firma digital) con los dos empleados de prueba, pedida por Sofía.
+
+El número se tomó de `Indice_de_Decisiones`, que registraba 198 decisiones.
+
+---
+
+### DEC-199 — CU-123 detecta el rechazo por el documento, no por la auditoría (12 nov)
+
+**Contexto.** Sofía pidió probar en vivo la firma digital con los empleados de
+prueba (#3 «Prueba QA Empleado De Prueba» y #47 «prueba contrato»). Se hicieron
+dos envíos «Otro» desde la pantalla de Recuca, contra la pila local de
+OpenSign, y se firmó o rechazó desde los enlaces que llegaron a MailHog.
+
+| Solicitud | Qué se probó | Resultado |
+|---|---|---|
+| #12 | Dos firmantes, orden secuencial; la segunda intenta firmar primero | OpenSign lo impide («Strict signing order is enabled»). Después firman en orden; el sondeo marca la solicitud `FIRMADO` en el siguiente ciclo, con hora e identidad de cada firma |
+| #13 | Un firmante rechaza con motivo | OpenSign registra el rechazo, pero **Recuca la dejó en `PENDIENTE_DE_FIRMA` indefinidamente** |
+
+**El defecto.** `ProveedorDeFirmaDigitalOpenSign.consultarEstado` buscaba el
+rechazo como una entrada `Declined`/`Rejected` en el `AuditTrail` del
+documento. El propio código advertía que eso no se había verificado contra un
+rechazo real. Un rechazo real no deja esa entrada: el `AuditTrail` solo dice
+`Viewed`, y el rechazo queda en el documento con `IsDeclined = true`,
+`DeclineReason` (el motivo escrito) y `DeclineBy`, que apunta al `_User` del
+firmante y no a su contacto. CU-123 nunca habría detectado un rechazo.
+
+**Decisión.** Si el documento trae `IsDeclined = true` y la auditoría no dio
+ningún rechazo, el adaptador busca entre los `Signers` el contacto cuyo
+`UserId` es `DeclineBy`. Con su correo arma la evidencia de rechazo (motivo =
+`DeclineReason`, fecha = `updatedAt`). El `_User` no se puede leer con la
+sesión de Recuca (responde 404), por eso se pasa por los contactos. Si
+`DeclineBy` no corresponde a ningún firmante, por ejemplo porque fue Recuca
+quien anuló el documento al retirar al empleado (RN-14), no se inventa un
+rechazo. La lectura por auditoría se conserva por si otra versión de OpenSign
+sí la escribe.
+
+**Corrección de documentación.** DEC-190 decía que en orden secuencial «cada
+uno recibe la invitación cuando firma el anterior». La prueba mostró otra
+cosa: Recuca envía la invitación a todos al crear la solicitud, OpenSign
+reenvía la del siguiente cuando firma el anterior, y lo que garantiza el orden
+es `SendInOrderStrict`, que impide finalizar fuera de turno. Se corrigió en
+DEC-190, en `Decisiones.md` y en el anexo del caso de uso M15.
+
+**Verificado.**
+
+- La solicitud #12 de punta a punta en vivo.
+- El bloqueo de orden.
+- La forma real de un rechazo en OpenSign, leída del documento de la #13.
+- Que la correspondencia `DeclineBy` → `Signers` → `UserId` → correo da el
+  firmante correcto.
+- El arreglo compila y pasan ArchUnit y las pruebas de dominio de `recuca-firma`.
+
+**No verificado todavía.** Que el sondeo con el arreglo pase la #13 a
+`RECHAZADO`. Para eso hay que reiniciar el backend, y eso lo decide Sofía.
+
+**Visto de paso, sin cambiar.**
+
+- La búsqueda de firmantes no encuentra a «prueba contrato» escribiendo el
+  nombre completo (nombres + apellidos); sí por cédula o por una sola palabra.
+- La evidencia de la #12 no guarda la huella del documento
+  (`evidencia_huella_documento` vacío).
+- La pantalla de envío, en orden secuencial, solo nombra al primer firmante.
 
 # Estado al 12 de noviembre de 2026
 

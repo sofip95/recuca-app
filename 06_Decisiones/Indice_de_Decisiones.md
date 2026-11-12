@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 12 de noviembre de 2026
-· **Total: 198 decisiones**, de las cuales 192 vigentes, 3 sustituidas o anuladas
+· **Total: 199 decisiones**, de las cuales 193 vigentes, 3 sustituidas o anuladas
 y 3 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-198** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-199** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -91,6 +91,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-188 a DEC-189 | `06_Decisiones/Decisiones_DEC-188_a_DEC-189.md` | Extracto |
 | DEC-190 a DEC-196 | `06_Decisiones/Decisiones_DEC-190_a_DEC-196.md` | Extracto |
 | DEC-197 a DEC-198 | `06_Decisiones/Decisiones_DEC-197_a_DEC-198.md` | Extracto |
+| DEC-199 | `06_Decisiones/Decisiones_DEC-199.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -100,7 +101,7 @@ fila es el texto completo. No se escribió un extracto después para no
 inventar una redacción que no existió en su momento.
 
 **Registro consolidado, completado el 12 nov 2026.** `Decisiones.md` reúne
-ahora las 198: la Parte I es el texto que ya tenía (DEC-001 a DEC-081) y la
+ahora todas (199 al 12 nov): la Parte I es el texto que ya tenía (DEC-001 a DEC-081) y la
 Parte II copia completo y en orden cada extracto de la tabla anterior, sin
 redactarlo de nuevo, más las filas de DEC-174 a DEC-181. Se comprobó palabra por
 palabra que el texto de cada fuente está en el registro. **Regla desde ahora:**
@@ -690,6 +691,15 @@ contestó ese mismo día. Detalle en `Decisiones_DEC-197_a_DEC-198`.
 |---|---|---|---|
 | 197 | Se vuelve a trabajar por ramas: **DEC-144 sigue vigente** sin cambios. Los once commits directos a `develop` (30 sep a 9 nov) se quedan como están, sin reescribir historia publicada; la primera rama de esta etapa es `docs/actualizacion-12-nov` | 12 nov | Aceptada · decisión de Sofía |
 | 198 | La pila local de OpenSign se versiona en `recuca-app/puesta_en_marcha/opensign/` (`docker-compose.yml`, `Caddyfile`, `.env.ejemplo`, `LEEME.md`), reconstruida desde los contenedores de agosto porque el original se había perdido; los secretos van en un `.env` local que no se versiona | 12 nov | Aceptada · decisión de Sofía · receta levantada y comprobada con otro nombre de proyecto · **no recreada todavía sobre los contenedores reales de Sofía** |
+
+## Bloque 43 · Prueba en vivo de M15: el rechazo no se detectaba (DEC-199)
+
+Prueba en vivo pedida por Sofía con los empleados de prueba #3 y #47 y la pila
+local de OpenSign. Detalle en `Decisiones_DEC-199`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 199 | CU-123 detecta el rechazo por `IsDeclined`/`DeclineReason`/`DeclineBy` del documento (resuelto a firmante vía `Signers` → `UserId`), porque un rechazo real de OpenSign no deja entrada en el `AuditTrail`. Corrige además la descripción del orden secuencial de DEC-190: todos reciben la invitación; `SendInOrderStrict` impide finalizar fuera de turno | 12 nov | Aceptada · firma secuencial (#12) verificada en vivo de punta a punta · arreglo compilado con ArchUnit en verde · **detección del rechazo (#13) pendiente de reiniciar el backend** |
 
 ---
 
