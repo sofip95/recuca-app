@@ -113,3 +113,17 @@ sigue `VIGENTE` y `pendiente_de_firma = false`, porque el evento
 `SolicitudDeFirmaResuelta` todavía no tiene suscriptor (M04, DEC-097). Como
 está diseñado, el rechazo guarda solo el motivo: sin identidad, fecha ni
 huella.
+
+**Rechazo de un documento del catálogo, verificado en vivo (13 nov).** La
+solicitud #17 envió un documento «Inducción» del empleado #47. Antes de enviar
+a firma, Recuca lo guardó en su ficha como documento #4 (CU-021). El firmante lo
+rechazó en OpenSign con motivo; en el siguiente ciclo la #17 pasó a
+`RECHAZADO`, y la evidencia muestra «Documento de empleado · documento #4» y el
+motivo.
+
+**Hallazgo, sin decidir.** El documento #4 sigue `VIGENTE` en la ficha después
+del rechazo, igual que el contrato en la #16: nadie escucha
+`SolicitudDeFirmaResuelta`. En un contrato no se nota, porque M04 todavía no
+muestra estado de firma. En la ficha, en cambio, un documento rechazado aparece
+como vigente, sin ninguna marca de que la firma se rechazó. Queda pendiente que
+Sofía decida qué hacer.
