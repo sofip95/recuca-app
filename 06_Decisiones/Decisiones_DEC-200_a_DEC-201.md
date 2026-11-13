@@ -96,8 +96,13 @@ una transacción que se revirtió. Resultado:
 También pasan la suite completa del backend y el build y las pruebas del
 frontend.
 
-**Lo que no se verificó.** Todavía no en vivo, porque hace falta reiniciar el
-backend para que corra V26.
+**Verificado en vivo (13 nov).** El backend reiniciado aplicó V26 a las
+11:56. La ficha de «prueba contrato» (#47) mostró «Firma rechazada» con su
+motivo en el contrato #3 y en el documento de Inducción, ambos vigentes. Al
+enviar el contrato #3 de nuevo (solicitud #18) pasó a «Firma pendiente» y
+perdió el motivo anterior, con su auditoría CONTRATO_ENVIADO_A_FIRMA; al
+firmarla Sofía, el sondeo lo dejó FIRMADO. El detalle está en DEC-202, que
+usó ese mismo recorrido.
 
 ---
 

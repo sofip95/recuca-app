@@ -8732,8 +8732,13 @@ una transacción que se revirtió. Resultado:
 También pasan la suite completa del backend y el build y las pruebas del
 frontend.
 
-**Lo que no se verificó.** Todavía no en vivo, porque hace falta reiniciar el
-backend para que corra V26.
+**Verificado en vivo (13 nov).** El backend reiniciado aplicó V26 a las
+11:56. La ficha de «prueba contrato» (#47) mostró «Firma rechazada» con su
+motivo en el contrato #3 y en el documento de Inducción, ambos vigentes. Al
+enviar el contrato #3 de nuevo (solicitud #18) pasó a «Firma pendiente» y
+perdió el motivo anterior, con su auditoría CONTRATO_ENVIADO_A_FIRMA; al
+firmarla Sofía, el sondeo lo dejó FIRMADO. El detalle está en DEC-202, que
+usó ese mismo recorrido.
 
 ---
 
@@ -8898,10 +8903,35 @@ preguntaron a Sofía:
 - Suite completa del backend, y build y pruebas del frontend.
 - Gotenberg levantado con la receta: convierte un Word de prueba a PDF.
 
-**Lo que no se verificó.** El recorrido en vivo en la aplicación: crear una
-plantilla real, generar el contrato de un empleado de prueba, enviarlo a firma
-y ver el estado en la ficha. Hace falta reiniciar el backend, que además
-aplica V26.
+**Verificado en vivo (13 nov, tras reiniciar el backend, que aplicó V26).**
+Con el empleado de prueba «prueba contrato» (#47):
+
+1. La ficha mostró las marcas que dejó V26: el contrato #3 y el documento de
+   Inducción como «Firma rechazada», con su motivo, y vigentes (DEC-200).
+2. Plantilla «Prueba QA indefinido parcial» creada desde un Word con 12 marcas,
+   una de ellas (`{{apellidos}}`) partida en dos fragmentos a propósito: las
+   detectó todas.
+3. «Generar documento» en el contrato #3 produjo `Contrato_3_v1.pdf` con
+   Gotenberg. El texto del PDF trae nombre, cédula, cargo, área, fechas en
+   letras, salario y periodo de prueba correctos, con tildes.
+4. «Enviar a firma» (modo Contrato) ofreció ese PDF; la solicitud #18 guardó
+   el mismo hash. La ficha pasó a «Firma pendiente» y el motivo del rechazo
+   anterior desapareció.
+5. Sofía firmó en OpenSign (invitación en MailHog); el sondeo dejó la
+   solicitud #18 FIRMADA y el contrato #3 con estado de firma FIRMADO y
+   `pendiente_de_firma` falso.
+6. Auditoría: PLANTILLA_CREADA, DOCUMENTO_CONTRATO_GENERADO y
+   CONTRATO_ENVIADO_A_FIRMA (origen SISTEMA, solicitud #18).
+
+**Hallazgo y corrección.** En el paso 4, «Usar el archivo guardado» no
+aparecía: la lista de contratos de «Enviar a firma» usaba `[value]`, el
+control recibía el id como texto y la comparación con el número fallaba. El
+defecto venía de DEC-189 (19 oct) y ninguna prueba cubría esa pantalla. Se
+cambió a `[ngValue]` y se corrigió el texto que decía que M04 no guarda
+archivos; con eso el paso 4 pasó.
+
+**No se vio en pantalla:** la marca «Firmado» en la ficha, porque la sesión
+de la pestaña había expirado; el estado se comprobó en la base de datos.
 
 # Estado al 13 de noviembre de 2026
 
