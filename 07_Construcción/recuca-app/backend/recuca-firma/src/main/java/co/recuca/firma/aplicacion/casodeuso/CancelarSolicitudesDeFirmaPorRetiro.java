@@ -70,7 +70,8 @@ public class CancelarSolicitudesDeFirmaPorRetiro {
             auditar(solicitud, empleadoId);
             eventos.publicar(new SolicitudDeFirmaResuelta(
                     solicitud.id().map(SolicitudDeFirmaId::valor).orElseThrow(),
-                    solicitud.documentoTipo(), solicitud.documentoId(), solicitud.estado().name(), reloj.ahora()));
+                    solicitud.documentoTipo(), solicitud.documentoId(), solicitud.estado().name(), null,
+                    reloj.ahora()));
         }
         return canceladas;
     }

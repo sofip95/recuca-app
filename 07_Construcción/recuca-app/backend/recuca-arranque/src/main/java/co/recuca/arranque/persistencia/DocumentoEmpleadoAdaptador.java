@@ -3,6 +3,7 @@ package co.recuca.arranque.persistencia;
 import co.recuca.compartido.dominio.ArchivoAlmacenado;
 import co.recuca.compartido.dominio.CuentaAccesoId;
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
 import co.recuca.documental.dominio.DocumentoEmpleado;
@@ -48,6 +49,8 @@ public class DocumentoEmpleadoAdaptador implements DocumentoEmpleadoRepositorio 
         e.setFechaVencimiento(documento.fechaVencimiento().orElse(null));
         e.setEstado(documento.estado().name());
         e.setMotivoRetiro(documento.motivoRetiro().orElse(null));
+        e.setEstadoFirma(documento.estadoFirma().map(EstadoDeFirma::name).orElse(null));
+        e.setMotivoRechazoFirma(documento.motivoRechazoFirma().orElse(null));
 
         // saveAndFlush: la violación de uq_documento_tipo_vigente (si dos
         // cargas concurrentes intentaran crear el mismo tipo a la vez) debe
@@ -129,7 +132,9 @@ public class DocumentoEmpleadoAdaptador implements DocumentoEmpleadoRepositorio 
                 e.isTieneVencimiento(),
                 e.getFechaVencimiento(),
                 EstadoDelDocumento.valueOf(e.getEstado()),
-                e.getMotivoRetiro());
+                e.getMotivoRetiro(),
+                e.getEstadoFirma() == null ? null : EstadoDeFirma.valueOf(e.getEstadoFirma()),
+                e.getMotivoRechazoFirma());
     }
 
     private VersionDocumento aDominioVersion(VersionDocumentoEntidad e) {

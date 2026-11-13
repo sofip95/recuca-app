@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import type { EstadoDeFirma } from './firma';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
@@ -107,6 +108,10 @@ export interface FilaDeDocumento {
   fechaVencimiento: string | null;
   estado: 'VIGENTE' | 'RETIRADO_DE_VISTA';
   versionActual: FilaDeVersion | null;
+  /** DEC-200 · en qué va su firma digital; nulo si nunca se envió a firma. */
+  estadoFirma: EstadoDeFirma | null;
+  /** Solo cuando `estadoFirma` es `RECHAZADO`. */
+  motivoRechazoFirma: string | null;
 }
 
 /**

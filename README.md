@@ -11,7 +11,7 @@ proyecto desde la primera pregunta hasta el código que funciona.
 | **03_Diseño** | Modelo de dominio, arquitectura, modelo entidad-relación y los 43 diagramas (`Diagramas/INDICE.md`) | Para entender **la forma** del sistema antes de tocar código |
 | **04_Base_de_datos** | El diccionario de datos (83 tablas, 706 columnas, regenerado contra la base real el 12 nov) y el esquema físico original | Para trabajar con **los datos** |
 | **05_Infraestructura** | Stack tecnológico, despliegue, respaldos y los guiones que los ejecutan | Para **poner en marcha** y mantener |
-| **06_Decisiones** | Las 199 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
+| **06_Decisiones** | Las 201 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
 | **07_Construcción** | El código: backend (Java/Spring) y frontend (Angular) en `recuca-app` | Para **programar** |
 | **08_Sustentación** | El documento que explica el proyecto entero | Para **explicárselo a alguien** |
 

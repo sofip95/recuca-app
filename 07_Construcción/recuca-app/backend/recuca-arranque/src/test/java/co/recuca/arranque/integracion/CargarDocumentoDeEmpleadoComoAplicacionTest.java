@@ -3,6 +3,10 @@ package co.recuca.arranque.integracion;
 import co.recuca.arranque.soporte.BaseDeDatosDePruebasComoAplicacion;
 import co.recuca.compartido.dominio.CuentaAccesoId;
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.GestorDeTransacciones;
+import co.recuca.compartido.evento.PublicadorDeEventos;
+import co.recuca.compartido.evento.SolicitudDeFirmaEnviada;
+import co.recuca.compartido.evento.SolicitudDeFirmaResuelta;
 import co.recuca.empleados.aplicacion.casodeuso.DatosDeLaFicha;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarEmpleado;
 import co.recuca.empleados.aplicacion.puerto.ActorDeLaOperacion;
@@ -46,6 +50,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.zip.ZipEntry;
@@ -80,6 +85,8 @@ class CargarDocumentoDeEmpleadoComoAplicacionTest extends BaseDeDatosDePruebasCo
     @Autowired private AutenticarCuenta autenticar;
     @Autowired private CambiarContrasena cambiar;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private PublicadorDeEventos eventos;
+    @Autowired private GestorDeTransacciones transacciones;
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String CLAVE = "R3cuca-Documentos-2026*";
@@ -148,7 +155,9 @@ class CargarDocumentoDeEmpleadoComoAplicacionTest extends BaseDeDatosDePruebasCo
         assertThat(r.estado).isEqualTo(201);
         JsonNode n = JSON.readTree(r.cuerpo);
         assertThat(fieldNames(n)).containsExactlyInAnyOrder(
-                "id", "tipoDocumentoId", "nombre", "tieneVencimiento", "fechaVencimiento", "estado", "versionActual");
+                "id", "tipoDocumentoId", "nombre", "tieneVencimiento", "fechaVencimiento", "estado", "versionActual",
+                "estadoFirma", "motivoRechazoFirma");
+        assertThat(n.get("estadoFirma").isNull()).as("nunca se envió a firma (DEC-200)").isTrue();
         assertThat(n.get("nombre").asString()).isEqualTo("Cédula escaneada");
         assertThat(n.get("estado").asString()).isEqualTo("VIGENTE");
         JsonNode version = n.get("versionActual");
@@ -256,9 +265,81 @@ class CargarDocumentoDeEmpleadoComoAplicacionTest extends BaseDeDatosDePruebasCo
         assertThat(fila.get("periodo_laboral_id")).isNotNull();
     }
 
+    // ==================================================================
+    // DEC-200 · reflejo de la firma digital en el documento de la ficha
+    // ==================================================================
+
+    @Test @Order(10)
+    @DisplayName("DEC-200 · enviado a firma: la ficha lo muestra PENDIENTE")
+    void enviadoAFirmaQuedaPendiente() throws Exception {
+        transacciones.enTransaccion(() -> eventos.publicar(new SolicitudDeFirmaEnviada(
+                900_001, "DOCUMENTO_EMPLEADO", documentoCreadoId, Instant.now())));
+
+        JsonNode doc = documentoDeLaFicha(documentoCreadoId);
+        assertThat(doc.get("estadoFirma").asString()).isEqualTo("PENDIENTE");
+        assertThat(doc.get("motivoRechazoFirma").isNull()).isTrue();
+    }
+
+    @Test @Order(11)
+    @DisplayName("DEC-200 · firma rechazada: sigue VIGENTE, marcada RECHAZADO con el motivo")
+    void rechazadoQuedaMarcadoYVigente() throws Exception {
+        transacciones.enTransaccion(() -> eventos.publicar(new SolicitudDeFirmaResuelta(
+                900_001, "DOCUMENTO_EMPLEADO", documentoCreadoId, "RECHAZADO", "No es mi documento",
+                Instant.now())));
+
+        JsonNode doc = documentoDeLaFicha(documentoCreadoId);
+        assertThat(doc.get("estado").asString()).as("el rechazo no lo retira de la vista").isEqualTo("VIGENTE");
+        assertThat(doc.get("estadoFirma").asString()).isEqualTo("RECHAZADO");
+        assertThat(doc.get("motivoRechazoFirma").asString()).isEqualTo("No es mi documento");
+    }
+
+    @Test @Order(12)
+    @DisplayName("DEC-200 · una versión nueva del mismo tipo borra el estado de firma del archivo anterior")
+    void versionNuevaBorraElEstadoDeFirma() throws Exception {
+        Respuesta r = subir(empleadoActivoId, tipoPdfJpgId, "Cédula corregida", false, null,
+                "cedula-3.pdf", pdf(), tokenAdmin);
+        assertThat(r.estado).isEqualTo(201);
+        JsonNode n = JSON.readTree(r.cuerpo);
+        assertThat(n.get("id").asLong()).isEqualTo(documentoCreadoId);
+        assertThat(n.get("estadoFirma").isNull()).isTrue();
+        assertThat(n.get("motivoRechazoFirma").isNull()).isTrue();
+    }
+
+    @Test @Order(13)
+    @DisplayName("DEC-200 · firmado y cancelado se reflejan; un documento que no existe no rompe la firma")
+    void firmadoCanceladoYDocumentoInexistente() throws Exception {
+        transacciones.enTransaccion(() -> {
+            eventos.publicar(new SolicitudDeFirmaEnviada(900_002, "DOCUMENTO_EMPLEADO", documentoCreadoId,
+                    Instant.now()));
+            eventos.publicar(new SolicitudDeFirmaResuelta(900_002, "DOCUMENTO_EMPLEADO", documentoCreadoId,
+                    "FIRMADO", null, Instant.now()));
+        });
+        assertThat(documentoDeLaFicha(documentoCreadoId).get("estadoFirma").asString()).isEqualTo("FIRMADO");
+
+        transacciones.enTransaccion(() -> eventos.publicar(new SolicitudDeFirmaResuelta(
+                900_003, "DOCUMENTO_EMPLEADO", documentoCreadoId, "CANCELADA_POR_RETIRO", null, Instant.now())));
+        assertThat(documentoDeLaFicha(documentoCreadoId).get("estadoFirma").asString()).isEqualTo("CANCELADA");
+
+        // El suscriptor captura y registra: publicar sobre un id inexistente no lanza.
+        transacciones.enTransaccion(() -> eventos.publicar(new SolicitudDeFirmaResuelta(
+                900_004, "DOCUMENTO_EMPLEADO", 999_999_999L, "RECHAZADO", "x", Instant.now())));
+    }
+
     // ------------------------------------------------------------------
     // Ayudantes
     // ------------------------------------------------------------------
+
+    private JsonNode documentoDeLaFicha(long documentoId) throws Exception {
+        Respuesta r = RestClient.builder().baseUrl("http://localhost:" + puerto).build()
+                .get().uri("/api/documental/empleados/{empleadoId}/documentos", empleadoActivoId)
+                .header("Authorization", "Bearer " + tokenAdmin)
+                .exchange((pet, res) -> cuerpo(res));
+        assertThat(r.estado).isEqualTo(200);
+        for (JsonNode d : JSON.readTree(r.cuerpo)) {
+            if (d.get("id").asLong() == documentoId) return d;
+        }
+        throw new AssertionError("El documento " + documentoId + " no está en la ficha");
+    }
 
     private static byte[] pdf() {
         return ("%PDF-1.4\n%%contenido de prueba, no es un PDF válido de verdad, "

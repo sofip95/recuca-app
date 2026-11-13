@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import type { EstadoDeFirma } from './firma';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
@@ -117,6 +118,10 @@ export interface Contrato {
   contratoAnteriorId: number | null;
   /** Si tiene guardada una copia propia del documento real (V18). */
   tieneArchivoPropio: boolean;
+  /** CU-035, DEC-200 · en qué va su firma digital; nulo si nunca se envió a firma. */
+  estadoFirma: EstadoDeFirma | null;
+  /** Solo cuando `estadoFirma` es `RECHAZADO`. */
+  motivoRechazoFirma: string | null;
 }
 
 /**

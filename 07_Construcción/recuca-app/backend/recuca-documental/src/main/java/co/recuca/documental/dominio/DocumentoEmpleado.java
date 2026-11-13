@@ -1,6 +1,7 @@
 package co.recuca.documental.dominio;
 
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 
@@ -32,11 +33,21 @@ import java.util.Optional;
  * directamente: el dominio no llama a {@code LocalDate.now()} (regla de
  * arquitectura), y comparar en cada consulta es lo que le permite a RF-DOC-03
  * cumplirse sin una tarea que marque documentos como vencidos.</p>
+ *
+ * <h2>Estado de la firma digital (DEC-200)</h2>
+ *
+ * <p>Un documento del catálogo puede enviarse a firma (M15). {@link
+ * #estadoFirma()} es el reflejo de en qué va esa firma —nulo si nunca se
+ * envió— y lo mantienen los suscriptores de los eventos de firma, no el
+ * administrador. Un rechazo NO retira el documento de la vista: queda vigente,
+ * marcado con el rechazo y su motivo, y decidir qué hacer con él (reemplazarlo,
+ * retirarlo) sigue siendo del administrador.</p>
  */
 public final class DocumentoEmpleado {
 
     private static final int MAXIMO_NOMBRE = 255;
     private static final int MAXIMO_MOTIVO = 500;
+    private static final int MAXIMO_MOTIVO_FIRMA = 1000;
 
     private final DocumentoId id;                     // nulo mientras no se ha persistido
     private final EmpleadoId empleadoId;
@@ -47,10 +58,13 @@ public final class DocumentoEmpleado {
     private LocalDate fechaVencimiento;
     private EstadoDelDocumento estado;
     private String motivoRetiro;
+    private EstadoDeFirma estadoFirma;                // nulo si nunca se envió a firma (DEC-200)
+    private String motivoRechazoFirma;                // solo cuando estadoFirma es RECHAZADO
 
     private DocumentoEmpleado(DocumentoId id, EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId,
                               TipoDocumentoId tipoDocumentoId, String nombre, boolean tieneVencimiento,
-                              LocalDate fechaVencimiento, EstadoDelDocumento estado, String motivoRetiro) {
+                              LocalDate fechaVencimiento, EstadoDelDocumento estado, String motivoRetiro,
+                              EstadoDeFirma estadoFirma, String motivoRechazoFirma) {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "El documento necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
@@ -64,6 +78,8 @@ public final class DocumentoEmpleado {
         this.fechaVencimiento = fechaVencimiento;
         this.estado = Objects.requireNonNull(estado, "El estado es obligatorio");
         this.motivoRetiro = motivoRetiro;
+        this.estadoFirma = estadoFirma;
+        this.motivoRechazoFirma = motivoRechazoFirma;
     }
 
     /** CU-021 pasos 2 a 6 · documento nuevo, todavía sin identificador. */
@@ -71,7 +87,7 @@ public final class DocumentoEmpleado {
                                           TipoDocumentoId tipoDocumentoId, String nombre,
                                           boolean tieneVencimiento, LocalDate fechaVencimiento) {
         return new DocumentoEmpleado(null, empleadoId, periodoLaboralId, tipoDocumentoId, nombre,
-                tieneVencimiento, fechaVencimiento, EstadoDelDocumento.VIGENTE, null);
+                tieneVencimiento, fechaVencimiento, EstadoDelDocumento.VIGENTE, null, null, null);
     }
 
     /**
@@ -86,22 +102,52 @@ public final class DocumentoEmpleado {
      */
     public static DocumentoEmpleado rehidratar(DocumentoId id, EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId,
                                                TipoDocumentoId tipoDocumentoId, String nombre, boolean tieneVencimiento,
-                                               LocalDate fechaVencimiento, EstadoDelDocumento estado, String motivoRetiro) {
+                                               LocalDate fechaVencimiento, EstadoDelDocumento estado, String motivoRetiro,
+                                               EstadoDeFirma estadoFirma, String motivoRechazoFirma) {
         return new DocumentoEmpleado(Objects.requireNonNull(id, "Un documento rehidratado tiene identificador"),
                 empleadoId, periodoLaboralId, tipoDocumentoId, nombre, tieneVencimiento, fechaVencimiento,
-                estado, motivoRetiro);
+                estado, motivoRetiro, estadoFirma, motivoRechazoFirma);
     }
 
     /**
      * CU-021 FA-01 · una carga nueva del mismo tipo actualiza el nombre y el
      * vencimiento del documento existente; la versión del archivo la agrega
      * el repositorio por separado.
+     *
+     * <p>DEC-200: el estado de firma se borra. Se refería al archivo
+     * anterior; el nuevo no se ha enviado a firma (si se envía, el evento lo
+     * vuelve a marcar pendiente justo después).</p>
      */
     public void actualizarClasificacion(String nombreNuevo, boolean tieneVencimientoNuevo, LocalDate fechaVencimientoNueva) {
         exigirCoherenciaDeVencimiento(tieneVencimientoNuevo, fechaVencimientoNueva);
         this.nombre = exigirNombre(nombreNuevo);
         this.tieneVencimiento = tieneVencimientoNuevo;
         this.fechaVencimiento = fechaVencimientoNueva;
+        this.estadoFirma = null;
+        this.motivoRechazoFirma = null;
+    }
+
+    /** DEC-200 · el documento se envió a firma y el proveedor lo recibió. */
+    public void marcarEnviadoAFirma() {
+        this.estadoFirma = EstadoDeFirma.PENDIENTE;
+        this.motivoRechazoFirma = null;
+    }
+
+    /**
+     * DEC-200 · la solicitud de firma terminó. {@code motivoRechazo} se guarda
+     * solo si el resultado es {@link EstadoDeFirma#RECHAZADO}; si el proveedor
+     * no dio motivo se deja uno genérico (la base exige motivo con el rechazo).
+     */
+    public void registrarResultadoDeFirma(EstadoDeFirma resultado, String motivoRechazo) {
+        Objects.requireNonNull(resultado, "El resultado de la firma es obligatorio");
+        if (resultado == EstadoDeFirma.PENDIENTE) {
+            throw new IllegalArgumentException("Un resultado de firma no puede ser PENDIENTE");
+        }
+        this.estadoFirma = resultado;
+        this.motivoRechazoFirma = resultado == EstadoDeFirma.RECHAZADO
+                ? Textos.obligatorio(motivoRechazo == null || motivoRechazo.isBlank()
+                        ? "Rechazado por el firmante" : motivoRechazo, "el motivo del rechazo", MAXIMO_MOTIVO_FIRMA)
+                : null;
     }
 
     /**
@@ -157,6 +203,8 @@ public final class DocumentoEmpleado {
     public EstadoDelDocumento estado()            { return estado; }
     public Optional<String> motivoRetiro()        { return Optional.ofNullable(motivoRetiro); }
     public boolean estaVigente()                  { return estado == EstadoDelDocumento.VIGENTE; }
+    public Optional<EstadoDeFirma> estadoFirma()  { return Optional.ofNullable(estadoFirma); }
+    public Optional<String> motivoRechazoFirma()  { return Optional.ofNullable(motivoRechazoFirma); }
 
     @Override
     public String toString() {

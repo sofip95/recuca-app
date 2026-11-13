@@ -34,8 +34,14 @@
           @if (contratoVencido(c)) {
             <span class="marca marca--error">Vencido</span>
           }
+          @if (c.estadoFirma) {
+            <span class="marca" [class]="marcaFirma[c.estadoFirma]">{{ etiquetaFirma[c.estadoFirma] }}</span>
+          }
         </div>
         <p class="peq secundario">{{ c.areaDependencia }}</p>
+        @if (c.estadoFirma === 'RECHAZADO' && c.motivoRechazoFirma) {
+          <p class="peq secundario">Motivo del rechazo: {{ c.motivoRechazoFirma }}</p>
+        }
         <p class="peq secundario">
           {{ c.fechaInicio | date: 'dd/MM/yyyy' }} –
           @if (c.tieneVencimiento) {

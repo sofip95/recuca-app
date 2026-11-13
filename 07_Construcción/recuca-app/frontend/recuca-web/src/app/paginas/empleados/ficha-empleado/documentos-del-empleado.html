@@ -22,8 +22,14 @@
           @if (estaVencido(d.fechaVencimiento)) {
             <span class="marca marca--error">Vencido</span>
           }
+          @if (d.estadoFirma) {
+            <span class="marca" [class]="marcaFirma[d.estadoFirma]">{{ etiquetaFirma[d.estadoFirma] }}</span>
+          }
         </div>
         <p class="peq secundario">{{ d.nombre }}</p>
+        @if (d.estadoFirma === 'RECHAZADO' && d.motivoRechazoFirma) {
+          <p class="peq secundario">Motivo del rechazo: {{ d.motivoRechazoFirma }}</p>
+        }
         <p class="peq secundario">
           @if (d.tieneVencimiento) {
             Vence: {{ d.fechaVencimiento | date: 'dd/MM/yyyy' }}

@@ -13,6 +13,8 @@ import co.recuca.compartido.dominio.FormatoDeArchivo;
 import co.recuca.compartido.dominio.GestorDeTransacciones;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.compartido.dominio.Reloj;
+import co.recuca.compartido.evento.PublicadorDeEventos;
+import co.recuca.compartido.evento.SolicitudDeFirmaEnviada;
 import co.recuca.firma.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.firma.aplicacion.puerto.EstadoDelFirmante;
 import co.recuca.firma.aplicacion.puerto.ProveedorDeFirmaDigital;
@@ -53,17 +55,19 @@ public class EnviarDocumentoAFirma {
     private final AlmacenDeArchivos almacen;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
+    private final PublicadorDeEventos eventos;
     private final Reloj reloj;
 
     public EnviarDocumentoAFirma(SolicitudDeFirmaRepositorio solicitudes, EstadoDelFirmante estadoDelFirmante,
                                 ProveedorDeFirmaDigital proveedor, AlmacenDeArchivos almacen, Auditor auditor,
-                                GestorDeTransacciones transacciones, Reloj reloj) {
+                                GestorDeTransacciones transacciones, PublicadorDeEventos eventos, Reloj reloj) {
         this.solicitudes = solicitudes;
         this.estadoDelFirmante = estadoDelFirmante;
         this.proveedor = proveedor;
         this.almacen = almacen;
         this.auditor = auditor;
         this.transacciones = transacciones;
+        this.eventos = eventos;
         this.reloj = reloj;
     }
 
@@ -134,6 +138,10 @@ public class EnviarDocumentoAFirma {
                     referenciaProveedor, peticion.nombreDocumento(), archivo);
             solicitud = solicitudes.guardar(solicitud);
             auditarEnvio(solicitud, actor, ResultadoDeLaAccion.EXITOSO);
+            // DEC-200: el módulo dueño del documento marca su firma como
+            // pendiente, en esta misma transacción.
+            eventos.publicar(new SolicitudDeFirmaEnviada(solicitud.id().map(SolicitudDeFirmaId::valor).orElseThrow(),
+                    solicitud.documentoTipo(), solicitud.documentoId(), ahora));
             return solicitud;
         });
     }

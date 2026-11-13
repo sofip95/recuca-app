@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ETIQUETAS_ESTADO_DE_FIRMA, MARCA_ESTADO_DE_FIRMA } from '../../../nucleo/firma';
 import { DialogoConfirmacion } from '../../../compartido/dialogo-confirmacion/dialogo-confirmacion';
 import {
   Documentos,
@@ -32,6 +33,9 @@ export class DocumentosDelEmpleado implements OnInit {
   private readonly tiposApi = inject(TiposDeDocumentoAdmin);
 
   readonly empleadoId = input.required<number>();
+  /** DEC-200 · marca y texto del estado de firma digital. */
+  readonly etiquetaFirma = ETIQUETAS_ESTADO_DE_FIRMA;
+  readonly marcaFirma = MARCA_ESTADO_DE_FIRMA;
 
   readonly cargando = signal(true);
   readonly error = signal<string | null>(null);

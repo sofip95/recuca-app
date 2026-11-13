@@ -1,6 +1,6 @@
 # Registro de Decisiones — SG de SST y RRHH "Recuca"
 
-**Última actualización:** 12 nov 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 199 decisiones (DEC-001 a DEC-199).
+**Última actualización:** 13 nov 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 201 decisiones (DEC-001 a DEC-201).
 
 Este archivo registra las decisiones de negocio y de arquitectura tomadas durante el proyecto, con su justificación y sus consecuencias. Cada decisión es inmutable: si se revierte, no se borra — se marca como *Sustituida* y se crea una nueva entrada.
 
@@ -21,7 +21,7 @@ Este archivo registra las decisiones de negocio y de arquitectura tomadas durant
 Hasta el 21 de agosto de 2026 este registro se escribía a mano y llegaba a DEC-081. Desde entonces cada tanda de trabajo escribió su propio extracto (`Decisiones_DEC-NNN_a_DEC-MMM`) y el registro dejó de crecer. El 12 de noviembre de 2026 se completó así:
 
 - **Parte I (DEC-001 a DEC-081):** el texto que este registro ya tenía, sin cambios. Solo se movió al final la sección «Decisiones pendientes de tomar», que se actualizó.
-- **Parte II (DEC-082 a DEC-199):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
+- **Parte II (DEC-082 a DEC-201):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
 - **DEC-174 a DEC-181** nunca tuvieron extracto: su texto completo es la fila del índice, y así se copia.
 
 Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro los reúne. **El número de una decisión nueva se sigue tomando de `Indice_de_Decisiones.md`**, y una decisión nueva entra aquí en el mismo acto en que se escribe su extracto.
@@ -80,6 +80,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 | Decisiones DEC-190 a DEC-196 (19 oct a 9 nov 2026) | `Decisiones_DEC-190_a_DEC-196.md` |
 | Decisiones DEC-197 a DEC-198 (12 nov 2026) | `Decisiones_DEC-197_a_DEC-198.md` |
 | Decisión DEC-199 (12 nov 2026) | `Decisiones_DEC-199.md` |
+| Decisiones DEC-200 a DEC-201 (13 nov 2026) | `Decisiones_DEC-200_a_DEC-201.md` |
 
 # Parte I · Análisis, diseño y seguridad (DEC-001 a DEC-081)
 
@@ -1641,7 +1642,7 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
 
 *Nota del 12 nov 2026: las dependencias externas que este párrafo da por pendientes quedaron resueltas (DEC-175 a DEC-178 para Hikvision, DEC-185 para la firma digital). El estado actual está en «Decisiones pendientes de tomar», al final de este registro.*
 
-# Parte II · Construcción (DEC-082 a DEC-199)
+# Parte II · Construcción (DEC-082 a DEC-201)
 
 ## Decisiones de diseño — DEC-082 a DEC-087
 
@@ -8628,7 +8629,136 @@ muestra estado de firma. En la ficha, en cambio, un documento rechazado aparece
 como vigente, sin ninguna marca de que la firma se rechazó. Queda pendiente que
 Sofía decida qué hacer.
 
-# Estado al 12 de noviembre de 2026
+------------------------------------------------------------------------
+
+## Decisiones DEC-200 a DEC-201 (13 nov 2026)
+
+*Texto copiado de `Decisiones_DEC-200_a_DEC-201.md`.*
+
+**Proyecto:** SG de SST y RRHH – Recuca · **Tanda:** cierre de M04 después de
+la prueba en vivo de M15 (DEC-199), pedido por Sofía.
+
+Los números se tomaron de `Indice_de_Decisiones`, que registraba 199
+decisiones.
+
+---
+
+### DEC-200 — El contrato y el documento de la ficha muestran en qué va su firma (13 nov)
+
+**Contexto.** En la prueba en vivo de DEC-199 se rechazaron en OpenSign un
+contrato (solicitud #16) y un documento del catálogo (solicitud #17). M15
+registró los dos rechazos, pero fuera de M15 no se veía nada:
+
+- el contrato #3 seguía igual, y la columna `contratos.contrato.pendiente_de_firma`,
+  prevista desde V5 para esto, nunca había cambiado de `false`;
+- el documento #4 seguía `VIGENTE` en la ficha del empleado, sin ninguna
+  marca de que su firma se había rechazado.
+
+La causa era la misma en los dos casos: `SolicitudDeFirmaResuelta` se
+publicaba desde M15, pero nadie lo escuchaba. Su propio Javadoc lo decía: el
+suscriptor dependía de CU-035, aplazado por DEC-097.
+
+Se le propusieron a Sofía tres caminos para el documento rechazado: marcarlo en
+la ficha, retirarlo de la vista o dejarlo como estaba. Eligió **marcarlo**, y
+además pidió terminar M04 (DEC-201).
+
+**Decisión.**
+
+1. El contrato y el documento de la ficha guardan su propio reflejo de la
+   firma: `estado_firma` (`PENDIENTE`, `FIRMADO`, `RECHAZADO` o `CANCELADA`;
+   nulo si nunca se envió) y `motivo_rechazo_firma`. Migración V26. En el
+   contrato, `pendiente_de_firma` queda atada a `estado_firma = PENDIENTE` por
+   un CHECK.
+2. No se deriva de `firma.solicitud_firma` en cada consulta, por la misma
+   razón que ya daba V5: firma depende de contratos y documental, no al revés
+   (Arquitectura.md §3). El vocabulario común es `EstadoDeFirma`, en el núcleo
+   compartido.
+3. M15 publica un evento nuevo, `SolicitudDeFirmaEnviada`, cuando el proveedor
+   recibe el documento; uno que falla (`FALLIDA`) no lo publica.
+   `SolicitudDeFirmaResuelta` gana `motivoRechazo`.
+4. `ReaccionesAlEstadoDeFirma` (`recuca-arranque`) escucha los dos eventos y,
+   según `documentoTipo`, llama a `RegistrarEstadoDeFirmaDelContrato` (M04) o a
+   `RegistrarEstadoDeFirmaDelDocumento` (M03). `AD_HOC` se ignora: no tiene
+   dónde reflejarse.
+5. **Un rechazo no retira nada.** El contrato sigue vigente y el documento
+   sigue en la ficha. Los dos quedan marcados con «Firma rechazada» y el
+   motivo; reemplazar, retirar o reenviar sigue siendo decisión del
+   administrador.
+6. Cargar una versión nueva de un documento borra su estado de firma, porque
+   se refería al archivo anterior. Renovar un contrato no hereda el estado: el
+   contrato nuevo no se ha enviado a firma.
+7. La ficha (tarjetas de documentos y de contratos) muestra la marca y, si hubo
+   rechazo, el motivo.
+
+**Por qué el suscriptor captura sus fallos.** Corre sincrónico, dentro de la
+transacción de M15. Si lanzara una excepción al enviar, se perdería la
+solicitud que el proveedor ya recibió. Si lanzara al sondear, el mismo fallo se
+repetiría en cada vuelta y la firma no se registraría nunca. Un reflejo
+desactualizado se puede corregir; la firma y su evidencia, no. Por eso registra
+el fallo en el log y deja seguir a M15.
+
+**Sin auditoría propia.** M15 ya audita el envío y el resultado
+(`SOLICITUD_FIRMA_ENVIADA`, `_COMPLETADA`, `_RECHAZADA`) con la referencia al
+documento. El reflejo no añade un hecho nuevo.
+
+**Datos existentes.** V26 rellena el reflejo con la última solicitud no
+fallida de cada contrato y documento. Se probó contra la base real dentro de
+una transacción que se revirtió. Resultado:
+
+- contrato #3 y documento #4 quedan `RECHAZADO`, con los motivos de las
+  pruebas #16 y #17;
+- contratos #1 y #2 quedan `PENDIENTE`, porque las solicitudes #1 y #2 (9 oct)
+  siguen sin firmar.
+
+**Verificado.** Ocho pruebas nuevas por HTTP, conectadas como `recuca_app`:
+
+- `ContratosComoAplicacionTest`, 24 a 27: el contrato nuevo no tiene estado;
+  pendiente con `pendiente_de_firma`; rechazado sigue vigente y conserva el
+  motivo; firmado; la renovación no hereda el estado.
+- `CargarDocumentoDeEmpleadoComoAplicacionTest`, 10 a 13: pendiente; rechazado
+  sigue vigente; una versión nueva borra el estado; firmado; cancelado; un id
+  inexistente no rompe la firma.
+
+También pasan la suite completa del backend y el build y las pruebas del
+frontend.
+
+**Lo que no se verificó.** Todavía no en vivo, porque hace falta reiniciar el
+backend para que corra V26.
+
+---
+
+### DEC-201 — Se reabre la parte de M04 aplazada: CU-034 y CU-036 (13 nov)
+
+**Contexto.** DEC-097 (26 ago) dejó fuera de este ciclo CU-034 (generar el
+contrato desde una plantilla), CU-035 (enviarlo a firma) y CU-036
+(administrar las plantillas), porque dependían de la firma digital. DEC-147
+(21 sep) mantuvo ese recorte por decisión de Sofía. DEC-189 (oct) confirmó que
+adjuntar el archivo del contrato no los reabría.
+
+Desde entonces cambió lo que justificaba el aplazamiento: M15 está construido
+(DEC-185) y verificado en vivo (DEC-199). Al preguntar por qué M04 no estaba
+terminado, a Sofía se le explicó el recorte y se le ofrecieron tres alcances.
+Eligió **«firma y plantillas»**.
+
+**Decisión.**
+
+- **CU-035** queda cubierto: el envío del contrato a firma ya existía en M15
+  (modo «Contrato» de CU-122), y DEC-200 añade su reflejo en el contrato.
+- **CU-034 y CU-036 se construyen en este ciclo.** Antes de construir, se le
+  presenta a Sofía la propuesta de diseño para que la apruebe. Es la parte
+  grande: plantillas con campos variables, versiones y generación del
+  documento.
+
+**Qué sustituye.** Sustituye parcialmente a DEC-097 y a DEC-147, solo en lo que
+toca a CU-034, CU-035 y CU-036 de M04. El resto del recorte sigue igual: M08,
+M09, M10, M12 y el resto de M13 siguen aplazados. DEC-147 pedía exactamente
+esto, que reabrir algo aplazado necesitara «una decisión nueva». Esta es esa
+decisión.
+
+**Riesgo asumido.** Más trabajo antes del cierre de la práctica (10 ene 2027,
+DEC-097), con una sola desarrolladora.
+
+# Estado al 13 de noviembre de 2026
 
 ## Decisiones no vigentes, en un solo sitio
 
@@ -8640,6 +8770,8 @@ Sofía decida qué hacer.
 | 041 | Stack tecnológico | Vigente, salvo su 1.ª consecuencia (JSONB), sustituida por **DEC-044** |
 | 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
 | 184 | Un empleado puede tener más de un mapeo `ACTIVO` | Sustituida parcialmente por **DEC-192**: un solo dispositivo activo por empleado, reforzado en la base (V22); el resto de DEC-184 sigue vigente |
+| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201**: CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo; el resto del recorte sigue vigente |
+| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, en la misma parte que DEC-097 |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,

@@ -2,6 +2,7 @@ package co.recuca.arranque.web;
 
 import co.recuca.compartido.dominio.AlmacenDeArchivos;
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.contratos.aplicacion.casodeuso.ConsultarHistorialDeContratos;
 import co.recuca.contratos.aplicacion.casodeuso.CorregirPeriodoDePrueba;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarContrato;
@@ -94,7 +95,8 @@ public class ContratoControlador {
                                     Integer duracionPeriodoDePrueba, String unidadPeriodoDePrueba,
                                     LocalDate fechaFinPeriodoDePrueba, EstadoDelContrato estado,
                                     MotivoTerminacion motivoTerminacion, LocalDate fechaTerminacionEfectiva,
-                                    Long contratoAnteriorId, boolean tieneArchivoPropio) {
+                                    Long contratoAnteriorId, boolean tieneArchivoPropio,
+                                    EstadoDeFirma estadoFirma, String motivoRechazoFirma) {
         static RespuestaContrato de(Contrato c) {
             return new RespuestaContrato(
                     c.id().orElseThrow().valor(), c.empleadoId().valor(), c.tipo(), c.cargoId().valor(),
@@ -102,7 +104,8 @@ public class ContratoControlador {
                     c.tienePeriodoDePrueba(), c.duracionPeriodoDePrueba().orElse(null),
                     c.unidadPeriodoDePrueba().orElse(null), c.fechaFinPeriodoDePrueba().orElse(null),
                     c.estado(), c.motivoTerminacion().orElse(null), c.fechaTerminacionEfectiva().orElse(null),
-                    c.contratoAnteriorId().map(ContratoId::valor).orElse(null), c.archivo().isPresent());
+                    c.contratoAnteriorId().map(ContratoId::valor).orElse(null), c.archivo().isPresent(),
+                    c.estadoFirma().orElse(null), c.motivoRechazoFirma().orElse(null));
         }
     }
 

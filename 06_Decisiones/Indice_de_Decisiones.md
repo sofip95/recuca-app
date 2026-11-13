@@ -1,8 +1,8 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 12 de noviembre de 2026
-· **Total: 199 decisiones**, de las cuales 193 vigentes, 3 sustituidas o anuladas
-y 3 sustituidas parcialmente.
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 13 de noviembre de 2026
+· **Total: 201 decisiones**, de las cuales 193 vigentes, 3 sustituidas o anuladas
+y 5 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
 > de septiembre de 2026.** Ese nombre caducaba en cada tanda —ya declaraba
@@ -699,7 +699,17 @@ local de OpenSign. Detalle en `Decisiones_DEC-199`.
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 199 | CU-123 detecta el rechazo por `IsDeclined`/`DeclineReason`/`DeclineBy` del documento (resuelto a firmante vía `Signers` → `UserId`), porque un rechazo real de OpenSign no deja entrada en el `AuditTrail`. Corrige además la descripción del orden secuencial de DEC-190: todos reciben la invitación; `SendInOrderStrict` impide finalizar fuera de turno . Además: huella SHA-256 del documento firmado en la evidencia (API y pantalla de CU-124), búsqueda de empleados por nombre completo en ambos órdenes (CU-016 y firmantes), y la pantalla de envío lista el orden secuencial completo | 12 nov | Aceptada · firma secuencial (#12) y detección del rechazo (#13) verificadas en vivo · huella del documento, búsqueda por nombre completo y orden en pantalla verificados en vivo con la solicitud #15 (13 nov) · rechazo de un contrato (#16) y de un documento del catálogo (#17) verificados en vivo · pendiente de decidir: el documento rechazado sigue VIGENTE en la ficha · receta de OpenSign con restart: unless-stopped |
+| 199 | CU-123 detecta el rechazo por `IsDeclined`/`DeclineReason`/`DeclineBy` del documento (resuelto a firmante vía `Signers` → `UserId`), porque un rechazo real de OpenSign no deja entrada en el `AuditTrail`. Corrige además la descripción del orden secuencial de DEC-190: todos reciben la invitación; `SendInOrderStrict` impide finalizar fuera de turno . Además: huella SHA-256 del documento firmado en la evidencia (API y pantalla de CU-124), búsqueda de empleados por nombre completo en ambos órdenes (CU-016 y firmantes), y la pantalla de envío lista el orden secuencial completo | 12 nov | Aceptada · firma secuencial (#12) y detección del rechazo (#13) verificadas en vivo · huella del documento, búsqueda por nombre completo y orden en pantalla verificados en vivo con la solicitud #15 (13 nov) · rechazo de un contrato (#16) y de un documento del catálogo (#17) verificados en vivo · el documento rechazado que seguía VIGENTE sin marca se resolvió con DEC-200 · receta de OpenSign con restart: unless-stopped |
+
+## Bloque 44 · Cierre de M04: estado de firma y reapertura de las plantillas (DEC-200 a DEC-201)
+
+Lo que dejó la prueba en vivo de DEC-199: un rechazo no se veía fuera de M15.
+Sofía pidió marcarlo y terminar M04. Detalle en `Decisiones_DEC-200_a_DEC-201`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 200 | El contrato (M04) y el documento de la ficha (M03) guardan su propio reflejo de la firma: `estado_firma` (`PENDIENTE`/`FIRMADO`/`RECHAZADO`/`CANCELADA`) y `motivo_rechazo_firma` (V26); `pendiente_de_firma` atada por CHECK. Lo mantiene `ReaccionesAlEstadoDeFirma` con `SolicitudDeFirmaEnviada` (nuevo) y `SolicitudDeFirmaResuelta` (gana `motivoRechazo`). Un rechazo no retira nada: marca y motivo en la ficha. Cubre CU-035 | 13 nov | Aceptada · decisión de Sofía (marcar, no retirar) · 8 pruebas HTTP nuevas y suite completa · V26 probada contra la base real con ROLLBACK · **pendiente de verificar en vivo tras reiniciar el backend** |
+| 201 | Se reabren CU-034 (generar contrato desde plantilla) y CU-036 (administrar plantillas) en este ciclo; CU-035 queda cubierto por M15 + DEC-200. Sustituye parcialmente a DEC-097 y DEC-147 solo en esa parte de M04; el resto del recorte sigue | 13 nov | Aceptada · decisión de Sofía · **diseño de CU-034/036 pendiente de su aprobación antes de construir** |
 
 ---
 
@@ -713,6 +723,8 @@ local de OpenSign. Detalle en `Decisiones_DEC-199`.
 | 041 | Stack tecnológico | Vigente, salvo su 1.ª consecuencia (JSONB), sustituida por **DEC-044** |
 | 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
 | 184 | Un empleado puede tener más de un mapeo `ACTIVO` | Sustituida parcialmente por **DEC-192**: un solo dispositivo activo por empleado, reforzado en la base (V22); el resto de DEC-184 sigue vigente |
+| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201**: CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo; el resto del recorte sigue vigente |
+| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, en la misma parte que DEC-097 |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,

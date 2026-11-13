@@ -49,6 +49,13 @@ public class DocumentoEmpleadoEntidad {
     @Column(name = "motivo_retiro", length = 500)
     private String motivoRetiro;
 
+    /** Reflejo de la firma digital (V26, DEC-200); nulo si nunca se envió a firma. */
+    @Column(name = "estado_firma", length = 20)
+    private String estadoFirma;
+
+    @Column(name = "motivo_rechazo_firma", length = 1000)
+    private String motivoRechazoFirma;
+
     public Long getId()                       { return id; }
     public Long getEmpleadoId()               { return empleadoId; }
     public void setEmpleadoId(Long v)         { this.empleadoId = v; }
@@ -66,4 +73,8 @@ public class DocumentoEmpleadoEntidad {
     public void setEstado(String v)           { this.estado = v; }
     public String getMotivoRetiro()           { return motivoRetiro; }
     public void setMotivoRetiro(String v)     { this.motivoRetiro = v; }
+    public String getEstadoFirma()            { return estadoFirma; }
+    public void setEstadoFirma(String v)      { this.estadoFirma = v; }
+    public String getMotivoRechazoFirma()     { return motivoRechazoFirma; }
+    public void setMotivoRechazoFirma(String v) { this.motivoRechazoFirma = v; }
 }
