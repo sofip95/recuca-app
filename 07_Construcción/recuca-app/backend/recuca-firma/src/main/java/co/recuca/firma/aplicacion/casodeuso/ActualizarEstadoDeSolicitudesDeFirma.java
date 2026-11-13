@@ -183,8 +183,12 @@ public class ActualizarEstadoDeSolicitudesDeFirma {
                 "Actualización de estado de firma por sondeo programado (CU-123)",
                 OrigenDelCambio.SISTEMA,
                 null));
+        String motivoRechazo = solicitud.firmantes().stream()
+                .map(Firmante::motivoRechazo).flatMap(java.util.Optional::stream)
+                .findFirst().orElse(null);
         eventos.publicar(new SolicitudDeFirmaResuelta(
                 solicitud.id().map(SolicitudDeFirmaId::valor).orElseThrow(),
-                solicitud.documentoTipo(), solicitud.documentoId(), solicitud.estado().name(), reloj.ahora()));
+                solicitud.documentoTipo(), solicitud.documentoId(), solicitud.estado().name(), motivoRechazo,
+                reloj.ahora()));
     }
 }

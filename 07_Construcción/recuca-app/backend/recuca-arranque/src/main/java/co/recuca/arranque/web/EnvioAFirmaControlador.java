@@ -26,11 +26,10 @@ import java.io.UncheckedIOException;
 import java.util.List;
 
 /**
- * CU-122 · solo administrador. Punto de entrada genérico/manual de este
- * incremento: CU-034/035/036 (M04, el flujo real de contratos) no existen en
- * código todavía (DEC-097), así que esta es, por ahora, la única vía para
- * ejercitar el envío a firma — el administrador sube el documento y elige los
- * firmantes a mano, en vez de que lo dispare automáticamente otro módulo.
+ * CU-122 · solo administrador. Es la única pantalla de envío a firma: el
+ * administrador elige el documento y los firmantes. Para un contrato (CU-035)
+ * ofrece reutilizar su documento actual, que desde DEC-202 es el generado
+ * desde plantilla (CU-034) si lo hay.
  */
 @RestController
 @RequestMapping("/api/firma")

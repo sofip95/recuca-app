@@ -1,6 +1,6 @@
 # Registro de Decisiones — SG de SST y RRHH "Recuca"
 
-**Última actualización:** 12 nov 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 199 decisiones (DEC-001 a DEC-199).
+**Última actualización:** 13 nov 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 202 decisiones (DEC-001 a DEC-202).
 
 Este archivo registra las decisiones de negocio y de arquitectura tomadas durante el proyecto, con su justificación y sus consecuencias. Cada decisión es inmutable: si se revierte, no se borra — se marca como *Sustituida* y se crea una nueva entrada.
 
@@ -21,7 +21,7 @@ Este archivo registra las decisiones de negocio y de arquitectura tomadas durant
 Hasta el 21 de agosto de 2026 este registro se escribía a mano y llegaba a DEC-081. Desde entonces cada tanda de trabajo escribió su propio extracto (`Decisiones_DEC-NNN_a_DEC-MMM`) y el registro dejó de crecer. El 12 de noviembre de 2026 se completó así:
 
 - **Parte I (DEC-001 a DEC-081):** el texto que este registro ya tenía, sin cambios. Solo se movió al final la sección «Decisiones pendientes de tomar», que se actualizó.
-- **Parte II (DEC-082 a DEC-199):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
+- **Parte II (DEC-082 a DEC-202):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
 - **DEC-174 a DEC-181** nunca tuvieron extracto: su texto completo es la fila del índice, y así se copia.
 
 Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro los reúne. **El número de una decisión nueva se sigue tomando de `Indice_de_Decisiones.md`**, y una decisión nueva entra aquí en el mismo acto en que se escribe su extracto.
@@ -80,6 +80,8 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 | Decisiones DEC-190 a DEC-196 (19 oct a 9 nov 2026) | `Decisiones_DEC-190_a_DEC-196.md` |
 | Decisiones DEC-197 a DEC-198 (12 nov 2026) | `Decisiones_DEC-197_a_DEC-198.md` |
 | Decisión DEC-199 (12 nov 2026) | `Decisiones_DEC-199.md` |
+| Decisiones DEC-200 a DEC-201 (13 nov 2026) | `Decisiones_DEC-200_a_DEC-201.md` |
+| Decisión DEC-202 (13 nov 2026) | `Decisiones_DEC-202.md` |
 
 # Parte I · Análisis, diseño y seguridad (DEC-001 a DEC-081)
 
@@ -1641,7 +1643,7 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
 
 *Nota del 12 nov 2026: las dependencias externas que este párrafo da por pendientes quedaron resueltas (DEC-175 a DEC-178 para Hikvision, DEC-185 para la firma digital). El estado actual está en «Decisiones pendientes de tomar», al final de este registro.*
 
-# Parte II · Construcción (DEC-082 a DEC-199)
+# Parte II · Construcción (DEC-082 a DEC-202)
 
 ## Decisiones de diseño — DEC-082 a DEC-087
 
@@ -8628,7 +8630,310 @@ muestra estado de firma. En la ficha, en cambio, un documento rechazado aparece
 como vigente, sin ninguna marca de que la firma se rechazó. Queda pendiente que
 Sofía decida qué hacer.
 
-# Estado al 12 de noviembre de 2026
+------------------------------------------------------------------------
+
+## Decisiones DEC-200 a DEC-201 (13 nov 2026)
+
+*Texto copiado de `Decisiones_DEC-200_a_DEC-201.md`.*
+
+**Proyecto:** SG de SST y RRHH – Recuca · **Tanda:** cierre de M04 después de
+la prueba en vivo de M15 (DEC-199), pedido por Sofía.
+
+Los números se tomaron de `Indice_de_Decisiones`, que registraba 199
+decisiones.
+
+---
+
+### DEC-200 — El contrato y el documento de la ficha muestran en qué va su firma (13 nov)
+
+**Contexto.** En la prueba en vivo de DEC-199 se rechazaron en OpenSign un
+contrato (solicitud #16) y un documento del catálogo (solicitud #17). M15
+registró los dos rechazos, pero fuera de M15 no se veía nada:
+
+- el contrato #3 seguía igual, y la columna `contratos.contrato.pendiente_de_firma`,
+  prevista desde V5 para esto, nunca había cambiado de `false`;
+- el documento #4 seguía `VIGENTE` en la ficha del empleado, sin ninguna
+  marca de que su firma se había rechazado.
+
+La causa era la misma en los dos casos: `SolicitudDeFirmaResuelta` se
+publicaba desde M15, pero nadie lo escuchaba. Su propio Javadoc lo decía: el
+suscriptor dependía de CU-035, aplazado por DEC-097.
+
+Se le propusieron a Sofía tres caminos para el documento rechazado: marcarlo en
+la ficha, retirarlo de la vista o dejarlo como estaba. Eligió **marcarlo**, y
+además pidió terminar M04 (DEC-201).
+
+**Decisión.**
+
+1. El contrato y el documento de la ficha guardan su propio reflejo de la
+   firma: `estado_firma` (`PENDIENTE`, `FIRMADO`, `RECHAZADO` o `CANCELADA`;
+   nulo si nunca se envió) y `motivo_rechazo_firma`. Migración V26. En el
+   contrato, `pendiente_de_firma` queda atada a `estado_firma = PENDIENTE` por
+   un CHECK.
+2. No se deriva de `firma.solicitud_firma` en cada consulta, por la misma
+   razón que ya daba V5: firma depende de contratos y documental, no al revés
+   (Arquitectura.md §3). El vocabulario común es `EstadoDeFirma`, en el núcleo
+   compartido.
+3. M15 publica un evento nuevo, `SolicitudDeFirmaEnviada`, cuando el proveedor
+   recibe el documento; uno que falla (`FALLIDA`) no lo publica.
+   `SolicitudDeFirmaResuelta` gana `motivoRechazo`.
+4. `ReaccionesAlEstadoDeFirma` (`recuca-arranque`) escucha los dos eventos y,
+   según `documentoTipo`, llama a `RegistrarEstadoDeFirmaDelContrato` (M04) o a
+   `RegistrarEstadoDeFirmaDelDocumento` (M03). `AD_HOC` se ignora: no tiene
+   dónde reflejarse.
+5. **Un rechazo no retira nada.** El contrato sigue vigente y el documento
+   sigue en la ficha. Los dos quedan marcados con «Firma rechazada» y el
+   motivo; reemplazar, retirar o reenviar sigue siendo decisión del
+   administrador.
+6. Cargar una versión nueva de un documento borra su estado de firma, porque
+   se refería al archivo anterior. Renovar un contrato no hereda el estado: el
+   contrato nuevo no se ha enviado a firma.
+7. La ficha (tarjetas de documentos y de contratos) muestra la marca y, si hubo
+   rechazo, el motivo.
+
+**Por qué el suscriptor captura sus fallos.** Corre sincrónico, dentro de la
+transacción de M15. Si lanzara una excepción al enviar, se perdería la
+solicitud que el proveedor ya recibió. Si lanzara al sondear, el mismo fallo se
+repetiría en cada vuelta y la firma no se registraría nunca. Un reflejo
+desactualizado se puede corregir; la firma y su evidencia, no. Por eso registra
+el fallo en el log y deja seguir a M15.
+
+Hay un límite: capturar la excepción en Java no deshace un error de la base.
+Si una sentencia SQL del suscriptor fallara, PostgreSQL abortaría la
+transacción entera y M15 tampoco guardaría. El suscriptor está escrito para no
+llegar a eso: un documento inexistente se comprueba antes de escribir, sin
+error de SQL. Se acepta el mismo riesgo que ya tienen los suscriptores de
+`EmpleadoRetirado`.
+
+**Auditoría.** M15 ya audita el envío y el resultado (`SOLICITUD_FIRMA_ENVIADA`,
+`_COMPLETADA`, `_RECHAZADA`) con la referencia al documento, así que el reflejo
+del resultado no se audita aparte. El envío de un contrato sí deja
+`CONTRATO_ENVIADO_A_FIRMA`: es el literal del Anexo H para CU-035 paso 5, y se
+activó junto con DEC-202.
+
+**Datos existentes.** V26 rellena el reflejo con la última solicitud no
+fallida de cada contrato y documento. Se probó contra la base real dentro de
+una transacción que se revirtió. Resultado:
+
+- contrato #3 y documento #4 quedan `RECHAZADO`, con los motivos de las
+  pruebas #16 y #17;
+- contratos #1 y #2 quedan `PENDIENTE`, porque las solicitudes #1 y #2 (9 oct)
+  siguen sin firmar.
+
+**Verificado.** Ocho pruebas nuevas por HTTP, conectadas como `recuca_app`:
+
+- `ContratosComoAplicacionTest`, 24 a 27: el contrato nuevo no tiene estado;
+  pendiente con `pendiente_de_firma`; rechazado sigue vigente y conserva el
+  motivo; firmado; la renovación no hereda el estado.
+- `CargarDocumentoDeEmpleadoComoAplicacionTest`, 10 a 13: pendiente; rechazado
+  sigue vigente; una versión nueva borra el estado; firmado; cancelado; un id
+  inexistente no rompe la firma.
+
+También pasan la suite completa del backend y el build y las pruebas del
+frontend.
+
+**Verificado en vivo (13 nov).** El backend reiniciado aplicó V26 a las
+11:56. La ficha de «prueba contrato» (#47) mostró «Firma rechazada» con su
+motivo en el contrato #3 y en el documento de Inducción, ambos vigentes. Al
+enviar el contrato #3 de nuevo (solicitud #18) pasó a «Firma pendiente» y
+perdió el motivo anterior, con su auditoría CONTRATO_ENVIADO_A_FIRMA; al
+firmarla Sofía, el sondeo lo dejó FIRMADO. El detalle está en DEC-202, que
+usó ese mismo recorrido.
+
+---
+
+### DEC-201 — Se reabre la parte de M04 aplazada: CU-034 y CU-036 (13 nov)
+
+**Contexto.** DEC-097 (26 ago) dejó fuera de este ciclo CU-034 (generar el
+contrato desde una plantilla), CU-035 (enviarlo a firma) y CU-036
+(administrar las plantillas), porque dependían de la firma digital. DEC-147
+(21 sep) mantuvo ese recorte por decisión de Sofía. DEC-189 (oct) confirmó que
+adjuntar el archivo del contrato no los reabría.
+
+Desde entonces cambió lo que justificaba el aplazamiento: M15 está construido
+(DEC-185) y verificado en vivo (DEC-199). Al preguntar por qué M04 no estaba
+terminado, a Sofía se le explicó el recorte y se le ofrecieron tres alcances.
+Eligió **«firma y plantillas»**.
+
+**Decisión.**
+
+- **CU-035** queda cubierto: el envío del contrato a firma ya existía en M15
+  (modo «Contrato» de CU-122), y DEC-200 añade su reflejo en el contrato.
+- **CU-034 y CU-036 se construyen en este ciclo.** Antes de construir, se le
+  presenta a Sofía la propuesta de diseño para que la apruebe. Es la parte
+  grande: plantillas con campos variables, versiones y generación del
+  documento.
+
+**Qué sustituye.** Sustituye parcialmente a DEC-097 y a DEC-147, solo en lo que
+toca a CU-034, CU-035 y CU-036 de M04. El resto del recorte sigue igual: M08,
+M09, M10, M12 y el resto de M13 siguen aplazados. DEC-147 pedía exactamente
+esto, que reabrir algo aplazado necesitara «una decisión nueva». Esta es esa
+decisión.
+
+**Riesgo asumido.** Más trabajo antes del cierre de la práctica (10 ene 2027,
+DEC-097), con una sola desarrolladora.
+
+------------------------------------------------------------------------
+
+## Decisión DEC-202 (13 nov 2026)
+
+*Texto copiado de `Decisiones_DEC-202.md`.*
+
+**Proyecto:** SG de SST y RRHH – Recuca · **Tanda:** CU-034 y CU-036 de M04,
+reabiertos por DEC-201.
+
+El número se tomó de `Indice_de_Decisiones`, que registraba 201 decisiones.
+
+---
+
+### DEC-202 — Plantillas de contrato en Word, rellenadas en Recuca y convertidas a PDF con Gotenberg (13 nov)
+
+**Contexto.** DEC-201 reabrió CU-034 (generar el contrato desde una plantilla)
+y CU-036 (administrar las plantillas). La base ya tenía el modelo desde el
+diseño original (V5):
+
+- `plantilla_contrato`: nombre, tipo de contrato y estado;
+- `version_plantilla`: el archivo, en PDF o DOCX;
+- `campo_variable_plantilla`: los campos que declara cada versión, con origen
+  `EMPLEADO` o `CONTRATO`;
+- `documento_contrato`: cada documento generado, apuntando a la versión exacta
+  que lo produjo.
+
+Faltaba el código. También faltaban dos decisiones de fondo, y se le
+preguntaron a Sofía:
+
+| Pregunta | Opciones | Eligió |
+|---|---|---|
+| Cómo se hace la plantilla | Word con campos `{{campo}}` · editor dentro de Recuca | **Word con campos** |
+| Cómo se convierte a PDF (OpenSign firma PDF) | Contenedor Gotenberg (LibreOffice) · librería Java · solo Word y PDF a mano | **Contenedor Gotenberg** |
+
+**Decisión.**
+
+1. **Plantilla = un `.docx` con marcas `{{codigo}}`.** Al subirla, Recuca lee
+   todas las marcas (cuerpo, tablas, encabezados y pies) y las compara con el
+   catálogo de `CampoDePlantilla`. Si hay una marca desconocida, la plantilla
+   se rechaza y el mensaje dice cuál es (CU-036 FE-01). Solo se acepta Word:
+   un PDF no se puede rellenar, aunque la columna lo admita desde V5.
+2. **Catálogo cerrado de campos.**
+   - De la ficha: nombres, apellidos, documento (tipo, número y fecha de
+     expedición), fecha de nacimiento, correo, celular, ciudad, profesión,
+     salario, EPS, ARL, pensión y caja.
+   - Del contrato: tipo, cargo, área, fechas de inicio y terminación, periodo
+     de prueba y fecha de generación.
+   - Quedan fuera los datos médicos, sociodemográficos y de tallas: un
+     contrato no los necesita, y el documento circula fuera del sistema (Ley
+     1581, minimización).
+   - Los valores salen ya escritos como van en un contrato: «15 de enero de
+     2026», «$ 2.100.000», «Cédula de ciudadanía».
+3. **Marcas partidas.** Word parte el texto en fragmentos («runs») por motivos
+   invisibles para quien escribe, y una marca puede quedar en dos.
+   `MotorDePlantillasWord` (Apache POI, que ya estaba en el proyecto para los
+   Excel) busca las marcas en el texto unido de cada párrafo y escribe el valor
+   en el fragmento donde empieza la marca. Así conserva el formato, por ejemplo
+   la negrilla. Tiene una prueba propia con una marca partida a propósito.
+4. **Generar (CU-034).** Solo para un contrato vigente y con una plantilla
+   activa de su mismo tipo.
+   - Si a la ficha o al contrato le falta un dato que la plantilla usa, no se
+     genera nada y se dice cuál falta (FE-02). Por ejemplo, la fecha de
+     terminación en un contrato indefinido.
+   - Si no, se rellena la versión vigente, Gotenberg la convierte a PDF y se
+     guarda como documento del contrato.
+   - Regenerar crea el documento 2 y deja el 1 como no vigente, todavía
+     trazable a su versión (criterio 3, RN-19).
+   - Si Gotenberg falla, no se guarda nada y el fallo queda auditado: HTTP 502
+     `CONVERSION_A_PDF_NO_DISPONIBLE` (FE-03).
+5. **El documento generado es el documento del contrato.** Si existe:
+   - «Descargar documento» devuelve ese PDF, no el que se subió a mano al
+     registrar (V18), porque el generado siempre es posterior;
+   - `tieneArchivoPropio` es verdadero, así que la pantalla «Enviar a firma»
+     (modo «Contrato») lo ofrece sin cambios en esa pantalla.
+
+   Eso completa el camino de CU-034 a CU-035, y DEC-200 refleja el resultado
+   de la firma en el contrato.
+6. **Versiones y desactivación (CU-036 FA-01, FA-02).**
+   - Una versión nueva deja la anterior como no vigente, pero conservada.
+   - Desactivar saca la plantilla de las opciones de generación; los
+     documentos ya hechos no cambian.
+   - No hay eliminar (FE-02) ni reactivar: CU-036 no define reactivar, y una
+     plantilla corregida es una versión nueva.
+7. **Gotenberg** (`gotenberg/gotenberg:8`), receta en
+   `puesta_en_marcha/gotenberg/`:
+   - corre en el puerto 3012, con `restart: unless-stopped`;
+   - no tiene volúmenes ni secretos;
+   - Recuca lo encuentra en `RECUCA_GOTENBERG_URL`, que no tiene valor por
+     omisión: sin la variable, el backend no arranca, igual que pasa con
+     OpenSign;
+   - en producción (Railway) es un servicio más, alcanzable solo desde el
+     backend.
+8. **Auditoría con los literales del Anexo H**, que estaban transcritos desde
+   el principio: `PLANTILLA_CREADA`, `PLANTILLA_VERSIONADA`,
+   `PLANTILLA_DESACTIVADA`, `DOCUMENTO_CONTRATO_GENERADO` (éxito o fallo) y
+   `CONTRATO_ENVIADO_A_FIRMA` (DEC-200).
+
+**Pantallas.**
+
+- *Plantillas de contrato* (menú lateral): lista, alta, versión nueva,
+  descargar el Word y desactivar. Incluye la lista de campos disponibles, para
+  copiarlos tal cual.
+- En la ficha, cada contrato vigente tiene «Generar documento»: se elige la
+  plantilla, se genera, y la tarjeta dice desde qué plantilla y versión se
+  hizo.
+
+**Alternativas descartadas.**
+
+| Alternativa | Por qué no |
+|---|---|
+| Editor de plantillas dentro de Recuca | Sofía eligió Word: es como ya redactan los contratos y admite membretes y tablas sin construir un editor |
+| Convertir a PDF con una librería Java | El formato puede variar (fuentes, márgenes, tablas); un contrato legal debe quedar igual al Word |
+| Generar solo Word y que el administrador lo pase a PDF | Un paso manual en cada contrato, y el PDF firmado dejaría de ser el que Recuca generó |
+| Ofrecer cualquier campo de la ficha | Pondría datos médicos y sociales al alcance de un documento que sale del sistema |
+
+**Verificado.**
+
+- `MotorDePlantillasWordTest` (3 pruebas): marcas partidas, tablas,
+  encabezado, formato conservado, archivo ilegible.
+- `PlantillasDeContratoComoAplicacionTest` (11 pruebas por HTTP, como
+  `recuca_app`, con el conversor sustituido por uno falso):
+  - catálogo de campos; alta y campos detectados;
+  - FE-01; solo Word y nombre único;
+  - plantillas disponibles por tipo; generar, con el Word rellenado revisado
+    texto por texto;
+  - FE-03 (502, nada guardado, fallo auditado); versión nueva y regenerar;
+  - FE-02 (dice qué falta); plantilla de otro tipo; desactivar.
+- Suite completa del backend, y build y pruebas del frontend.
+- Gotenberg levantado con la receta: convierte un Word de prueba a PDF.
+
+**Verificado en vivo (13 nov, tras reiniciar el backend, que aplicó V26).**
+Con el empleado de prueba «prueba contrato» (#47):
+
+1. La ficha mostró las marcas que dejó V26: el contrato #3 y el documento de
+   Inducción como «Firma rechazada», con su motivo, y vigentes (DEC-200).
+2. Plantilla «Prueba QA indefinido parcial» creada desde un Word con 12 marcas,
+   una de ellas (`{{apellidos}}`) partida en dos fragmentos a propósito: las
+   detectó todas.
+3. «Generar documento» en el contrato #3 produjo `Contrato_3_v1.pdf` con
+   Gotenberg. El texto del PDF trae nombre, cédula, cargo, área, fechas en
+   letras, salario y periodo de prueba correctos, con tildes.
+4. «Enviar a firma» (modo Contrato) ofreció ese PDF; la solicitud #18 guardó
+   el mismo hash. La ficha pasó a «Firma pendiente» y el motivo del rechazo
+   anterior desapareció.
+5. Sofía firmó en OpenSign (invitación en MailHog); el sondeo dejó la
+   solicitud #18 FIRMADA y el contrato #3 con estado de firma FIRMADO y
+   `pendiente_de_firma` falso.
+6. Auditoría: PLANTILLA_CREADA, DOCUMENTO_CONTRATO_GENERADO y
+   CONTRATO_ENVIADO_A_FIRMA (origen SISTEMA, solicitud #18).
+
+**Hallazgo y corrección.** En el paso 4, «Usar el archivo guardado» no
+aparecía: la lista de contratos de «Enviar a firma» usaba `[value]`, el
+control recibía el id como texto y la comparación con el número fallaba. El
+defecto venía de DEC-189 (19 oct) y ninguna prueba cubría esa pantalla. Se
+cambió a `[ngValue]` y se corrigió el texto que decía que M04 no guarda
+archivos; con eso el paso 4 pasó.
+
+**No se vio en pantalla:** la marca «Firmado» en la ficha, porque la sesión
+de la pestaña había expirado; el estado se comprobó en la base de datos.
+
+# Estado al 13 de noviembre de 2026
 
 ## Decisiones no vigentes, en un solo sitio
 
@@ -8640,6 +8945,8 @@ Sofía decida qué hacer.
 | 041 | Stack tecnológico | Vigente, salvo su 1.ª consecuencia (JSONB), sustituida por **DEC-044** |
 | 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
 | 184 | Un empleado puede tener más de un mapeo `ACTIVO` | Sustituida parcialmente por **DEC-192**: un solo dispositivo activo por empleado, reforzado en la base (V22); el resto de DEC-184 sigue vigente |
+| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201**: CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo; el resto del recorte sigue vigente |
+| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, en la misma parte que DEC-097 |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,

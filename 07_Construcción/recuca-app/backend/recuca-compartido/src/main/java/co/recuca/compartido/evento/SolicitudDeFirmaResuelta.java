@@ -12,23 +12,25 @@ import java.util.Objects;
  * de M15 en compilación, el evento no puede vivir en el módulo que lo
  * publica.</p>
  *
- * <p><b>Para qué sirve hoy: para nadie todavía.</b> {@code
- * contratos.contrato.pendiente_de_firma} (columna dormida desde
- * V5__contextos_contratos_y_novedades.sql) está pensada exactamente para que
- * un suscriptor de este evento la mantenga — "la mantiene el suscriptor del
- * evento de firma", dice su comentario— pero ese suscriptor no existe:
- * depende de CU-034/035/036 (M04), fuera de alcance por DEC-097. Este evento
- * se publica desde ya para que M15 no necesite cambiar el día en que ese
- * suscriptor se construya.</p>
+ * <p><b>Quién lo escucha (DEC-200).</b> {@code ReaccionesAlEstadoDeFirma}, en
+ * {@code recuca-arranque}: según {@code documentoTipo}, actualiza el reflejo
+ * de la firma en el contrato (M04, {@code contratos.contrato.estado_firma} y
+ * {@code pendiente_de_firma}) o en el documento de la ficha (M03, {@code
+ * documental.documento_empleado.estado_firma}). Hasta el 13 nov 2026 no lo
+ * escuchaba nadie, y un documento rechazado seguía apareciendo como vigente
+ * sin ninguna marca (DEC-199).</p>
  *
  * <p>{@code documentoTipo}/{@code documentoId} son la misma referencia
  * polimórfica de {@code firma.solicitud_firma}: un evento no lleva el agregado
- * completo, solo lo que un suscriptor necesita para decidir si le interesa.</p>
+ * completo, solo lo que un suscriptor necesita para decidir si le interesa.
+ * {@code motivoRechazo} solo viene cuando {@code estadoFinal} es
+ * {@code RECHAZADO}.</p>
  */
 public record SolicitudDeFirmaResuelta(long solicitudFirmaId,
                                        String documentoTipo,
                                        long documentoId,
                                        String estadoFinal,
+                                       String motivoRechazo,
                                        Instant ocurridoEn) implements EventoDeDominio {
 
     public SolicitudDeFirmaResuelta {

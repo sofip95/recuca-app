@@ -2,6 +2,7 @@ package co.recuca.contratos.dominio;
 
 import co.recuca.compartido.dominio.ArchivoAlmacenado;
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 
@@ -39,10 +40,20 @@ import java.util.Optional;
  * fecha directa; {@link #fechaFinPeriodoDePrueba()} la deriva sumando esa
  * duración a {@link #fechaInicio()} (DEC-035: un mes no son 30 días, por eso
  * la unidad importa y no se normaliza todo a días).</p>
+ *
+ * <h2>Estado de la firma digital (CU-035, DEC-200)</h2>
+ *
+ * <p>El contrato se envía a firma desde M15 (modo «Contrato»). {@link
+ * #estadoFirma()} es el reflejo de en qué va esa firma —nulo si nunca se
+ * envió— y lo mantienen los suscriptores de los eventos de firma. {@link
+ * #pendienteDeFirma()} es la columna {@code pendiente_de_firma} que V5 dejó
+ * prevista para esto. Un rechazo no cambia el estado del contrato: sigue
+ * vigente, marcado con el rechazo y su motivo.</p>
  */
 public final class Contrato {
 
     private static final int MAXIMO_AREA = 120;
+    private static final int MAXIMO_MOTIVO_FIRMA = 1000;
     static final String MESES = "MESES";
     static final String DIAS_CALENDARIO = "DIAS_CALENDARIO";
 
@@ -63,12 +74,15 @@ public final class Contrato {
     private LocalDate fechaTerminacionEfectiva;
     private final ContratoId contratoAnteriorId;       // nulo salvo en una renovación
     private final ArchivoAlmacenado archivo;           // nulo si no se adjuntó el documento real
+    private EstadoDeFirma estadoFirma;                 // nulo si nunca se envió a firma (DEC-200)
+    private String motivoRechazoFirma;                 // solo cuando estadoFirma es RECHAZADO
 
     private Contrato(ContratoId id, EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId, TipoContrato tipo,
                      CargoId cargoId, String areaDependencia, LocalDate fechaInicio, boolean tieneVencimiento,
                      LocalDate fechaTerminacion, Integer duracionPeriodoDePrueba, String unidadPeriodoDePrueba,
                      EstadoDelContrato estado, MotivoTerminacion motivoTerminacion,
-                     LocalDate fechaTerminacionEfectiva, ContratoId contratoAnteriorId, ArchivoAlmacenado archivo) {
+                     LocalDate fechaTerminacionEfectiva, ContratoId contratoAnteriorId, ArchivoAlmacenado archivo,
+                     EstadoDeFirma estadoFirma, String motivoRechazoFirma) {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "El contrato necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
@@ -92,6 +106,8 @@ public final class Contrato {
         this.fechaTerminacionEfectiva = fechaTerminacionEfectiva;
         this.contratoAnteriorId = contratoAnteriorId;
         this.archivo = archivo;
+        this.estadoFirma = estadoFirma;
+        this.motivoRechazoFirma = motivoRechazoFirma;
     }
 
     /**
@@ -110,7 +126,7 @@ public final class Contrato {
                                  String unidadPeriodoDePrueba, ArchivoAlmacenado archivo) {
         return new Contrato(null, empleadoId, periodoLaboralId, tipo, cargoId, areaDependencia, fechaInicio,
                 fechaTerminacion != null, fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba,
-                EstadoDelContrato.VIGENTE, null, null, null, archivo);
+                EstadoDelContrato.VIGENTE, null, null, null, archivo, null, null);
     }
 
     /**
@@ -127,11 +143,12 @@ public final class Contrato {
                                       Integer duracionPeriodoDePrueba, String unidadPeriodoDePrueba,
                                       EstadoDelContrato estado, MotivoTerminacion motivoTerminacion,
                                       LocalDate fechaTerminacionEfectiva, ContratoId contratoAnteriorId,
-                                      ArchivoAlmacenado archivo) {
+                                      ArchivoAlmacenado archivo, EstadoDeFirma estadoFirma,
+                                      String motivoRechazoFirma) {
         return new Contrato(Objects.requireNonNull(id, "Un contrato rehidratado tiene identificador"),
                 empleadoId, periodoLaboralId, tipo, cargoId, areaDependencia, fechaInicio, tieneVencimiento,
                 fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba, estado, motivoTerminacion,
-                fechaTerminacionEfectiva, contratoAnteriorId, archivo);
+                fechaTerminacionEfectiva, contratoAnteriorId, archivo, estadoFirma, motivoRechazoFirma);
     }
 
     /**
@@ -172,7 +189,7 @@ public final class Contrato {
         Contrato nuevo = new Contrato(null, empleadoId, periodoLaboralId, tipoNuevo, cargoNuevoId, areaNueva,
                 fechaInicioNueva, fechaTerminacionNueva != null, fechaTerminacionNueva,
                 duracionPeriodoDePruebaNueva, unidadPeriodoDePruebaNueva, EstadoDelContrato.VIGENTE,
-                null, null, this.id, archivoNuevo);
+                null, null, this.id, archivoNuevo, null, null);
         return nuevo;
     }
 
@@ -205,7 +222,36 @@ public final class Contrato {
     public Contrato conArchivo(ArchivoAlmacenado archivo) {
         return new Contrato(id, empleadoId, periodoLaboralId, tipo, cargoId, areaDependencia, fechaInicio,
                 tieneVencimiento, fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba, estado,
-                motivoTerminacion, fechaTerminacionEfectiva, contratoAnteriorId, archivo);
+                motivoTerminacion, fechaTerminacionEfectiva, contratoAnteriorId, archivo, estadoFirma,
+                motivoRechazoFirma);
+    }
+
+    /** CU-035, DEC-200 · el contrato se envió a firma y el proveedor lo recibió. */
+    public void marcarEnviadoAFirma() {
+        this.estadoFirma = EstadoDeFirma.PENDIENTE;
+        this.motivoRechazoFirma = null;
+    }
+
+    /**
+     * CU-035, DEC-200 · la solicitud de firma terminó. {@code motivoRechazo}
+     * se guarda solo si el resultado es {@link EstadoDeFirma#RECHAZADO}; si el
+     * proveedor no dio motivo se deja uno genérico (la base exige motivo con
+     * el rechazo). No toca el estado del contrato.
+     */
+    public void registrarResultadoDeFirma(EstadoDeFirma resultado, String motivoRechazo) {
+        Objects.requireNonNull(resultado, "El resultado de la firma es obligatorio");
+        if (resultado == EstadoDeFirma.PENDIENTE) {
+            throw new IllegalArgumentException("Un resultado de firma no puede ser PENDIENTE");
+        }
+        this.estadoFirma = resultado;
+        if (resultado == EstadoDeFirma.RECHAZADO) {
+            String motivo = motivoRechazo == null || motivoRechazo.isBlank()
+                    ? "Rechazado por el firmante" : motivoRechazo.strip();
+            this.motivoRechazoFirma = motivo.length() > MAXIMO_MOTIVO_FIRMA
+                    ? motivo.substring(0, MAXIMO_MOTIVO_FIRMA) : motivo;
+        } else {
+            this.motivoRechazoFirma = null;
+        }
     }
 
     /**
@@ -329,6 +375,9 @@ public final class Contrato {
     public Optional<ContratoId> contratoAnteriorId()        { return Optional.ofNullable(contratoAnteriorId); }
     public Optional<ArchivoAlmacenado> archivo()            { return Optional.ofNullable(archivo); }
     public boolean estaVigente()                            { return estado == EstadoDelContrato.VIGENTE; }
+    public Optional<EstadoDeFirma> estadoFirma()            { return Optional.ofNullable(estadoFirma); }
+    public Optional<String> motivoRechazoFirma()            { return Optional.ofNullable(motivoRechazoFirma); }
+    public boolean pendienteDeFirma()                       { return estadoFirma == EstadoDeFirma.PENDIENTE; }
 
     @Override
     public String toString() {

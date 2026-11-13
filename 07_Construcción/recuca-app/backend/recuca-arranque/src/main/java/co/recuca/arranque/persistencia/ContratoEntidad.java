@@ -14,8 +14,9 @@ import java.time.LocalDate;
 /**
  * Reflejo JPA de {@code contratos.contrato} (CU-031).
  *
- * <p>No mapea {@code pendiente_de_firma} (tiene valor por omisión, CU-035 no
- * construido este ciclo) ni {@code vigencia} ni {@code fecha_fin_periodo_de_prueba}
+ * <p>{@code pendiente_de_firma}, {@code estado_firma} y {@code
+ * motivo_rechazo_firma} son el reflejo de la firma digital (CU-035, V26,
+ * DEC-200). No mapea {@code vigencia} ni {@code fecha_fin_periodo_de_prueba}
  * (columnas generadas por la base; el dominio recalcula esta última desde
  * {@code fecha_inicio}/{@code duracion_periodo_de_prueba}/{@code
  * unidad_periodo_de_prueba}, V25, así que mapearla sería una segunda fuente
@@ -24,9 +25,9 @@ import java.time.LocalDate;
  * mutadores sueltos.</p>
  *
  * <p>Las cinco columnas {@code archivo_*} (V18) son el documento real del
- * contrato, subido a mano por el administrador — no las de {@code
- * contratos.documento_contrato}, que exige una plantilla (CU-034/036, fuera
- * de alcance, DEC-097) y no se mapea en ningún lado todavía.</p>
+ * contrato, subido a mano por el administrador. El documento generado
+ * desde una plantilla vive aparte, en {@code contratos.documento_contrato}
+ * (CU-034, DEC-202, {@code DocumentoDeContratoJdbc}).</p>
  */
 @Entity
 @Table(name = "contrato", schema = "contratos")
@@ -97,6 +98,15 @@ public class ContratoEntidad {
     @JdbcTypeCode(SqlTypes.CHAR)
     private String archivoHash;
 
+    @Column(name = "pendiente_de_firma", nullable = false)
+    private boolean pendienteDeFirma;
+
+    @Column(name = "estado_firma", length = 20)
+    private String estadoFirma;
+
+    @Column(name = "motivo_rechazo_firma", length = 1000)
+    private String motivoRechazoFirma;
+
     public Long getId()                              { return id; }
     public Long getEmpleadoId()                      { return empleadoId; }
     public void setEmpleadoId(Long v)                { this.empleadoId = v; }
@@ -138,4 +148,10 @@ public class ContratoEntidad {
     public void setArchivoTamanoBytes(Long v)        { this.archivoTamanoBytes = v; }
     public String getArchivoHash()                   { return archivoHash; }
     public void setArchivoHash(String v)             { this.archivoHash = v; }
+    public boolean isPendienteDeFirma()              { return pendienteDeFirma; }
+    public void setPendienteDeFirma(boolean v)       { this.pendienteDeFirma = v; }
+    public String getEstadoFirma()                   { return estadoFirma; }
+    public void setEstadoFirma(String v)             { this.estadoFirma = v; }
+    public String getMotivoRechazoFirma()            { return motivoRechazoFirma; }
+    public void setMotivoRechazoFirma(String v)      { this.motivoRechazoFirma = v; }
 }

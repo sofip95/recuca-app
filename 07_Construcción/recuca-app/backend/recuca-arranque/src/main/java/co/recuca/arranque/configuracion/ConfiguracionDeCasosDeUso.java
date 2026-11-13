@@ -50,6 +50,7 @@ import co.recuca.documental.aplicacion.casodeuso.IniciarSolicitudDeCargaDeDocume
 import co.recuca.documental.aplicacion.casodeuso.ResolverSolicitudDeCarga;
 import co.recuca.documental.aplicacion.puerto.NotificadorDeSolicitudesDeCarga;
 import co.recuca.documental.aplicacion.casodeuso.RetirarDocumentoDeVista;
+import co.recuca.documental.aplicacion.casodeuso.RegistrarEstadoDeFirmaDelDocumento;
 import co.recuca.documental.aplicacion.casodeuso.VerificarSolicitudesDeCargaAtrasadas;
 import co.recuca.documental.aplicacion.casodeuso.VerificarVencimientosDocumentales;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
@@ -60,6 +61,14 @@ import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
 import co.recuca.contratos.aplicacion.casodeuso.ConsultarHistorialDeContratos;
 import co.recuca.contratos.aplicacion.casodeuso.CorregirPeriodoDePrueba;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarContrato;
+import co.recuca.contratos.aplicacion.casodeuso.RegistrarEstadoDeFirmaDelContrato;
+import co.recuca.contratos.aplicacion.casodeuso.AdministrarPlantillasDeContrato;
+import co.recuca.contratos.aplicacion.casodeuso.GenerarDocumentoDeContrato;
+import co.recuca.contratos.aplicacion.puerto.ConversorAPdf;
+import co.recuca.contratos.aplicacion.puerto.DatosDelEmpleadoParaPlantilla;
+import co.recuca.contratos.aplicacion.puerto.DocumentoDeContratoRepositorio;
+import co.recuca.contratos.aplicacion.puerto.MotorDePlantillas;
+import co.recuca.contratos.aplicacion.puerto.PlantillaDeContratoRepositorio;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarTerminacionDeContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RenovarContrato;
 import co.recuca.contratos.aplicacion.casodeuso.VerificarPeriodosDePruebaPorVencer;
@@ -976,9 +985,42 @@ public class ConfiguracionDeCasosDeUso {
     @Bean
     public EnviarDocumentoAFirma enviarDocumentoAFirma(SolicitudDeFirmaRepositorio solicitudes,
             EstadoDelFirmante estadoDelFirmante, ProveedorDeFirmaDigital proveedor, AlmacenDeArchivos almacen,
-            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+            Auditor auditor, GestorDeTransacciones transacciones, PublicadorDeEventos eventos, Reloj reloj) {
         return new EnviarDocumentoAFirma(solicitudes, estadoDelFirmante, proveedor, almacen, auditor,
-                transacciones, reloj);
+                transacciones, eventos, reloj);
+    }
+
+    /** DEC-200 · reflejo de la firma en el contrato (M04, CU-035). */
+    @Bean
+    public RegistrarEstadoDeFirmaDelContrato registrarEstadoDeFirmaDelContrato(ContratoRepositorio contratos,
+            Auditor auditor) {
+        return new RegistrarEstadoDeFirmaDelContrato(contratos, auditor);
+    }
+
+    /** CU-036, DEC-202. */
+    @Bean
+    public AdministrarPlantillasDeContrato administrarPlantillasDeContrato(PlantillaDeContratoRepositorio plantillas,
+            MotorDePlantillas motor, AlmacenDeArchivos almacen, Auditor auditor, GestorDeTransacciones transacciones,
+            Reloj reloj) {
+        return new AdministrarPlantillasDeContrato(plantillas, motor, almacen, auditor, transacciones, reloj);
+    }
+
+    /** CU-034, DEC-202. */
+    @Bean
+    public GenerarDocumentoDeContrato generarDocumentoDeContrato(ContratoRepositorio contratos,
+            PlantillaDeContratoRepositorio plantillas, DocumentoDeContratoRepositorio documentos,
+            DatosDelEmpleadoParaPlantilla datosDelEmpleado, CargoDelCatalogo cargos, MotorDePlantillas motor,
+            ConversorAPdf conversor, AlmacenDeArchivos almacen, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new GenerarDocumentoDeContrato(contratos, plantillas, documentos, datosDelEmpleado, cargos, motor,
+                conversor, almacen, auditor, transacciones, reloj);
+    }
+
+    /** DEC-200 · reflejo de la firma en el documento de la ficha (M03). */
+    @Bean
+    public RegistrarEstadoDeFirmaDelDocumento registrarEstadoDeFirmaDelDocumento(
+            DocumentoEmpleadoRepositorio documentos) {
+        return new RegistrarEstadoDeFirmaDelDocumento(documentos);
     }
 
     /** CU-123, disparado por el sondeo programado (OpenSign autoalojado no expone webhooks). */

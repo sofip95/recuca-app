@@ -122,6 +122,16 @@ recuca:
     correo: ${RECUCA_OPENSIGN_CORREO}
     clave: ${RECUCA_OPENSIGN_CLAVE}
 
+  # ---------------------------------------------------------------------------
+  # M04 · CU-034 — conversión del contrato generado (Word) a PDF (DEC-202)
+  #
+  # Gotenberg: LibreOffice en un contenedor. Receta local en
+  # puesta_en_marcha/gotenberg/. Sin valor por omisión, mismo criterio que
+  # OpenSign.
+  # ---------------------------------------------------------------------------
+  gotenberg:
+    url: ${RECUCA_GOTENBERG_URL}
+
 server:
   port: ${PORT:8080}
 

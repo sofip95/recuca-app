@@ -32,3 +32,14 @@
   gap: var(--e-xs);
   margin-top: var(--e-xs);
 }
+
+// CU-034 · panel para elegir la plantilla y generar el documento (DEC-202).
+.contratos-empleado__generar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+  padding: var(--e-sm);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-md);
+  max-width: 480px;
+}

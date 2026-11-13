@@ -70,6 +70,15 @@ export const routes: Routes = [
           import('./paginas/seguridad/catalogos/catalogos').then((m) => m.Catalogos),
       },
       {
+        // CU-036 · administrar las plantillas de contrato (M04, DEC-202).
+        path: 'contratos/plantillas',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/contratos/plantillas-de-contrato/plantillas-de-contrato').then(
+            (m) => m.PlantillasDeContrato,
+          ),
+      },
+      {
         // CU-020 · administrar el catálogo de tipos de documento (M03).
         path: 'documental/tipos-documento',
         canActivate: [exigeSesionPlena, exigeAdministrador],

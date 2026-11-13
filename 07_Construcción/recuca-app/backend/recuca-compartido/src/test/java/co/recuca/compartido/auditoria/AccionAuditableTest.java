@@ -150,8 +150,8 @@ class AccionAuditableTest {
             // Firma — M15, incorporado por DEC-185, mismo mecanismo que
             // M05/M07/M11/M14: el Anexo H v3.1 tampoco traía un grupo para
             // M15. CONTRATO_ENVIADO_A_FIRMA y DOCUMENTO_CONTRATO_GENERADO
-            // (grupo «Contratos») siguen sin activar: son de CU-034/035
-            // (M04), fuera de alcance por DEC-097, no de este módulo.
+            // son del grupo «Contratos» (CU-034/035 de M04, activados por
+            // DEC-201/DEC-202), no de este módulo.
             "SOLICITUD_FIRMA_ENVIADA",
             "SOLICITUD_FIRMA_ENVIO_FALLIDO",
             "SOLICITUD_FIRMA_COMPLETADA",
@@ -183,10 +183,13 @@ class AccionAuditableTest {
         // anterior de esta prueba — CU-030 es, él mismo, el primer proceso
         // automático del sistema). Contratos (M04 simplificado, CU-031,
         // CU-032, CU-038) reutiliza el mismo grupo «Procesos automáticos»
-        // para CU-037, sin literales propios. Quedan fuera, correctamente,
-        // los PLANTILLA_*, DOCUMENTO_CONTRATO_GENERADO y
-        // CONTRATO_ENVIADO_A_FIRMA: son de CU-034/035/036, excluidos de
-        // este ciclo por DEC-097 (dependen del flujo de firma de M15).
+        // para CU-037, sin literales propios. Los PLANTILLA_*,
+        // DOCUMENTO_CONTRATO_GENERADO y CONTRATO_ENVIADO_A_FIRMA (CU-034 a
+        // CU-036) estuvieron fuera por DEC-097 hasta que DEC-201 los reabrió
+        // el 13 nov 2026.
+        assertThat(enumerado).contains(
+                "PLANTILLA_CREADA", "PLANTILLA_VERSIONADA", "PLANTILLA_DESACTIVADA",
+                "DOCUMENTO_CONTRATO_GENERADO", "CONTRATO_ENVIADO_A_FIRMA");
         assertThat(enumerado).contains(
                 "SESION_INICIADA", "CUENTA_BLOQUEADA", "CONTRASENA_MODIFICADA",
                 "BITACORA_CONSULTADA", "ACCESO_NO_AUTORIZADO_RECHAZADO",

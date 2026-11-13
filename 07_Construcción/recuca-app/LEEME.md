@@ -29,7 +29,7 @@ la forma de este repositorio.
 > **Estado al 12 de noviembre de 2026: los ocho módulos comprometidos están
 > construidos, más M15.** M01, M02, M03, M04 simplificado, M05, M07, M11 y M14
 > completos, revisados a mano por Sofía en el navegador contra su backend real.
-> Esquema en **V25**. Suite del backend: **520 pruebas, 0 fallos** (12 nov);
+> Esquema en **V26**. Suite del backend: **543 pruebas, 0 fallos** (13 nov);
 > frontend: 133 pruebas. Lo que queda fuera, a propósito, está en «Lo que no se
 > construyó» al final de la sección de endpoints.
 >
@@ -145,9 +145,10 @@ mvn -pl backend/recuca-arranque spring-boot:run
 > corre la versión vieja sin avisar. `puesta_en_marcha\arrancar_backend.ps1`
 > ya instala antes de arrancar; úselo.
 
-Flyway aplica las veinticinco migraciones (V1 a V25) al arrancar. La base queda
-con 15 esquemas y 83 tablas, exactamente las del `Diccionario_Datos_Recuca_v2.0`
-(regenerado contra V25 el 12 nov).
+Flyway aplica las veintiséis migraciones (V1 a V26) al arrancar. La base queda
+con 15 esquemas y 83 tablas, las del `Diccionario_Datos_Recuca_v2.0`
+(regenerado contra V25 el 12 nov; V26 solo añade columnas, ver la tabla de
+migraciones).
 
 ### 4. Sembrar el administrador (DEC-078)
 
@@ -206,7 +207,7 @@ respalda a nivel de motor aunque alguien modificara el código.
 mvn test
 ```
 
-> **Recuento medido el 12 nov 2026: 520 pruebas, 0 fallos** (arranque 411 ·
+> **Recuento medido el 13 nov 2026: 543 pruebas, 0 fallos** (arranque 434 ·
 > M02 67 · M01 26 · M15 12 · núcleo compartido 4). Se corrió con
 > `.\mvnw.cmd test` desde PowerShell, con las variables del `.env` cargadas
 > en el proceso y Docker activo para Testcontainers: **las pruebas de
@@ -265,7 +266,7 @@ mvn test
 Están en `backend/recuca-arranque/src/main/resources/db/migration`. De V1 a V12
 reproducen el diseño original: ocho van por contexto delimitado y cuatro son
 transversales (V1 extensiones y esquemas, V10 vistas de lo derivable, V11 carga
-inicial de catálogos, V12 roles y privilegios). De V13 a V25 son los cambios
+inicial de catálogos, V12 roles y privilegios). De V13 a V26 son los cambios
 posteriores, cada uno con su decisión:
 
 | Migración | Qué cambia | Decisión |
@@ -281,6 +282,8 @@ posteriores, cada uno con su decisión:
 | V23 | Solicitud de carga «Otro» | DEC-193 |
 | V24 | Aviso de solicitud vigente atrasada | DEC-194 |
 | V25 | Periodo de prueba del contrato | DEC-195 |
+| V26 | Estado de la firma en el contrato y en el documento de la ficha | DEC-200 |
+
  **Nunca se edita una migración ya aplicada**: Flyway guarda la suma de
 verificación de cada archivo y el arranque falla si un archivo aplicado cambió.
 Un cambio de esquema es siempre una migración nueva.
@@ -581,7 +584,17 @@ que traduce `empleado.id` a `cuenta_acceso.id` para M15 (DEC-186).
 | POST | `/api/contratos/{id}/renovacion` | CU-032 · renovar (multipart) | Admin |
 | POST | `/api/contratos/{id}/terminacion` | CU-038 · terminar | Admin |
 | POST | `/api/contratos/{id}/periodo-de-prueba` | Corregir o quitar el periodo de prueba (DEC-195) | Admin |
-| GET | `/api/contratos/{id}/descargar` | Documento real del contrato (DEC-189) | Admin |
+| GET | `/api/contratos/{id}/descargar` | Documento del contrato: el generado desde plantilla si lo hay (DEC-202), si no el subido a mano (DEC-189) | Admin |
+| GET | `/api/contratos/plantillas` | CU-036 · plantillas con su versión vigente | Admin |
+| GET | `/api/contratos/plantillas/campos` | CU-036 · campos `{{codigo}}` que una plantilla puede usar | Admin |
+| POST | `/api/contratos/plantillas` | CU-036 · plantilla nueva (multipart: nombre, tipoContrato, archivo .docx) | Admin |
+| POST | `/api/contratos/plantillas/{id}/versiones` | CU-036 FA-02 · versión nueva (multipart) | Admin |
+| POST | `/api/contratos/plantillas/{id}/desactivacion` | CU-036 FA-01 · desactivar | Admin |
+| GET | `/api/contratos/plantillas/{id}/versiones` | CU-036 · versiones de una plantilla | Admin |
+| GET | `/api/contratos/plantillas/versiones/{versionId}/descargar` | CU-036 · el Word de una versión | Admin |
+| GET | `/api/contratos/{id}/plantillas-disponibles` | CU-034 paso 2 · plantillas activas del tipo del contrato | Admin |
+| POST | `/api/contratos/{id}/documentos-generados` | CU-034 · generar desde `{plantillaId}` (409 FE-02, 502 FE-03) | Admin |
+| GET | `/api/contratos/{id}/documentos-generados` | CU-034 · documentos generados, el vigente primero | Admin |
 | POST | `/api/contratos/verificaciones-de-vencimiento` | CU-037 · escotilla | Admin |
 | POST | `/api/contratos/verificaciones-de-periodo-de-prueba` | CU-037 ampliado (DEC-195) · escotilla | Admin |
 
@@ -703,9 +716,10 @@ variables `RECUCA_OPENSIGN_*`.
 
 - **M08, M09, M10, M12 y el resto de M13**: aplazados por DEC-097, con su
   análisis intacto. Sus tablas existen y están vacías.
-- **M04 · CU-034, CU-035 y CU-036** (contrato desde plantilla, enviar a firma
-  desde M04, administrar plantillas). El documento real del contrato se
-  adjunta ya hecho (DEC-189) y se envía a firma desde M15.
+- ~~M04 · CU-034, CU-035 y CU-036~~: estaban aquí hasta el 13 nov 2026.
+  DEC-201 los reabrió y DEC-200 y DEC-202 los construyeron: plantillas en Word,
+  conversión a PDF con Gotenberg (`puesta_en_marcha/gotenberg/`) y estado de la
+  firma en el contrato.
 - **M11 · CU-109 FA-03 y FA-04** (exportar e importar una carpeta completa):
   son la migración desde Google Drive, no el uso diario (DEC-190).
 - **M07 · CU-059 en el backend**: las horas trabajadas se calculan en el

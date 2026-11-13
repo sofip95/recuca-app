@@ -1,6 +1,7 @@
 package co.recuca.arranque.web;
 
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoDeEmpleado;
 import co.recuca.documental.aplicacion.casodeuso.ConsultarDocumentosDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
@@ -60,14 +61,18 @@ public class DocumentoEmpleadoControlador {
         }
     }
 
-    /** {@code tipoDocumentoId} nulo es CU-021 FA-04: el documento es «Otro», sin tipo del catálogo. */
+    /**
+     * {@code tipoDocumentoId} nulo es CU-021 FA-04: el documento es «Otro», sin tipo del catálogo.
+     * {@code estadoFirma} nulo: nunca se envió a firma (DEC-200).
+     */
     public record RespuestaDocumento(long id, Long tipoDocumentoId, String nombre, boolean tieneVencimiento,
-                                     LocalDate fechaVencimiento, String estado, RespuestaVersion versionActual) {
+                                     LocalDate fechaVencimiento, String estado, RespuestaVersion versionActual,
+                                     EstadoDeFirma estadoFirma, String motivoRechazoFirma) {
         static RespuestaDocumento de(DocumentoEmpleado d, VersionDocumento v) {
             return new RespuestaDocumento(d.id().orElseThrow().valor(),
                     d.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null), d.nombre(),
                     d.tieneVencimiento(), d.fechaVencimiento().orElse(null), d.estado().name(),
-                    RespuestaVersion.de(v));
+                    RespuestaVersion.de(v), d.estadoFirma().orElse(null), d.motivoRechazoFirma().orElse(null));
         }
     }
 

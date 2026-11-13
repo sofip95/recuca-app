@@ -69,6 +69,28 @@ export const ETIQUETAS_ESTADO_FIRMANTE: Record<EstadoDelFirmante, string> = {
   CANCELADO: 'Cancelado',
 };
 
+/**
+ * Reflejo de la firma en el documento dueño (DEC-200): `EstadoDeFirma` del
+ * núcleo compartido. Lo traen `Contrato.estadoFirma` y
+ * `FilaDeDocumento.estadoFirma`; nulo si nunca se envió a firma.
+ */
+export type EstadoDeFirma = 'PENDIENTE' | 'FIRMADO' | 'RECHAZADO' | 'CANCELADA';
+
+export const ETIQUETAS_ESTADO_DE_FIRMA: Record<EstadoDeFirma, string> = {
+  PENDIENTE: 'Firma pendiente',
+  FIRMADO: 'Firmado',
+  RECHAZADO: 'Firma rechazada',
+  CANCELADA: 'Firma cancelada',
+};
+
+/** Clase de `.marca` para cada estado de firma. */
+export const MARCA_ESTADO_DE_FIRMA: Record<EstadoDeFirma, string> = {
+  PENDIENTE: 'marca--info',
+  FIRMADO: 'marca--exito',
+  RECHAZADO: 'marca--error',
+  CANCELADA: 'marca--neutro',
+};
+
 /** Coincide con `EnvioAFirmaControlador.RespuestaSolicitudDeFirma`. */
 export interface SolicitudDeFirmaEnviada {
   id: number;

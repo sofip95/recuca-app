@@ -174,7 +174,8 @@ public class DocumentoControlador {
         return new RespuestaDocumento(documento.id().orElseThrow().valor(),
                 documento.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null),
                 documento.nombre(), documento.tieneVencimiento(), documento.fechaVencimiento().orElse(null),
-                documento.estado().name(), null);
+                documento.estado().name(), null, documento.estadoFirma().orElse(null),
+                documento.motivoRechazoFirma().orElse(null));
     }
 
     private static ResponseEntity<byte[]> archivoDescargable(VersionDocumento version, byte[] contenido) {

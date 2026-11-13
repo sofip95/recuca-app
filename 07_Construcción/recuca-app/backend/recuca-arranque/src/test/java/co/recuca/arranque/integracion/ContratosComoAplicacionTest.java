@@ -2,6 +2,10 @@ package co.recuca.arranque.integracion;
 
 import co.recuca.arranque.soporte.BaseDeDatosDePruebasComoAplicacion;
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.GestorDeTransacciones;
+import co.recuca.compartido.evento.PublicadorDeEventos;
+import co.recuca.compartido.evento.SolicitudDeFirmaEnviada;
+import co.recuca.compartido.evento.SolicitudDeFirmaResuelta;
 import co.recuca.empleados.aplicacion.casodeuso.DatosDeLaFicha;
 import co.recuca.empleados.aplicacion.casodeuso.RegistrarEmpleado;
 import co.recuca.empleados.aplicacion.puerto.ActorDeLaOperacion;
@@ -43,6 +47,7 @@ import org.springframework.web.client.RestClient;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,6 +71,8 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
     @Autowired private AutenticarCuenta autenticar;
     @Autowired private CambiarContrasena cambiar;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private PublicadorDeEventos eventos;
+    @Autowired private GestorDeTransacciones transacciones;
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String CLAVE = "R3cuca-Contratos-2026*";
@@ -400,9 +407,81 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
         assertThat(r.estado).isEqualTo(404);
     }
 
+    // ==================================================================
+    // CU-035, DEC-200 · reflejo de la firma digital en el contrato
+    // ==================================================================
+
+    @Test @Order(24)
+    @DisplayName("CU-035 · un contrato recién registrado no tiene estado de firma")
+    void contratoNuevoSinEstadoDeFirma() throws Exception {
+        JsonNode c = contratoDelHistorial(activoId, contratoConArchivoId);
+        assertThat(c.get("estadoFirma").isNull()).isTrue();
+        assertThat(pendienteDeFirma(contratoConArchivoId)).isFalse();
+    }
+
+    @Test @Order(25)
+    @DisplayName("CU-035 · enviado a firma: PENDIENTE y pendiente_de_firma = true")
+    void enviadoAFirmaQuedaPendiente() throws Exception {
+        transacciones.enTransaccion(() -> eventos.publicar(new SolicitudDeFirmaEnviada(
+                800_001, "CONTRATO", contratoConArchivoId, Instant.now())));
+
+        assertThat(contratoDelHistorial(activoId, contratoConArchivoId).get("estadoFirma").asString())
+                .isEqualTo("PENDIENTE");
+        assertThat(pendienteDeFirma(contratoConArchivoId)).isTrue();
+    }
+
+    @Test @Order(26)
+    @DisplayName("CU-035 · firma rechazada: el contrato sigue VIGENTE, marcado RECHAZADO con el motivo")
+    void rechazadoQuedaMarcado() throws Exception {
+        transacciones.enTransaccion(() -> eventos.publicar(new SolicitudDeFirmaResuelta(
+                800_001, "CONTRATO", contratoConArchivoId, "RECHAZADO", "El salario no coincide",
+                Instant.now())));
+
+        JsonNode c = contratoDelHistorial(activoId, contratoConArchivoId);
+        assertThat(c.get("estado").asString()).isEqualTo("VIGENTE");
+        assertThat(c.get("estadoFirma").asString()).isEqualTo("RECHAZADO");
+        assertThat(c.get("motivoRechazoFirma").asString()).isEqualTo("El salario no coincide");
+        assertThat(pendienteDeFirma(contratoConArchivoId)).isFalse();
+    }
+
+    @Test @Order(27)
+    @DisplayName("CU-035 · reenviado y firmado: FIRMADO, sin motivo; la renovación no hereda el estado")
+    void reenviadoYFirmado() throws Exception {
+        transacciones.enTransaccion(() -> {
+            eventos.publicar(new SolicitudDeFirmaEnviada(800_002, "CONTRATO", contratoConArchivoId, Instant.now()));
+            eventos.publicar(new SolicitudDeFirmaResuelta(800_002, "CONTRATO", contratoConArchivoId, "FIRMADO",
+                    null, Instant.now()));
+        });
+        JsonNode c = contratoDelHistorial(activoId, contratoConArchivoId);
+        assertThat(c.get("estadoFirma").asString()).isEqualTo("FIRMADO");
+        assertThat(c.get("motivoRechazoFirma").isNull()).isTrue();
+
+        Respuesta r = renovarContrato(contratoConArchivoId, "TERMINO_INDEFINIDO", cargoId,
+                LocalDate.of(2031, 1, 1), null, tokenAdmin);
+        assertThat(r.estado).isEqualTo(200);
+        JsonNode nuevo = JSON.readTree(r.cuerpo);
+        assertThat(nuevo.get("estadoFirma").isNull()).as("el contrato renovado no se ha enviado a firma").isTrue();
+        assertThat(contratoDelHistorial(activoId, contratoConArchivoId).get("estadoFirma").asString())
+                .as("el anterior conserva su firma").isEqualTo("FIRMADO");
+    }
+
     // ------------------------------------------------------------------
     // Ayudantes
     // ------------------------------------------------------------------
+
+    private JsonNode contratoDelHistorial(long empleadoId, long contratoId) throws Exception {
+        Respuesta r = get("/api/empleados/" + empleadoId + "/contratos", tokenAdmin);
+        assertThat(r.estado).isEqualTo(200);
+        for (JsonNode c : JSON.readTree(r.cuerpo)) {
+            if (c.get("id").asLong() == contratoId) return c;
+        }
+        throw new AssertionError("El contrato " + contratoId + " no está en el historial");
+    }
+
+    private boolean pendienteDeFirma(long contratoId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT pendiente_de_firma FROM contratos.contrato WHERE id = ?", Boolean.class, contratoId));
+    }
 
     private long contratoHistoricoId;
 

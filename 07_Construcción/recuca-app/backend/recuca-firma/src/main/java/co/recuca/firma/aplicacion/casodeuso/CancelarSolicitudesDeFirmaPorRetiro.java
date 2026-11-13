@@ -30,9 +30,8 @@ import java.util.List;
  * esto ya participa en la transacción de CU-017.</p>
  *
  * <p>Publica {@code SolicitudDeFirmaResuelta} por cada solicitud cancelada:
- * es el evento que, cuando exista su suscriptor en {@code contratos}
- * (pendiente de CU-034/035/036, DEC-097), mantendrá
- * {@code contratos.contrato.pendiente_de_firma} al día.</p>
+ * con él, {@code ReaccionesAlEstadoDeFirma} marca el contrato o el documento
+ * de la ficha como {@code CANCELADA} (DEC-200).</p>
  */
 public class CancelarSolicitudesDeFirmaPorRetiro {
 
@@ -70,7 +69,8 @@ public class CancelarSolicitudesDeFirmaPorRetiro {
             auditar(solicitud, empleadoId);
             eventos.publicar(new SolicitudDeFirmaResuelta(
                     solicitud.id().map(SolicitudDeFirmaId::valor).orElseThrow(),
-                    solicitud.documentoTipo(), solicitud.documentoId(), solicitud.estado().name(), reloj.ahora()));
+                    solicitud.documentoTipo(), solicitud.documentoId(), solicitud.estado().name(), null,
+                    reloj.ahora()));
         }
         return canceladas;
     }

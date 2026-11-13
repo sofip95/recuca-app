@@ -41,7 +41,7 @@ No sustituye a ningún documento del proyecto: los remite. Cuando aquí se resum
 | Casos de uso especificados | 120 |
 | Casos de uso anulados durante el análisis | 13 |
 | Módulos funcionales | 14 |
-| Decisiones registradas (diseño y construcción) | 199 (DEC-001 a DEC-199; 3 sustituidas o anuladas y 3 sustituidas parcialmente) |
+| Decisiones registradas (diseño y construcción) | 202 (DEC-001 a DEC-202; 3 sustituidas o anuladas y 5 sustituidas parcialmente) |
 | Diagramas | 43 imágenes y 24 fuentes |
 
 Los casos de uso anulados no son un descarte: son casos que el análisis demostró innecesarios o duplicados. Están registrados con su motivo en `Catalogo_Casos_de_Uso`, sección 6, y esa lista es tan parte del análisis como los 120 que quedaron.
@@ -76,14 +76,14 @@ Todas las cifras de esta tabla excluyen las particiones de la bitácora de audit
 | Migraciones Flyway | 25 (≈ 3.070 líneas SQL) |
 | Frontend Angular | 54 pantallas y componentes con plantilla, ≈ 29.000 líneas |
 | Casos de uso implementados | Los 67 del alcance de DEC-097 (salvo las partes que la tabla de abajo declara), más los 3 de M15 |
-| Pruebas automatizadas | **520 del backend, todas en verde** (12 nov) y 133 del frontend |
+| Pruebas automatizadas | **543 del backend, todas en verde** (13 nov) y 133 del frontend |
 
 | Módulo | Casos de uso | Decisiones |
 |---|---|---|
 | M01 · Seguridad | CU-001 a CU-006, CU-128 a CU-130, CU-133 | DEC-057 a DEC-081, DEC-145 a DEC-150 |
 | M02 · Empleados | CU-007 a CU-019, CU-127, CU-131, CU-132 | DEC-082 a DEC-102, DEC-151 a DEC-153 |
 | M03 · Gestión documental | CU-020 a CU-030 | DEC-155 a DEC-161, DEC-165, DEC-191, DEC-193, DEC-194 |
-| M04 · Contratos (simplificado) | CU-031 a CU-033, CU-037, CU-038 (sin CU-034 a CU-036) | DEC-162, DEC-182, DEC-189, DEC-195 |
+| M04 · Contratos | CU-031 a CU-038, con plantillas en Word (CU-034 a CU-036 reabiertos el 13 nov) | DEC-162, DEC-182, DEC-189, DEC-195, DEC-200 a DEC-202 |
 | M05 · Novedades y tiempos | CU-039 a CU-054 | DEC-166 a DEC-170, DEC-191, DEC-196 |
 | M07 · Asistencia | CU-057, CU-058; CU-059 solo en pantalla | DEC-171 a DEC-181, DEC-184, DEC-192 |
 | M11 · Biblioteca | CU-107 a CU-110 (sin CU-109 FA-03/FA-04) | DEC-190 |
@@ -367,7 +367,7 @@ RECUCA\
 ├── 03_Diseño\             Modelo de dominio, arquitectura, MER y los 43 diagramas
 ├── 04_Base_de_datos\      Diccionario de datos y el esquema físico original
 ├── 05_Infraestructura\    Stack, despliegue, respaldos y sus guiones
-├── 06_Decisiones\         Las 199 decisiones; se empieza por Indice_de_Decisiones.md
+├── 06_Decisiones\         Las 202 decisiones; se empieza por Indice_de_Decisiones.md
 ├── 07_Construcción\       El código: backend y frontend en recuca-app
 └── 08_Sustentación\       Este documento
 ```
@@ -508,8 +508,8 @@ La tabla que sigue usa `recuca-seguridad` como ejemplo; vale igual para cualquie
 
 | Archivo | Qué contiene |
 |---|---|
-| `Indice_de_Decisiones.md` | **La puerta de entrada.** Las 199 decisiones, una fila cada una, agrupadas por bloque; dice dónde está el texto completo de cada una, cuáles ya no están vigentes y qué queda pendiente (hoy, nada). El número de una decisión nueva se toma de aquí |
-| `Decisiones.md` y su `.docx` | El registro consolidado: el texto completo de las 199 decisiones, con contexto, alternativas, decisión y consecuencias. DEC-001 a DEC-081 se escribieron ahí directamente; desde DEC-082 reúne, copiados sin redactar de nuevo, los extractos de cada tanda (completado el 12 nov) |
+| `Indice_de_Decisiones.md` | **La puerta de entrada.** Las 202 decisiones, una fila cada una, agrupadas por bloque; dice dónde está el texto completo de cada una, cuáles ya no están vigentes y qué queda pendiente (hoy, nada). El número de una decisión nueva se toma de aquí |
+| `Decisiones.md` y su `.docx` | El registro consolidado: el texto completo de las 202 decisiones, con contexto, alternativas, decisión y consecuencias. DEC-001 a DEC-081 se escribieron ahí directamente; desde DEC-082 reúne, copiados sin redactar de nuevo, los extractos de cada tanda (completado el 12 nov) |
 | `Extractos_por_tanda\` | DEC-057 a DEC-102, en `.docx`, agrupadas por el momento en que se tomaron |
 | `Decisiones_DEC-nnn….md` | DEC-103 en adelante, un extracto en Markdown por tanda |
 
@@ -570,7 +570,6 @@ El orden de `Catalogo_Casos_de_Uso` §7 se ajustó dos veces, cada una con su de
 ### 11.2 Lo que queda fuera de este ciclo, a propósito
 
 - **M08, M09, M10, M12 y el resto de M13**, aplazados por DEC-097 con su análisis intacto. Sus tablas existen y están vacías.
-- **CU-034 a CU-036 de M04** (contratos desde plantilla). El documento real del contrato se adjunta ya hecho y se envía a firma desde M15.
 - **CU-109 FA-03 y FA-04 de M11** (exportar e importar carpetas completas, la migración desde Google Drive).
 - **CU-059 en el backend**: las horas trabajadas se calculan en pantalla.
 - **Correo real.** Las notificaciones llegan a la bandeja interna de M14, pero no hay infraestructura de correo: el enlace de recuperación de contraseña (CU-128) no llega a nadie. No se simula.
@@ -600,7 +599,7 @@ El puerto de firma digital que esta sección pedía declarar antes de empezar M1
 
 **Qué distingue este trabajo de una implementación al uso.**
 
-- **Cada decisión está registrada con sus alternativas**: 199 decisiones numeradas que se pueden auditar una por una, con un índice que dice cuáles siguen vigentes.
+- **Cada decisión está registrada con sus alternativas**: 202 decisiones numeradas que se pueden auditar una por una, con un índice que dice cuáles siguen vigentes.
 - **Las reglas de negocio las hace cumplir la base de datos**, no el código. Un dato inconsistente no puede entrar, venga por donde venga.
 - **La arquitectura documentada es verificable**: once reglas se comprueban solas en cada compilación, incluida la frontera entre módulos.
 - **La documentación no puede mentir**: el diccionario de datos y los diagramas MER se generan desde la base.

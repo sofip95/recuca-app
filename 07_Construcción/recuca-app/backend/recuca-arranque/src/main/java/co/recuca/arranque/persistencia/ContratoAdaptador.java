@@ -2,6 +2,7 @@ package co.recuca.arranque.persistencia;
 
 import co.recuca.compartido.dominio.ArchivoAlmacenado;
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.contratos.aplicacion.puerto.ContratoRepositorio;
 import co.recuca.contratos.dominio.CargoId;
@@ -55,6 +56,9 @@ public class ContratoAdaptador implements ContratoRepositorio {
             e.setArchivoTamanoBytes(a.tamanoBytes());
             e.setArchivoHash(a.hash());
         });
+        e.setPendienteDeFirma(contrato.pendienteDeFirma());
+        e.setEstadoFirma(contrato.estadoFirma().map(EstadoDeFirma::name).orElse(null));
+        e.setMotivoRechazoFirma(contrato.motivoRechazoFirma().orElse(null));
 
         // saveAndFlush: ex_contrato_sin_traslape (CU-031 FE-01, CU-032 FE-02)
         // debe salir aquí, dentro del manejador que sabe traducirla.
@@ -110,7 +114,9 @@ public class ContratoAdaptador implements ContratoRepositorio {
                 e.getMotivoTerminacion() == null ? null : MotivoTerminacion.valueOf(e.getMotivoTerminacion()),
                 e.getFechaTerminacionEfectiva(),
                 e.getContratoAnteriorId() == null ? null : ContratoId.de(e.getContratoAnteriorId()),
-                archivoDe(e));
+                archivoDe(e),
+                e.getEstadoFirma() == null ? null : EstadoDeFirma.valueOf(e.getEstadoFirma()),
+                e.getMotivoRechazoFirma());
     }
 
     private ArchivoAlmacenado archivoDe(ContratoEntidad e) {
