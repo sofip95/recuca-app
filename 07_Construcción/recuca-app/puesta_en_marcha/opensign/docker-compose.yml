@@ -10,6 +10,9 @@
 # URL que usa Recuca:        http://localhost:3011/api/app
 # Correos de OpenSign:       http://localhost:8026  (MailHog)
 # Ver LEEME.md en esta carpeta.
+#
+# restart: unless-stopped, igual que recuca-postgres: sin eso los contenedores
+# no vuelven solos cuando Docker se reinicia (visto el 13 nov 2026, DEC-199).
 
 name: opensign-test
 
@@ -37,6 +40,7 @@ services:
   mongo:
     image: mongo:latest
     container_name: opensign-test-mongo
+    restart: unless-stopped
     ports: ["27019:27017"]
     volumes: [opensign-test-data:/data/db]
     networks: [app-network]
@@ -44,6 +48,7 @@ services:
   server:
     image: opensign/opensignserver:main
     container_name: opensign-test-server
+    restart: unless-stopped
     depends_on: [mongo]
     ports: ["8090:8080"]
     environment:
@@ -56,6 +61,7 @@ services:
   client:
     image: opensign/opensign:main
     container_name: opensign-test-client
+    restart: unless-stopped
     depends_on: [server]
     ports: ["3010:3000"]
     environment:
@@ -67,6 +73,7 @@ services:
   caddy:
     image: caddy:latest
     container_name: opensign-test-caddy
+    restart: unless-stopped
     ports: ["3011:3011"]
     environment:
       HOST_URL: http://localhost:3011
@@ -79,6 +86,7 @@ services:
   mailhog:
     image: mailhog/mailhog:latest
     container_name: opensign-test-mailhog
+    restart: unless-stopped
     ports: ["1026:1025", "8026:8025"]
     networks: [app-network]
 

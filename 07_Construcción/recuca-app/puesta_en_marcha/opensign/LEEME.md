@@ -48,6 +48,11 @@ arrancar: `docker compose stop` / `docker compose up -d`. **No usar
 `docker compose down -v`**: `-v` borra los volúmenes, y con ellos la cuenta y
 los documentos de OpenSign.
 
+Los cinco servicios tienen `restart: unless-stopped`, así que vuelven solos
+cuando Docker o el equipo se reinician (salvo que se hayan detenido a mano con
+`stop`). Antes del 13 nov 2026 no lo tenían, y un reinicio de Docker dejaba
+OpenSign apagado y «Enviar a firma» fallando (DEC-199).
+
 Si «Enviar a firma» responde 502 `PROVEEDOR_DE_FIRMA_NO_DISPONIBLE` o la traza
 muestra `ConnectException` hacia `localhost:3011`, la pila está detenida: no es
 un defecto del código.

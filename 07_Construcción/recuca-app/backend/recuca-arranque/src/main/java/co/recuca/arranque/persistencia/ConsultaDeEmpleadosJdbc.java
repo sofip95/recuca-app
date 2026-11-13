@@ -111,7 +111,8 @@ public class ConsultaDeEmpleadosJdbc implements ConsultaDeEmpleados {
              WHERE (:incluirRetirados OR e.estado = 'ACTIVO')
                AND (CAST(:busqueda AS text) IS NULL
                     OR e.identidad_numero = CAST(:busqueda AS citext)
-                    OR (e.apellidos || ' ' || e.nombres) ILIKE CAST(:patron AS text))
+                    OR (e.apellidos || ' ' || e.nombres) ILIKE CAST(:patron AS text)
+                    OR (e.nombres || ' ' || e.apellidos) ILIKE CAST(:patron AS text))
                AND (CAST(:cargo AS bigint) IS NULL OR e.cargo_id = CAST(:cargo AS bigint))
                AND (CAST(:area AS text) IS NULL OR c.area_dependencia = CAST(:area AS text))
                AND (CAST(:turno AS bigint) IS NULL

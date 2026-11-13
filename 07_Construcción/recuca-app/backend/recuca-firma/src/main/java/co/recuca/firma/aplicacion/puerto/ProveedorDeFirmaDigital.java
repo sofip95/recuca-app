@@ -48,9 +48,14 @@ public interface ProveedorDeFirmaDigital {
      * Lo que el proveedor reporta de un firmante. Se correlaciona con el
      * {@link co.recuca.firma.dominio.Firmante} de Recuca por correo, porque
      * es el único dato que ambos lados comparten con seguridad.
+     *
+     * <p>{@code huellaDocumento}: SHA-256 en hexadecimal (64 caracteres) del
+     * documento firmado tal como el proveedor lo entrega en el momento de la
+     * consulta, o {@code null} si no se pudo obtener. Solo aplica a firmas.</p>
      */
     record EvidenciaExterna(String correoFirmante, boolean firmado, boolean rechazado, Instant fechaHora,
-                            String identidad, String motivoRechazo, String datosCrudosJson) {}
+                            String identidad, String motivoRechazo, String datosCrudosJson,
+                            String huellaDocumento) {}
 
     /** El proveedor no recibió el documento o no se pudo comunicar con él (CU-122 FE-03). */
     class FalloDelProveedor extends RuntimeException {

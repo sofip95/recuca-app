@@ -118,6 +118,8 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
         String signedUrl = doc.path("SignedUrl").isMissingNode() ? null : doc.path("SignedUrl").asText(null);
 
         List<EvidenciaExterna> evidencias = new ArrayList<>();
+        String huella = null;
+        boolean huellaCalculada = false;
         for (JsonNode entrada : doc.path("AuditTrail")) {
             String actividad = entrada.path("Activity").asText("");
             String contactId = entrada.path("UserPtr").path("objectId").asText(null);
@@ -132,20 +134,106 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
             }
             if ("Signed".equalsIgnoreCase(actividad)) {
                 Instant firmadoEn = parseInstant(entrada.path("SignedOn").asText(null));
+                if (!huellaCalculada) {
+                    huella = huellaDelDocumentoFirmado(signedUrl);
+                    huellaCalculada = true;
+                }
                 evidencias.add(new EvidenciaExterna(correoFirmante, true, false, firmadoEn, identidad, null,
-                        entrada.toString()));
+                        entrada.toString(), huella));
             } else if ("Declined".equalsIgnoreCase(actividad) || "Rejected".equalsIgnoreCase(actividad)) {
-                // No verificado contra un rechazo real en esta sesión: el campo
-                // del motivo se intenta leer con varios nombres plausibles
-                // (DeclineReason/Reason/Message); confirmar contra una prueba
-                // real de rechazo antes de depender de este dato en producción.
                 String motivo = primero(entrada, "DeclineReason", "Reason", "Message");
                 Instant cuando = parseInstant(entrada.path("ViewedOn").asText(null));
                 evidencias.add(new EvidenciaExterna(correoFirmante, false, true, cuando, identidad,
-                        motivo == null ? "Rechazado por el firmante" : motivo, entrada.toString()));
+                        motivo == null ? "Rechazado por el firmante" : motivo, entrada.toString(), null));
+            }
+        }
+        if (doc.path("IsDeclined").asBoolean(false)
+                && evidencias.stream().noneMatch(EvidenciaExterna::rechazado)) {
+            EvidenciaExterna rechazo = rechazoDelDocumento(doc);
+            if (rechazo != null) {
+                evidencias.add(rechazo);
             }
         }
         return new EstadoExternoDeSolicitud(completado, signedUrl, evidencias);
+    }
+
+    /**
+     * CU-123 · rechazo. Verificado contra un rechazo real el 12 nov 2026: OpenSign
+     * NO deja una entrada "Declined" en el {@code AuditTrail} (solo queda "Viewed").
+     * El rechazo vive en el propio documento: {@code IsDeclined = true},
+     * {@code DeclineReason} (el motivo escrito por el firmante) y {@code DeclineBy},
+     * un puntero al {@code _User} del firmante, no a su contacto. Ese usuario no se
+     * puede leer con la sesión de Recuca (404), así que se resuelve recorriendo los
+     * contactos de {@code Signers}, cuyo {@code UserId} apunta al mismo usuario.
+     *
+     * <p>Si {@code DeclineBy} no coincide con ningún firmante (por ejemplo, porque fue
+     * Recuca quien anuló el documento en {@link #cancelar}), no se inventa un rechazo.</p>
+     */
+    /**
+     * Huella SHA-256 (RF-FIR-02, {@code evidencia_huella_documento}) del documento
+     * firmado. Verificado el 12 nov 2026 contra OpenSign real: el {@code SignedUrl}
+     * del documento trae un token que el proveedor regenera en cada consulta y que
+     * vence a los pocos minutos, así que se descarga en esta misma vuelta del
+     * sondeo; los {@code SignedUrl} de cada entrada del {@code AuditTrail} quedan
+     * con el token de cuando se firmó y ya no se pueden descargar (400).
+     *
+     * <p>Por eso la huella es la del documento <b>tal como el proveedor lo entrega
+     * cuando Recuca registra la firma</b>: si un firmante intermedio y el
+     * siguiente firman entre dos vueltas del sondeo, ambos quedan con la huella de
+     * la versión más reciente. Si la descarga falla, la firma se registra igual sin
+     * huella (columna NULL): perder la firma por no poder calcular un dato
+     * accesorio sería peor.</p>
+     */
+    private String huellaDelDocumentoFirmado(String signedUrl) {
+        if (signedUrl == null || signedUrl.isBlank()) {
+            return null;
+        }
+        try {
+            byte[] pdf = RestClient.create().get().uri(java.net.URI.create(signedUrl))
+                    .retrieve().body(byte[].class);
+            if (pdf == null || pdf.length == 0) {
+                return null;
+            }
+            return java.util.HexFormat.of().formatHex(
+                    java.security.MessageDigest.getInstance("SHA-256").digest(pdf));
+        } catch (Exception e) {
+            log.warn("CU-123 · no se pudo descargar el documento firmado para calcular su huella: {}",
+                    e.getMessage());
+            return null;
+        }
+    }
+
+    private EvidenciaExterna rechazoDelDocumento(JsonNode doc) {
+        String usuarioQueRechazo = doc.path("DeclineBy").path("objectId").asText(null);
+        if (usuarioQueRechazo == null) {
+            return null;
+        }
+        String motivo = doc.path("DeclineReason").asText(null);
+        Instant cuando = parseInstant(doc.path("updatedAt").asText(null));
+        for (JsonNode firmante : doc.path("Signers")) {
+            String contactId = firmante.path("objectId").asText(null);
+            if (contactId == null) {
+                continue;
+            }
+            JsonNode contacto = llamar("GET", "/classes/contracts_Contactbook/" + contactId, null);
+            if (!usuarioQueRechazo.equals(contacto.path("UserId").path("objectId").asText(null))) {
+                continue;
+            }
+            String correoFirmante = contacto.path("Email").asText(null);
+            if (correoFirmante == null) {
+                return null;
+            }
+            ObjectNode crudo = mapper.createObjectNode()
+                    .put("IsDeclined", true)
+                    .put("DeclineReason", motivo)
+                    .put("DeclineBy", usuarioQueRechazo)
+                    .put("updatedAt", doc.path("updatedAt").asText(null));
+            return new EvidenciaExterna(correoFirmante, false, true, cuando,
+                    contacto.path("Name").asText(null),
+                    motivo == null || motivo.isBlank() ? "Rechazado por el firmante" : motivo,
+                    crudo.toString(), null);
+        }
+        return null;
     }
 
     /**

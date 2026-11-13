@@ -52,8 +52,10 @@ comitearlo se hizo una revisión completa con pruebas en vivo.
   subir, descargar, versiones, retirar y restaurar).
 
 **Decisión — revisión de M15.** Envío con **orden secuencial** opcional de
-firmantes (`SendinOrder` de OpenSign: cada uno recibe la invitación cuando
-firma el anterior); **cancelación real** de las solicitudes pendientes cuando
+firmantes (`SendinOrder` + `SendInOrderStrict` de OpenSign: nadie puede
+finalizar su firma antes que el anterior; *corregido el 12 nov tras la prueba
+en vivo, DEC-199: todos reciben la invitación de Recuca al enviar, y OpenSign
+reenvía la del siguiente cuando firma el anterior*); **cancelación real** de las solicitudes pendientes cuando
 se retira un firmante (`CancelarSolicitudesDeFirmaPorRetiro`, RN-14, sin
 bloquear el retiro); corrección de un bucle que marcaba como rechazados a
 todos los firmantes cuando uno rechazaba.

@@ -87,6 +87,8 @@ export interface FirmanteConEvidencia {
   identidad: string | null;
   /** Instante ISO de la firma. `null` mientras no haya firmado. */
   fechaFirma: string | null;
+  /** SHA-256 (hex) del documento firmado cuando Recuca registró la firma (DEC-199). `null` si no hay. */
+  huellaDocumento: string | null;
   motivoRechazo: string | null;
 }
 

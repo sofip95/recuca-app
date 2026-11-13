@@ -70,6 +70,7 @@
               <th>Estado</th>
               <th>Identidad (del proveedor)</th>
               <th>Fecha de firma</th>
+              <th>Huella SHA-256 del documento</th>
               <th>Motivo de rechazo</th>
             </tr>
           </thead>
@@ -90,6 +91,13 @@
                 </td>
                 <td>{{ f.identidad || '—' }}</td>
                 <td>{{ f.fechaFirma ? (f.fechaFirma | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                <td>
+                  @if (f.huellaDocumento) {
+                    <code class="huella" [attr.title]="f.huellaDocumento">{{ f.huellaDocumento | slice: 0 : 16 }}…</code>
+                  } @else {
+                    —
+                  }
+                </td>
                 <td>{{ f.motivoRechazo || '—' }}</td>
               </tr>
             }

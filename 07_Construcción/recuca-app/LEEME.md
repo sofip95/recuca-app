@@ -657,7 +657,7 @@ módulos por puerto.
 | GET | `/api/firma/solicitudes` | Panel: solo `PENDIENTE_DE_FIRMA` (DEC-187) | Admin |
 | GET | `/api/firma/solicitudes/todas` | Todas, cualquier estado | Admin |
 | GET | `/api/firma/solicitudes/firmante/{cuentaId}` | Lo que firmó o debe firmar una cuenta | Admin |
-| GET | `/api/firma/solicitudes/{id}` | CU-124 · evidencia | Admin |
+| GET | `/api/firma/solicitudes/{id}` | CU-124 · evidencia (identidad, fecha y huella SHA-256 del documento firmado, DEC-199) | Admin |
 | GET | `/api/firma/solicitudes/{id}/descargar` | Copia propia del documento (DEC-188) | Admin |
 | GET | `/api/firma/mis-firmas` | CU-124 FA-03 | Titular |
 

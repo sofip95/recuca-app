@@ -137,7 +137,7 @@ public class ActualizarEstadoDeSolicitudesDeFirma {
                 break;
             } else if (evidencia.firmado()) {
                 firmante.registrarFirma(new EvidenciaDeFirma(evidencia.identidad(), evidencia.fechaHora(),
-                        evidencia.datosCrudosJson(), null));
+                        evidencia.datosCrudosJson(), evidencia.huellaDocumento()));
                 huboTransicion = true;
             }
         }
