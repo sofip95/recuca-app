@@ -103,3 +103,13 @@ el aviso de proveedor caído. Se arrancaron los contenedores existentes, sin
 tocar datos, y la #15 salió bien. La receta (`puesta_en_marcha/opensign/
 docker-compose.yml`) ahora declara `restart: unless-stopped` en los cinco
 servicios, y a los contenedores actuales se les aplicó con `docker update`.
+
+**Rechazo de un contrato, verificado en vivo (13 nov).** Los rechazos
+anteriores se habían probado con documentos «Otro». La solicitud #16 envió el
+contrato #3 del empleado #47 y el firmante lo rechazó en OpenSign con motivo.
+En el siguiente ciclo del sondeo la #16 pasó a `RECHAZADO`, y la pantalla de
+evidencia muestra «Contrato · documento #3» y el motivo. El contrato no cambió:
+sigue `VIGENTE` y `pendiente_de_firma = false`, porque el evento
+`SolicitudDeFirmaResuelta` todavía no tiene suscriptor (M04, DEC-097). Como
+está diseñado, el rechazo guarda solo el motivo: sin identidad, fecha ni
+huella.
