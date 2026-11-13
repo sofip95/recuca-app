@@ -78,9 +78,9 @@
           </p>
         } @else if (form.controls.modo.value === 'CONTRATO') {
           <p class="peq secundario">
-            Se vincula a uno de los contratos ya registrados del empleado. El archivo no se agrega
-            a su ficha de contratos — M04 todavía no guarda archivos — pero sí queda guardado
-            dentro de esta solicitud de firma.
+            Se vincula a uno de los contratos ya registrados del empleado. Si el contrato ya tiene
+            documento —subido a mano o generado desde una plantilla— se ofrece enviar ese; el
+            estado de la firma queda marcado en el contrato, en la ficha.
           </p>
         } @else {
           <p class="peq secundario">
@@ -183,9 +183,12 @@
             <label class="campo">
               <span class="campo__etiqueta">Contrato</span>
               <select class="campo__caja" formControlName="contratoId" (change)="alCambiarContrato()">
-                <option [value]="null" disabled>Seleccione un contrato</option>
+                <!-- [ngValue], no [value]: con [value] el control recibe el id como
+                     texto («3») y contratoElegido() —que compara con el número— nunca
+                     encontraba el contrato, así que no se ofrecía su documento guardado. -->
+                <option [ngValue]="null" disabled>Seleccione un contrato</option>
                 @for (c of contratosDelDueno(); track c.id) {
-                  <option [value]="c.id">
+                  <option [ngValue]="c.id">
                     {{ etiquetaTipoContrato[c.tipo] }} · {{ c.fechaInicio | date: 'dd/MM/yyyy' }} · {{ c.estado }}
                     @if (c.tieneArchivoPropio) { · con documento guardado }
                   </option>
