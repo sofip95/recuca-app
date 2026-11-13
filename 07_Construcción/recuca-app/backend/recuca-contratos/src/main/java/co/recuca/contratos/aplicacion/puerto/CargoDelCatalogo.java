@@ -18,4 +18,7 @@ import java.util.Optional;
 public interface CargoDelCatalogo {
 
     Optional<String> areaDependenciaDe(CargoId cargoId);
+
+    /** CU-034 · el nombre del cargo, para el campo {@code {{cargo}}} de la plantilla (DEC-202). */
+    Optional<String> nombreDe(CargoId cargoId);
 }

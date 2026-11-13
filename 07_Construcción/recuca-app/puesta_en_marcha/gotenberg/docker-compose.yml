@@ -1,0 +1,24 @@
+# Gotenberg para CU-034 (DEC-202): convierte a PDF el contrato que Recuca
+# genera desde una plantilla de Word. Es LibreOffice dentro de un contenedor,
+# así que el PDF queda igual al Word (membrete, tablas, fuentes).
+#
+# Uso (desde esta carpeta):  docker compose up -d
+# URL que usa Recuca:        http://localhost:3012   (RECUCA_GOTENBERG_URL)
+# Comprobar que responde:    http://localhost:3012/health
+#
+# No guarda nada: no tiene volúmenes ni secretos. restart: unless-stopped por
+# lo mismo que OpenSign (DEC-199): vuelve solo cuando Docker se reinicia.
+
+name: recuca-gotenberg
+
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: recuca-gotenberg
+    restart: unless-stopped
+    ports: ["3012:3000"]
+    command:
+      - gotenberg
+      # Solo la ruta de LibreOffice; Chromium (HTML a PDF) no se usa.
+      - --chromium-auto-start=false
+      - --api-timeout=60s

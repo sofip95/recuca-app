@@ -25,9 +25,9 @@ import java.time.LocalDate;
  * mutadores sueltos.</p>
  *
  * <p>Las cinco columnas {@code archivo_*} (V18) son el documento real del
- * contrato, subido a mano por el administrador — no las de {@code
- * contratos.documento_contrato}, que exige una plantilla (CU-034/036, fuera
- * de alcance, DEC-097) y no se mapea en ningún lado todavía.</p>
+ * contrato, subido a mano por el administrador. El documento generado
+ * desde una plantilla vive aparte, en {@code contratos.documento_contrato}
+ * (CU-034, DEC-202, {@code DocumentoDeContratoJdbc}).</p>
  */
 @Entity
 @Table(name = "contrato", schema = "contratos")

@@ -100,7 +100,12 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
             sentencia.execute("DELETE FROM compartido.aviso_vencimiento_emitido");
             // M04: contratos.contrato referencia empleado, periodo_laboral y
             // cargo; se limpia antes de esas tres tablas, mismo motivo que
-            // documento_empleado (DEC-157).
+            // documento_empleado (DEC-157). Antes, lo que cuelga del contrato y
+            // de las plantillas (CU-034/036, DEC-202), todo ON DELETE RESTRICT.
+            sentencia.execute("DELETE FROM contratos.documento_contrato");
+            sentencia.execute("DELETE FROM contratos.campo_variable_plantilla");
+            sentencia.execute("DELETE FROM contratos.version_plantilla");
+            sentencia.execute("DELETE FROM contratos.plantilla_contrato");
             sentencia.execute("DELETE FROM contratos.contrato");
             sentencia.execute("DELETE FROM seguridad.sesion");
             sentencia.execute("DELETE FROM seguridad.token_recuperacion");

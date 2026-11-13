@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 13 de noviembre de 2026
-· **Total: 201 decisiones**, de las cuales 193 vigentes, 3 sustituidas o anuladas
+· **Total: 202 decisiones**, de las cuales 194 vigentes, 3 sustituidas o anuladas
 y 5 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -701,15 +701,17 @@ local de OpenSign. Detalle en `Decisiones_DEC-199`.
 |---|---|---|---|
 | 199 | CU-123 detecta el rechazo por `IsDeclined`/`DeclineReason`/`DeclineBy` del documento (resuelto a firmante vía `Signers` → `UserId`), porque un rechazo real de OpenSign no deja entrada en el `AuditTrail`. Corrige además la descripción del orden secuencial de DEC-190: todos reciben la invitación; `SendInOrderStrict` impide finalizar fuera de turno . Además: huella SHA-256 del documento firmado en la evidencia (API y pantalla de CU-124), búsqueda de empleados por nombre completo en ambos órdenes (CU-016 y firmantes), y la pantalla de envío lista el orden secuencial completo | 12 nov | Aceptada · firma secuencial (#12) y detección del rechazo (#13) verificadas en vivo · huella del documento, búsqueda por nombre completo y orden en pantalla verificados en vivo con la solicitud #15 (13 nov) · rechazo de un contrato (#16) y de un documento del catálogo (#17) verificados en vivo · el documento rechazado que seguía VIGENTE sin marca se resolvió con DEC-200 · receta de OpenSign con restart: unless-stopped |
 
-## Bloque 44 · Cierre de M04: estado de firma y reapertura de las plantillas (DEC-200 a DEC-201)
+## Bloque 44 · Cierre de M04: estado de firma y plantillas de contrato (DEC-200 a DEC-202)
 
 Lo que dejó la prueba en vivo de DEC-199: un rechazo no se veía fuera de M15.
-Sofía pidió marcarlo y terminar M04. Detalle en `Decisiones_DEC-200_a_DEC-201`.
+Sofía pidió marcarlo y terminar M04. Detalle en `Decisiones_DEC-200_a_DEC-201`
+y `Decisiones_DEC-202`.
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 200 | El contrato (M04) y el documento de la ficha (M03) guardan su propio reflejo de la firma: `estado_firma` (`PENDIENTE`/`FIRMADO`/`RECHAZADO`/`CANCELADA`) y `motivo_rechazo_firma` (V26); `pendiente_de_firma` atada por CHECK. Lo mantiene `ReaccionesAlEstadoDeFirma` con `SolicitudDeFirmaEnviada` (nuevo) y `SolicitudDeFirmaResuelta` (gana `motivoRechazo`). Un rechazo no retira nada: marca y motivo en la ficha. Cubre CU-035 | 13 nov | Aceptada · decisión de Sofía (marcar, no retirar) · 8 pruebas HTTP nuevas y suite completa · V26 probada contra la base real con ROLLBACK · **pendiente de verificar en vivo tras reiniciar el backend** |
-| 201 | Se reabren CU-034 (generar contrato desde plantilla) y CU-036 (administrar plantillas) en este ciclo; CU-035 queda cubierto por M15 + DEC-200. Sustituye parcialmente a DEC-097 y DEC-147 solo en esa parte de M04; el resto del recorte sigue | 13 nov | Aceptada · decisión de Sofía · **diseño de CU-034/036 pendiente de su aprobación antes de construir** |
+| 201 | Se reabren CU-034 (generar contrato desde plantilla) y CU-036 (administrar plantillas) en este ciclo; CU-035 queda cubierto por M15 + DEC-200. Sustituye parcialmente a DEC-097 y DEC-147 solo en esa parte de M04; el resto del recorte sigue | 13 nov | Aceptada · decisión de Sofía · construido con DEC-202 |
+| 202 | CU-034 y CU-036: la plantilla es un Word con marcas `{{campo}}` de un catálogo cerrado (ficha y contrato, nada médico ni social), validadas al subirla (FE-01); se rellena con Apache POI conservando el formato aunque Word parta la marca, y se convierte a PDF con Gotenberg (LibreOffice en contenedor, receta en `puesta_en_marcha/gotenberg/`, `RECUCA_GOTENBERG_URL`). FE-02 dice qué dato falta; FE-03 no guarda nada (502). Versiones y desactivación sin borrado. El PDF generado pasa a ser el documento del contrato que se descarga y se envía a firma (CU-035) | 13 nov | Aceptada · decisión de Sofía (Word + Gotenberg) · 14 pruebas nuevas, suite completa · Gotenberg probado con la receta · **pendiente de verificar en vivo tras reiniciar el backend** |
 
 ---
 

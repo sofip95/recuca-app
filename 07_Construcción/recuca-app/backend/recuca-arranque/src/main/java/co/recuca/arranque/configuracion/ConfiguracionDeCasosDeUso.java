@@ -62,6 +62,13 @@ import co.recuca.contratos.aplicacion.casodeuso.ConsultarHistorialDeContratos;
 import co.recuca.contratos.aplicacion.casodeuso.CorregirPeriodoDePrueba;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarEstadoDeFirmaDelContrato;
+import co.recuca.contratos.aplicacion.casodeuso.AdministrarPlantillasDeContrato;
+import co.recuca.contratos.aplicacion.casodeuso.GenerarDocumentoDeContrato;
+import co.recuca.contratos.aplicacion.puerto.ConversorAPdf;
+import co.recuca.contratos.aplicacion.puerto.DatosDelEmpleadoParaPlantilla;
+import co.recuca.contratos.aplicacion.puerto.DocumentoDeContratoRepositorio;
+import co.recuca.contratos.aplicacion.puerto.MotorDePlantillas;
+import co.recuca.contratos.aplicacion.puerto.PlantillaDeContratoRepositorio;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarTerminacionDeContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RenovarContrato;
 import co.recuca.contratos.aplicacion.casodeuso.VerificarPeriodosDePruebaPorVencer;
@@ -985,8 +992,28 @@ public class ConfiguracionDeCasosDeUso {
 
     /** DEC-200 · reflejo de la firma en el contrato (M04, CU-035). */
     @Bean
-    public RegistrarEstadoDeFirmaDelContrato registrarEstadoDeFirmaDelContrato(ContratoRepositorio contratos) {
-        return new RegistrarEstadoDeFirmaDelContrato(contratos);
+    public RegistrarEstadoDeFirmaDelContrato registrarEstadoDeFirmaDelContrato(ContratoRepositorio contratos,
+            Auditor auditor) {
+        return new RegistrarEstadoDeFirmaDelContrato(contratos, auditor);
+    }
+
+    /** CU-036, DEC-202. */
+    @Bean
+    public AdministrarPlantillasDeContrato administrarPlantillasDeContrato(PlantillaDeContratoRepositorio plantillas,
+            MotorDePlantillas motor, AlmacenDeArchivos almacen, Auditor auditor, GestorDeTransacciones transacciones,
+            Reloj reloj) {
+        return new AdministrarPlantillasDeContrato(plantillas, motor, almacen, auditor, transacciones, reloj);
+    }
+
+    /** CU-034, DEC-202. */
+    @Bean
+    public GenerarDocumentoDeContrato generarDocumentoDeContrato(ContratoRepositorio contratos,
+            PlantillaDeContratoRepositorio plantillas, DocumentoDeContratoRepositorio documentos,
+            DatosDelEmpleadoParaPlantilla datosDelEmpleado, CargoDelCatalogo cargos, MotorDePlantillas motor,
+            ConversorAPdf conversor, AlmacenDeArchivos almacen, Auditor auditor,
+            GestorDeTransacciones transacciones, Reloj reloj) {
+        return new GenerarDocumentoDeContrato(contratos, plantillas, documentos, datosDelEmpleado, cargos, motor,
+                conversor, almacen, auditor, transacciones, reloj);
     }
 
     /** DEC-200 · reflejo de la firma en el documento de la ficha (M03). */

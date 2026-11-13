@@ -5,6 +5,7 @@ import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.contratos.aplicacion.casodeuso.ConsultarHistorialDeContratos;
 import co.recuca.contratos.aplicacion.casodeuso.CorregirPeriodoDePrueba;
+import co.recuca.contratos.aplicacion.casodeuso.GenerarDocumentoDeContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarTerminacionDeContrato;
 import co.recuca.contratos.aplicacion.casodeuso.RenovarContrato;
@@ -37,6 +38,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -62,16 +64,19 @@ public class ContratoControlador {
     private final ConsultarHistorialDeContratos casoHistorial;
     private final RegistrarTerminacionDeContrato casoTerminar;
     private final CorregirPeriodoDePrueba casoCorregirPeriodoDePrueba;
+    private final GenerarDocumentoDeContrato casoGenerar;
     private final AlmacenDeArchivos almacen;
 
     public ContratoControlador(RegistrarContrato casoRegistrar, RenovarContrato casoRenovar,
                                ConsultarHistorialDeContratos casoHistorial, RegistrarTerminacionDeContrato casoTerminar,
-                               CorregirPeriodoDePrueba casoCorregirPeriodoDePrueba, AlmacenDeArchivos almacen) {
+                               CorregirPeriodoDePrueba casoCorregirPeriodoDePrueba,
+                               GenerarDocumentoDeContrato casoGenerar, AlmacenDeArchivos almacen) {
         this.casoRegistrar = casoRegistrar;
         this.casoRenovar = casoRenovar;
         this.casoHistorial = casoHistorial;
         this.casoTerminar = casoTerminar;
         this.casoCorregirPeriodoDePrueba = casoCorregirPeriodoDePrueba;
+        this.casoGenerar = casoGenerar;
         this.almacen = almacen;
     }
 
@@ -96,17 +101,35 @@ public class ContratoControlador {
                                     LocalDate fechaFinPeriodoDePrueba, EstadoDelContrato estado,
                                     MotivoTerminacion motivoTerminacion, LocalDate fechaTerminacionEfectiva,
                                     Long contratoAnteriorId, boolean tieneArchivoPropio,
-                                    EstadoDeFirma estadoFirma, String motivoRechazoFirma) {
-        static RespuestaContrato de(Contrato c) {
+                                    EstadoDeFirma estadoFirma, String motivoRechazoFirma,
+                                    DocumentoGenerado documentoGenerado) {
+        static RespuestaContrato de(Contrato c, DocumentoGenerado generado) {
             return new RespuestaContrato(
                     c.id().orElseThrow().valor(), c.empleadoId().valor(), c.tipo(), c.cargoId().valor(),
                     c.areaDependencia(), c.fechaInicio(), c.tieneVencimiento(), c.fechaTerminacion().orElse(null),
                     c.tienePeriodoDePrueba(), c.duracionPeriodoDePrueba().orElse(null),
                     c.unidadPeriodoDePrueba().orElse(null), c.fechaFinPeriodoDePrueba().orElse(null),
                     c.estado(), c.motivoTerminacion().orElse(null), c.fechaTerminacionEfectiva().orElse(null),
-                    c.contratoAnteriorId().map(ContratoId::valor).orElse(null), c.archivo().isPresent(),
-                    c.estadoFirma().orElse(null), c.motivoRechazoFirma().orElse(null));
+                    c.contratoAnteriorId().map(ContratoId::valor).orElse(null),
+                    c.archivo().isPresent() || generado != null,
+                    c.estadoFirma().orElse(null), c.motivoRechazoFirma().orElse(null), generado);
         }
+    }
+
+    /**
+     * El documento vigente generado desde plantilla (CU-034, DEC-202). Con él,
+     * {@code tieneArchivoPropio} es verdadero y «Descargar documento» y
+     * «Enviar a firma» usan este PDF en vez del subido a mano al registrar.
+     */
+    public record DocumentoGenerado(int numero, String plantilla, Integer versionPlantilla, Instant generadoEn) {}
+
+    private RespuestaContrato respuesta(Contrato c) {
+        DocumentoGenerado generado = casoGenerar.vigenteDe(c.id().orElseThrow()).map(d -> {
+            var origen = casoGenerar.origenDe(d);
+            return new DocumentoGenerado(d.numero(), origen.map(o -> o.plantilla().nombre()).orElse(null),
+                    origen.map(o -> o.version().numero()).orElse(null), d.generadoEn());
+        }).orElse(null);
+        return RespuestaContrato.de(c, generado);
     }
 
     public record PeticionDeTerminacion(@NotNull LocalDate fechaEfectiva, @NotNull MotivoTerminacion motivo) {}
@@ -148,7 +171,7 @@ public class ContratoControlador {
                 fechaInicio, fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba, motivoTerminacion,
                 fechaTerminacionEfectiva, contenidoDe(archivo),
                 archivo != null ? archivo.getOriginalFilename() : null, actor(http));
-        return RespuestaContrato.de(contrato);
+        return respuesta(contrato);
     }
 
     // ==================================================================
@@ -158,7 +181,7 @@ public class ContratoControlador {
     @GetMapping("/api/empleados/{empleadoId}/contratos")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public List<RespuestaContrato> historial(@PathVariable long empleadoId) {
-        return casoHistorial.historialDe(EmpleadoId.de(empleadoId)).stream().map(RespuestaContrato::de).toList();
+        return casoHistorial.historialDe(EmpleadoId.de(empleadoId)).stream().map(this::respuesta).toList();
     }
 
     // ==================================================================
@@ -179,7 +202,7 @@ public class ContratoControlador {
         Contrato nuevo = casoRenovar.ejecutar(ContratoId.de(id), tipo, CargoId.de(cargoId), fechaInicio,
                 fechaTerminacion, duracionPeriodoDePrueba, unidadPeriodoDePrueba, contenidoDe(archivo),
                 archivo != null ? archivo.getOriginalFilename() : null, actor(http));
-        return RespuestaContrato.de(nuevo);
+        return respuesta(nuevo);
     }
 
     // ==================================================================
@@ -191,7 +214,7 @@ public class ContratoControlador {
     public RespuestaContrato terminar(@PathVariable long id, @Valid @RequestBody PeticionDeTerminacion cuerpo,
                                       HttpServletRequest http) {
         Contrato contrato = casoTerminar.ejecutar(ContratoId.de(id), cuerpo.fechaEfectiva(), cuerpo.motivo(), actor(http));
-        return RespuestaContrato.de(contrato);
+        return respuesta(contrato);
     }
 
     // ==================================================================
@@ -205,7 +228,7 @@ public class ContratoControlador {
                                                       HttpServletRequest http) {
         Contrato contrato = casoCorregirPeriodoDePrueba.ejecutar(ContratoId.de(id), cuerpo.duracionPeriodoDePrueba(),
                 cuerpo.unidadPeriodoDePrueba(), actor(http));
-        return RespuestaContrato.de(contrato);
+        return respuesta(contrato);
     }
 
     // ==================================================================
@@ -220,6 +243,17 @@ public class ContratoControlador {
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public ResponseEntity<byte[]> descargar(@PathVariable long id) {
         Contrato contrato = casoHistorial.porId(ContratoId.de(id));
+        // DEC-202: si se generó desde plantilla, ese es el documento actual del
+        // contrato (siempre posterior al que se subió al registrarlo).
+        var generado = casoGenerar.vigenteDe(contrato.id().orElseThrow());
+        if (generado.isPresent()) {
+            var d = generado.get();
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            ContentDisposition.attachment().filename(d.archivo().nombreOriginal()).build().toString())
+                    .body(casoGenerar.contenidoDe(d));
+        }
         var archivo = contrato.archivo().orElseThrow(
                 () -> new RecursoNoEncontrado("Este contrato no tiene un documento propio guardado."));
         byte[] contenido = almacen.leer(archivo.ruta());

@@ -49,7 +49,8 @@ public class ReaccionesAlEstadoDeFirma {
     public void alEnviarseAFirma(SolicitudDeFirmaEnviada evento) {
         try {
             boolean reflejado = switch (evento.documentoTipo()) {
-                case "CONTRATO" -> contratos.alEnviar(ContratoId.de(evento.documentoId())).isPresent();
+                case "CONTRATO" -> contratos.alEnviar(ContratoId.de(evento.documentoId()),
+                        evento.solicitudFirmaId()).isPresent();
                 case "DOCUMENTO_EMPLEADO" -> documentos.alEnviar(DocumentoId.de(evento.documentoId())).isPresent();
                 default -> true;
             };

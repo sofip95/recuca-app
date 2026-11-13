@@ -122,6 +122,16 @@ export interface Contrato {
   estadoFirma: EstadoDeFirma | null;
   /** Solo cuando `estadoFirma` es `RECHAZADO`. */
   motivoRechazoFirma: string | null;
+  /**
+   * CU-034, DEC-202 · el documento vigente generado desde plantilla, o nulo.
+   * Si existe, «Descargar documento» y «Enviar a firma» usan ese PDF.
+   */
+  documentoGenerado: {
+    numero: number;
+    plantilla: string | null;
+    versionPlantilla: number | null;
+    generadoEn: string;
+  } | null;
 }
 
 /**

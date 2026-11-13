@@ -93,10 +93,8 @@ public enum AccionAuditable {
     // ================================================================
     // Literales del Anexo H, grupo «Catálogos» — la parte de M02
     //
-    // Los PLANTILLA_* del grupo son de M04 (CU-036, generación desde plantilla)
-    // y quedan fuera de este ciclo (DEC-097: M04 simplificado no incluye
-    // CU-034/035/036). Se añadirán si M04 recupera ese alcance en un ciclo
-    // futuro.
+    // Los PLANTILLA_* del grupo son de M04 (CU-036) y están más abajo, con
+    // los de Contratos: DEC-201 reabrió CU-034/035/036 el 13 nov 2026.
     //
     // DEC-075: el literal específico manda cuando existe. CU-132 administra los
     // diez catálogos sobre un mismo mecanismo, pero emite TURNO_* cuando el
@@ -182,6 +180,24 @@ public enum AccionAuditable {
      * retiro (ampliación de CU-031/CU-032, a pedido directo de Sofía, V25).
      */
     PERIODO_DE_PRUEBA_CORREGIDO,
+
+    // CU-034, CU-035 y CU-036, reabiertos por DEC-201 (13 nov 2026). Estaban
+    // transcritos en AccionAuditableTest desde el principio.
+
+    /** Plantilla de contrato nueva, con su versión 1 (CU-036). */
+    PLANTILLA_CREADA,
+
+    /** Versión nueva de una plantilla; la anterior se conserva (CU-036 FA-02). */
+    PLANTILLA_VERSIONADA,
+
+    /** Plantilla retirada de la generación; los documentos ya generados no cambian (CU-036 FA-01). */
+    PLANTILLA_DESACTIVADA,
+
+    /** Documento del contrato generado desde una plantilla, o su fallo (CU-034, FE-03). */
+    DOCUMENTO_CONTRATO_GENERADO,
+
+    /** El contrato quedó en circulación para firma en M15 (CU-035, DEC-200). */
+    CONTRATO_ENVIADO_A_FIRMA,
 
     // ================================================================
     // Literales del Anexo H, grupo «Procesos automáticos» — CU-030 de M03,
@@ -337,9 +353,8 @@ public enum AccionAuditable {
 
     // ================================================================
     // Grupo «Firma» — M15 (DEC-185). CONTRATO_ENVIADO_A_FIRMA y
-    // DOCUMENTO_CONTRATO_GENERADO (Anexo H, grupo «Contratos») siguen sin
-    // activar: son de CU-034/035 (M04), fuera de alcance por DEC-097, no de
-    // este módulo.
+    // DOCUMENTO_CONTRATO_GENERADO son del grupo «Contratos» (CU-034/035 de
+    // M04, activados por DEC-201/DEC-202), no de este módulo.
     // ================================================================
 
     /** CU-122 paso 6 · el documento queda en circulación, pendiente de firma. */

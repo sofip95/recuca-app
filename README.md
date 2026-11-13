@@ -11,7 +11,7 @@ proyecto desde la primera pregunta hasta el código que funciona.
 | **03_Diseño** | Modelo de dominio, arquitectura, modelo entidad-relación y los 43 diagramas (`Diagramas/INDICE.md`) | Para entender **la forma** del sistema antes de tocar código |
 | **04_Base_de_datos** | El diccionario de datos (83 tablas, 706 columnas, regenerado contra la base real el 12 nov) y el esquema físico original | Para trabajar con **los datos** |
 | **05_Infraestructura** | Stack tecnológico, despliegue, respaldos y los guiones que los ejecutan | Para **poner en marcha** y mantener |
-| **06_Decisiones** | Las 201 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
+| **06_Decisiones** | Las 202 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
 | **07_Construcción** | El código: backend (Java/Spring) y frontend (Angular) en `recuca-app` | Para **programar** |
 | **08_Sustentación** | El documento que explica el proyecto entero | Para **explicárselo a alguien** |
 
@@ -53,7 +53,7 @@ revisados a mano por Sofía en el navegador contra el backend real.
 | M01 · Seguridad y usuarios | ✅ Completo | DEC-057 a DEC-081, DEC-145 a DEC-150 |
 | M02 · Gestión de empleados | ✅ Completo | DEC-082 a DEC-102, DEC-151 a DEC-153 |
 | M03 · Gestión documental | ✅ Completo (CU-020 a CU-030), con documento «Otro» y alerta de solicitud atrasada | DEC-155 a DEC-161, DEC-165, DEC-191, DEC-193, DEC-194 |
-| M04 · Contratos (simplificado) | ✅ Completo (CU-031 a CU-033, CU-037, CU-038), con documento real y periodo de prueba | DEC-162, DEC-182, DEC-189, DEC-195 |
+| M04 · Contratos | ✅ Completo (CU-031 a CU-038): plantillas en Word convertidas a PDF, envío a firma con su estado en el contrato, documento real y periodo de prueba | DEC-162, DEC-182, DEC-189, DEC-195, DEC-200 a DEC-202 |
 | M05 · Novedades y tiempos | ✅ Completo (CU-039 a CU-054), con panel general y caracterización RGH-008 | DEC-166 a DEC-170, DEC-191, DEC-196 |
 | M07 · Asistencia (Hikvision) | ✅ Completo (CU-057, CU-058; CU-059 en pantalla) | DEC-171 a DEC-181, DEC-184, DEC-192 |
 | M11 · Biblioteca documental | ✅ Completo (CU-107 a CU-110), sin exportar/importar carpetas | DEC-190 |
@@ -61,8 +61,9 @@ revisados a mano por Sofía en el navegador contra el backend real.
 | M15 · Firma digital *(fuera del recorte, adelantado)* | ✅ Completo (CU-122 a CU-124), con OpenSign autoalojado | DEC-185 a DEC-188, DEC-190 |
 
 **Aplazados a un ciclo posterior**, con su análisis intacto: M08 (PILA), M09
-(capacitaciones), M10 (SG-SST completo), M12 (hoja de cálculo), el resto de M13 y los
-tres casos de uso de M04 que dependen de plantillas (CU-034 a CU-036). En este ciclo, SST
+(capacitaciones), M10 (SG-SST completo), M12 (hoja de cálculo) y el resto de M13. Los
+tres casos de uso de M04 con plantillas (CU-034 a CU-036) también estaban aplazados; DEC-201
+los reabrió el 13 nov y ya están construidos (DEC-202). En este ciclo, SST
 se cubre con acceso documental básico sobre M11, que **no es un equivalente funcional**
 del sistema de gestión completo: DEC-097 lo explica.
 

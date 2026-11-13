@@ -35,4 +35,14 @@ public class CargoDelCatalogoAdaptador implements CargoDelCatalogo {
             return Optional.empty();
         }
     }
+
+    @Override
+    public Optional<String> nombreDe(CargoId cargoId) {
+        try {
+            return Optional.of(jdbc.queryForObject(
+                    "SELECT nombre::text FROM empleados.cargo WHERE id = ?", String.class, cargoId.valor()));
+        } catch (EmptyResultDataAccessException noExiste) {
+            return Optional.empty();
+        }
+    }
 }

@@ -343,7 +343,7 @@ Las siguientes veces tarda menos de un minuto.
 Termina bien si ve `BUILD SUCCESS`.
 
 *(El `-DskipTests` es solo para esta primera vez, para separar "compila" de
-"pasan las pruebas". Las pruebas (529) se corren después, en B.10.)*
+"pasan las pruebas". Las pruebas (543) se corren después, en B.10.)*
 
 ---
 
@@ -525,7 +525,7 @@ Get-Content .env | Where-Object { $_ -match '^\s*([A-Z_]+)=(.+)$' } | ForEach-Ob
 .\mvnw.cmd test
 ```
 
-Son **529 pruebas** (13 nov 2026). La segunda línea carga el `.env` en la
+Son **543 pruebas** (13 nov 2026). La segunda línea carga el `.env` en la
 terminal: **sin ella fallan todas las de integración**, porque levantan Spring
 completo y Spring no arranca sin las variables de B.2. Por omisión, además,
 **levantan un contenedor Docker** con PostgreSQL, así que sin Docker Desktop

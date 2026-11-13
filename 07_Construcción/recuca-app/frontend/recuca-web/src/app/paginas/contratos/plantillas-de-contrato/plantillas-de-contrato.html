@@ -1,0 +1,166 @@
+<main class="pagina-plantillas">
+  <header class="encabezado">
+    <div class="encabezado__texto">
+      <p class="etiqueta secundario">Inicio · Contratos</p>
+      <h1 class="t1">Plantillas de contrato</h1>
+      <p class="peq secundario">
+        Un documento de Word con los datos marcados como <code>{{ marca('nombres') }}</code>. Con ellas se
+        genera el contrato desde la ficha del empleado (CU-034). No se eliminan: se desactivan, y corregir
+        el texto es subir una versión nueva (CU-036, RN-19).
+      </p>
+    </div>
+    @if (!creando()) {
+      <button class="boton boton--primario" type="button" (click)="abrirCreacion()">Nueva plantilla</button>
+    }
+  </header>
+
+  @if (aviso()) {
+    <p class="aviso aviso--info" role="status">{{ aviso() }}</p>
+  }
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (creando()) {
+    <section class="tarjeta">
+      <h2 class="t3">Nueva plantilla</h2>
+      <div class="formulario">
+        <label class="campo">
+          <span class="campo__etiqueta">Nombre</span>
+          <input class="campo__caja" type="text" maxlength="160" [value]="nombre()"
+                 (input)="nombre.set($any($event.target).value)" placeholder="p. ej. Contrato a término fijo" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Tipo de contrato al que aplica</span>
+          <select class="campo__caja" [value]="tipo()" (change)="tipo.set($any($event.target).value)">
+            <option value="" disabled>Seleccione un tipo</option>
+            @for (t of tipos; track t) {
+              <option [value]="t">{{ etiquetaTipo[t] }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Archivo de Word (.docx)</span>
+          <input class="campo__caja" type="file"
+                 accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                 (change)="elegirArchivo($event)" />
+        </label>
+        @if (errorDelFormulario()) {
+          <p class="aviso aviso--error" role="alert">{{ errorDelFormulario() }}</p>
+        }
+        <div class="acciones-fila">
+          <button class="boton boton--primario" type="button" [disabled]="enviando()" (click)="crear()">
+            {{ enviando() ? 'Guardando…' : 'Guardar plantilla' }}
+          </button>
+          <button class="boton boton--sutil" type="button" [disabled]="enviando()" (click)="cerrarCreacion()">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+
+  <details class="tarjeta campos">
+    <summary class="t3">Campos que puede usar la plantilla</summary>
+    <p class="peq secundario">
+      Escríbalos en el Word exactamente así, con las dos llaves. Recuca revisa cada uno al subir la
+      plantilla, y al generar avisa si al empleado o al contrato le falta alguno.
+    </p>
+    <div class="campos__grupos">
+      <div>
+        <h3 class="peq-fuerte">De la ficha del empleado</h3>
+        <ul class="campos__lista">
+          @for (c of camposDelEmpleado(); track c.codigo) {
+            <li><code>{{ marca(c.codigo) }}</code> <span class="peq secundario">{{ c.descripcion }}</span></li>
+          }
+        </ul>
+      </div>
+      <div>
+        <h3 class="peq-fuerte">Del contrato</h3>
+        <ul class="campos__lista">
+          @for (c of camposDelContrato(); track c.codigo) {
+            <li><code>{{ marca(c.codigo) }}</code> <span class="peq secundario">{{ c.descripcion }}</span></li>
+          }
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando plantillas…</p>
+  } @else if (plantillas().length === 0) {
+    <p class="estado-vacio">Todavía no hay ninguna plantilla de contrato.</p>
+  } @else {
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Tipo de contrato</th>
+            <th>Versión vigente</th>
+            <th>Campos</th>
+            <th>Estado</th>
+            <th class="tabla__numero">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of plantillas(); track p.id) {
+            <tr>
+              <td>{{ p.nombre }}</td>
+              <td>{{ etiquetaTipo[p.tipoContrato] }}</td>
+              <td>
+                v{{ p.versionVigente.numero }}
+                <span class="peq secundario">· {{ p.versionVigente.creadaEn | date: 'dd/MM/yyyy' }}</span>
+              </td>
+              <td class="peq">
+                @for (c of p.versionVigente.campos; track c.codigo; let ultimo = $last) {
+                  <code>{{ c.codigo }}</code>{{ ultimo ? '' : ', ' }}
+                } @empty {
+                  <span class="secundario">Ninguno</span>
+                }
+              </td>
+              <td>
+                <span class="marca" [class.marca--exito]="p.estado === 'ACTIVO'" [class.marca--neutro]="p.estado !== 'ACTIVO'">
+                  {{ p.estado === 'ACTIVO' ? 'Activa' : 'Desactivada' }}
+                </span>
+              </td>
+              <td class="tabla__numero">
+                <div class="acciones-fila">
+                  <button class="boton boton--sutil boton--sm" type="button" (click)="descargar(p)">Descargar Word</button>
+                  @if (p.estado === 'ACTIVO') {
+                    <label class="boton boton--sutil boton--sm">
+                      {{ versionando() === p.id ? 'Subiendo…' : 'Nueva versión' }}
+                      <input class="oculto" type="file"
+                             accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                             [disabled]="versionando() !== null" (change)="subirVersion(p, $event)" />
+                    </label>
+                    <button class="boton boton--sutil boton--sm" type="button" (click)="abrirDesactivacion(p)">
+                      Desactivar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>
+
+<recuca-dialogo-confirmacion
+  [abierto]="desactivando() !== null"
+  titulo="Desactivar la plantilla"
+  textoConfirmar="Desactivar"
+  variante="peligro"
+  [deshabilitado]="enviando()"
+  (cancelado)="cerrarDesactivacion()"
+  (confirmado)="confirmarDesactivacion()"
+>
+  @if (desactivando(); as p) {
+    <p>
+      «{{ p.nombre }}» dejará de ofrecerse al generar contratos. Los contratos ya generados con ella
+      no cambian, y la plantilla y sus versiones se conservan (CU-036 FA-01, RN-19).
+    </p>
+  }
+</recuca-dialogo-confirmacion>

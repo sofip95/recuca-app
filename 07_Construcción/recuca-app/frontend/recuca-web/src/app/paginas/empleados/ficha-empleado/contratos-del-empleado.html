@@ -66,7 +66,62 @@
             }
           </p>
         }
+        @if (c.documentoGenerado; as g) {
+          <p class="peq secundario">
+            Documento generado desde «{{ g.plantilla }}»@if (g.versionPlantilla) { (v{{ g.versionPlantilla }})}
+            el {{ g.generadoEn | date: 'dd/MM/yyyy HH:mm' }}@if (g.numero > 1) { · generación {{ g.numero }}}
+          </p>
+        }
+        @if (generadoRecien() === c.id) {
+          <p class="aviso aviso--info" role="status">
+            Documento generado. Ya puede descargarlo, o enviarlo a firma desde
+            <a routerLink="/firma/nueva">Enviar a firma</a> (modo «Contrato»): se ofrecerá este PDF.
+          </p>
+        }
+        @if (generandoPara() === c.id) {
+          <div class="contratos-empleado__generar">
+            @if (plantillasDisponibles() === null && !errorDeGeneracion()) {
+              <p class="peq secundario">Buscando plantillas…</p>
+            } @else if (plantillasDisponibles()?.length === 0) {
+              <p class="peq secundario">
+                No hay ninguna plantilla activa para «{{ etiquetaTipo[c.tipo] }}». Créela en
+                <a routerLink="/contratos/plantillas">Plantillas de contrato</a> (CU-034 FE-01).
+              </p>
+            } @else if (plantillasDisponibles(); as lista) {
+              <label class="campo">
+                <span class="campo__etiqueta">Plantilla</span>
+                <select class="campo__caja" [value]="plantillaElegida() ?? ''"
+                        (change)="plantillaElegida.set(+$any($event.target).value)">
+                  <option value="" disabled>Seleccione una plantilla</option>
+                  @for (p of lista; track p.id) {
+                    <option [value]="p.id">{{ p.nombre }}</option>
+                  }
+                </select>
+              </label>
+            }
+            @if (errorDeGeneracion()) {
+              <p class="aviso aviso--error" role="alert">{{ errorDeGeneracion() }}</p>
+            }
+            <div class="contratos-empleado__acciones">
+              @if (plantillasDisponibles()?.length) {
+                <button class="boton boton--primario boton--sm" type="button"
+                        [disabled]="generando() || plantillaElegida() === null" (click)="generar(c)">
+                  {{ generando() ? 'Generando…' : (c.documentoGenerado ? 'Generar de nuevo' : 'Generar') }}
+                </button>
+              }
+              <button class="boton boton--sutil boton--sm" type="button" [disabled]="generando()"
+                      (click)="cerrarGeneracion()">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        }
         <div class="contratos-empleado__acciones">
+          @if (c.estado === 'VIGENTE' && generandoPara() !== c.id) {
+            <button class="boton boton--sutil boton--sm" type="button" (click)="abrirGeneracion(c)">
+              {{ c.documentoGenerado ? 'Generar documento de nuevo' : 'Generar documento' }}
+            </button>
+          }
           @if (c.tieneArchivoPropio) {
             <button
               class="boton boton--sutil boton--sm"

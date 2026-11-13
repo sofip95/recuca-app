@@ -16,6 +16,7 @@ import {
   contratoVencido,
 } from '../../../nucleo/contratos';
 import { codigoDeError } from '../../../nucleo/solicitudes';
+import { PlantillaDisponible, PlantillasDeContrato } from '../../../nucleo/plantillas';
 
 /**
  * CU-033 (historial) y CU-038 (terminar, inline) — como acciones de una
@@ -33,6 +34,7 @@ import { codigoDeError } from '../../../nucleo/solicitudes';
 })
 export class ContratosDelEmpleado implements OnInit {
   private readonly api = inject(Contratos);
+  private readonly plantillasApi = inject(PlantillasDeContrato);
 
   readonly empleadoId = input.required<number>();
   /** DEC-200 · marca y texto del estado de firma digital. */
@@ -61,6 +63,14 @@ export class ContratosDelEmpleado implements OnInit {
   readonly avisoAccion = signal<string | null>(null);
   readonly descargando = signal<number | null>(null);
 
+  // CU-034 · generar el documento desde una plantilla (DEC-202).
+  readonly generandoPara = signal<number | null>(null);
+  readonly plantillasDisponibles = signal<PlantillaDisponible[] | null>(null);
+  readonly plantillaElegida = signal<number | null>(null);
+  readonly generando = signal(false);
+  readonly errorDeGeneracion = signal<string | null>(null);
+  readonly generadoRecien = signal<number | null>(null);
+
   ngOnInit(): void {
     this.cargar();
   }
@@ -77,6 +87,47 @@ export class ContratosDelEmpleado implements OnInit {
       error: (e: unknown) => {
         this.cargando.set(false);
         this.error.set(e instanceof Error ? e.message : 'No se pudieron cargar los contratos.');
+      },
+    });
+  }
+
+  /** CU-034 paso 2 · abre el panel y trae las plantillas activas del tipo del contrato. */
+  abrirGeneracion(contrato: Contrato): void {
+    this.generandoPara.set(contrato.id);
+    this.plantillasDisponibles.set(null);
+    this.plantillaElegida.set(null);
+    this.errorDeGeneracion.set(null);
+    this.generadoRecien.set(null);
+    this.plantillasApi.disponiblesPara(contrato.id).subscribe({
+      next: (p) => {
+        this.plantillasDisponibles.set(p);
+        if (p.length === 1) this.plantillaElegida.set(p[0].id);
+      },
+      error: (e: unknown) =>
+        this.errorDeGeneracion.set(e instanceof Error ? e.message : 'No se pudieron cargar las plantillas.'),
+    });
+  }
+
+  cerrarGeneracion(): void {
+    this.generandoPara.set(null);
+  }
+
+  /** CU-034 pasos 3 a 7. FE-02 y FE-03 llegan con el mensaje del servidor, que dice qué falta o qué falló. */
+  generar(contrato: Contrato): void {
+    const plantillaId = this.plantillaElegida();
+    if (this.generando() || plantillaId === null) return;
+    this.generando.set(true);
+    this.errorDeGeneracion.set(null);
+    this.plantillasApi.generar(contrato.id, plantillaId).subscribe({
+      next: () => {
+        this.generando.set(false);
+        this.generandoPara.set(null);
+        this.generadoRecien.set(contrato.id);
+        this.cargar();
+      },
+      error: (e: unknown) => {
+        this.generando.set(false);
+        this.errorDeGeneracion.set(e instanceof Error ? e.message : 'No se pudo generar el documento.');
       },
     });
   }

@@ -276,6 +276,22 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
         return p;
     }
 
+    /**
+     * CU-034 FE-03 · Gotenberg no convirtió el contrato a PDF (DEC-202). Nada
+     * se guardó; se puede reintentar. 502 por lo mismo que el proveedor de
+     * firma: el fallo es de un servicio del que dependemos, no del pedido.
+     */
+    @ExceptionHandler(co.recuca.contratos.aplicacion.puerto.ConversorAPdf.FalloDeConversion.class)
+    public ProblemDetail conversorAPdfCaido(co.recuca.contratos.aplicacion.puerto.ConversorAPdf.FalloDeConversion e) {
+        log.warn("No se pudo convertir el contrato a PDF (CU-034 FE-03)", e);
+        ProblemDetail p = ProblemDetail.forStatus(HttpStatus.BAD_GATEWAY);
+        p.setTitle(HttpStatus.BAD_GATEWAY.getReasonPhrase());
+        p.setDetail("No se pudo convertir el contrato a PDF: el servicio de conversión está caído o no "
+                + "responde. No se guardó nada; intente de nuevo en unos minutos.");
+        p.setProperty("codigo", "CONVERSION_A_PDF_NO_DISPONIBLE");
+        return p;
+    }
+
     @ExceptionHandler(Exception.class)
     public ProblemDetail inesperado(Exception e) {
         // Se registra completo en el servidor; al cliente solo le llega que algo

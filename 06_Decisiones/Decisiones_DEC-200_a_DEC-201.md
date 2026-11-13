@@ -62,9 +62,18 @@ repetiría en cada vuelta y la firma no se registraría nunca. Un reflejo
 desactualizado se puede corregir; la firma y su evidencia, no. Por eso registra
 el fallo en el log y deja seguir a M15.
 
-**Sin auditoría propia.** M15 ya audita el envío y el resultado
-(`SOLICITUD_FIRMA_ENVIADA`, `_COMPLETADA`, `_RECHAZADA`) con la referencia al
-documento. El reflejo no añade un hecho nuevo.
+Hay un límite: capturar la excepción en Java no deshace un error de la base.
+Si una sentencia SQL del suscriptor fallara, PostgreSQL abortaría la
+transacción entera y M15 tampoco guardaría. El suscriptor está escrito para no
+llegar a eso: un documento inexistente se comprueba antes de escribir, sin
+error de SQL. Se acepta el mismo riesgo que ya tienen los suscriptores de
+`EmpleadoRetirado`.
+
+**Auditoría.** M15 ya audita el envío y el resultado (`SOLICITUD_FIRMA_ENVIADA`,
+`_COMPLETADA`, `_RECHAZADA`) con la referencia al documento, así que el reflejo
+del resultado no se audita aparte. El envío de un contrato sí deja
+`CONTRATO_ENVIADO_A_FIRMA`: es el literal del Anexo H para CU-035 paso 5, y se
+activó junto con DEC-202.
 
 **Datos existentes.** V26 rellena el reflejo con la última solicitud no
 fallida de cada contrato y documento. Se probó contra la base real dentro de

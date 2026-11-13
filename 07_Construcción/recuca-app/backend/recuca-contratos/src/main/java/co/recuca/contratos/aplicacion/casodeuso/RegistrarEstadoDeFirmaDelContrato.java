@@ -1,5 +1,11 @@
 package co.recuca.contratos.aplicacion.casodeuso;
 
+import co.recuca.compartido.auditoria.AccionAuditable;
+import co.recuca.compartido.auditoria.AsientoAuditoria;
+import co.recuca.compartido.auditoria.Auditor;
+import co.recuca.compartido.auditoria.Instantanea;
+import co.recuca.compartido.auditoria.OrigenDelCambio;
+import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
 import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.contratos.aplicacion.puerto.ContratoRepositorio;
 import co.recuca.contratos.dominio.Contrato;
@@ -17,10 +23,12 @@ import java.util.Optional;
  * eso no tiene {@code GestorDeTransacciones} propio (mismo criterio que
  * {@code CancelarSolicitudesDeCargaPorRetiro}).</p>
  *
- * <p>Sin asiento de auditoría propio: el envío y el resultado ya quedan
- * auditados por M15 ({@code SOLICITUD_FIRMA_ENVIADA}, {@code
- * SOLICITUD_FIRMA_COMPLETADA}, {@code SOLICITUD_FIRMA_RECHAZADA}) con la
- * referencia al contrato; esto es solo su reflejo.</p>
+ * <p>Auditoría: el envío deja {@code CONTRATO_ENVIADO_A_FIRMA} (CU-035 paso
+ * 5, literal del Anexo H), con la solicitud de firma que lo puso en
+ * circulación; quién lo envió está en el {@code SOLICITUD_FIRMA_ENVIADA} de
+ * M15. El resultado no se audita aquí: M15 ya registra {@code
+ * SOLICITUD_FIRMA_COMPLETADA} o {@code _RECHAZADA} con la referencia al
+ * contrato.</p>
  *
  * <p>Un contrato que no existe devuelve vacío en vez de fallar: el evento
  * trae una referencia polimórfica y el suscriptor no debe tumbar la
@@ -29,16 +37,33 @@ import java.util.Optional;
 public class RegistrarEstadoDeFirmaDelContrato {
 
     private final ContratoRepositorio contratos;
+    private final Auditor auditor;
 
-    public RegistrarEstadoDeFirmaDelContrato(ContratoRepositorio contratos) {
+    public RegistrarEstadoDeFirmaDelContrato(ContratoRepositorio contratos, Auditor auditor) {
         this.contratos = contratos;
+        this.auditor = auditor;
     }
 
-    /** El contrato se envió a firma. */
-    public Optional<Contrato> alEnviar(ContratoId id) {
+    /** El contrato se envió a firma con la solicitud {@code solicitudFirmaId} de M15. */
+    public Optional<Contrato> alEnviar(ContratoId id, long solicitudFirmaId) {
         return contratos.porId(id).map(contrato -> {
             contrato.marcarEnviadoAFirma();
-            return contratos.guardar(contrato);
+            Contrato guardado = contratos.guardar(contrato);
+            auditor.registrarConLaOperacion(new AsientoAuditoria(
+                    AccionAuditable.CONTRATO_ENVIADO_A_FIRMA,
+                    ResultadoDeLaAccion.EXITOSO,
+                    "contrato",
+                    id.valor(),
+                    null, null, false,
+                    guardado.empleadoId(),
+                    null,
+                    Instantanea.de().con("estadoFirma", EstadoDeFirma.PENDIENTE.name())
+                            .con("solicitudFirma", solicitudFirmaId).json(),
+                    "Contrato en circulación para firma (CU-035), solicitud de firma #" + solicitudFirmaId,
+                    OrigenDelCambio.SISTEMA,
+                    null,
+                    guardado.periodoLaboralId()));
+            return guardado;
         });
     }
 
