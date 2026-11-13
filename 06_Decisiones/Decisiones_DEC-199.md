@@ -81,3 +81,25 @@ detalles más, y los tres se corrigieron:
 3. **Pantalla de envío.** Con orden secuencial solo nombraba al primer
    firmante. Ahora lista el orden completo y explica cómo funciona de verdad:
    todos reciben la invitación, y nadie puede firmar antes que el anterior.
+
+**Los tres arreglos, verificados en vivo (13 nov, tras reiniciar el backend).**
+
+- La búsqueda «prueba contrato» encuentra al empleado #47, tanto en el listado
+  de empleados como al elegir firmantes.
+- Con los dos empleados de prueba y orden secuencial, la pantalla de envío
+  dice «1. Prueba QA Empleado De Prueba, 2. prueba contrato».
+- Se envió la solicitud #15 y firmaron los dos en orden. El sondeo la marcó
+  `FIRMADO` y guardó una huella por firmante. La segunda huella coincide con
+  la del PDF final que entrega OpenSign. La primera es distinta porque esa
+  firma se registró un ciclo antes, cuando el PDF solo tenía la primera firma:
+  cada huella es del documento tal como estaba al registrarse esa firma. La
+  pantalla de evidencia muestra las dos.
+
+**OpenSign no vuelve solo tras reiniciar Docker.** El primer intento de envío
+(#14) falló porque los contenedores `opensign-test-*` estaban detenidos: Docker
+se había reiniciado y no tenían política de reinicio (`recuca-postgres` sí la
+tiene). Recuca hizo lo previsto: dejó la #14 en `FALLIDA` con la causa y mostró
+el aviso de proveedor caído. Se arrancaron los contenedores existentes, sin
+tocar datos, y la #15 salió bien. La receta (`puesta_en_marcha/opensign/
+docker-compose.yml`) ahora declara `restart: unless-stopped` en los cinco
+servicios, y a los contenedores actuales se les aplicó con `docker update`.
