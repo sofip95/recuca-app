@@ -18,7 +18,7 @@ public class ElementoCatalogoEntidad {
     /**
      * {@code citext}: con texto libre sensible a mayúsculas, «Afro»,
      * «afrodescendiente» y «Negro» serían tres etnias distintas y ningún gráfico
-     * del perfil sociodemográfico podría construirse (INV-CAT-01, RF-HOJ-02).
+     * del perfil sociodemográfico podría construirse (INV-CAT-01).
      */
     @JdbcType(TipoCitext.class)
     @Column(name = "nombre", nullable = false, columnDefinition = "citext")

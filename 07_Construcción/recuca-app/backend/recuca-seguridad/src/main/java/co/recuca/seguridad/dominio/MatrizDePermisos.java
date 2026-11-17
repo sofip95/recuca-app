@@ -32,7 +32,6 @@ public final class MatrizDePermisos {
         new Permiso("Saldo de vacaciones",               true,  false, "Vedado al empleado (RN-09)"),
         new Permiso("Evaluaciones médicas",              true,  false, "Dato sensible, Ley 1581 art. 5"),
         new Permiso("Bibliotecas documentales",          true,  false, "Exclusivo del administrador (DEC-039)"),
-        new Permiso("Matrices y hoja de cálculo",        true,  false, null),
         new Permiso("Reportes",                          true,  false, null),
         new Permiso("Bitácora de auditoría",             true,  false, "Solo lectura, también para el administrador (CU-005)"),
         new Permiso("Cuentas de acceso",                 true,  false, null),
