@@ -90,7 +90,7 @@ Los tipos y longitudes los fija **DEC-046**, que cierra ABIERTO-31 del MER. El r
 | Importes | `numeric(14,2)` | Nunca coma flotante: el redondeo binario es inaceptable en un salario |
 | Días de novedad | `numeric(6,1)` | Admite media jornada sin inventar una unidad. Lo digita el administrador (RN-12, DEC-006) |
 | Datos de salud | `bytea` cifrado con `pgcrypto` | Categoría sensible del artículo 5 de la Ley 1581 de 2012 |
-| Estructuras de terceros | `jsonb` | **Solo** donde el esquema lo fija un sistema externo: evidencia del proveedor de firma, carga original de un evento de Hikvision, valores anterior y nuevo de la auditoría. Nunca para datos que Recuca modela (DEC-044) |
+| Estructuras de terceros | `jsonb` | **Solo** donde el esquema lo fija un sistema externo: evidencia del proveedor de firma, carga original de un evento de Hikvision, valores anterior y nuevo de la auditoría. Nunca para datos que Recuca modela |
 | Vigencias contractuales | `daterange` generado `STORED` | Sostiene la restricción de exclusión de DEC-050. No es un dato digitable |
 | Huella de archivo | `character(64)` | SHA-256 en hexadecimal tiene longitud fija; `varchar` admitiría una huella truncada |
 

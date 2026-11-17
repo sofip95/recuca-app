@@ -15,10 +15,10 @@ la forma de este repositorio.
 | Frontend | Angular 22 · todas las pantallas de los ocho módulos del ciclo y de M15 (ver `frontend/LEEME.md`) |
 
 > **El alcance de este ciclo está recortado (DEC-097).** Se construyen ocho módulos y 67
-> casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M08, M09, M10, M12
-> y el resto de M13 quedan aplazados con su análisis intacto. El esquema, en cambio,
-> sigue creando las 83 tablas de los quince esquemas: **que una tabla exista no significa
-> que su módulo esté construido**.
+> casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M09 y el resto de
+> M13 quedan aplazados con su análisis intacto, y M08 y M10 quedan cubiertos con la
+> biblioteca (DEC-203). El esquema, en cambio, sigue creando las 78 tablas de los catorce
+> esquemas: **que una tabla exista no significa que su módulo esté construido**.
 >
 > **M15 (Firma Digital) no estaba en el recorte de DEC-097** (dependía de contratar
 > Viafirma, sin resolver — DEC-183) **pero ya está construido**: CU-122/123/124
@@ -26,10 +26,11 @@ la forma de este repositorio.
 > DEC-187). Se adelantó porque M04 (DEC-162) y M10 (DEC-183) ya habían quedado
 > con huecos esperándolo.
 
-> **Estado al 12 de noviembre de 2026: los ocho módulos comprometidos están
-> construidos, más M15.** M01, M02, M03, M04 simplificado, M05, M07, M11 y M14
-> completos, revisados a mano por Sofía en el navegador contra su backend real.
-> Esquema en **V26**. Suite del backend: **543 pruebas, 0 fallos** (13 nov);
+> **Estado al 17 de noviembre de 2026: los ocho módulos comprometidos están
+> construidos, más M15, y M04 completo.** M01, M02, M03, M04, M05, M07, M11 y M14
+> completos, revisados a mano por Sofía en el navegador contra su backend real (las
+> plantillas de M04, del 13 nov, verificadas en vivo por Claude y sin revisión de Sofía).
+> Esquema en **V27**. Suite del backend: **543 pruebas, 0 fallos** (17 nov);
 > frontend: 133 pruebas. Lo que queda fuera, a propósito, está en «Lo que no se
 > construyó» al final de la sección de endpoints.
 >
@@ -145,10 +146,9 @@ mvn -pl backend/recuca-arranque spring-boot:run
 > corre la versión vieja sin avisar. `puesta_en_marcha\arrancar_backend.ps1`
 > ya instala antes de arrancar; úselo.
 
-Flyway aplica las veintiséis migraciones (V1 a V26) al arrancar. La base queda
-con 15 esquemas y 83 tablas, las del `Diccionario_Datos_Recuca_v2.0`
-(regenerado contra V25 el 12 nov; V26 solo añade columnas, ver la tabla de
-migraciones).
+Flyway aplica las veintisiete migraciones (V1 a V27) al arrancar. La base queda
+con 14 esquemas y 78 tablas, las del `Diccionario_Datos_Recuca_v2.0`
+(regenerado contra V27 el 17 nov).
 
 ### 4. Sembrar el administrador (DEC-078)
 
@@ -207,7 +207,7 @@ respalda a nivel de motor aunque alguien modificara el código.
 mvn test
 ```
 
-> **Recuento medido el 13 nov 2026: 543 pruebas, 0 fallos** (arranque 434 ·
+> **Recuento medido el 17 nov 2026: 543 pruebas, 0 fallos** (arranque 434 ·
 > M02 67 · M01 26 · M15 12 · núcleo compartido 4). Se corrió con
 > `.\mvnw.cmd test` desde PowerShell, con las variables del `.env` cargadas
 > en el proceso y Docker activo para Testcontainers: **las pruebas de
@@ -266,7 +266,7 @@ mvn test
 Están en `backend/recuca-arranque/src/main/resources/db/migration`. De V1 a V12
 reproducen el diseño original: ocho van por contexto delimitado y cuatro son
 transversales (V1 extensiones y esquemas, V10 vistas de lo derivable, V11 carga
-inicial de catálogos, V12 roles y privilegios). De V13 a V26 son los cambios
+inicial de catálogos, V12 roles y privilegios). De V13 a V27 son los cambios
 posteriores, cada uno con su decisión:
 
 | Migración | Qué cambia | Decisión |
@@ -283,6 +283,7 @@ posteriores, cada uno con su decisión:
 | V24 | Aviso de solicitud vigente atrasada | DEC-194 |
 | V25 | Periodo de prueba del contrato | DEC-195 |
 | V26 | Estado de la firma en el contrato y en el documento de la ficha | DEC-200 |
+| V27 | Retira un esquema de cinco tablas que ningún caso de uso usaba; actualiza diecisiete comentarios | DEC-203 |
 
  **Nunca se edita una migración ya aplicada**: Flyway guarda la suma de
 verificación de cada archivo y el arranque falla si un archivo aplicado cambió.
@@ -714,8 +715,11 @@ variables `RECUCA_OPENSIGN_*`.
 
 ### Lo que no se construyó, a propósito
 
-- **M08, M09, M10, M12 y el resto de M13**: aplazados por DEC-097, con su
-  análisis intacto. Sus tablas existen y están vacías.
+- **M09 y el resto de M13**: aplazados por DEC-097, con su análisis intacto.
+  Sus tablas existen y están vacías.
+- **M08 y M10**: cubiertos con la biblioteca (DEC-203): sus planillas, matrices,
+  planes y PHVA se organizan como archivos en carpetas. Sus tablas existen y
+  están vacías.
 - ~~M04 · CU-034, CU-035 y CU-036~~: estaban aquí hasta el 13 nov 2026.
   DEC-201 los reabrió y DEC-200 y DEC-202 los construyeron: plantillas en Word,
   conversión a PDF con Gotenberg (`puesta_en_marcha/gotenberg/`) y estado de la
@@ -826,8 +830,8 @@ alcance acotado por los filtros de CU-016, descarga auditada y el aviso de prote
 datos dentro del propio archivo (DEC-101).
 
 **Una nota que el recorte de alcance vuelve importante.** RF-EMP-09 justifica esta descarga
-como insumo «del PVL y de la matriz de riesgos SST». Esa matriz no se construye en este
-ciclo (DEC-097), de modo que RRHH tendrá que armarla por fuera. Lejos de dejar el caso de
+como insumo «del PVL y de la matriz de riesgos SST». Esa matriz es un archivo que SST
+mantiene en la biblioteca (DEC-203), fuera de los datos del sistema. Lejos de dejar el caso de
 uso sin sentido, eso lo convierte en el **único puente** entre los datos del sistema y el
 trabajo de SST que se hará aparte: más necesario, y por lo mismo más delicado.
 

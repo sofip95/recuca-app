@@ -366,7 +366,7 @@ sola vez:
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
-En este arranque **Flyway aplica las veintiséis migraciones** (V1 a V26). Va a ver muchas líneas
+En este arranque **Flyway aplica las veintisiete migraciones** (V1 a V27). Va a ver muchas líneas
 de log. Sabe que salió bien cuando aparece algo como
 `Started AplicacionRecuca in X seconds`.
 
@@ -378,7 +378,8 @@ Compruebe la base en **otra terminal**:
 psql -U recuca_migracion -d recuca -c "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema');"
 ```
 
-Debe dar **83**.
+Debe dar **87**: las 78 tablas del modelo, las 3 particiones de la bitácora, las 5
+vistas de `reportes` y la tabla de control de Flyway (`flyway_schema_history`).
 
 **Si va a usar firma digital (M15) en esta máquina**, la pila local de
 OpenSign tiene que estar corriendo. La receta está en
@@ -525,7 +526,7 @@ Get-Content .env | Where-Object { $_ -match '^\s*([A-Z_]+)=(.+)$' } | ForEach-Ob
 .\mvnw.cmd test
 ```
 
-Son **543 pruebas** (13 nov 2026). La segunda línea carga el `.env` en la
+Son **543 pruebas** (17 nov 2026). La segunda línea carga el `.env` en la
 terminal: **sin ella fallan todas las de integración**, porque levantan Spring
 completo y Spring no arranca sin las variables de B.2. Por omisión, además,
 **levantan un contenedor Docker** con PostgreSQL, así que sin Docker Desktop
