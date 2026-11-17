@@ -125,6 +125,10 @@ export class CalendarioDeEmpleado implements OnInit {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametros) => {
       const id = Number(parametros.get('id'));
       this.id.set(Number.isInteger(id) && id > 0 ? id : null);
+      // CU-116 paso 4 (DEC-204): el reporte de asistencia abre el calendario
+      // en el mes donde empieza su periodo, no en el mes actual.
+      const mes = this.route.snapshot.queryParamMap.get('mes');
+      if (mes && /^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) this.mes.set(mes);
       this.cargar();
     });
   }

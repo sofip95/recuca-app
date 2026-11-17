@@ -459,6 +459,27 @@ export class Ausentismo {
       );
   }
 
+  /**
+   * Soporte de una novedad (DEC-204, CU-117 paso 5) · sin `numero`, el
+   * vigente. 404 si no tiene. El servidor audita la descarga.
+   */
+  descargarSoporte(novedadId: number, numero?: number): Observable<ArchivoDescargado> {
+    let parametros = new HttpParams();
+    if (numero) parametros = parametros.set('numero', numero);
+    return this.http
+      .get(`${this.base}/empleados/novedades/${novedadId}/soporte/descargar`, {
+        params: parametros,
+        observe: 'response',
+        responseType: 'blob',
+      })
+      .pipe(
+        map((r) => ({
+          archivo: r.body as Blob,
+          nombre: nombreDeArchivo(r.headers.get('Content-Disposition'), `soporte-novedad-${novedadId}`),
+        })),
+      );
+  }
+
   /** CU-054 · rama de marcación. 409 `FECHA_FUTURA`, `EMPLEADO_NO_ACTIVO`, `MARCACION_DE_DISPOSITIVO_EXISTENTE`. */
   registrarMarcacionManual(
     empleadoId: number,

@@ -51,7 +51,7 @@ class ReglasDeArquitecturaTest {
         for (String modulo : new String[]{"co.recuca.compartido", "co.recuca.seguridad",
                 "co.recuca.empleados", "co.recuca.documental", "co.recuca.contratos",
                 "co.recuca.notificaciones", "co.recuca.novedades", "co.recuca.asistencia",
-                "co.recuca.biblioteca", "co.recuca.firma", "co.recuca.arranque"}) {
+                "co.recuca.biblioteca", "co.recuca.firma", "co.recuca.reportes", "co.recuca.arranque"}) {
             assertThat(clases.stream().anyMatch(c -> c.getPackageName().startsWith(modulo)))
                     .as("el módulo %s tiene que estar en el conjunto importado", modulo)
                     .isTrue();
@@ -168,6 +168,24 @@ class ReglasDeArquitecturaTest {
                 .because("la frontera es simétrica: ningún módulo construido depende todavía de M15; cuando M04 "
                         + "lo haga (CU-034/035/036, DEC-097), será una dependencia real y deliberada")
                 .check(clases);
+
+        noClasses().that().resideInAPackage("co.recuca.reportes..")
+                .should().dependOnClassesThat().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..",
+                        "co.recuca.documental..", "co.recuca.contratos..", "co.recuca.notificaciones..",
+                        "co.recuca.novedades..", "co.recuca.asistencia..", "co.recuca.biblioteca..",
+                        "co.recuca.firma..")
+                .because("M13 lee de M05 y M07 por dos puertos de lectura que recuca-arranque implementa "
+                        + "(DEC-066, DEC-204): un reporte que dependiera de las entidades de otro módulo podría "
+                        + "acabar escribiendo en él (nota de arquitectura de M13)")
+                .check(clases);
+
+        noClasses().that().resideInAnyPackage("co.recuca.empleados..", "co.recuca.seguridad..",
+                        "co.recuca.documental..", "co.recuca.contratos..", "co.recuca.notificaciones..",
+                        "co.recuca.novedades..", "co.recuca.asistencia..", "co.recuca.biblioteca..",
+                        "co.recuca.firma..")
+                .should().dependOnClassesThat().resideInAPackage("co.recuca.reportes..")
+                .because("los reportes son la última capa de lectura: ningún módulo de negocio depende de ellos")
+                .check(clases);
     }
 
     /**
@@ -184,7 +202,7 @@ class ReglasDeArquitecturaTest {
     void losModulosDeContextoTienenLaEstructuraEsperada() {
         classes().that().resideInAnyPackage("co.recuca.seguridad..", "co.recuca.empleados..", "co.recuca.documental..",
                 "co.recuca.contratos..", "co.recuca.notificaciones..", "co.recuca.novedades..",
-                "co.recuca.asistencia..", "co.recuca.biblioteca..", "co.recuca.firma..")
+                "co.recuca.asistencia..", "co.recuca.biblioteca..", "co.recuca.firma..", "co.recuca.reportes..")
                 .should().resideInAnyPackage("..dominio..", "..aplicacion..")
                 .because("crear un paquete nuevo dejaría la clase fuera del alcance de todas las demás reglas")
                 .check(clases);

@@ -265,6 +265,32 @@ export const routes: Routes = [
           ),
       },
       {
+        // M13 (DEC-204) · los dos reportes, cada uno con su ruta para que la
+        // pestaña elegida sobreviva a «Atrás». Sin exportar: CU-118-A no se
+        // construye (la exportación es la caracterización RGH-008, DEC-196).
+        path: 'reportes',
+        pathMatch: 'full',
+        redirectTo: 'reportes/asistencia',
+      },
+      {
+        // CU-116 · asistencia y novedades por empleado y por cargo.
+        path: 'reportes/asistencia',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/reportes/reporte-de-asistencia/reporte-de-asistencia').then(
+            (m) => m.ReporteDeAsistencia,
+          ),
+      },
+      {
+        // CU-117 · ausentismos por periodo, con su detalle y soporte.
+        path: 'reportes/ausentismos',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/reportes/reporte-de-ausentismos/reporte-de-ausentismos').then(
+            (m) => m.ReporteDeAusentismos,
+          ),
+      },
+      {
         // CU-025 paso 1 · bandeja de solicitudes de carga pendientes (M03).
         path: 'documental/solicitudes-de-carga',
         canActivate: [exigeSesionPlena, exigeAdministrador],
