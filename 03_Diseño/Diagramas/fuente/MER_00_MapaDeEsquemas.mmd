@@ -17,7 +17,6 @@ flowchart TB
         CAP["capacitaciones<br/>14"]
         SST["sst<br/>21"]
         BIB["biblioteca<br/>4"]
-        MAT["matrices<br/>5"]
         NOT["notificaciones<br/>4"]
         FIR["firma<br/>2"]
     end
@@ -31,7 +30,6 @@ flowchart TB
     PIL --> EMP
     CAP --> EMP
     SST --> EMP
-    MAT --> EMP
     COM --> EMP
     SEG --> EMP
 
@@ -42,7 +40,6 @@ flowchart TB
     PIL --> SEG
     CAP --> SEG
     SST --> SEG
-    MAT --> SEG
     BIB --> SEG
     NOT --> SEG
     FIR --> SEG
@@ -59,5 +56,5 @@ flowchart TB
     classDef modulo fill:#f1f5f9,stroke:#475569
     classDef vista  fill:#dcfce7,stroke:#166534,stroke-dasharray: 4 3
     class EMP,SEG,COM nucleo
-    class DOC,CON,NOV,ASI,PIL,CAP,SST,BIB,MAT,NOT,FIR modulo
+    class DOC,CON,NOV,ASI,PIL,CAP,SST,BIB,NOT,FIR modulo
     class REP vista

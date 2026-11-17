@@ -1,0 +1,36 @@
+flowchart LR
+    subgraph B4["BLOQUE 4"]
+        subgraph SST["SST - M10"]
+            PRO["Profesiograma"]
+            FAS["FormatoActividadesSST"]
+            RSA["RegistroSalud"]
+            EVM["EvaluacionMedica"]
+            IND["IndicadorSGSST"]
+            CAM["CambioSGSST"]
+            REU["Reunion · ActaReunion"]
+            SAN["SancionComunicado"]
+            INV["InvestigacionEvento"]
+        end
+        subgraph CAP["CAPACITACIONES - M09"]
+            ACT["Actividad<br/>SesionActividad ·<br/>Cuestionario"]
+            ASA["AsistenciaActividad<br/>ResultadoQuiz"]
+            CEX["CapacitacionExterna"]
+            INDU["Induccion<br/>ResultadoInduccion"]
+        end
+    end
+
+    EMP["Empleado · Cargo<br/>Bloque 1"]
+    BIB["BibliotecaDocumental<br/>Bloque 3"]
+    FIR["SolicitudFirma<br/>Bloque 3"]
+    NOV["NovedadAusentismo<br/>Bloque 2"]
+
+    FAS -->|"cronograma y ejecucion"| ACT
+    IND -->|"se alimenta de"| ACT
+    IND -->|"se alimenta de"| NOV
+    PRO --> EMP
+    ACT --> EMP
+    SST --> EMP
+    SST -->|"procesos documentales<br/>y matrices"| BIB
+    REU -.->|"acta con firma"| FIR
+    SAN -.->|"constancia de recibido"| FIR
+    INV -.->|"accidente con incapacidad"| NOV

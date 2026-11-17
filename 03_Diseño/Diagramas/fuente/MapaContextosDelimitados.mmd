@@ -1,0 +1,36 @@
+flowchart LR
+    subgraph POST["Bloques posteriores"]
+        REP["REPORTES<br/>M13"]
+        NOV["NOVEDADES<br/>M05"]
+        ASI["ASISTENCIA<br/>M07"]
+        SST["SST<br/>M10"]
+        PIL["SEGURIDAD SOCIAL<br/>M08"]
+        CAP["CAPACITACIONES<br/>M09"]
+        BIB["BIBLIOTECA<br/>M11"]
+        NOT["NOTIFICACIONES<br/>M14"]
+        FIR["FIRMA<br/>M15"]
+    end
+
+    subgraph B1["BLOQUE 1 — Nucleo del MVP"]
+        SEG["SEGURIDAD<br/>CuentaAcceso · Sesion<br/>RegistroAuditoria"]
+        EMP["EMPLEADOS<br/>Empleado · PeriodoLaboral<br/>Cargo · SolicitudHabilitacion"]
+        DOC["DOCUMENTAL<br/>DocumentoEmpleado<br/>TipoDocumento"]
+        CON["CONTRATOS<br/>Contrato<br/>PlantillaContrato"]
+    end
+
+    REP -.->|"solo lectura"| B1
+    NOV --> EMP
+    ASI --> EMP
+    SST --> EMP
+    PIL --> EMP
+    CAP --> EMP
+    SST --> BIB
+    SEG -->|"EmpleadoId"| EMP
+    EMP -.->|"evento EmpleadoRetirado /<br/>EmpleadoReintegrado"| SEG
+    EMP -.->|"evento EmpleadoRetirado"| DOC
+    DOC -->|"EmpleadoId,<br/>PeriodoLaboralId, CargoId"| EMP
+    EMP -.->|"evento EmpleadoRetirado"| CON
+    CON -->|"EmpleadoId,<br/>PeriodoLaboralId, CargoId"| EMP
+    DOC -.->|"evento<br/>DocumentoProximoAVencer"| NOT
+    CON -.->|"evento<br/>ContratoProximoAVencer"| NOT
+    CON -->|"envio a firma"| FIR
