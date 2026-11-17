@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph B3["BLOQUE 3 - capacidades transversales"]
+        BIB["BIBLIOTECA - M11<br/>BibliotecaDocumental<br/>CarpetaBiblioteca ·<br/>ArchivoBiblioteca"]
+        FIR["FIRMA - M15<br/>SolicitudFirma · Firmante"]
+        REP["REPORTES - M13<br/>sin entidades persistentes"]
+    end
+
+    subgraph NEG["Modulos de negocio (Bloques 1 y 2)"]
+        SST["sst"]
+        PIL["seguridadsocial"]
+        CON["contratos"]
+        DOC["documental"]
+        EMP["empleados"]
+    end
+
+    PROV["Proveedor de firma digital<br/>(externo, sin confirmar)"]
+
+    SST -->|"instancia bibliotecas<br/>(matrices, PHVA, planes)"| BIB
+    PIL -->|"planillas PILA"| BIB
+    CON -->|"envia contratos a firma"| FIR
+    DOC -->|"envia documentos a firma"| FIR
+    FIR -->|"puerto<br/>ProveedorFirmaDigital"| PROV
+    REP -.->|"solo lectura"| EMP

@@ -1,24 +1,24 @@
 # Diccionario de Datos — Sistema Integral de Gestión de RRHH y SST «Recuca»
 
-**Versión del diccionario:** 2.0, regenerada el 12 de noviembre de 2026 · **Motor:** PostgreSQL 18 (DEC-041) · **Fecha original:** 19 de agosto de 2026
+**Versión del diccionario:** 2.0, regenerada el 17 de noviembre de 2026 · **Motor:** PostgreSQL 18 (DEC-041) · **Fecha original:** 19 de agosto de 2026
 **Documentos fuente:** MER Recuca v1.0 (Partes 1 y 2) · Análisis de Requisitos v3.1 · Registro de Decisiones DEC-001 a DEC-056 · Arquitectura.md · ReglasNegocio.md · Glosario.md · Catálogo de Casos de Uso
 **Elaborado por:** Sofia Perez Vanegas — Ingeniera de Software
 
 | Campo | Detalle |
 |---|---|
-| Alcance | Los catorce módulos del sistema (M01 a M15; M06 fue absorbido por M05 en DEC-011) |
-| Esquemas | 15 — catorce de módulo más `compartido` (DEC-045) |
-| Tablas | 83 |
-| Columnas | 706, de las cuales 503 obligatorias |
-| Restricciones declaradas | 447 — 83 primarias · 132 foráneas · 46 únicas · 185 de verificación · 1 de exclusión (sin contar los 503 `NOT NULL`, que PostgreSQL 18 también registra en `pg_constraint`) |
-| Índices | 194 en total; 111 además de los de clave primaria, de los cuales **18 son únicos parciales** que materializan invariantes de negocio |
+| Alcance | Los trece módulos del sistema (M06 fue absorbido por M05 en DEC-011) |
+| Esquemas | 14 — trece de módulo más `compartido` (DEC-045) |
+| Tablas | 78 |
+| Columnas | 671, de las cuales 476 obligatorias |
+| Restricciones declaradas | 426 — 78 primarias · 123 foráneas · 43 únicas · 181 de verificación · 1 de exclusión (sin contar los 476 `NOT NULL`, que PostgreSQL 18 también registra en `pg_constraint`) |
+| Índices | 182 en total; 104 además de los de clave primaria, de los cuales **18 son únicos parciales** que materializan invariantes de negocio |
 | Vistas | 5, todas en el esquema `reportes` |
 | Funciones | 1 (`compartido.crear_particion_auditoria`) |
 | Particiones | 3 sobre `compartido.registro_auditoria` (DEC-047) |
 | Extensiones | `citext`, `btree_gist`, `pgcrypto`, `pg_trgm` |
-| Estado | **Verificado.** El script DDL adjunto se ejecuta de principio a fin sin errores sobre una instancia real y sus invariantes se probaron con 34 casos, negativos y positivos, todos correctos |
+| Estado | **Verificado.** El script DDL adjunto se ejecuta de principio a fin sin errores sobre una instancia real y sus invariantes se probaron con 33 casos, negativos y positivos, todos correctos |
 
-> **Regeneración del 12 de noviembre de 2026.** Desde el 19 de agosto el esquema dejó de crearse con el script DDL de esta carpeta y pasó a crearse con las migraciones Flyway del código (`07_Construcción/recuca-app/backend/recuca-arranque/src/main/resources/db/migration`, **V1 a V25**). Esta versión se generó con los mismos guiones (`Esquema/gen_dicc_v2.py`, `gen_md_v2.py`), pero leyendo el catálogo de una base real con las 25 migraciones aplicadas, no el DDL. Lo que cambió desde la versión de agosto, por migración:
+> **Regeneración del 17 de noviembre de 2026.** Desde el 19 de agosto el esquema dejó de crearse con el script DDL de esta carpeta y pasó a crearse con las migraciones Flyway del código (`07_Construcción/recuca-app/backend/recuca-arranque/src/main/resources/db/migration`, **V1 a V27**). Esta versión se generó con los mismos guiones (`Esquema/gen_dicc_v2.py`, `gen_md_v2.py`), pero leyendo el catálogo de una base real con las 27 migraciones aplicadas, no el DDL. Lo que cambió desde la versión de agosto, por migración:
 >
 > | Migración | Cambio de esquema |
 > |---|---|
@@ -32,8 +32,10 @@
 > | V23 | `empleados.solicitud_habilitacion` admite una solicitud de carga «Otro»: `tipo_documento_id` pasa a nulo y se añade `nombre_documento`, con un CHECK que exige exactamente uno de los dos (DEC-193) |
 > | V24 | `compartido.aviso_vencimiento_emitido` admite `SOLICITUD_HABILITACION`: aviso de solicitud vigente atrasada (DEC-194) |
 > | V25 | `contratos.contrato` gana el periodo de prueba (duración, unidad y `fecha_fin_periodo_de_prueba` generada por la base); `aviso_vencimiento_emitido` admite `PERIODO_DE_PRUEBA` (DEC-195) |
+> | V26 | `contratos.contrato` y `documental.documento_empleado` ganan `estado_firma` y `motivo_rechazo_firma`, con un CHECK que exige el motivo solo en un rechazo y ata `pendiente_de_firma` al estado (DEC-200) |
+> | V27 | Retira un esquema de cinco tablas que ningún caso de uso usaba y actualiza diecisiete comentarios: tres que lo citaban y catorce que citan secciones del MER |
 >
-> **El script DDL de `Esquema/` (`recuca_esquema_fisico_v2.sql` y sus nueve partes) quedó congelado en su versión de agosto**: sirve para leer el diseño original, no para crear una base. La base se crea arrancando el backend (Flyway). Las cifras de §3 (34 casos de prueba) se refieren a esa verificación original; las restricciones añadidas después las prueban las pruebas de integración del backend.
+> **El script DDL de `Esquema/` (`recuca_esquema_fisico_v2.sql` y sus nueve partes) quedó congelado en su versión de agosto**: sirve para leer el diseño original, no para crear una base. La base se crea arrancando el backend (Flyway). Las cifras de §3 (33 casos de prueba) se refieren a esa verificación original; las restricciones añadidas después las prueban las pruebas de integración del backend.
 
 > **Qué cambia respecto de la versión 1.0.** La v1.0 se construyó a partir de los documentos del proyecto disponibles en ese momento y quedó desalineada del MER Recuca v1.0 en tres aspectos que no eran cosméticos: nomenclatura en plural frente a singular, un esquema `comun` con metadatos de archivos que el MER resuelve de otro modo, y decisiones DEC-032 a DEC-043 que la v1.0 no había incorporado. **La versión 2.0 sustituye íntegramente a la 1.0**, que debe retirarse para que no queden dos modelos en circulación.
 
@@ -88,7 +90,7 @@ Los tipos y longitudes los fija **DEC-046**, que cierra ABIERTO-31 del MER. El r
 | Importes | `numeric(14,2)` | Nunca coma flotante: el redondeo binario es inaceptable en un salario |
 | Días de novedad | `numeric(6,1)` | Admite media jornada sin inventar una unidad. Lo digita el administrador (RN-12, DEC-006) |
 | Datos de salud | `bytea` cifrado con `pgcrypto` | Categoría sensible del artículo 5 de la Ley 1581 de 2012 |
-| Estructuras de terceros | `jsonb` | **Solo** donde el esquema lo fija un sistema externo: evidencia del proveedor de firma, carga original de un evento de Hikvision, valores anterior y nuevo de la auditoría. Nunca para datos que Recuca modela (DEC-044) |
+| Estructuras de terceros | `jsonb` | **Solo** donde el esquema lo fija un sistema externo: evidencia del proveedor de firma, carga original de un evento de Hikvision, valores anterior y nuevo de la auditoría. Nunca para datos que Recuca modela |
 | Vigencias contractuales | `daterange` generado `STORED` | Sostiene la restricción de exclusión de DEC-050. No es un dato digitable |
 | Huella de archivo | `character(64)` | SHA-256 en hexadecimal tiene longitud fija; `varchar` admitiría una huella truncada |
 
@@ -116,7 +118,7 @@ La regla, tras DEC-048: **cualquier módulo puede depender de los tres esquemas 
 | `compartido` | `empleados`, `seguridad` | Núcleo |
 | `seguridad` | `empleados` | Ciclo deliberado con `empleados`: la cuenta apunta al empleado y el empleado no apunta a la cuenta. Se resuelve en el orden de creación del script |
 | `empleados` | `documental` | **Única dependencia inversa**, registrada y justificada en DEC-048 |
-| `documental`, `contratos`, `novedades`, `asistencia`, `seguridad_social`, `capacitaciones`, `matrices` | `empleados`, `seguridad` | Solo hacia el núcleo |
+| `documental`, `contratos`, `novedades`, `asistencia`, `seguridad_social`, `capacitaciones` | `empleados`, `seguridad` | Solo hacia el núcleo |
 | `sst` | `empleados`, `seguridad`, **`novedades`** | La investigación de un evento se enlaza con la novedad que produjo (DEC-049) |
 | `biblioteca`, `notificaciones`, `firma` | `seguridad` | `firma` referencia el documento a firmar de forma polimórfica, sin depender de `documental` ni de `contratos` (DEC-049) |
 | `reportes` | lectura de los demás | Sin tablas. Si un reporte pudiera escribir, sería una vía paralela de edición sin las validaciones del módulo dueño |
@@ -128,7 +130,7 @@ Tres relaciones no tienen clave foránea porque apuntan a más de una tabla. Se 
 | Tabla | Columnas | Por qué |
 |---|---|---|
 | `compartido.aviso_vencimiento_emitido` | `entidad_tipo`, `entidad_id` | Cubre documentos, contratos, licencias de conducción y exámenes médicos. Replicarla por contexto duplicaría cuatro veces el mismo motor de vencimientos (DEC-045) |
-| `compartido.registro_auditoria` | `entidad_tipo`, `entidad_id` | Audita las 83 tablas. Una foránea por tabla auditada es inviable |
+| `compartido.registro_auditoria` | `entidad_tipo`, `entidad_id` | Audita las 78 tablas. Una foránea por tabla auditada es inviable |
 | `firma.solicitud_firma` | `documento_tipo`, `documento_id` | Debe poder firmar cualquier documento del sistema, incluidos los que módulos futuros añadan, sin modificar su esquema (DEC-049) |
 
 En los tres casos la integridad la sostiene una restricción de verificación sobre `entidad_tipo` con lista cerrada, más la garantía de RN-19: como nada se borra físicamente, una referencia nunca queda apuntando al vacío.
@@ -137,7 +139,7 @@ En los tres casos la integridad la sostiene una restricción de verificación so
 
 ## 3. Verificación realizada
 
-Este diccionario no se entrega solo redactado. El script DDL se ejecutó sobre una instancia real de PostgreSQL y sus invariantes se probaron con **34 casos**, comprobando tanto que el motor **rechaza** lo que las reglas prohíben como que **acepta** lo que permiten —esto último importa igual: una restricción demasiado estricta rompe un flujo válido y no se detecta hasta producción.
+Este diccionario no se entrega solo redactado. El script DDL se ejecutó sobre una instancia real de PostgreSQL y sus invariantes se probaron con **33 casos**, comprobando tanto que el motor **rechaza** lo que las reglas prohíben como que **acepta** lo que permiten —esto último importa igual: una restricción demasiado estricta rompe un flujo válido y no se detecta hasta producción.
 
 | # | Prueba | Regla | Resultado |
 |---:|---|---|---|
@@ -157,24 +159,24 @@ Este diccionario no se entrega solo redactado. El script DDL se ejecutó sobre u
 | 14 | Cuenta principal sin empleado asociado | RF-USR-16 | Rechazado por `ck_cuenta_respaldo` |
 | 15 | Dos cuentas administradoras principales | RF-USR-02, RF-USR-14 | Rechazado por `uq_cuenta_admin_principal` |
 | 16 | Dos versiones vigentes de la misma plantilla | RN-15 | Rechazado por `uq_version_plantilla_vigente` |
-| 17 | Celda de matriz con dos valores tipados a la vez | DEC-044 | Rechazado por `ck_celda_un_solo_valor` |
-| 18 | Correo con formato inválido | RF-USR-01 | Rechazado por `ck_empleado_correo_formato` |
-| 19 | Cédula expedida antes de la fecha de nacimiento | Coherencia documental | Rechazado por `ck_empleado_expedicion` |
-| 20 | Acción de auditoría fuera del catálogo del Anexo H | DEC-028 | Rechazado por `ck_auditoria_accion` |
-| 21–26 | El rol de aplicación intenta borrar empleados, contratos, documentos y auditoría; modificar la auditoría; crear tablas | RN-19, RN-07, OWASP A05 | Los seis **denegados** |
-| 27–30 | El rol de aplicación borra sesiones, contraseñas anteriores y avisos emitidos; e inserta en la auditoría | DEC-055 | Los cuatro **permitidos**, como debe ser |
-| 31–32 | El rol de aplicación modifica o borra **directamente la partición** `registro_auditoria_2026` | RN-07, DEC-047 | Ambos **denegados** |
-| 33 | El rol de migración crea la partición del año siguiente por la función | DEC-047 | **Permitido** |
-| 34 | El rol de aplicación ejecuta la función de creación de particiones | OWASP A05 | **Denegado** |
+| 17 | Correo con formato inválido | RF-USR-01 | Rechazado por `ck_empleado_correo_formato` |
+| 18 | Cédula expedida antes de la fecha de nacimiento | Coherencia documental | Rechazado por `ck_empleado_expedicion` |
+| 19 | Acción de auditoría fuera del catálogo del Anexo H | DEC-028 | Rechazado por `ck_auditoria_accion` |
+| 20–25 | El rol de aplicación intenta borrar empleados, contratos, documentos y auditoría; modificar la auditoría; crear tablas | RN-19, RN-07, OWASP A05 | Los seis **denegados** |
+| 26–29 | El rol de aplicación borra sesiones, contraseñas anteriores y avisos emitidos; e inserta en la auditoría | DEC-055 | Los cuatro **permitidos**, como debe ser |
+| 30–31 | El rol de aplicación modifica o borra **directamente la partición** `registro_auditoria_2026` | RN-07, DEC-047 | Ambos **denegados** |
+| 32 | El rol de migración crea la partición del año siguiente por la función | DEC-047 | **Permitido** |
+| 33 | El rol de aplicación ejecuta la función de creación de particiones | OWASP A05 | **Denegado** |
 
 **Dos defectos reales aparecieron en esta verificación y quedaron corregidos** (ver DEC-056 y DEC-047):
 
 1. La restricción de la cuenta de respaldo estaba escrita como implicación y admitía una cuenta de respaldo con empleado asociado, justo lo que RF-USR-16 prohíbe.
 2. Revocar `UPDATE` sobre la tabla padre de la bitácora **no protegía las particiones**: una sentencia dirigida a `registro_auditoria_2026` se valida contra el permiso de la partición. La bitácora era modificable sin que nada lo delatara.
 
-La carga inicial quedó verificada con 10 catálogos paramétricos y sus valores oficiales del Anexo D, 14 tipos de documento, 3 hitos de anticipación, 7 matrices maestras del SG-SST y 42 campos en el catálogo de campos del empleado.
+La carga inicial quedó verificada con 10 catálogos paramétricos y sus valores oficiales del Anexo D, 14 tipos de documento, 3 hitos de anticipación y 42 campos en el catálogo de campos del empleado.
 
 > **Los catálogos de cargos y de turnos se entregan vacíos a propósito.** Ningún anexo los fija: son propios de Recuca y los crea el administrador (RF-EMP-11, RF-EMP-13). Precargarlos con valores inventados sería peor que dejarlos vacíos, porque introduciría datos que nadie validó y que quedarían en la ficha de los empleados. Consecuencia operativa: **antes de crear el primer empleado hay que registrar al menos un cargo y un turno.**
+
 
 ---
 
@@ -194,12 +196,11 @@ Un esquema PostgreSQL por contexto delimitado. La dependencia entre esquemas sol
 | 8 | `seguridad_social` | M08 | 2 | 0 |
 | 9 | `notificaciones` | M14 | 4 | 0 |
 | 10 | `biblioteca` | M11 | 4 | 0 |
-| 11 | `matrices` | M12 | 5 | 0 |
-| 12 | `firma` | M15 | 2 | 0 |
-| 13 | `capacitaciones` | M09 | 14 | 0 |
-| 14 | `sst` | M10 | 21 | 0 |
-| 15 | `reportes` | M13 | 0 | 5 |
-| | **Total** | | **83** | **5** |
+| 11 | `firma` | M15 | 2 | 0 |
+| 12 | `capacitaciones` | M09 | 14 | 0 |
+| 13 | `sst` | M10 | 21 | 0 |
+| 14 | `reportes` | M13 | 0 | 5 |
+| | **Total** | | **78** | **5** |
 
 **Extensiones requeridas**
 
@@ -251,7 +252,7 @@ Registro de qué avisos de anticipación ya se emitieron (RF-NOT-07, DEC-028). I
 | Nombre | Definición |
 |---|---|
 | `ck_aviso_cantidad` | `CHECK ((hito_cantidad >= 0))` |
-| `ck_aviso_entidad` | `CHECK (((entidad_tipo)::text = ANY ((ARRAY['DOCUMENTO'::character varying, 'CONTRATO'::character varying, 'EVALUACION_MEDICA'::character varying, 'ACTIVIDAD'::character varying, 'SOLICITUD_HABILITACION'::character varying, 'PERIODO_DE_PRUEBA'::character varying])::text[])))` |
+| `ck_aviso_entidad` | `CHECK (((entidad_tipo)::text = ANY (ARRAY[('DOCUMENTO'::character varying)::text, ('CONTRATO'::character varying)::text, ('EVALUACION_MEDICA'::character varying)::text, ('ACTIVIDAD'::character varying)::text, ('SOLICITUD_HABILITACION'::character varying)::text, ('PERIODO_DE_PRUEBA'::character varying)::text])))` |
 | `ck_aviso_unidad` | `CHECK (((hito_unidad)::text = ANY (ARRAY[('DIAS_CALENDARIO'::character varying)::text, ('MESES'::character varying)::text])))` |
 
 **Índices**
@@ -263,7 +264,7 @@ Registro de qué avisos de anticipación ya se emitieron (RF-NOT-07, DEC-028). I
 
 ### `compartido.registro_auditoria`
 
-Bitácora inmutable de accesos y acciones críticas (RN-07, RF-USR-04, RF-EMP-05, Anexo H). Tabla de SOLO INSERCIÓN: el rol de aplicación no recibe UPDATE ni DELETE, porque una auditoría alterable no prueba nada (INV-AUD-01, CU-005). Ningún asiento contiene contraseñas, credenciales ni tokens, en ningún formato. PARTICIONADA POR RANGO de fecha desde el diseño, como recomienda el MER §19: es la tabla de mayor crecimiento y con retención indefinida (DEC-014) particionar después, con la tabla llena y sin poder borrar nada, es considerablemente más caro.
+Bitácora inmutable de accesos y acciones críticas (RN-07, RF-USR-04, RF-EMP-05, Anexo H). Tabla de SOLO INSERCIÓN: el rol de aplicación no recibe UPDATE ni DELETE, porque una auditoría alterable no prueba nada (INV-AUD-01, CU-005). Ningún asiento contiene contraseñas, credenciales ni tokens, en ningún formato. PARTICIONADA POR RANGO de fecha desde el diseño, como recomienda el MER §18: es la tabla de mayor crecimiento y con retención indefinida (DEC-014) particionar después, con la tabla llena y sin poder borrar nada, es considerablemente más caro.
 
 > **Tabla particionada.** RANGE (ocurrido_en). Particiones definidas: `registro_auditoria_2026` (FOR VALUES FROM ('2026-01-01 05:00:00+00') TO ('2027-01-01 05:00:00+00')), `registro_auditoria_2027` (FOR VALUES FROM ('2027-01-01 05:00:00+00') TO ('2028-01-01 05:00:00+00')), `registro_auditoria_futuro` (DEFAULT).
 
@@ -384,7 +385,7 @@ Cuenta de acceso individual (MER §5.1). Entidad distinta del empleado: el emple
 - **Únicas:** `UNIQUE (empleado_id)` · `UNIQUE (identificador_acceso)`
 - **Únicas parciales (invariantes):** `uq_cuenta_admin_principal`
 - **Foráneas:** `empleado_id` → `empleados.empleado` ON DELETE RESTRICT
-- **Referenciada por (22):** `asistencia.marcacion`, `biblioteca.version_archivo`, `capacitaciones.asistencia_actividad`, `capacitaciones.resultado_induccion`, `compartido.registro_auditoria`, `compartido.registro_auditoria_2026`, `compartido.registro_auditoria_2027`, `compartido.registro_auditoria_futuro`, `contratos.documento_contrato`, `documental.version_documento`, `firma.firmante`, `firma.solicitud_firma`, `matrices.importacion_matriz`, `notificaciones.notificacion`, `novedades.soporte_novedad`, `seguridad.contrasena_anterior`, `seguridad.sesion`, `seguridad.token_recuperacion`, `seguridad_social.planilla_pila`, `sst.acta_reunion`, `sst.formato_actividades_sst`, `sst.seguimiento_cambio`
+- **Referenciada por (21):** `asistencia.marcacion`, `biblioteca.version_archivo`, `capacitaciones.asistencia_actividad`, `capacitaciones.resultado_induccion`, `compartido.registro_auditoria`, `compartido.registro_auditoria_2026`, `compartido.registro_auditoria_2027`, `compartido.registro_auditoria_futuro`, `contratos.documento_contrato`, `documental.version_documento`, `firma.firmante`, `firma.solicitud_firma`, `notificaciones.notificacion`, `novedades.soporte_novedad`, `seguridad.contrasena_anterior`, `seguridad.sesion`, `seguridad.token_recuperacion`, `seguridad_social.planilla_pila`, `sst.acta_reunion`, `sst.formato_actividades_sst`, `sst.seguimiento_cambio`
 - **Privilegios de `recuca_app`:** INSERT, SELECT, UPDATE
 
 **Valores admitidos (enumeraciones aplicadas por CHECK, no por tabla — criterio C7)**
@@ -557,7 +558,7 @@ Catálogo administrable de cargos (RF-EMP-11, CU-131). Conserva entidad propia y
 
 - **Primaria:** `PRIMARY KEY (id)`
 - **Únicas:** `UNIQUE (nombre)`
-- **Referenciada por (7):** `capacitaciones.actividad_cargo`, `contratos.contrato`, `documental.tipo_documento_cargo`, `empleados.empleado`, `matrices.valor_celda`, `sst.investigacion_evento`, `sst.profesiograma`
+- **Referenciada por (6):** `capacitaciones.actividad_cargo`, `contratos.contrato`, `documental.tipo_documento_cargo`, `empleados.empleado`, `sst.investigacion_evento`, `sst.profesiograma`
 - **Privilegios de `recuca_app`:** INSERT, SELECT, UPDATE
 
 **Valores admitidos (enumeraciones aplicadas por CHECK, no por tabla — criterio C7)**
@@ -596,7 +597,7 @@ Los catálogos administrables del sistema (RF-EMP-13, RF-EMP-15, DEC-027). Una s
 
 - **Primaria:** `PRIMARY KEY (id)`
 - **Únicas:** `UNIQUE (codigo)`
-- **Referenciada por (3):** `empleados.campo_empleado`, `empleados.elemento_catalogo`, `matrices.columna_matriz`
+- **Referenciada por (2):** `empleados.campo_empleado`, `empleados.elemento_catalogo`
 - **Privilegios de `recuca_app`:** INSERT, SELECT, UPDATE
 
 **Restricciones de integridad**
@@ -614,7 +615,7 @@ Los catálogos administrables del sistema (RF-EMP-13, RF-EMP-15, DEC-027). Una s
 
 ### `empleados.elemento_catalogo`
 
-Valores de cada catálogo paramétrico. Con texto libre, «Afro», «afrodescendiente» y «Negro» serían tres etnias distintas y ningún gráfico podría construirse (RF-HOJ-02, DEC-027). INV-CAT-01.
+Valores de cada catálogo paramétrico. Con texto libre, «Afro», «afrodescendiente» y «Negro» serían tres etnias distintas y ningún gráfico del perfil sociodemográfico podría construirse (DEC-027). INV-CAT-01.
 
 | # | Columna | Tipo PostgreSQL | Long./Prec. | Nulo | Valor por defecto | Claves y restricciones | Descripción y observaciones |
 |---:|---|---|---|---|---|---|---|
@@ -630,7 +631,7 @@ Valores de cada catálogo paramétrico. Con texto libre, «Afro», «afrodescend
 - **Primaria:** `PRIMARY KEY (id)`
 - **Únicas:** `UNIQUE (catalogo_parametrico_id, nombre)`
 - **Foráneas:** `catalogo_parametrico_id` → `empleados.catalogo_parametrico` ON DELETE RESTRICT
-- **Referenciada por (4):** `empleados.empleado`, `matrices.valor_celda`, `sst.cambio_sgsst`, `sst.seguimiento_cambio`
+- **Referenciada por (3):** `empleados.empleado`, `sst.cambio_sgsst`, `sst.seguimiento_cambio`
 - **Privilegios de `recuca_app`:** INSERT, SELECT, UPDATE
 
 **Valores admitidos (enumeraciones aplicadas por CHECK, no por tabla — criterio C7)**
@@ -887,6 +888,8 @@ Documento del empleado, perteneciente a un periodo laboral (RF-DOC-01, criterio 
 | 7 | `fecha_vencimiento` | `date` | — | NULL | `—` | CK | Fecha digitada por el administrador; el sistema no la deriva (DEC-013). Corregible sin recargar el archivo (RF-DOC-08, CU-029). INV-DOC-04 la liga al indicador. |
 | 8 | `estado` | `character varying` | 20 | NOT NULL | `'VIGENTE'::character varying` | CK | VIGENTE o RETIRADO_DE_VISTA. Retirar es eliminación lógica: el archivo, sus versiones y su auditoría se conservan (CU-026, RN-19). |
 | 9 | `motivo_retiro` | `character varying` | 500 | NULL | `—` | CK | Obligatorio al retirar de la vista, por restricción CHECK (CU-026 paso 3). |
+| 10 | `estado_firma` | `character varying` | 20 | NULL | `—` | CK | Reflejo de la firma digital del documento (DEC-200): PENDIENTE, FIRMADO, RECHAZADO o CANCELADA; nulo si nunca se envió a firma. Un rechazo no retira el documento de la vista. Se borra al cargar una versión nueva. |
+| 11 | `motivo_rechazo_firma` | `character varying` | 1000 | NULL | `—` | CK | Motivo del rechazo de la firma, copiado de firma.firmante.motivo_rechazo. Solo con estado_firma = RECHAZADO. |
 
 **Claves**
 
@@ -901,12 +904,15 @@ Documento del empleado, perteneciente a un periodo laboral (RF-DOC-01, criterio 
 | Columna | Valores |
 |---|---|
 | `estado` | `VIGENTE` · `RETIRADO_DE_VISTA` |
+| `estado_firma` | `PENDIENTE` · `FIRMADO` · `RECHAZADO` · `CANCELADA` |
 
 **Restricciones de integridad**
 
 | Nombre | Definición |
 |---|---|
 | `ck_documento_estado` | `CHECK (((estado)::text = ANY (ARRAY[('VIGENTE'::character varying)::text, ('RETIRADO_DE_VISTA'::character varying)::text])))` |
+| `ck_documento_estado_firma` | `CHECK (((estado_firma IS NULL) OR ((estado_firma)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('FIRMADO'::character varying)::text, ('RECHAZADO'::character varying)::text, ('CANCELADA'::character varying)::text]))))` |
+| `ck_documento_rechazo_firma` | `CHECK (((NOT ((estado_firma)::text IS DISTINCT FROM 'RECHAZADO'::text)) = (motivo_rechazo_firma IS NOT NULL)))` |
 | `ck_documento_retiro` | `CHECK ((((estado)::text <> 'RETIRADO_DE_VISTA'::text) OR (motivo_retiro IS NOT NULL)))` |
 | `ck_documento_vencimiento` | `CHECK ((tiene_vencimiento = (fecha_vencimiento IS NOT NULL)))` |
 
@@ -1113,7 +1119,7 @@ Contrato laboral dentro de un periodo laboral. Los contratos nunca se sobrescrib
 | 11 | `motivo_terminacion` | `character varying` | 30 | NULL | `—` | CK | Motivo exigido al registrar la terminación (CU-038 paso 2): sin él, un vínculo contractual quedaría cerrado sin causa documentada. |
 | 12 | `fecha_terminacion_efectiva` | `date` | — | NULL | `—` | CK | Fecha real del registro de terminación. |
 | 13 | `contrato_anterior_id` | `bigint` | — | NULL | `—` | FK→contratos.contrato, CK | Autorreferencia al contrato renovado (RN-03, DEC-002). Solo en renovaciones de CU-032: una terminación seguida de otro contrato NO se enlaza, porque son dos vínculos distintos (CU-038 FA-01). |
-| 14 | `pendiente_de_firma` | `boolean` | — | NOT NULL | `false` | — | Indicador de documento en circulación. Se almacena en lugar de derivarse de firma.solicitud_firma para no invertir la dependencia entre contextos: firma depende de contratos, no al revés (Arquitectura.md §3). Lo mantiene el suscriptor del evento de firma. |
+| 14 | `pendiente_de_firma` | `boolean` | — | NOT NULL | `false` | CK | Indicador de documento en circulación (V5). Desde V26 es igual a estado_firma = PENDIENTE (ck_contrato_pendiente_de_firma). Se almacena en lugar de derivarse de firma.solicitud_firma para no invertir la dependencia entre contextos (Arquitectura.md §3). |
 | 15 | `vigencia` | `daterange` | — | NULL | `GENERADA (STORED)` | EX | Rango de fechas calculado por la base de datos a partir de fecha_inicio y fecha_terminacion. No es digitable ni una copia: existe solo para sostener la restricción de no traslape. |
 | 16 | `archivo_ruta` | `character varying` | 500 | NULL | `—` | — | Referencia de AlmacenDeArchivos (DEC-042, DEC-155): el documento real del contrato, subido a mano por el administrador (CU-031/CU-032). Nulo si todavía no se adjuntó. |
 | 17 | `archivo_nombre_original` | `character varying` | 255 | NULL | `—` | — | Nombre original del archivo subido. |
@@ -1124,6 +1130,8 @@ Contrato laboral dentro de un periodo laboral. Los contratos nunca se sobrescrib
 | 22 | `duracion_periodo_de_prueba` | `integer` | — | NULL | `—` | CK | Cuánto dura, en la unidad de unidad_periodo_de_prueba. Nulo si tiene_periodo_de_prueba es falso. |
 | 23 | `unidad_periodo_de_prueba` | `character varying` | 20 | NULL | `—` | CK | DIAS_CALENDARIO o MESES, mismo vocabulario que notificaciones.hito_anticipacion.unidad (DEC-035: un mes no son 30 días). |
 | 24 | `fecha_fin_periodo_de_prueba` | `date` | — | NULL | `GENERADA (STORED)` | CK | Derivada: fecha_inicio + duración/unidad. Columna generada, igual que vigencia en esta misma tabla — no se diligencia a mano, el caso de uso corregirla recalcula duración/unidad, nunca esta fecha directamente. |
+| 25 | `estado_firma` | `character varying` | 20 | NULL | `—` | CK | Reflejo de la firma digital del contrato (CU-035, DEC-200): PENDIENTE, FIRMADO, RECHAZADO o CANCELADA; nulo si nunca se envió a firma. Lo mantiene ReaccionesAlEstadoDeFirma con los eventos de M15. |
+| 26 | `motivo_rechazo_firma` | `character varying` | 1000 | NULL | `—` | CK | Motivo del rechazo de la firma, copiado de firma.firmante.motivo_rechazo. Solo con estado_firma = RECHAZADO. |
 
 **Claves**
 
@@ -1137,6 +1145,7 @@ Contrato laboral dentro de un periodo laboral. Los contratos nunca se sobrescrib
 | Columna | Valores |
 |---|---|
 | `estado` | `VIGENTE` · `TERMINADO` · `TERMINADO_POR_RENOVACION` |
+| `estado_firma` | `PENDIENTE` · `FIRMADO` · `RECHAZADO` · `CANCELADA` |
 | `motivo_terminacion` | `VENCIMIENTO_DEL_PLAZO` · `MUTUO_ACUERDO` · `CAMBIO_DE_MODALIDAD` · `RENOVACION` · `RETIRO_DEL_EMPLEADO` · `OTRO` |
 | `unidad_periodo_de_prueba` | `DIAS_CALENDARIO` · `MESES` |
 | `tipo` | `TERMINO_FIJO_TIEMPO_PARCIAL` · `TERMINO_FIJO_PRESENCIAL` · `TERMINO_FIJO_INFERIOR_A_UN_ANO` · `TERMINO_INDEFINIDO_TIEMPO_PARCIAL` · `TERMINO_INDEFINIDO` · `OCASIONAL_ACCIDENTAL_TRANSITORIO` |
@@ -1148,14 +1157,17 @@ Contrato laboral dentro de un periodo laboral. Los contratos nunca se sobrescrib
 | `ck_contrato_autoref` | `CHECK (((contrato_anterior_id IS NULL) OR (contrato_anterior_id <> id)))` |
 | `ck_contrato_efectiva` | `CHECK (((fecha_terminacion_efectiva IS NULL) OR (fecha_terminacion_efectiva >= fecha_inicio)))` |
 | `ck_contrato_estado` | `CHECK (((estado)::text = ANY (ARRAY[('VIGENTE'::character varying)::text, ('TERMINADO'::character varying)::text, ('TERMINADO_POR_RENOVACION'::character varying)::text])))` |
+| `ck_contrato_estado_firma` | `CHECK (((estado_firma IS NULL) OR ((estado_firma)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('FIRMADO'::character varying)::text, ('RECHAZADO'::character varying)::text, ('CANCELADA'::character varying)::text]))))` |
 | `ck_contrato_fechas` | `CHECK (((fecha_terminacion IS NULL) OR (fecha_terminacion >= fecha_inicio)))` |
 | `ck_contrato_fijo` | `CHECK ((((tipo)::text <> ALL (ARRAY[('TERMINO_FIJO_TIEMPO_PARCIAL'::character varying)::text, ('TERMINO_FIJO_PRESENCIAL'::character varying)::text, ('TERMINO_FIJO_INFERIOR_A_UN_ANO'::character varying)::text, ('OCASIONAL_ACCIDENTAL_TRANSITORIO'::character varying)::text])) OR tiene_vencimiento))` |
 | `ck_contrato_indefinido` | `CHECK ((((tipo)::text <> ALL (ARRAY[('TERMINO_INDEFINIDO'::character varying)::text, ('TERMINO_INDEFINIDO_TIEMPO_PARCIAL'::character varying)::text])) OR (NOT tiene_vencimiento)))` |
 | `ck_contrato_motivo` | `CHECK (((motivo_terminacion IS NULL) OR ((motivo_terminacion)::text = ANY (ARRAY[('VENCIMIENTO_DEL_PLAZO'::character varying)::text, ('MUTUO_ACUERDO'::character varying)::text, ('CAMBIO_DE_MODALIDAD'::character varying)::text, ('RENOVACION'::character varying)::text, ('RETIRO_DEL_EMPLEADO'::character varying)::text, ('OTRO'::character varying)::text]))))` |
+| `ck_contrato_pendiente_de_firma` | `CHECK ((pendiente_de_firma = (NOT ((estado_firma)::text IS DISTINCT FROM 'PENDIENTE'::text))))` |
 | `ck_contrato_periodo_prueba` | `CHECK ((tiene_periodo_de_prueba = ((duracion_periodo_de_prueba IS NOT NULL) AND (unidad_periodo_de_prueba IS NOT NULL))))` |
 | `ck_contrato_periodo_prueba_cantidad` | `CHECK (((duracion_periodo_de_prueba IS NULL) OR (duracion_periodo_de_prueba > 0)))` |
 | `ck_contrato_periodo_prueba_dentro_del_plazo` | `CHECK (((fecha_fin_periodo_de_prueba IS NULL) OR (fecha_terminacion IS NULL) OR (fecha_fin_periodo_de_prueba <= fecha_terminacion)))` |
-| `ck_contrato_periodo_prueba_unidad` | `CHECK (((unidad_periodo_de_prueba IS NULL) OR ((unidad_periodo_de_prueba)::text = ANY ((ARRAY['DIAS_CALENDARIO'::character varying, 'MESES'::character varying])::text[]))))` |
+| `ck_contrato_periodo_prueba_unidad` | `CHECK (((unidad_periodo_de_prueba IS NULL) OR ((unidad_periodo_de_prueba)::text = ANY (ARRAY[('DIAS_CALENDARIO'::character varying)::text, ('MESES'::character varying)::text]))))` |
+| `ck_contrato_rechazo_firma` | `CHECK (((NOT ((estado_firma)::text IS DISTINCT FROM 'RECHAZADO'::text)) = (motivo_rechazo_firma IS NOT NULL)))` |
 | `ck_contrato_terminacion` | `CHECK ((((estado)::text = 'VIGENTE'::text) = ((fecha_terminacion_efectiva IS NULL) AND (motivo_terminacion IS NULL))))` |
 | `ck_contrato_tipo` | `CHECK (((tipo)::text = ANY (ARRAY[('TERMINO_FIJO_TIEMPO_PARCIAL'::character varying)::text, ('TERMINO_FIJO_PRESENCIAL'::character varying)::text, ('TERMINO_FIJO_INFERIOR_A_UN_ANO'::character varying)::text, ('TERMINO_INDEFINIDO_TIEMPO_PARCIAL'::character varying)::text, ('TERMINO_INDEFINIDO'::character varying)::text, ('OCASIONAL_ACCIDENTAL_TRANSITORIO'::character varying)::text])))` |
 | `ck_contrato_vencimiento` | `CHECK ((tiene_vencimiento = (fecha_terminacion IS NOT NULL)))` |
@@ -1364,7 +1376,7 @@ Novedad de ausentismo del Anexo E. UNA SOLA ENTIDAD con máquina de estados (DEC
 | `ck_novedad_estado` | `CHECK (((estado)::text = ANY (ARRAY[('PENDIENTE'::character varying)::text, ('APROBADA'::character varying)::text, ('RECHAZADA'::character varying)::text, ('CANCELADA_POR_RETIRO'::character varying)::text])))` |
 | `ck_novedad_fechas` | `CHECK ((fecha_fin >= fecha_inicio))` |
 | `ck_novedad_origen` | `CHECK (((origen)::text = ANY (ARRAY[('ADMINISTRADOR'::character varying)::text, ('SOLICITUD_EMPLEADO'::character varying)::text])))` |
-| `ck_novedad_tipo` | `CHECK (((tipo)::text = ANY ((ARRAY['VACACIONES'::character varying, 'PERMISO'::character varying, 'LICENCIA_DE_MATERNIDAD'::character varying, 'LICENCIA_DE_PATERNIDAD'::character varying, 'LICENCIA_DE_LUTO'::character varying, 'LICENCIA_DE_CALAMIDAD_DOMESTICA'::character varying, 'INCAPACIDAD_DE_ORIGEN_COMUN'::character varying, 'AUSENCIA_INJUSTIFICADA'::character varying, 'EVENTO_CAPACITACION'::character varying, 'ACCIDENTE_DE_TRABAJO'::character varying, 'ENFERMEDAD_LABORAL'::character varying, 'SANCION_DISCIPLINARIA'::character varying])::text[])))` |
+| `ck_novedad_tipo` | `CHECK (((tipo)::text = ANY (ARRAY[('VACACIONES'::character varying)::text, ('PERMISO'::character varying)::text, ('LICENCIA_DE_MATERNIDAD'::character varying)::text, ('LICENCIA_DE_PATERNIDAD'::character varying)::text, ('LICENCIA_DE_LUTO'::character varying)::text, ('LICENCIA_DE_CALAMIDAD_DOMESTICA'::character varying)::text, ('INCAPACIDAD_DE_ORIGEN_COMUN'::character varying)::text, ('AUSENCIA_INJUSTIFICADA'::character varying)::text, ('EVENTO_CAPACITACION'::character varying)::text, ('ACCIDENTE_DE_TRABAJO'::character varying)::text, ('ENFERMEDAD_LABORAL'::character varying)::text, ('SANCION_DISCIPLINARIA'::character varying)::text])))` |
 
 **Índices**
 
@@ -1872,7 +1884,7 @@ Bandeja interna del destinatario (RF-NOT-06, CU-120). Cada usuario ve exclusivam
 | `ck_notificacion_canal` | `CHECK (((canal)::text = ANY (ARRAY[('INTERNO'::character varying)::text, ('INTERNO_Y_CORREO'::character varying)::text])))` |
 | `ck_notificacion_estado` | `CHECK (((estado)::text = ANY (ARRAY[('NO_LEIDA'::character varying)::text, ('LEIDA'::character varying)::text])))` |
 | `ck_notificacion_lectura` | `CHECK ((((estado)::text = 'LEIDA'::text) = (leida_en IS NOT NULL)))` |
-| `ck_notificacion_tipo` | `CHECK (((tipo)::text = ANY ((ARRAY['CONTRATO_PROXIMO_A_VENCER'::character varying, 'DOCUMENTO_PROXIMO_A_VENCER'::character varying, 'SOLICITUD_AUSENTISMO_PENDIENTE'::character varying, 'SOLICITUD_AUSENTISMO_RESUELTA'::character varying, 'EXAMEN_MEDICO_PROXIMO'::character varying, 'ACTIVIDAD_PROGRAMADA'::character varying, 'SOLICITUD_HABILITACION'::character varying, 'SEGURIDAD_DE_CUENTA'::character varying, 'FIRMA_PENDIENTE'::character varying, 'RETIRO_PROCESADO'::character varying, 'PERIODO_DE_PRUEBA_POR_VENCER'::character varying])::text[])))` |
+| `ck_notificacion_tipo` | `CHECK (((tipo)::text = ANY (ARRAY[('CONTRATO_PROXIMO_A_VENCER'::character varying)::text, ('DOCUMENTO_PROXIMO_A_VENCER'::character varying)::text, ('SOLICITUD_AUSENTISMO_PENDIENTE'::character varying)::text, ('SOLICITUD_AUSENTISMO_RESUELTA'::character varying)::text, ('EXAMEN_MEDICO_PROXIMO'::character varying)::text, ('ACTIVIDAD_PROGRAMADA'::character varying)::text, ('SOLICITUD_HABILITACION'::character varying)::text, ('SEGURIDAD_DE_CUENTA'::character varying)::text, ('FIRMA_PENDIENTE'::character varying)::text, ('RETIRO_PROCESADO'::character varying)::text, ('PERIODO_DE_PRUEBA_POR_VENCER'::character varying)::text])))` |
 
 **Índices**
 
@@ -2064,214 +2076,6 @@ Versiones de un archivo de biblioteca (RF-BIB-03, CU-110). RESTAURAR una versió
 
 ---
 
-## M12 — Edición tipo hoja de cálculo (`matrices`)
-
-Motor genérico de matrices dirigido por metadatos, con valor tipado por celda (cierre de ABIERTO-29, DEC-044). Requisitos RF-HOJ-01 y RF-HOJ-03.
-
-**Tablas (5):** `columna_matriz`, `definicion_matriz`, `fila_matriz`, `importacion_matriz`, `valor_celda`
-
-
-### `matrices.columna_matriz`
-
-Columnas de cada matriz, en metadatos (DEC-020). Una columna SE DESACTIVA, NUNCA SE ELIMINA, Y SU TIPO NO CAMBIA (INV-DMA-03): es lo que elimina el problema de migración de datos que hacía costoso el mecanismo.
-
-| # | Columna | Tipo PostgreSQL | Long./Prec. | Nulo | Valor por defecto | Claves y restricciones | Descripción y observaciones |
-|---:|---|---|---|---|---|---|---|
-| 1 | `id` | `bigint` | — | NOT NULL | `IDENTITY (GENERATED ALWAYS)` | PK | Clave primaria técnica. |
-| 2 | `definicion_matriz_id` | `bigint` | — | NOT NULL | `—` | FK→matrices.definicion_matriz, UQ | Matriz a la que pertenece. |
-| 3 | `nombre` | `character varying` | 160 | NOT NULL | `—` | UQ | Encabezado mostrado en la grilla y en el archivo exportado; único dentro de la matriz. Es lo que empareja la plantilla de importación con la matriz destino (CU-113). |
-| 4 | `tipo_dato` | `character varying` | 25 | NOT NULL | `—` | CK | Base de la validación celda a celda (CU-111 paso 4). DEC-038 cerró la lista en seis tipos y previó revisarla al modelar M10; se amplía aquí a ocho con SELECCION_DE_CARGO, que la matriz de riesgos y el listado maestro necesitan (RF-SST-01, RF-SST-16), y ARCHIVO, que exige la evidencia fotográfica de RF-SST-16. |
-| 5 | `obligatoria` | `boolean` | — | NOT NULL | `false` | — | Si la celda debe estar diligenciada para guardar la fila (CU-111 FE-02). |
-| 6 | `catalogo_parametrico_id` | `bigint` | — | NULL | `—` | FK→empleados.catalogo_parametrico, CK | Catálogo del que toma valores, cuando el tipo es SELECCION_DE_CATALOGO. |
-| 7 | `orden` | `smallint` | — | NOT NULL | `0` | UQ | Posición de la columna en la grilla. |
-| 8 | `estado` | `character varying` | 15 | NOT NULL | `'ACTIVO'::character varying` | CK | Desactivar retira la columna de la grilla sin borrar los valores registrados. |
-
-**Claves**
-
-- **Primaria:** `PRIMARY KEY (id)`
-- **Únicas:** `UNIQUE (definicion_matriz_id, nombre)` · `UNIQUE (definicion_matriz_id, orden)`
-- **Foráneas:** `catalogo_parametrico_id` → `empleados.catalogo_parametrico` ON DELETE RESTRICT · `definicion_matriz_id` → `matrices.definicion_matriz` ON DELETE RESTRICT
-- **Referenciada por (1):** `matrices.valor_celda`
-- **Privilegios de `recuca_app`:** INSERT, SELECT, UPDATE
-
-**Valores admitidos (enumeraciones aplicadas por CHECK, no por tabla — criterio C7)**
-
-| Columna | Valores |
-|---|---|
-| `estado` | `ACTIVO` · `DESACTIVADO` |
-| `tipo_dato` | `TEXTO` · `ENTERO` · `DECIMAL` · `FECHA` · `BOOLEANO` · `SELECCION_DE_CATALOGO` · `SELECCION_DE_CARGO` · `ARCHIVO` |
-
-**Restricciones de integridad**
-
-| Nombre | Definición |
-|---|---|
-| `ck_columna_catalogo` | `CHECK ((((tipo_dato)::text <> 'SELECCION_DE_CATALOGO'::text) OR (catalogo_parametrico_id IS NOT NULL)))` |
-| `ck_columna_estado` | `CHECK (((estado)::text = ANY (ARRAY[('ACTIVO'::character varying)::text, ('DESACTIVADO'::character varying)::text])))` |
-| `ck_columna_tipo` | `CHECK (((tipo_dato)::text = ANY (ARRAY[('TEXTO'::character varying)::text, ('ENTERO'::character varying)::text, ('DECIMAL'::character varying)::text, ('FECHA'::character varying)::text, ('BOOLEANO'::character varying)::text, ('SELECCION_DE_CATALOGO'::character varying)::text, ('SELECCION_DE_CARGO'::character varying)::text, ('ARCHIVO'::character varying)::text])))` |
-
-**Índices**
-
-| Índice | Definición | Único |
-|---|---|---|
-| `uq_columna_matriz` | `matrices.columna_matriz USING btree (definicion_matriz_id, nombre)` | Sí |
-| `uq_columna_orden` | `matrices.columna_matriz USING btree (definicion_matriz_id, orden)` | Sí |
-
-
-### `matrices.definicion_matriz`
-
-Definición de cada matriz estructurada (§6.15, DEC-036). ALMACENAMIENTO GENÉRICO en el contexto de matrices, con el significado definido por el módulo dueño: la nota de arquitectura de M12 confundía dónde vive el dato con quién define su significado, y DEC-036 las separó. Con almacenamiento propio por módulo, crear una matriz nueva exigiría desarrollo y la promesa de DEC-020 sería falsa.
-
-| # | Columna | Tipo PostgreSQL | Long./Prec. | Nulo | Valor por defecto | Claves y restricciones | Descripción y observaciones |
-|---:|---|---|---|---|---|---|---|
-| 1 | `id` | `bigint` | — | NOT NULL | `IDENTITY (GENERATED ALWAYS)` | PK | Clave primaria técnica. |
-| 2 | `codigo` | `character varying` | 60 | NOT NULL | `—` | UQ | Código estable e inmutable de la matriz. |
-| 3 | `nombre` | `character varying` | 160 | NOT NULL | `—` | — | Nombre legible. |
-| 4 | `modulo_dueno` | `character varying` | 30 | NOT NULL | `—` | — | Contexto que define el significado de la matriz y sus reglas de negocio: M10 la de riesgos, M08 las planillas PILA, M09 los cronogramas. |
-| 5 | `estado` | `character varying` | 15 | NOT NULL | `'ACTIVO'::character varying` | CK | Permite retirar una matriz del menú sin borrar sus datos. |
-
-**Claves**
-
-- **Primaria:** `PRIMARY KEY (id)`
-- **Únicas:** `UNIQUE (codigo)`
-- **Referenciada por (3):** `matrices.columna_matriz`, `matrices.fila_matriz`, `matrices.importacion_matriz`
-- **Privilegios de `recuca_app`:** INSERT, SELECT, UPDATE
-
-**Valores admitidos (enumeraciones aplicadas por CHECK, no por tabla — criterio C7)**
-
-| Columna | Valores |
-|---|---|
-| `estado` | `ACTIVO` · `DESACTIVADO` |
-
-**Restricciones de integridad**
-
-| Nombre | Definición |
-|---|---|
-| `ck_definicion_matriz_estado` | `CHECK (((estado)::text = ANY (ARRAY[('ACTIVO'::character varying)::text, ('DESACTIVADO'::character varying)::text])))` |
-
-**Índices**
-
-| Índice | Definición | Único |
-|---|---|---|
-| `uq_definicion_matriz` | `matrices.definicion_matriz USING btree (codigo)` | Sí |
-
-
-### `matrices.fila_matriz`
-
-Fila de una matriz. Se retira de la vista, nunca se elimina, y conserva su historial de cambios en la auditoría (CU-111 FA-03, RN-19).
-
-| # | Columna | Tipo PostgreSQL | Long./Prec. | Nulo | Valor por defecto | Claves y restricciones | Descripción y observaciones |
-|---:|---|---|---|---|---|---|---|
-| 1 | `id` | `bigint` | — | NOT NULL | `IDENTITY (GENERATED ALWAYS)` | PK | Clave primaria técnica. |
-| 2 | `definicion_matriz_id` | `bigint` | — | NOT NULL | `—` | FK→matrices.definicion_matriz | Matriz a la que pertenece la fila. |
-| 3 | `estado` | `character varying` | 20 | NOT NULL | `'VISIBLE'::character varying` | CK | VISIBLE o RETIRADO_DE_VISTA. |
-| 4 | `motivo_retiro` | `character varying` | 500 | NULL | `—` | CK | Obligatorio al retirar de la vista, conforme al criterio C6. |
-
-**Claves**
-
-- **Primaria:** `PRIMARY KEY (id)`
-- **Foráneas:** `definicion_matriz_id` → `matrices.definicion_matriz` ON DELETE RESTRICT
-- **Referenciada por (1):** `matrices.valor_celda`
-- **Privilegios de `recuca_app`:** INSERT, SELECT, UPDATE
-
-**Valores admitidos (enumeraciones aplicadas por CHECK, no por tabla — criterio C7)**
-
-| Columna | Valores |
-|---|---|
-| `estado` | `VISIBLE` · `RETIRADO_DE_VISTA` |
-
-**Restricciones de integridad**
-
-| Nombre | Definición |
-|---|---|
-| `ck_fila_estado` | `CHECK (((estado)::text = ANY (ARRAY[('VISIBLE'::character varying)::text, ('RETIRADO_DE_VISTA'::character varying)::text])))` |
-| `ck_fila_retiro` | `CHECK ((((estado)::text <> 'RETIRADO_DE_VISTA'::text) OR (motivo_retiro IS NOT NULL)))` |
-
-**Índices**
-
-| Índice | Definición | Único |
-|---|---|---|
-| `ix_fila_matriz` | `matrices.fila_matriz USING btree (definicion_matriz_id) WHERE ((estado)::text = 'VISIBLE'::text)` | No |
-
-
-### `matrices.importacion_matriz`
-
-Importación de datos históricos desde Excel (RF-HOJ-03, CU-113). LA PREVISUALIZACIÓN SE PERSISTE (DEC-038): una previsualización en sesión se pierde al expirar a los treinta minutos (RF-USR-10) y obliga a repetir la carga de un archivo grande; además RN-07 exige auditar la importación con su origen.
-
-| # | Columna | Tipo PostgreSQL | Long./Prec. | Nulo | Valor por defecto | Claves y restricciones | Descripción y observaciones |
-|---:|---|---|---|---|---|---|---|
-| 1 | `id` | `bigint` | — | NOT NULL | `IDENTITY (GENERATED ALWAYS)` | PK | Clave primaria técnica. |
-| 2 | `definicion_matriz_id` | `bigint` | — | NOT NULL | `—` | FK→matrices.definicion_matriz | Matriz destino. |
-| 3 | `archivo_ruta` | `character varying` | 512 | NOT NULL | `—` | — | Archivo Excel de origen, conservado para trazabilidad (CU-113 paso 8). |
-| 4 | `archivo_nombre_original` | `character varying` | 255 | NOT NULL | `—` | — | Nombre del archivo cargado. |
-| 5 | `filas_validas` | `integer` | — | NOT NULL | `0` | CK | Filas interpretadas sin error. |
-| 6 | `filas_con_error` | `integer` | — | NOT NULL | `0` | CK | Filas marcadas como problemáticas en la previsualización. |
-| 7 | `filas_duplicadas` | `integer` | — | NOT NULL | `0` | CK | Filas que quedarían duplicadas respecto de los datos existentes (CU-113 FE-03). |
-| 8 | `filas_incorporadas` | `integer` | — | NOT NULL | `0` | CK | Filas que el administrador confirmó tras la previsualización obligatoria. |
-| 9 | `estado` | `character varying` | 20 | NOT NULL | `'EN_PREVISUALIZACION'::character varying` | CK | EN_PREVISUALIZACION hasta que el administrador confirma o descarta. |
-| 10 | `ejecutada_por` | `bigint` | — | NULL | `—` | FK→seguridad.cuenta_acceso | Cuenta administradora que ejecutó la importación. |
-| 11 | `iniciada_en` | `timestamp with time zone` | — | NOT NULL | `now()` | — | Instante de inicio de la importación. |
-
-**Claves**
-
-- **Primaria:** `PRIMARY KEY (id)`
-- **Foráneas:** `definicion_matriz_id` → `matrices.definicion_matriz` ON DELETE RESTRICT · `ejecutada_por` → `seguridad.cuenta_acceso` ON DELETE RESTRICT
-- **Privilegios de `recuca_app`:** INSERT, SELECT, UPDATE
-
-**Valores admitidos (enumeraciones aplicadas por CHECK, no por tabla — criterio C7)**
-
-| Columna | Valores |
-|---|---|
-| `estado` | `EN_PREVISUALIZACION` · `CONFIRMADA` · `DESCARTADA` · `FALLIDA` |
-
-**Restricciones de integridad**
-
-| Nombre | Definición |
-|---|---|
-| `ck_importacion_contadores` | `CHECK (((filas_validas >= 0) AND (filas_con_error >= 0) AND (filas_duplicadas >= 0) AND (filas_incorporadas >= 0)))` |
-| `ck_importacion_estado` | `CHECK (((estado)::text = ANY (ARRAY[('EN_PREVISUALIZACION'::character varying)::text, ('CONFIRMADA'::character varying)::text, ('DESCARTADA'::character varying)::text, ('FALLIDA'::character varying)::text])))` |
-
-
-### `matrices.valor_celda`
-
-CIERRE DE ABIERTO-29: se adopta la OPCIÓN B del MER §15.2, valor por celda con columnas tipadas, y no la opción A de documento JSON. El MER recomendaba la B «salvo que el motor sea PostgreSQL», y DEC-041 registró la A como consecuencia de haber elegido PostgreSQL. Se revisa esa consecuencia por tres razones: el volumen estimado —120 000 filas— es trivial para PostgreSQL y no sostiene el argumento de rendimiento; los disparadores de validación que la opción A exigía son estrictamente más débiles que una clave foránea, porque son procedimentales y no participan en el planificador; y el propio MER señala que «la integridad referencial de los valores de catálogo es lo que decide», que es el criterio de DEC-018 y DEC-027. La contrapartida asumida es que reconstruir una fila completa exige un pivote.
-
-| # | Columna | Tipo PostgreSQL | Long./Prec. | Nulo | Valor por defecto | Claves y restricciones | Descripción y observaciones |
-|---:|---|---|---|---|---|---|---|
-| 1 | `fila_matriz_id` | `bigint` | — | NOT NULL | `—` | FK→matrices.fila_matriz, PK | Fila a la que pertenece la celda. |
-| 2 | `columna_matriz_id` | `bigint` | — | NOT NULL | `—` | FK→matrices.columna_matriz, PK | Columna a la que pertenece la celda. |
-| 3 | `valor_texto` | `text` | — | NULL | `—` | CK | Valor cuando el tipo de la columna es TEXTO. |
-| 4 | `valor_numero` | `numeric` | 18,4 | NULL | `—` | CK | Valor cuando el tipo es ENTERO o DECIMAL. |
-| 5 | `valor_fecha` | `date` | — | NULL | `—` | CK | Valor cuando el tipo es FECHA. |
-| 6 | `valor_booleano` | `boolean` | — | NULL | `—` | CK | Valor cuando el tipo es BOOLEANO. |
-| 7 | `elemento_catalogo_id` | `bigint` | — | NULL | `—` | FK→empleados.elemento_catalogo, CK | Valor cuando el tipo es SELECCION_DE_CATALOGO. Clave foránea REAL: por eso los reportes por nivel de riesgo o por estado de cambio agrupan de forma fiable (CU-118-B). |
-| 8 | `cargo_id` | `bigint` | — | NULL | `—` | FK→empleados.cargo, CK | Valor cuando el tipo es SELECCION_DE_CARGO. Clave foránea al catálogo de cargos, condición para que el cruce de la matriz de riesgos con la de EPP por cargo cuadre (CU-118-B FA-02, CU-084 FE-01). |
-| 9 | `archivo_ruta` | `character varying` | 512 | NULL | `—` | CK | Clave del objeto cuando el tipo es ARCHIVO, por ejemplo la evidencia fotográfica del listado maestro (RF-SST-16). |
-| 10 | `archivo_nombre_original` | `character varying` | 255 | NULL | `—` | — | Nombre original del archivo de la celda. |
-| 11 | `archivo_hash` | `character` | 64 | NULL | `—` | — | Huella SHA-256 del archivo de la celda. |
-
-**Claves**
-
-- **Primaria:** `PRIMARY KEY (fila_matriz_id, columna_matriz_id)`
-- **Foráneas:** `cargo_id` → `empleados.cargo` ON DELETE RESTRICT · `columna_matriz_id` → `matrices.columna_matriz` ON DELETE RESTRICT · `elemento_catalogo_id` → `empleados.elemento_catalogo` ON DELETE RESTRICT · `fila_matriz_id` → `matrices.fila_matriz` ON DELETE RESTRICT
-- **Privilegios de `recuca_app`:** INSERT, SELECT, UPDATE
-
-**Restricciones de integridad**
-
-| Nombre | Definición |
-|---|---|
-| `ck_celda_un_solo_valor` | `CHECK (((((((( CASE     WHEN (valor_texto IS NOT NULL) THEN 1     ELSE 0 END + CASE     WHEN (valor_numero IS NOT NULL) THEN 1     ELSE 0 END) + CASE     WHEN (valor_fecha IS NOT NULL) THEN 1     ELSE 0 END) + CASE     WHEN (valor_booleano IS NOT NULL) THEN 1     ELSE 0 END) + CASE     WHEN (elemento_catalogo_id IS NOT NULL) THEN 1     ELSE 0 END) + CASE     WHEN (cargo_id IS NOT NULL) THEN 1     ELSE 0 END) + CASE     WHEN (archivo_ruta IS NOT NULL) THEN 1     ELSE 0 END) <= 1))` |
-
-**Índices**
-
-| Índice | Definición | Único |
-|---|---|---|
-| `ix_celda_columna_cargo` | `matrices.valor_celda USING btree (columna_matriz_id, cargo_id) WHERE (cargo_id IS NOT NULL)` | No |
-| `ix_celda_columna_catalogo` | `matrices.valor_celda USING btree (columna_matriz_id, elemento_catalogo_id) WHERE (elemento_catalogo_id IS NOT NULL)` | No |
-| `ix_celda_columna_texto` | `matrices.valor_celda USING btree (columna_matriz_id, valor_texto)` | No |
-
-
----
-
 ## M15 — Firma digital (`firma`)
 
 Solicitudes de firma, firmantes y evidencia de trazabilidad inmutable. Requisitos RF-FIR-01 a RF-FIR-03.
@@ -2370,7 +2174,7 @@ Documento puesto en circulación para su firma (RF-FIR-01, CU-122). El proveedor
 | Nombre | Definición |
 |---|---|
 | `ck_solicitud_firma_estado` | `CHECK (((estado)::text = ANY (ARRAY[('PENDIENTE_DE_FIRMA'::character varying)::text, ('FIRMADO'::character varying)::text, ('RECHAZADO'::character varying)::text, ('CANCELADA_POR_RETIRO'::character varying)::text, ('FALLIDA'::character varying)::text])))` |
-| `ck_solicitud_firma_tipo` | `CHECK (((documento_tipo)::text = ANY ((ARRAY['CONTRATO'::character varying, 'DOCUMENTO_EMPLEADO'::character varying, 'ACTA_REUNION'::character varying, 'SANCION_COMUNICADO'::character varying, 'COMUNICADO_MEDICO'::character varying, 'AD_HOC'::character varying])::text[])))` |
+| `ck_solicitud_firma_tipo` | `CHECK (((documento_tipo)::text = ANY (ARRAY[('CONTRATO'::character varying)::text, ('DOCUMENTO_EMPLEADO'::character varying)::text, ('ACTA_REUNION'::character varying)::text, ('SANCION_COMUNICADO'::character varying)::text, ('COMUNICADO_MEDICO'::character varying)::text, ('AD_HOC'::character varying)::text])))` |
 
 **Índices**
 
@@ -2992,7 +2796,7 @@ Archivos del profesiograma por cargo, versionados (RF-SST-11).
 
 ### `sst.cambio_sgsst`
 
-Matriz de cambios del SG-SST con los siete campos del Anexo G (RF-SST-04). ENTIDAD PROPIA Y NO MATRIZ (DEC-040): no figura entre las siete matrices de §6.15 y lleva historial de seguimiento y evidencias adjuntas que una fila de grilla no soporta. La gestión del cambio es obligación expresa del Decreto 1072 de 2015.
+Matriz de cambios del SG-SST con los siete campos del Anexo G (RF-SST-04). ENTIDAD PROPIA (DEC-040): lleva historial de seguimiento y evidencias adjuntas. La gestión del cambio es obligación expresa del Decreto 1072 de 2015.
 
 | # | Columna | Tipo PostgreSQL | Long./Prec. | Nulo | Valor por defecto | Claves y restricciones | Descripción y observaciones |
 |---:|---|---|---|---|---|---|---|
@@ -3417,7 +3221,7 @@ Asociación N—N. Es lo que hace verificable INV-REU-01: solo los participantes
 
 ### `sst.profesiograma`
 
-Profesiograma por cargo (RF-SST-11, CU-090). ENTIDAD PROPIA Y NO MATRIZ (DEC-040): sus exámenes requeridos son una lista anidada por cargo, con momento y periodicidad, que no encaja en una fila tabular; la §6.15 lo agrupó con las matrices por ser información estructurada, no por su forma. DESACTIVAR UN CARGO CONSERVA SU PROFESIOGRAMA (INV-PRO-03): los empleados que lo tuvieron conservan la trazabilidad de los exámenes que se les exigieron.
+Profesiograma por cargo (RF-SST-11, CU-090). ENTIDAD PROPIA (DEC-040): sus exámenes requeridos son una lista anidada por cargo, con momento y periodicidad. DESACTIVAR UN CARGO CONSERVA SU PROFESIOGRAMA (INV-PRO-03): los empleados que lo tuvieron conservan la trazabilidad de los exámenes que se les exigieron.
 
 | # | Columna | Tipo PostgreSQL | Long./Prec. | Nulo | Valor por defecto | Claves y restricciones | Descripción y observaciones |
 |---:|---|---|---|---|---|---|---|
@@ -3622,7 +3426,7 @@ Historial de seguimiento de un cambio conforme avanza su implementación, conser
 
 ## M13 — Reportes y consultas derivadas (`reportes`)
 
-Vistas de solo lectura. No contienen ninguna tabla: todo lo derivable se calcula, nunca se almacena (criterio C11). Requisitos RF-REP-01 a RF-REP-06.
+Vistas de solo lectura. No contienen ninguna tabla: todo lo derivable se calcula, nunca se almacena (criterio C11). Requisitos RF-REP-01 a RF-REP-04.
 
 **Tablas:** ninguna. Este esquema solo contiene vistas.
 
@@ -3823,18 +3627,18 @@ UNION ALL
 
 ## Anexo A — Orden de ejecución del script DDL
 
-> **Histórico.** Desde el arranque de la construcción, la base la crean las migraciones Flyway V1 a V25 del backend, no este script. V1–V12 reproducen este mismo orden; V13–V25 son los cambios posteriores listados al principio del documento.
+> **Histórico.** Desde el arranque de la construcción, la base la crean las migraciones Flyway V1 a V27 del backend, no este script. V1–V12 reproducen este mismo orden; V13–V27 son los cambios posteriores listados al principio del documento.
 
 El archivo `recuca_esquema_fisico_v2.sql` es la concatenación ordenada de nueve archivos modulares. Ese orden **no es arbitrario**: resuelve las dependencias de creación, incluido el ciclo deliberado entre `seguridad` y `empleados`.
 
 | Archivo | Contenido | Por qué va aquí |
 |---|---|---|
-| `01_base_empleados.sql` | Extensiones, los 15 esquemas, `cargo`, `catalogo_parametrico`, `elemento_catalogo`, `empleado`, `periodo_laboral`, `campo_empleado` | `empleados` es el agregado raíz: todo lo demás lo referencia |
+| `01_base_empleados.sql` | Extensiones, los 14 esquemas, `cargo`, `catalogo_parametrico`, `elemento_catalogo`, `empleado`, `periodo_laboral`, `campo_empleado` | `empleados` es el agregado raíz: todo lo demás lo referencia |
 | `02_seguridad_compartido.sql` | `cuenta_acceso`, `sesion`, `token_recuperacion`, `contrasena_anterior`, `registro_auditoria` y sus particiones, `aviso_vencimiento_emitido` | La cuenta apunta al empleado, ya creado. A partir de aquí toda tabla puede registrar quién actuó |
 | `03_documental_solicitud.sql` | Tipos de documento, documentos, versiones, y `solicitud_habilitacion` | `tipo_documento` debe existir antes que la solicitud que lo referencia (DEC-048) |
 | `04_contratos_novedades.sql` | Contratos, plantillas, novedades de ausentismo, saldo de vacaciones | — |
 | `05_asistencia_pila_notif.sql` | Marcaciones, mapeo de identidad, planillas PILA, notificaciones | — |
-| `06_biblioteca_matrices_firma.sql` | Bibliotecas, matrices genéricas, firma digital | — |
+| `06_biblioteca_firma.sql` | Bibliotecas, firma digital | — |
 | `07_capacitaciones.sql` | Actividades, sesiones, cuestionarios, inducción | — |
 | `08_sst.sql` | Profesiograma, evaluaciones médicas, reuniones, indicadores, matriz de cambios | Referencia `novedades` (DEC-049), ya creado |
 | `09_vistas_carga_privilegios.sql` | Las 5 vistas, la carga inicial, los 3 roles, los privilegios y la propiedad de los objetos | Va último por construcción: no se pueden conceder privilegios sobre lo que no existe |
@@ -3853,7 +3657,7 @@ Tan importante como lo que hay es lo que se decidió no poner. Sin esta lista, a
 | Columnas `tipo_contrato`, `fecha_ingreso`, `edad`, `vencido` en la ficha | Todas derivadas. Se resuelven en `reportes.v_ficha_empleado` y `reportes.v_vencimiento`. Si no existen como columna, no pueden divergir (RN-21, DEC-031) |
 | Tabla de ajustes del saldo de vacaciones | El historial de cambios del saldo se reconstruye desde la bitácora, igual que el del salario (DEC-022, RN-07). Dos mecanismos de historial para lo mismo es uno de más |
 | Tabla `configuracion_integracion` con credenciales de Hikvision | Ninguna credencial se almacena en la base, en el código, en archivos de configuración ni en el repositorio (RF-USR-14, RF-USR-16, OWASP A07). Se resuelven contra un gestor de secretos externo |
-| Tablas de «informe de riesgo» y «diagnóstico anual» | Son reportes generados bajo demanda, no entidades (DEC-040, CU-118-A) |
+| Tablas de «informe de riesgo» y «diagnóstico anual» | Son documentos generados y archivados en la biblioteca, no entidades (DEC-040) |
 | Tabla de calendario y tabla de consolidado mensual | Son proyecciones sobre marcaciones y novedades, no entidades (DEC-033). Existen como vistas |
 | Motor de reglas de asistencia, jornada esperada, saldo de horas | Retirados del alcance: el sistema registra la asistencia, no evalúa cumplimiento (RN-17, RN-18, DEC-010) |
 | Tabla de reportes en el esquema `reportes` | Un reporte almacenado es un reporte desactualizado. El esquema solo publica vistas |
@@ -3884,20 +3688,19 @@ El sistema trata datos de la categoría sensible del **artículo 5 de la Ley 158
 
 ## Anexo D — Lo que quedaba por hacer antes del Sprint 1, y en qué quedó
 
-Ninguno de estos puntos era una decisión abierta de modelo. Estado al 12 de noviembre de 2026:
+Ninguno de estos puntos era una decisión abierta de modelo. Estado al 17 de noviembre de 2026:
 
 | # | Tarea | Estado |
 |---:|---|---|
-| 1 | Convertir el script DDL en migraciones de Flyway | **Hecho.** V1–V12 lo reproducen; V13–V25 son los cambios posteriores |
+| 1 | Convertir el script DDL en migraciones de Flyway | **Hecho.** V1–V12 lo reproducen; V13–V27 son los cambios posteriores |
 | 2 | Crear los tres roles con contraseña propia gestionada fuera del repositorio | **Hecho en local** (V12 crea los roles `NOLOGIN`; la contraseña de `recuca_app` se da a mano, ver `recuca-app/LEEME.md`). Pendiente en producción |
 | 3 | Elegir el gestor de secretos | Pendiente para producción. En desarrollo las credenciales viven en el `.env` local (plantilla `.env.ejemplo`) |
 | 4 | Registrar los cargos y turnos reales antes de crear el primer empleado | Tarea del administrador; la pantalla de cargos y catálogos existe (CU-131, CU-132) |
 | 5 | Programar la creación anual de la partición de la bitácora | Existen `registro_auditoria_2026`, `_2027` y la partición `DEFAULT`; la del 2028 debe crearse en el último trimestre de 2027 |
-| 6 | Prueba de concepto de AG Grid (CU-111 FA-01) | Sin hacer: M12 está aplazado (DEC-097) |
-| 7 | Aplicar las seis correcciones de trazabilidad de DEC-056 | Sin cambios desde agosto |
+| 6 | Aplicar las seis correcciones de trazabilidad de DEC-056 | Sin cambios desde agosto |
 
 **Las dos dependencias externas de agosto quedaron resueltas.** Firma digital (RF-FIR-03): OpenSign autoalojado, DEC-185. API de Hikvision (RF-ASI-03): Hik-Connect for Teams OpenAPI, DEC-172 a DEC-178. Esa API **no** entrega la cédula, así que `asistencia.mapeo_identidad` sigue siendo necesaria (CU-058).
 
 ---
 
-*Fin del Diccionario de Datos v2.0. Generado desde el catálogo de PostgreSQL el 19 de agosto de 2026 y regenerado, con las migraciones V1 a V25 aplicadas, el 12 de noviembre de 2026.*
+*Fin del Diccionario de Datos v2.0. Generado desde el catálogo de PostgreSQL el 19 de agosto de 2026 y regenerado, con las migraciones V1 a V27 aplicadas, el 17 de noviembre de 2026.*

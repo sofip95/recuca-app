@@ -9,7 +9,7 @@ RECUCA\
 ├── README.md                      Índice de la carpeta: qué hay en cada sitio y estado
 ├── GUIA_DESDE_CERO.md             Instalar y arrancar desde una máquina vacía
 ├── FLUJO_DE_RAMAS.md              main, develop y ramas de trabajo (DEC-144, DEC-154)
-├── 01_Análisis\                   Los 124 requisitos, las 21 reglas, el glosario
+├── 01_Análisis\                   Los 120 requisitos, las 21 reglas, el glosario
 ├── 02_Casos_de_uso\               M01..M15, un archivo por módulo
 ├── 03_Diseño\                     Dominio, arquitectura, MER y los diagramas
 ├── 04_Base_de_datos\              Diccionario de datos (regenerado contra V25) y esquema físico original

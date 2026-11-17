@@ -15,7 +15,7 @@ planificación del resto del ciclo; no cambia ningún documento de requisitos.
 
 **Contexto.** DEC-097 recortó el ciclo a un núcleo de ocho módulos y 67 casos de
 uso —M01, M02, M03, M04 simplificado, M05, M07, M11 y M14— y dejó fuera M08, M09,
-M10, M12, M15, la parte de M04 que depende de la firma digital y el resto de M13.
+M10, M15, la parte de M04 que depende de la firma digital y el resto de M13.
 El 21 de septiembre, al dar las instrucciones del siguiente tramo, Sofía habló de
 «terminar todo el sistema». Esa frase y DEC-097 no dicen lo mismo, así que antes
 de seguir se le preguntó si mantenía el recorte o lo reabría (del todo, en parte
@@ -47,7 +47,7 @@ El orden de trabajo no cambia:
   no se retira de los documentos, las tablas de los módulos aplazados siguen en el
   esquema sin poblar, y cualquier solicitud nueva de la empresa se revisa en el
   punto de control más cercano antes de comprometerla.
-- Ninguna rama de este ciclo debe construir casos de uso de M08, M09, M10, M12,
+- Ninguna rama de este ciclo debe construir casos de uso de M08, M09, M10,
   M15 ni del resto de M13 sin una decisión nueva que reabra el alcance.
 
 **Riesgo asumido.**

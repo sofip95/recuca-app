@@ -1,5 +1,5 @@
 -- ============================================================================
--- Esquema capacitaciones (MER §17)
+-- Esquema capacitaciones (MER §16)
 -- ============================================================================
 
 CREATE TABLE capacitaciones.actividad (
@@ -190,7 +190,7 @@ COMMENT ON COLUMN capacitaciones.asistencia_actividad.respondido_en IS 'Instante
 
 CREATE INDEX ix_asistencia_empleado ON capacitaciones.asistencia_actividad (empleado_id);
 CREATE INDEX ix_asistencia_sesion   ON capacitaciones.asistencia_actividad (sesion_actividad_id);
-COMMENT ON INDEX capacitaciones.ix_asistencia_empleado IS 'Histórico de capacitaciones de un empleado (CU-078 FA-01, MER §19).';
+COMMENT ON INDEX capacitaciones.ix_asistencia_empleado IS 'Histórico de capacitaciones de un empleado (CU-078 FA-01, MER §18).';
 COMMENT ON INDEX capacitaciones.ix_asistencia_sesion IS 'Resultados por sesión y convocados que no asistieron (CU-078).';
 
 CREATE TABLE capacitaciones.respuesta_quiz (

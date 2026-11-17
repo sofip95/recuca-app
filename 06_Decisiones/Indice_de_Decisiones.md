@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 13 de noviembre de 2026
-· **Total: 202 decisiones**, de las cuales 194 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 17 de noviembre de 2026
+· **Total: 199 decisiones**, de las cuales 191 vigentes, 3 sustituidas o anuladas
 y 5 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-199** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-203** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -119,7 +119,6 @@ todo en el mismo commit. Este índice sigue siendo la fuente autorizada de
 |---|---|---|---|
 | 001 | El identificador único del empleado es la cédula | 16 jul | Aceptada |
 | 002 | Los contratos no se sobrescriben | 16 jul | Aceptada |
-| 003 | Edición tipo hoja de cálculo con el dato en base de datos propia | 23 jul | Aceptada |
 | 004 | QR y quiz de capacitaciones nativos, no Google Forms | 23 jul | Aceptada |
 | 005 | El ciclo de vida de la cuenta de acceso deriva del estado del empleado | 30 jul | Aceptada |
 | 006 | Registro manual de la duración y el saldo de las novedades | 30 jul | Aceptada |
@@ -135,8 +134,8 @@ todo en el mismo commit. Este índice sigue siendo la fuente autorizada de
 | 016 | Sin cierre remoto de sesiones concurrentes | 31 jul | Aceptada |
 | 017 | Creación de cuenta como paso independiente y correo inmutable | 31 jul | Aceptada |
 | 018 | Catálogo administrable de cargos y corrección de vencimientos | 31 jul | Aceptada |
-| 019 | Sin editor de documentos en línea; exportación única reimportable | 31 jul | Aceptada |
-| 020 | Extensibilidad funcional: alcance actual y fase posterior | 31 jul | Aceptada |
+| 019 | Sin editor de documentos en línea; exportación única | 31 jul | Aceptada |
+| 020 | Extensibilidad funcional: configurar, no programar | 31 jul | Aceptada |
 | 021 | El área pertenece al cargo; tipo de contrato y fecha de ingreso se derivan | 4 ago | Aceptada |
 | 022 | El salario base permanece en la ficha del empleado | 4 ago | Aceptada |
 | 023 | El periodo laboral se eleva a concepto del sistema | 4 ago | Aceptada |
@@ -152,9 +151,8 @@ todo en el mismo commit. Este índice sigue siendo la fuente autorizada de
 | 033 | El calendario y el consolidado son proyecciones, no entidades | 5 ago | Aceptada |
 | 034 | El administrador selecciona los empleados de cada planilla PILA | 5 ago | Aceptada |
 | 035 | Precisiones de cálculo derivadas de requisitos vigentes | 5 ago | Aceptada |
-| 036 | Las filas de las matrices se almacenan de forma genérica | 6 ago | Aceptada |
 | 037 | El acceso del empleado a una biblioteca se concede por solicitud | 6 ago | **Sustituida por DEC-039** |
-| 038 | Tres precisiones del Bloque 3 | 6 ago | Aceptada |
+| 038 | Una precisión del Bloque 3 | 6 ago | Aceptada |
 | 039 | Las bibliotecas documentales son exclusivas del administrador | 6 ago | Aceptada |
 | 040 | Cinco precisiones de ubicación del dato en el Bloque 4 | 6 ago | Aceptada |
 
@@ -162,10 +160,9 @@ todo en el mismo commit. Este índice sigue siendo la fuente autorizada de
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 041 | Stack tecnológico | 18 ago | Aceptada · **1.ª consecuencia sustituida por DEC-044** |
+| 041 | Stack tecnológico | 18 ago | Aceptada |
 | 042 | Hosting: Railway, plan Hobby, región US East | 18 ago | Aceptada |
 | 043 | Estrategia de respaldo local | 18 ago | Aceptada |
-| 044 | El valor de cada celda de matriz se almacena tipado, no en JSONB | 19 ago | Aceptada |
 | 045 | Se crea el esquema `compartido` | 19 ago | Aceptada |
 | 046 | Tipos físicos y longitudes concretas | 19 ago | Aceptada |
 | 047 | La bitácora se particiona por año y es de solo inserción | 19 ago | Aceptada |
@@ -175,7 +172,6 @@ todo en el mismo commit. Este índice sigue siendo la fuente autorizada de
 | 051 | Las enumeraciones se aplican con `CHECK` | 19 ago | Aceptada |
 | 052 | El proceso diario de vencimientos registra su ejecución | 19 ago | Aceptada |
 | 053 | El proceso del SG-SST se marca en la biblioteca, y no al revés | 19 ago | Aceptada |
-| 054 | Se amplía la lista de tipos de columna de una matriz | 19 ago | Aceptada |
 | 055 | Tres roles de base de datos y tres excepciones al no borrado | 19 ago | Aceptada |
 | 056 | Correcciones de trazabilidad del modelo físico | 19 ago | Aceptada |
 
@@ -713,6 +709,15 @@ y `Decisiones_DEC-202`.
 | 201 | Se reabren CU-034 (generar contrato desde plantilla) y CU-036 (administrar plantillas) en este ciclo; CU-035 queda cubierto por M15 + DEC-200. Sustituye parcialmente a DEC-097 y DEC-147 solo en esa parte de M04; el resto del recorte sigue | 13 nov | Aceptada · decisión de Sofía · construido con DEC-202 |
 | 202 | CU-034 y CU-036: la plantilla es un Word con marcas `{{campo}}` de un catálogo cerrado (ficha y contrato, nada médico ni social), validadas al subirla (FE-01); se rellena con Apache POI conservando el formato aunque Word parta la marca, y se convierte a PDF con Gotenberg (LibreOffice en contenedor, receta en `puesta_en_marcha/gotenberg/`, `RECUCA_GOTENBERG_URL`). FE-02 dice qué dato falta; FE-03 no guarda nada (502). Versiones y desactivación sin borrado. El PDF generado pasa a ser el documento del contrato que se descarga y se envía a firma (CU-035) | 13 nov | Aceptada · decisión de Sofía (Word + Gotenberg) · 14 pruebas nuevas, suite completa · Gotenberg probado con la receta · verificado en vivo el 13 nov (plantilla, generación, envío y firma; corregido el defecto de «Usar el archivo guardado» de DEC-189) |
 
+
+## Bloque 45 · SST y PILA quedan resueltos con la biblioteca (DEC-203)
+
+Sofía cerró el alcance de M08 y M10 al revisar el estado del proyecto.
+Detalle en `Decisiones_DEC-203`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 203 | M08 (PILA) y M10 (SST) no se construyen como módulos: su información se organiza como archivos en las carpetas de la biblioteca (M11), y las gráficas que SST necesitaba —perfil sociodemográfico (CU-019) y caracterización del ausentismo (RGH-008)— ya están construidas. Las matrices de M10 (CU-084, CU-085, CU-086, CU-096) son archivos versionados en la biblioteca del SG-SST. Sustituye parcialmente a DEC-097 y DEC-147 en esa parte; M09 y el resto de M13 siguen aplazados | 17 nov | Aceptada · decisión de Sofía · solo documental |
 ---
 
 ## Decisiones no vigentes, en un solo sitio
@@ -722,11 +727,10 @@ y `Decisiones_DEC-202`.
 | 007 | El retiro se bloquea si hay firmas pendientes | Sustituida por **DEC-009**: contradecía RN-14 |
 | 037 | Acceso del empleado a biblioteca por solicitud | Sustituida por **DEC-039**: la premisa era falsa, el empleado no accede |
 | 063 | El cambio de contraseña cierra todas las sesiones | Anulada por **DEC-065**: se decidió sobre algo que CU-129 ya había resuelto |
-| 041 | Stack tecnológico | Vigente, salvo su 1.ª consecuencia (JSONB), sustituida por **DEC-044** |
 | 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
 | 184 | Un empleado puede tener más de un mapeo `ACTIVO` | Sustituida parcialmente por **DEC-192**: un solo dispositivo activo por empleado, reforzado en la base (V22); el resto de DEC-184 sigue vigente |
-| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201**: CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo; el resto del recorte sigue vigente |
-| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, en la misma parte que DEC-097 |
+| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201** (CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo) y por **DEC-203** (M08 y M10 quedan cubiertos por la biblioteca); el resto del recorte sigue vigente |
+| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201** y **DEC-203**, en la misma parte que DEC-097 |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,
@@ -734,14 +738,14 @@ conforme a la regla de inmutabilidad declarada en la cabecera de `Decisiones.md`
 
 ## Decisiones pendientes de tomar
 
-**Ninguna, al 12 de noviembre de 2026.** Las tres dependencias externas que
+**Ninguna, al 17 de noviembre de 2026.** Las tres dependencias externas que
 llegó a tener el proyecto quedaron resueltas:
 
 | Tema | Resuelta | Cómo |
 |---|---|---|
 | Modelo de API de Hikvision, autenticación y mapeo de identidad (M07, RF-ASI-03) | 24–25 sep 2026 | Hik-Connect for Teams OpenAPI, token por AppKey/AppSecret, sondeo programado; CU-058 sí es necesario (DEC-172 a DEC-178) |
 | Proveedor y costos de firma digital (M15, RF-FIR-03) | 13 oct 2026 | OpenSign autoalojado en vez de Viafirma (DEC-185). **Motivo, confirmado por Sofía el 12 nov: el costo de Viafirma** (volumen mensual mínimo sin verificar y un redondeo que multiplicaba el costo, DEC-183) |
-| Firma formal de aceptación del alcance del módulo SST (M10, PreguntasPendientes §1.2) | Antes del 12 nov 2026 (fecha exacta no registrada) | Firmada, confirmado por Sofía. M10 sigue aplazado por DEC-097 |
+| Firma formal de aceptación del alcance del módulo SST (M10, PreguntasPendientes §1.2) | Antes del 12 nov 2026 (fecha exacta no registrada) | Firmada, confirmado por Sofía. M10 quedó cubierto por la biblioteca (DEC-203) |
 
 **Cuestión abierta añadida el 14 de septiembre de 2026, cerrada el mismo día:**
 dónde vive el contrato de tipos entre las plantillas de formulario y el mapeo de

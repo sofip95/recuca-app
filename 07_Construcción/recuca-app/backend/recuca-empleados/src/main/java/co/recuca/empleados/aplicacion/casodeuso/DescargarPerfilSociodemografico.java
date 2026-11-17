@@ -48,9 +48,9 @@ import java.util.List;
  * <p>El archivo contiene datos personales y algunos <b>sensibles</b> —etnia,
  * discapacidad y hábitos de vida y salud—, tratados bajo la Ley 1581 de 2012. Por
  * eso el alcance debe limitarse a lo necesario para la finalidad declarada, que
- * es el Programa de Vigilancia Laboral. Con las matrices de SST fuera del alcance
- * de este ciclo (DEC-097), este archivo es además el único puente entre los datos
- * del sistema y el trabajo de SST que se hará por fuera: eso lo vuelve más
+ * es el Programa de Vigilancia Laboral. Como el trabajo de SST se organiza en
+ * archivos dentro de la biblioteca documental, este archivo es además el único
+ * puente entre los datos del sistema y ese trabajo: eso lo vuelve más
  * necesario, no menos, y también más delicado.</p>
  */
 public class DescargarPerfilSociodemografico {
