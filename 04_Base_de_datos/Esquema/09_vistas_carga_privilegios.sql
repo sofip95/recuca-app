@@ -1,5 +1,5 @@
 -- ============================================================================
--- Vistas de lo derivable (MER §21.1, criterio C11)
+-- Vistas de lo derivable (MER §20.1, criterio C11)
 -- El esquema reportes NO contiene tablas: los reportes se generan bajo demanda.
 -- ============================================================================
 
@@ -77,8 +77,8 @@ COMMENT ON VIEW reportes.v_consolidado_mensual IS 'Consolidado general con las t
 -- NOTA SOBRE EL ALCANCE DE LA CARGA INICIAL
 -- Se precargan unicamente los dominios de valores que el Anexo D del Analisis
 -- de Requisitos v3.1 fija de antemano (RF-EMP-15), mas los tipos de documento
--- del Anexo B, los hitos de anticipacion de RF-NOT-02 y las matrices maestras
--- de RF-SST-01. Quedan DELIBERADAMENTE VACIOS:
+-- del Anexo B y los hitos de anticipacion de RF-NOT-02. Quedan DELIBERADAMENTE
+-- VACIOS:
 --   * empleados.cargo            -> son propios de Recuca, no los define ningun
 --                                   anexo; los crea el administrador (RF-EMP-11).
 --   * catalogo TURNO             -> igual razon (RF-EMP-13). El turno es un dato
@@ -149,25 +149,6 @@ SELECT id, 'PDF' FROM documental.tipo_documento;
 INSERT INTO notificaciones.configuracion_anticipacion (id) VALUES (1);
 INSERT INTO notificaciones.hito_anticipacion (cantidad, unidad) VALUES (1,'MESES'), (15,'DIAS_CALENDARIO'), (8,'DIAS_CALENDARIO');
 
-INSERT INTO matrices.definicion_matriz (codigo, nombre, modulo_dueno) VALUES
- ('MATRIZ_RIESGOS','Matriz de identificación de peligros y valoración de riesgos','sst'),
- ('MATRIZ_EPP','Matriz de elementos de protección personal por cargo','sst'),
- ('MATRIZ_LEGAL','Matriz legal','sst'),
- ('LISTADO_MAESTRO_PHVA','Listado maestro del ciclo PHVA','sst'),
- ('PLANILLAS_PILA','Planillas PILA','seguridad_social'),
- ('CRONOGRAMA_SST','Cronograma de actividades SST','capacitaciones'),
- ('CRONOGRAMA_TALENTO_HUMANO','Cronograma de actividades de Talento Humano','capacitaciones');
-
-INSERT INTO matrices.columna_matriz (definicion_matriz_id, nombre, tipo_dato, obligatoria, orden)
-SELECT m.id, v.nombre, v.tipo, v.oblig, v.orden
-FROM matrices.definicion_matriz m
-JOIN (VALUES
- ('Nivel de riesgo','TEXTO',true,1),('Proceso','TEXTO',true,2),('Actividad','TEXTO',true,3),
- ('Cargo','SELECCION_DE_CARGO',true,4),('Peligro','TEXTO',true,5),('Tipo de peligro','TEXTO',true,6),
- ('Descripción del peligro','TEXTO',false,7),('Intervención realizada','TEXTO',false,8),
- ('Evidencia fotográfica','ARCHIVO',false,9),('Fecha','FECHA',true,10)
-) AS v(nombre, tipo, oblig, orden) ON m.codigo = 'LISTADO_MAESTRO_PHVA';
-
 INSERT INTO empleados.campo_empleado (codigo, nombre, grupo_anexo_d, tipo_dato, catalogo_parametrico_id, obligatorio, habilitable_por_solicitud, es_derivado, orden)
 SELECT v.codigo, v.nombre, v.grupo, v.tipo,
        (SELECT id FROM empleados.catalogo_parametrico c WHERE c.codigo = v.catalogo),
@@ -231,7 +212,7 @@ DO $priv$
 DECLARE s text;
 BEGIN
   FOREACH s IN ARRAY ARRAY['compartido','seguridad','empleados','documental','contratos','novedades',
-                           'asistencia','seguridad_social','notificaciones','biblioteca','matrices',
+                           'asistencia','seguridad_social','notificaciones','biblioteca',
                            'firma','capacitaciones','sst','reportes']
   LOOP
     EXECUTE format('GRANT USAGE ON SCHEMA %I TO recuca_app, recuca_lectura, recuca_migracion', s);
@@ -346,7 +327,7 @@ DO $owner2$
 DECLARE
   v_esquemas text[] := ARRAY['compartido','seguridad','empleados','documental','contratos',
                              'novedades','asistencia','seguridad_social','notificaciones',
-                             'biblioteca','matrices','firma','capacitaciones','sst','reportes'];
+                             'biblioteca','firma','capacitaciones','sst','reportes'];
   s text; r record;
 BEGIN
   FOREACH s IN ARRAY v_esquemas LOOP

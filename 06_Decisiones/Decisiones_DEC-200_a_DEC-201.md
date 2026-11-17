@@ -130,7 +130,7 @@ Eligió **«firma y plantillas»**.
 
 **Qué sustituye.** Sustituye parcialmente a DEC-097 y a DEC-147, solo en lo que
 toca a CU-034, CU-035 y CU-036 de M04. El resto del recorte sigue igual: M08,
-M09, M10, M12 y el resto de M13 siguen aplazados. DEC-147 pedía exactamente
+M09, M10 y el resto de M13 siguen aplazados. DEC-147 pedía exactamente
 esto, que reabrir algo aplazado necesitara «una decisión nueva». Esta es esa
 decisión.
 

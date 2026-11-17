@@ -1,7 +1,7 @@
 import subprocess, json
 
 ESQ = "'compartido','seguridad','empleados','documental','contratos','novedades','asistencia'," \
-      "'seguridad_social','notificaciones','biblioteca','matrices','firma','capacitaciones','sst','reportes'"
+      "'seguridad_social','notificaciones','biblioteca','firma','capacitaciones','sst','reportes'"
 DB = 'recuca_dicc'
 
 def q(sql):

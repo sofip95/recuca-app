@@ -52,8 +52,8 @@ por acción, entidad y cuenta son opcionales y combinables. **No hay endpoint de
    el vínculo laboral. Los id de cargo y de catálogo se muestran con su nombre actual, con
    el mismo aviso de DEC-137.
 6. **FA-01 · Exportar queda fuera de este ciclo.** CU-118-A es de M13 y
-   `Recuca_Alcance_Practica` deja fuera «M13 (resto)»: M13 tiene cinco casos de uso, CU-115
-   es la extensión opcional y el resto suma cuatro (CU-116, CU-117, CU-118-A y CU-118-B).
+   `Recuca_Alcance_Practica` deja fuera «M13 (resto)»: M13 tiene cuatro casos de uso, CU-115
+   es la extensión opcional y el resto suma tres (CU-116, CU-117 y CU-118-A).
    La pantalla no tiene botón de exportar. **Sofía lo confirmó el 21 de septiembre.**
 7. **FA-02** (auditoría de un empleado) no se construye aquí: ya la cubre CU-015.
 

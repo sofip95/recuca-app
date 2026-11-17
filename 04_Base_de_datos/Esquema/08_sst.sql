@@ -1,5 +1,5 @@
 -- ============================================================================
--- Esquema sst (MER §18)
+-- Esquema sst (MER §17)
 -- PROTECCIÓN DE DATOS: las columnas marcadas como cifradas usan bytea con
 -- pgcrypto (criterio C10). Son datos de salud, categoría sensible bajo el
 -- artículo 5 de la Ley 1581 de 2012. Acceso exclusivo del administrador y toda
@@ -80,7 +80,7 @@ CREATE TABLE sst.profesiograma (
     CONSTRAINT uq_profesiograma_cargo UNIQUE (cargo_id),
     CONSTRAINT ck_profesiograma_estado CHECK (estado IN ('ACTIVO','DESACTIVADO'))
 );
-COMMENT ON TABLE  sst.profesiograma IS 'Profesiograma por cargo (RF-SST-11, CU-090). ENTIDAD PROPIA Y NO MATRIZ (DEC-040): sus exámenes requeridos son una lista anidada por cargo, con momento y periodicidad, que no encaja en una fila tabular; la §6.15 lo agrupó con las matrices por ser información estructurada, no por su forma. DESACTIVAR UN CARGO CONSERVA SU PROFESIOGRAMA (INV-PRO-03): los empleados que lo tuvieron conservan la trazabilidad de los exámenes que se les exigieron.';
+COMMENT ON TABLE  sst.profesiograma IS 'Profesiograma por cargo (RF-SST-11, CU-090). ENTIDAD PROPIA (DEC-040): sus exámenes requeridos son una lista anidada por cargo, con momento y periodicidad. DESACTIVAR UN CARGO CONSERVA SU PROFESIOGRAMA (INV-PRO-03): los empleados que lo tuvieron conservan la trazabilidad de los exámenes que se les exigieron.';
 COMMENT ON COLUMN sst.profesiograma.id IS 'Clave primaria técnica.';
 COMMENT ON COLUMN sst.profesiograma.cargo_id IS 'Cargo al que corresponde. Único: un cargo tiene un solo profesiograma.';
 COMMENT ON COLUMN sst.profesiograma.peligros_asociados IS 'Peligros del cargo que sustentan los exámenes definidos, derivados de la matriz de riesgos (CU-090 FA-01).';
@@ -330,7 +330,7 @@ CREATE TABLE sst.cambio_sgsst (
     estado_elemento_id bigint       NOT NULL REFERENCES empleados.elemento_catalogo(id) ON DELETE RESTRICT,
     registrado_en     timestamptz   NOT NULL DEFAULT now()
 );
-COMMENT ON TABLE  sst.cambio_sgsst IS 'Matriz de cambios del SG-SST con los siete campos del Anexo G (RF-SST-04). ENTIDAD PROPIA Y NO MATRIZ (DEC-040): no figura entre las siete matrices de §6.15 y lleva historial de seguimiento y evidencias adjuntas que una fila de grilla no soporta. La gestión del cambio es obligación expresa del Decreto 1072 de 2015.';
+COMMENT ON TABLE  sst.cambio_sgsst IS 'Matriz de cambios del SG-SST con los siete campos del Anexo G (RF-SST-04). ENTIDAD PROPIA (DEC-040): lleva historial de seguimiento y evidencias adjuntas. La gestión del cambio es obligación expresa del Decreto 1072 de 2015.';
 COMMENT ON COLUMN sst.cambio_sgsst.id IS 'Clave primaria técnica.';
 COMMENT ON COLUMN sst.cambio_sgsst.descripcion IS 'Descripción del cambio (Anexo G).';
 COMMENT ON COLUMN sst.cambio_sgsst.motivo IS 'Motivo o justificación (Anexo G).';

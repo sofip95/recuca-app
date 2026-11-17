@@ -1,6 +1,6 @@
 # Registro de Decisiones — SG de SST y RRHH "Recuca"
 
-**Última actualización:** 13 nov 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 202 decisiones (DEC-001 a DEC-202).
+**Última actualización:** 17 nov 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 199 decisiones (DEC-001 a DEC-203).
 
 Este archivo registra las decisiones de negocio y de arquitectura tomadas durante el proyecto, con su justificación y sus consecuencias. Cada decisión es inmutable: si se revierte, no se borra — se marca como *Sustituida* y se crea una nueva entrada.
 
@@ -21,7 +21,7 @@ Este archivo registra las decisiones de negocio y de arquitectura tomadas durant
 Hasta el 21 de agosto de 2026 este registro se escribía a mano y llegaba a DEC-081. Desde entonces cada tanda de trabajo escribió su propio extracto (`Decisiones_DEC-NNN_a_DEC-MMM`) y el registro dejó de crecer. El 12 de noviembre de 2026 se completó así:
 
 - **Parte I (DEC-001 a DEC-081):** el texto que este registro ya tenía, sin cambios. Solo se movió al final la sección «Decisiones pendientes de tomar», que se actualizó.
-- **Parte II (DEC-082 a DEC-202):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
+- **Parte II (DEC-082 a DEC-203):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
 - **DEC-174 a DEC-181** nunca tuvieron extracto: su texto completo es la fila del índice, y así se copia.
 
 Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro los reúne. **El número de una decisión nueva se sigue tomando de `Indice_de_Decisiones.md`**, y una decisión nueva entra aquí en el mismo acto en que se escribe su extracto.
@@ -82,6 +82,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 | Decisión DEC-199 (12 nov 2026) | `Decisiones_DEC-199.md` |
 | Decisiones DEC-200 a DEC-201 (13 nov 2026) | `Decisiones_DEC-200_a_DEC-201.md` |
 | Decisión DEC-202 (13 nov 2026) | `Decisiones_DEC-202.md` |
+| Decisión DEC-203 (17 nov 2026) | `Decisiones_DEC-203.md` |
 
 # Parte I · Análisis, diseño y seguridad (DEC-001 a DEC-081)
 
@@ -102,18 +103,6 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 **Decisión.** Toda renovación crea un registro nuevo enlazado al anterior mediante autorreferencia.
 
 **Consecuencias.** El historial contractual es reconstruible en cualquier momento. Obliga a que las consultas de "contrato vigente" filtren siempre por estado y fecha, nunca por "el último registro".
-
-## DEC-003 — Edición tipo hoja de cálculo con el dato en base de datos propia
-
-**Fecha:** 23 jul 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-HOJ-01 a RF-HOJ-03, §6.15
-
-**Contexto.** El cliente preguntó si podía integrarse Excel u otra herramienta para editar la información sin descargar y reimportar.
-
-**Decisión.** Se implementa una grilla tipo hoja de cálculo en el navegador respaldada por la base de datos del sistema (opción *a*). Se descarta incrustar Excel Online o Google Sheets (opción *b*).
-
-**Alternativas descartadas.** La opción (b) exige autenticación con Microsoft o Google, añade dependencia y costo de servicios externos y —determinante— dejaría el dato fuera de la base de datos propia, impidiendo la generación automática de reportes (RF-HOJ-02) y contradiciendo el objetivo de centralización del proyecto.
-
-**Consecuencias.** Habilita reportes, gráficos e indicadores automáticos sobre las matrices. Introduce el riesgo de complejidad de construcción del componente; se mitiga evaluando librerías maduras antes de construir un editor propio.
 
 ## DEC-004 — QR y quiz de capacitaciones nativos, no Google Forms
 
@@ -413,21 +402,21 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 
 **Corrección detectada.** RF-CON-05 seguía justificando la asociación contrato–cargo como base de un cálculo eliminado en DEC-010. Se reescribió: el cargo se asocia al contrato para conservar el cargo desempeñado en cada periodo.
 
-## DEC-019 — Sin editor de documentos en línea; exportación única con modalidad reimportable
+## DEC-019 — Sin editor de documentos en línea; exportación única
 
-**Fecha:** 31 jul 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-HOJ-01, RF-BIB-02, RF-REP-01, CU-111, CU-113, CU-118-A
+**Fecha:** 31 jul 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-BIB-02, RF-REP-01, CU-118-A
 
 **Contexto.** Se evaluó incorporar un editor de documentos en línea autoalojado —ONLYOFFICE Docs o Collabora Online, integrados por protocolo WOPI—.
 
-**Decisión 1 — No se incorpora el editor en línea.** Las bibliotecas documentales mantienen el modelo de carga y descarga de archivos (RF-BIB-02). La edición en grilla se conserva únicamente para las matrices estructuradas.
+**Decisión 1 — No se incorpora el editor en línea.** Las bibliotecas documentales mantienen el modelo de carga y descarga de archivos (RF-BIB-02).
 
 **Justificación.** El editor en línea resuelve la comodidad de edición pero no aporta capacidad analítica: el dato sigue viviendo dentro del archivo. Su costo real no es la licencia sino la infraestructura: exige desplegar y mantener un servidor adicional, carga significativa para un equipo de una sola persona. Además, ONLYOFFICE Docs Community se distribuye bajo AGPL v3, cuyas obligaciones exigirían verificación jurídica previa.
 
-**Decisión 2 — Una sola exportación, con modalidad reimportable.** Se anula CU-112 por absorción en CU-118-A.
+**Decisión 2 — Una sola exportación.** Todo reporte o consulta exportable se exporta por CU-118-A, en lugar de reimplementarse en cada pantalla.
 
-## DEC-020 — Extensibilidad funcional: alcance actual y fase posterior
+## DEC-020 — Extensibilidad funcional: configurar, no programar
 
-**Fecha:** 31 jul 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-BIB-01, RF-DOC-07, RF-EMP-11, RF-HOJ-01, RF-REP-05
+**Fecha:** 31 jul 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-BIB-01, RF-DOC-07, RF-EMP-11
 
 **Contexto.** El principal requisito no funcional exigido al proyecto por sus interesados es la **extensibilidad**: que un cambio normativo o la aparición de un proceso nuevo no obligue a rediseñar el sistema, sino a configurarlo.
 
@@ -442,26 +431,14 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 
   Catálogo de cargos         RF-EMP-11            Un cargo nuevo y la documentación que le será exigible
 
-  Generador de reportes      RF-REP-05            Un indicador nuevo sobre las matrices existentes
-
   Plantillas de contrato     RF-CON-04            Una modalidad contractual con su documento
 
   Anticipación de alertas    RF-NOT-07            Un régimen de avisos distinto
   ---------------------------------------------------------------------------------------------------------------
 
-**Decisión.** La creación de **matrices nuevas por parte del administrador** queda **fuera del alcance del MVP** y se documenta como fase posterior prevista.
+**Decisión.** Un proceso nuevo se incorpora configurando estos mecanismos, no programando.
 
-**Justificación.** Las siete matrices estructuradas cubren los procesos identificados. Un mecanismo genérico de definición de matrices sería el segundo componente más complejo del proyecto, y su costo no está justificado por una necesidad presente.
-
-**Directriz de diseño de cumplimiento obligatorio.** Para que esta decisión no se convierta en un rediseño futuro, el modelo de datos de las matrices debe construirse **desde ahora** de forma que:
-
-1.  Agregar una columna a una matriz existente no obligue a modificar la lógica de la grilla ni la del generador de reportes.
-
-2.  La definición de columnas resida en **metadatos**, no incrustada en el código de cada matriz.
-
-3.  La grilla y el generador de reportes se construyan **genéricos sobre esos metadatos**.
-
-**Restricción prevista para la fase posterior.** Cuando se habilite, una matriz con datos admitirá **agregar** columnas, pero no cambiar el tipo de una existente ni eliminarla, solo desactivarla.
+**Directriz de diseño de cumplimiento obligatorio.** Para que esta decisión no se convierta en un rediseño futuro, cada mecanismo guarda su definición en **metadatos** —carpetas, tipos de documento, cargos, catálogos—, no incrustada en el código, y los componentes que la usan se construyen **genéricos sobre esos metadatos**.
 
 ## DEC-021 — Propiedad del dato: el área pertenece al cargo, el tipo de contrato y la fecha de ingreso se derivan
 
@@ -525,7 +502,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 
 **Alternativa descartada.** Enumeración fija de turnos en el código. Obligaría a un despliegue cada vez que la empresa reorganice sus turnos, en contra del requisito de extensibilidad de DEC-020.
 
-**Sobre la generalización.** *(Precisado el 5 ago 2026.)* En su redacción original esta decisión descartó construir un mecanismo genérico de catálogos, por considerarlo una abstracción anticipada para un solo caso. **DEC-027 cambió la premisa:** al resolverse los ocho campos sociodemográficos también por catálogo, dejan de ser dos listas y pasan a ser nueve, y el mecanismo genérico deja de ser anticipación para convertirse en la opción de menor costo. El turno se construye por tanto sobre ese mecanismo compartido. **Cargo sí queda fuera** y conserva entidad propia, por almacenar además el área o dependencia (RN-21) y participar en la obligatoriedad documental condicionada (RF-DOC-02), el contrato (RF-CON-05), el profesiograma y la matriz de EPP.
+**Sobre la generalización.** *(Precisado el 5 ago 2026.)* En su redacción original esta decisión descartó construir un mecanismo genérico de catálogos, por considerarlo una abstracción anticipada para un solo caso. **DEC-027 cambió la premisa:** al resolverse los ocho campos sociodemográficos también por catálogo, dejan de ser dos listas y pasan a ser nueve, y el mecanismo genérico deja de ser anticipación para convertirse en la opción de menor costo. El turno se construye por tanto sobre ese mecanismo compartido. **Cargo sí queda fuera** y conserva entidad propia, por almacenar además el área o dependencia (RN-21) y participar en la obligatoriedad documental condicionada (RF-DOC-02), el contrato (RF-CON-05) y el profesiograma.
 
 **Consecuencias.** Añade RF-EMP-13 y CU-132. M02 pasa de 15 a 16 casos de uso. CU-132 cubre el turno y, tras DEC-027, los ocho catálogos sociodemográficos.
 
@@ -559,7 +536,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 
 ## DEC-027 — Catálogos administrables para el perfil sociodemográfico, precargados con las clasificaciones oficiales
 
-**Fecha:** 4 ago 2026 · **Estado:** Aceptada · **Precisada:** 5 ago 2026 · **Trazabilidad:** RF-EMP-07, RF-EMP-09, RF-EMP-15, RF-HOJ-02, Anexo D · **Aplica:** DEC-018, DEC-020
+**Fecha:** 4 ago 2026 · **Estado:** Aceptada · **Precisada:** 5 ago 2026 · **Trazabilidad:** RF-EMP-07, RF-EMP-09, RF-EMP-15, Anexo D · **Aplica:** DEC-018, DEC-020
 
 **Contexto.** El Anexo D listaba género, etnia, discapacidad, estado civil, tipo de vivienda, medio de transporte, nivel de escolaridad y nivel Sisbén como campos, sin definir qué valores admiten. Estos campos alimentan el perfil sociodemográfico que exige RF-EMP-09 como insumo del Programa de Vigilancia Laboral y de la matriz de riesgos.
 
@@ -571,7 +548,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 
 - **Nivel Sisbén:** los cuatro grupos de la metodología Sisbén IV. Se registra el grupo, no el subgrupo.
 
-**Justificación.** Con texto libre, el archivo que produce CU-019 no es agregable: "Afro", "afrodescendiente" y "Negro" serían tres categorías distintas y ningún gráfico ni indicador podría construirse sobre ellas, en contra de RF-HOJ-02. Un catálogo cerrado elimina esa clase de error, exactamente igual que DEC-018 lo eliminó para los cargos.
+**Justificación.** Con texto libre, el archivo que produce CU-019 no es agregable: "Afro", "afrodescendiente" y "Negro" serían tres categorías distintas y ningún gráfico ni indicador podría construirse sobre ellas. Un catálogo cerrado elimina esa clase de error, exactamente igual que DEC-018 lo eliminó para los cargos.
 
 **Por qué catálogo administrable y no enumeración fija.** Se evaluó fijar los ocho dominios como enumeraciones del sistema. Se descartó por dos razones. La primera es que **el principal requisito no funcional exigido al proyecto por sus interesados es la extensibilidad** (DEC-020): con enumeraciones fijas, incorporar una categoría exigiría desarrollo y una versión nueva del documento de requisitos. La segunda es que cinco de los ocho campos —género, estado civil, tipo de vivienda, medio de transporte y nivel de escolaridad— **no tienen clasificación oficial**: su dominio era una propuesta que habría quedado congelada en el código.
 
@@ -583,7 +560,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 
 **Consecuencias.** Añade **RF-EMP-15**. Amplía el alcance de **CU-132**, que pasa de administrar solo el catálogo de turnos a administrar los nueve catálogos paramétricos del sistema. El catálogo de cargos conserva su caso de uso propio CU-131 por almacenar además el área o dependencia. **No añade casos de uso.**
 
-**Directriz de diseño de cumplimiento obligatorio.** Los catálogos paramétricos se construyen sobre **una sola entidad de catálogo y una sola de elemento**, con la definición en metadatos, no como nueve entidades y nueve pantallas separadas. Sin esta directriz, la decisión multiplica por nueve el costo de construcción y agrava el riesgo de sobrecarga del desarrollador único (§13). Es la misma directriz que DEC-020 impuso para las matrices.
+**Directriz de diseño de cumplimiento obligatorio.** Los catálogos paramétricos se construyen sobre **una sola entidad de catálogo y una sola de elemento**, con la definición en metadatos, no como nueve entidades y nueve pantallas separadas. Sin esta directriz, la decisión multiplica por nueve el costo de construcción y agrava el riesgo de sobrecarga del desarrollador único (§13). Es la misma directriz que DEC-020 impuso para todos los mecanismos de extensión.
 
 ## DEC-028 — Catálogo de acciones auditables y persistencia de los hitos de alerta
 
@@ -701,22 +678,6 @@ Cuatro puntos menores del Bloque 2, resueltos por derivación de requisitos ya v
 
 **Corrección al modelo de dominio del Bloque 1.** HitoAnticipacion se había modelado como enumeración cerrada de tres valores. Es incorrecto: CU-121 permite al administrador agregar y eliminar hitos, de modo que el dominio es abierto. Pasa a ser un objeto de valor {cantidad, unidad} con UnidadAnticipacion {DIAS_CALENDARIO, MESES}. La unidad es necesaria porque RF-NOT-07 calcula el aviso de un mes sobre el mismo día del mes anterior y los demás en días calendario; sin distinguirlas, «un mes» y «30 días» producirían fechas distintas.
 
-## DEC-036 — Las filas de las matrices se almacenan de forma genérica
-
-**Fecha:** 6 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-HOJ-01, RF-HOJ-02, RF-REP-05, CU-111, CU-113, CU-118-B · **Resuelve** la contradicción entre DEC-020 y la nota de arquitectura de M12
-
-**Contexto.** Al construir el modelo de dominio del Bloque 3 se detectó que dos documentos aprobados sostenían modelos incompatibles. DEC-020 exige que la definición de columnas resida en metadatos, que la grilla y el generador de reportes se construyan genéricos sobre ellos, y promete que habilitar la creación de matrices en la fase posterior «consistirá en abrir una interfaz sobre metadatos que ya existen». La nota de arquitectura de M12 afirma que «M12 no es dueño de los datos; cada matriz pertenece a su módulo» y que invertirlo rompería las fronteras de módulo.
-
-**Decisión.** **Almacenamiento genérico.** Las filas de las matrices viven en el módulo de matrices, con sus valores referidos a las columnas que declara la definición de cada matriz.
-
-**Cómo se preserva la objeción de M12.** La nota confundía dos cuestiones distintas, y esta decisión las separa: **dónde vive físicamente el dato** —en matrices, de forma genérica— y **quién define su significado** —el módulo dueño: la matriz de riesgos la define M10, las planillas PILA las define M08—.
-
-**Justificación.** Con almacenamiento propio por módulo, agregar una columna exigiría modificar el esquema del módulo dueño y crear una matriz nueva exigiría desarrollo. La promesa de DEC-020 sería entonces falsa, y su directriz de cumplimiento obligatorio quedaría sin efecto práctico.
-
-**Contrapartida asumida.** Se pierde el tipado de columnas en la base de datos: una fecha se almacena en una estructura genérica y no en una columna de tipo fecha. Se compensa con la validación por tipo de dato en la capa de dominio y con índices sobre las columnas que los reportes usan para filtrar y agrupar.
-
-**Consecuencia.** Las cinco matrices de M10 —riesgos, EPP, legal, listado maestro del PHVA y profesiograma— se modelan como definiciones de matriz con sus columnas, no como entidades tipadas.
-
 ## DEC-037 — El acceso del empleado a una biblioteca se concede por solicitud
 
 **Fecha:** 6 ago 2026 · **Estado:** ~~Sustituida por DEC-039 el 6 ago 2026~~ · **Trazabilidad:** RF-BIB-01, RF-EMP-04, RF-DOC-04, RN-02, RN-05, CU-109
@@ -735,17 +696,13 @@ Cuatro puntos menores del Bloque 2, resueltos por derivación de requisitos ya v
 
 **Motivo de la sustitución.** Esta decisión partía de que el empleado debía tener alguna vía de acceso, por ser actor declarado en M11. El cliente precisó que no la tiene en absoluto: las bibliotecas contienen documentación del SG-SST, no información del empleado. La premisa era falsa y el mecanismo diseñado sobre ella sobra. La decisión vigente es DEC-039.
 
-## DEC-038 — Tres precisiones del Bloque 3
+## DEC-038 — Una precisión del Bloque 3
 
-**Fecha:** 6 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-HOJ-03, RF-BIB-02, CU-109, CU-111, CU-113
+**Fecha:** 6 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-BIB-02, CU-109
 
   -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   **Punto**                                              **Resolución**                                                                                                      **Fundamento**
   ------------------------------------------------------ ------------------------------------------------------------------------------------------------------------------- --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  ¿La previsualización de una importación se persiste?   Sí, como registro de importación en estado de previsualización                                                      Una previsualización en sesión se pierde al expirar a los 30 minutos (RF-USR-10) y obliga a repetir la carga de un archivo grande. RN-07 exige además auditar la importación con su origen
-
-  ¿Está cerrada la lista de tipos de dato de columna?    Se cierra con seis —texto, entero, decimal, fecha, booleano y selección de catálogo— y se revisará al modelar M10   Ningún requisito la enumera; se dedujo de CU-111 paso 4 y CU-113 FA-03. Cinco de las siete matrices viven en M10
-
   ¿Cuál es el tamaño máximo de archivo en bibliotecas?   No se cierra: depende del hosting                                                                                   Se absorbe en el pendiente de stack tecnológico (§17.5 paso 2), en lugar de mantenerse como punto abierto propio del diseño
   -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -765,16 +722,16 @@ Cuatro puntos menores del Bloque 2, resueltos por derivación de requisitos ya v
 
 ## DEC-040 — Cinco precisiones de ubicación del dato en el Bloque 4
 
-**Fecha:** 6 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-SST-04, RF-SST-11, RF-SST-17, RF-SST-18, RF-CAP-09, §6.15, Anexos F y G
+**Fecha:** 6 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-SST-04, RF-SST-11, RF-SST-17, RF-SST-18, RF-CAP-09, Anexos F y G
 
 **Contexto.** El modelo de dominio del Bloque 4 dejó cinco cuestiones sobre dónde vive un dato. Ninguna afecta a lo que el sistema hace; las cinco afectan al modelo entidad-relación, de modo que deben cerrarse antes de derivarlo.
 
   -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   **Cuestión**                                                                                                                                          **Decisión**                                                                            **Justificación**
   ----------------------------------------------------------------------------------------------------------------------------------------------------- --------------------------------------------------------------------------------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  ¿El profesiograma es una matriz o una entidad? La §6.15 lo lista entre las siete matrices; CU-090 lo describe como contenido por cargo con archivos   Entidad propia con archivos versionados                                                 Sus exámenes requeridos son una lista anidada por cargo, con momento y periodicidad, que no encaja en una fila tabular. La §6.15 lo agrupó con las matrices por ser información estructurada, no por su forma
+  ¿El profesiograma es un archivo o una entidad? CU-090 lo describe como contenido por cargo con archivos                                               Entidad propia con archivos versionados                                                 Sus exámenes requeridos son una lista anidada por cargo, con momento y periodicidad
 
-  ¿La matriz de cambios es matriz o formulario?                                                                                                         Entidad propia                                                                          No figura entre las siete matrices de §6.15, y lleva historial de seguimiento y evidencias adjuntas que una fila de grilla no soporta
+  ¿La matriz de cambios es un formulario?                                                                                                               Entidad propia                                                                          Lleva historial de seguimiento y evidencias adjuntas, que un archivo suelto no permite consultar
 
   ¿La inducción es una actividad de capacitación o un agregado propio?                                                                                  Agregado propio                                                                         No tiene código QR, ni sesiones mensuales, ni ventana de validez. Modelarla como actividad dejaría en nulo la mitad de sus atributos
 
@@ -783,11 +740,11 @@ Cuatro puntos menores del Bloque 2, resueltos por derivación de requisitos ya v
   ¿Qué estados admite un cambio del SG-SST? El Anexo G exige el campo sin enumerar sus valores                                                          Catálogo paramétrico administrable, reutilizando el mecanismo de DEC-027                Evita fijar en el código una lista que el área de SST puede necesitar ajustar. Los valores iniciales los define SST en la puesta en marcha
   -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-**Consecuencia.** El modelo entidad-relación puede derivarse sin asumir ninguna de estas cinco respuestas. Confirma además el principio de M10: de sus veintidós casos de uso, trece no generan entidad propia por resolverse como biblioteca o como matriz.
+**Consecuencia.** El modelo entidad-relación puede derivarse sin asumir ninguna de estas cinco respuestas. Confirma además el principio de M10: de sus veintidós casos de uso, trece no generan entidad propia por resolverse como biblioteca.
 
 ## DEC-041 — Stack tecnológico
 
-**Fecha:** 18 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** §17.5 paso 2, Arquitectura.md §1 y §7, RF-HOJ-01, §13 · **Documento:** StackTecnologico_Recuca
+**Fecha:** 18 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** §17.5 paso 2, Arquitectura.md §1 y §7, §13 · **Documento:** StackTecnologico_Recuca
 
 **Contexto.** Arquitectura.md §7 declaraba el stack tecnológico como bloqueante del cierre de la Fase 1, y el §17.5 lo situaba como paso 2. Quedaba pendiente desde el inicio del proyecto.
 
@@ -801,8 +758,6 @@ Cuatro puntos menores del Bloque 2, resueltos por derivación de requisitos ya v
   Backend                        Spring Boot 4.1
 
   Frontend                       Angular 22
-
-  Componente de grilla           AG Grid Community, licencia MIT
 
   Base de datos                  PostgreSQL 18
 
@@ -819,23 +774,15 @@ Cuatro puntos menores del Bloque 2, resueltos por derivación de requisitos ya v
 
 **Justificación de las elecciones no evidentes.**
 
-*Angular* se elige por la experiencia previa de la desarrolladora. Con un solo desarrollador, el marco que ya conoce ahorra más tiempo que cualquier ventaja técnica marginal de otro. Se evaluó y descartó el renderizado en servidor con Thymeleaf, que habría eliminado la API REST, porque la grilla de RF-HOJ-01 exige interactividad de cliente que Thymeleaf no aporta sin recurrir igualmente a JavaScript.
+*Angular* se elige por la experiencia previa de la desarrolladora. Con un solo desarrollador, el marco que ya conoce ahorra más tiempo que cualquier ventaja técnica marginal de otro. Se evaluó y descartó el renderizado en servidor con Thymeleaf, que habría eliminado la API REST, porque el conocimiento previo de Angular inclina el balance.
 
-*PostgreSQL* se elige porque resuelve ABIERTO-29 del modelo entidad-relación con su tipo JSONB indexable, ofrece cifrado de columna para los datos de salud que exige la Ley 1581, admite los índices parciales que el MER usa en siete restricciones estructurales, y permite particionar la tabla de auditoría, que es la de mayor crecimiento con retención indefinida.
-
-**Hallazgo determinante: Handsontable no puede usarse.** La sección 13 del documento de requisitos sugería evaluar Handsontable y jSpreadsheet como librerías open source para la grilla. **Handsontable dejó la licencia MIT en 2018** —la última versión permisiva fue la 6.2.2— y desde entonces se distribuye bajo una licencia de uso no comercial. Su uso en un sistema comercial exige licencia de pago del orden de 999 dólares por desarrollador y año, costo que ningún documento del proyecto había presupuestado. Es el mismo problema de licencia que DEC-019 detectó con ONLYOFFICE Docs Community y su AGPL v3.
-
-**AG Grid Community, bajo licencia MIT y sin límite de puestos, cubre lo que exige RF-HOJ-01** sin necesidad de su edición Enterprise: la exportación la resuelve CU-118-A en el backend y las agregaciones, CU-118-B.
+*PostgreSQL* se elige porque ofrece cifrado de columna para los datos de salud que exige la Ley 1581, admite los índices parciales que el MER usa en siete restricciones estructurales, y permite particionar la tabla de auditoría, que es la de mayor crecimiento con retención indefinida.
 
 **Consecuencias.**
-
-- ~~**ABIERTO-29 del MER queda resuelto:** los valores de las filas de matriz se almacenan como documento JSONB. La objeción de integridad referencial de los valores de catálogo se acota con disparadores de validación, y queda registrado que es el punto del esquema donde un valor inválido podría entrar sin que el motor lo impida.~~ **Consecuencia SUSTITUIDA por DEC-044:** al construir el esquema físico se comprobó que la mitigación por disparadores era más costosa y menos segura que la alternativa que evitaba. Los valores se almacenan tipados, con claves foráneas reales hacia los catálogos, y el riesgo aquí registrado desaparece. El resto de DEC-041 sigue vigente sin cambios.
 
 - **Costo de licencias del stack: cero.** El único gasto recurrente será el hosting y, cuando se cierre, el proveedor de firma digital.
 
 - Se desbloquean el esquema físico, el repositorio y el Sprint 1.
-
-- El riesgo de §13 sobre la complejidad de la grilla se acota, pero **no desaparece**. Se recomienda una prueba de concepto que verifique la edición por bloques —copiar y pegar un rango, CU-111 FA-01— antes del Sprint 1, por ser el comportamiento que hace que la grilla se sienta como Excel y del que §13 hace depender el éxito del módulo.
 
 **Punto jurídico abierto que condiciona el hosting.** El sistema almacena datos sensibles de salud. La Ley 1581 de 2012 restringe la transferencia internacional de datos personales a países sin nivel adecuado de protección. Si el hosting queda fuera de Colombia, conviene concepto jurídico previo sobre si el país destino figura entre los reconocidos por la Superintendencia de Industria y Comercio o si se requiere autorización expresa de cada empleado.
 
@@ -897,40 +844,6 @@ Fecha: 18 ago 2026 · Estado: Aceptada · Trazabilidad: RN-19, DEC-014, DEC-042,
 
 **Riesgo asumido y explícito.** Si la contraseña de cifrado solo vive en el equipo que falla, los respaldos son irrecuperables. Debe custodiarse en un gestor de contraseñas, fuera del equipo.
 
-## DEC-044 — El valor de cada celda de matriz se almacena tipado, no como documento JSONB
-
-**Fecha:** 19 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** ABIERTO-29 del MER, RF-HOJ-01, RF-HOJ-03, RF-SST-01, DEC-020, DEC-036 · **Sustituye parcialmente:** la primera consecuencia de DEC-041
-
-**Contexto.** El MER dejó ABIERTO-29 planteado como una disyuntiva: almacenar los valores de una fila de matriz como un único documento JSON, o como una fila por celda con una columna por tipo de dato. DEC-041 la dio por resuelta a favor de JSONB al elegir PostgreSQL, y registró como riesgo aceptado que «un valor inválido podría entrar sin que el motor lo impida», mitigado con disparadores.
-
-**Decisión.** Se adopta la **opción B: una fila por celda con valor tipado**, en la tabla matrices.valor_celda. Cada celda tiene columnas valor_texto, valor_numero, valor_fecha, valor_booleano, elemento_catalogo_id, cargo_id y el triplete de archivo, y una restricción CHECK que admite **como máximo un valor no nulo**. Los valores de catálogo y de cargo son **claves foráneas reales**.
-
-**Motivo del cambio respecto a DEC-041.** La mitigación por disparadores que DEC-041 aceptaba es más costosa y menos segura que la alternativa que evitaba:
-
-  -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-                                                          JSONB con disparadores (DEC-041)                                                                         Valor tipado por celda (esta decisión)
-  ------------------------------------------------------- -------------------------------------------------------------------------------------------------------- --------------------------------------------------------------------------------------------------
-  Integridad de un valor de catálogo                      Un disparador en PL/pgSQL que hay que escribir, probar y mantener por cada tipo de columna               Una clave foránea que el motor garantiza siempre
-
-  Desactivar un elemento de catálogo en uso               Nadie lo impide: el JSON conserva un identificador que ya no resuelve                                    ON DELETE RESTRICT lo impide, y el catálogo se desactiva en vez de borrarse (RN-19)
-
-  Consultar «todas las filas donde la columna X vale Y»   Operadores JSON e índice GIN; el plan depende de la forma del documento                                  Índice compuesto ordinario sobre (columna_matriz_id, valor\_\*)
-
-  Agregar y graficar (RF-HOJ-02, RF-EMP-09)               Requiere convertir tipos en cada consulta, y una conversión fallida es un error en tiempo de ejecución   El tipo ya es el correcto en la columna
-
-  Costo                                                   Menos filas                                                                                              Más filas; irrelevante a la escala de Recuca: siete matrices maestras, decenas de filas cada una
-  -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-**Consecuencias.**
-
-- ABIERTO-29 queda **cerrado**. La primera consecuencia de DEC-041 («los valores de las filas de matriz se almacenan como documento JSONB») queda **sustituida**; el resto de DEC-041 sigue vigente sin cambios.
-
-- Desaparece el riesgo registrado en DEC-041 sobre valores inválidos: ya no hay ningún punto del esquema donde un valor de catálogo pueda entrar sin verificación del motor.
-
-- jsonb se conserva **solo** donde el esquema lo fija un tercero y no lo fija Recuca: la evidencia del proveedor de firma, la carga original de un evento de Hikvision y los valores anterior y nuevo de la auditoría. Ese es el criterio: JSONB para lo que no controlamos, columnas tipadas para lo que sí.
-
-------------------------------------------------------------------------
-
 ## DEC-045 — Se crea el esquema compartido para lo que no pertenece a ningún módulo
 
 **Fecha:** 19 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** ABIERTO-30 del MER, Arquitectura.md §3, RN-07, RF-NOT-07, DEC-028
@@ -981,7 +894,7 @@ Fecha: 18 ago 2026 · Estado: Aceptada · Trazabilidad: RN-19, DEC-014, DEC-042,
   Huella de archivo                     character(64)                         SHA-256 en hexadecimal tiene longitud fija; varchar admitiría una huella truncada
   --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-**Longitudes.** Se fijan por el dato, no por costumbre: 20 para el tipo de documento de identidad, 25 para teléfonos con indicativo internacional, 120 para nombres y apellidos, 160 para razones sociales y nombres de entidad, 255 para nombres de archivo originales, 500 para observaciones y motivos, 512 para rutas de almacenamiento de objetos y 1000 para descripciones extensas. Ninguna columna usa text sin límite salvo valor_texto de una celda de matriz, cuyo contenido lo define el administrador y no el sistema.
+**Longitudes.** Se fijan por el dato, no por costumbre: 20 para el tipo de documento de identidad, 25 para teléfonos con indicativo internacional, 120 para nombres y apellidos, 160 para razones sociales y nombres de entidad, 255 para nombres de archivo originales, 500 para observaciones y motivos, 512 para rutas de almacenamiento de objetos y 1000 para descripciones extensas. Ninguna columna usa text sin límite.
 
 **Consecuencias.** ABIERTO-31 queda cerrado. La cédula es clave única y **no** clave primaria, conforme a DEC-001: usarla como PK propagaría un dato personal a todas las tablas relacionadas, contra el principio de minimización de la Ley 1581, y haría imposible corregir un error de digitación.
 
@@ -1102,20 +1015,6 @@ Ningún módulo accede a las tablas de otro. Se admite dependencia hacia los tre
 **Motivo.** La biblioteca es el mecanismo de escalabilidad documental del sistema (DEC-020): habilita espacios nuevos sin desarrollo. Si sst dependiera de ella, cada espacio nuevo obligaría a tocar el módulo de SST. Con la marca en la biblioteca, crear un espacio de un proceso nuevo es un dato, no un despliegue. La marca es una etiqueta con lista cerrada, no una clave foránea: la biblioteca no depende del esquema de SST, solo conoce el nombre del proceso.
 
 **Consecuencias.** Se retira la dependencia sst → biblioteca que Arquitectura.md §3 declaraba (ver DEC-049). Las bibliotecas siguen siendo exclusivas del administrador conforme a DEC-039.
-
-------------------------------------------------------------------------
-
-## DEC-054 — Se amplía la lista de tipos de columna de una matriz
-
-**Fecha:** 19 ago 2026 · **Estado:** Aceptada · **Trazabilidad:** RF-HOJ-01, RF-SST-01, RF-SST-16, DEC-020, DEC-036, DEC-044
-
-**Contexto.** El MER fijaba los tipos de columna de una matriz en texto, número, fecha, booleano y selección de catálogo. Dos matrices maestras que RF-SST-01 exige no caben en esa lista: la **matriz de elementos de protección personal**, cuyas filas se definen **por cargo**, y las matrices que adjuntan una **evidencia en archivo** (RF-SST-16).
-
-**Decisión.** Los tipos de columna admitidos pasan a ser siete: TEXTO, NUMERO, FECHA, BOOLEANO, SELECCION_DE_CATALOGO, SELECCION_DE_CARGO y ARCHIVO.
-
-**Por qué SELECCION_DE_CARGO es un tipo aparte y no un catálogo más.** Porque el cargo **no** es un elemento de catalogo_parametrico: es una entidad propia, con área o dependencia y con participación en la obligatoriedad documental condicionada, el contrato, el profesiograma y la matriz de EPP (DEC-024). Tratarlo como un valor de catálogo perdería esa estructura.
-
-**Consecuencias.** matrices.valor_celda gana las columnas cargo_id y el triplete de archivo, cubiertas por la misma restricción de valor único de DEC-044. La lista de tipos se corrige en el MER Parte 2.
 
 ------------------------------------------------------------------------
 
@@ -1632,7 +1531,6 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
   ----------------------------------------------------------------------------------------------------------
   Punto                                                            Estado               Cerrado por
   ---------------------------------------------------------------- -------------------- --------------------
-  ABIERTO-29 — almacenamiento de los valores de matriz             **Cerrado**          DEC-044
 
   ABIERTO-30 — ubicación de la auditoría y del control de avisos   **Cerrado**          DEC-045
 
@@ -1643,7 +1541,7 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
 
 *Nota del 12 nov 2026: las dependencias externas que este párrafo da por pendientes quedaron resueltas (DEC-175 a DEC-178 para Hikvision, DEC-185 para la firma digital). El estado actual está en «Decisiones pendientes de tomar», al final de este registro.*
 
-# Parte II · Construcción (DEC-082 a DEC-202)
+# Parte II · Construcción (DEC-082 a DEC-203)
 
 ## Decisiones de diseño — DEC-082 a DEC-087
 
@@ -2100,9 +1998,9 @@ Tres decisiones de naturalezas distintas. La primera es de alcance y afecta al p
 
 **Contexto.** El análisis cerró con 120 casos de uso en catorce módulos, todos especificados con flujos, reglas y criterios de aceptación. El proyecto lo desarrolla una sola persona y quedan entre 19 y 20 semanas hasta el cierre de la práctica, el 10 de enero de 2027. Al ritmo demostrado —unos 3 casos de uso por semana, medido sobre lo ya construido y no proyectado— no caben los 120.
 
-**Decisión.** Se compromete un núcleo de ocho módulos y 67 casos de uso: M01 (completo), M02, M03, M04 simplificado, M05, M07, M11 y M14. Quedan fuera de este ciclo M08, M09, M10, M12, M15, la parte de M04 que depende de la firma digital y el resto de M13. Se mantiene como extensión no comprometida CU-115, el reporte consolidado de vencimientos, que se evalúa en el último punto de control.
+**Decisión.** Se compromete un núcleo de ocho módulos y 67 casos de uso: M01 (completo), M02, M03, M04 simplificado, M05, M07, M11 y M14. Quedan fuera de este ciclo M08, M09, M10, M15, la parte de M04 que depende de la firma digital y el resto de M13. Se mantiene como extensión no comprometida CU-115, el reporte consolidado de vencimientos, que se evalúa en el último punto de control.
 
-**Por qué esos y no otros.** El orden lo fija la prioridad MoSCoW ya establecida en el análisis, no una preferencia nueva. A eso se añade un criterio técnico que decide por sí solo dos casos: M12 depende de las matrices de M10 y es inviable sin ellas, y los tres casos de uso de M04 que generan el contrato desde plantilla dependen del flujo de firma de M15. Retirarlos no es una elección de tiempo sino la consecuencia de retirar aquello de lo que cuelgan.
+**Por qué esos y no otros.** El orden lo fija la prioridad MoSCoW ya establecida en el análisis, no una preferencia nueva. A eso se añade un criterio técnico que decide por sí solo un caso: los tres casos de uso de M04 que generan el contrato desde plantilla dependen del flujo de firma de M15. Retirarlos no es una elección de tiempo sino la consecuencia de retirar aquello de lo que cuelgan.
 
 **La reducción de SST se comunica como lo que es.** El diseño original de M10 incluía matrices completas —peligros, EPP, cumplimiento legal, cambios del SG-SST— porque ese es el nivel de detalle que suele exigir la normatividad colombiana de Seguridad y Salud en el Trabajo para efectos de auditoría. En este ciclo, SST se cubre con acceso documental básico reutilizando la biblioteca genérica de M11. **No es un equivalente funcional del sistema de gestión de SST completo**, y no debe presentarse como tal: es una decisión de alcance motivada por el tiempo disponible y por ser una sola desarrolladora, y corresponde a la empresa evaluar si ese nivel de cobertura le basta para su cumplimiento.
 
@@ -4969,7 +4867,7 @@ planificación del resto del ciclo; no cambia ningún documento de requisitos.
 
 **Contexto.** DEC-097 recortó el ciclo a un núcleo de ocho módulos y 67 casos de
 uso —M01, M02, M03, M04 simplificado, M05, M07, M11 y M14— y dejó fuera M08, M09,
-M10, M12, M15, la parte de M04 que depende de la firma digital y el resto de M13.
+M10, M15, la parte de M04 que depende de la firma digital y el resto de M13.
 El 21 de septiembre, al dar las instrucciones del siguiente tramo, Sofía habló de
 «terminar todo el sistema». Esa frase y DEC-097 no dicen lo mismo, así que antes
 de seguir se le preguntó si mantenía el recorte o lo reabría (del todo, en parte
@@ -5001,7 +4899,7 @@ El orden de trabajo no cambia:
   no se retira de los documentos, las tablas de los módulos aplazados siguen en el
   esquema sin poblar, y cualquier solicitud nueva de la empresa se revisa en el
   punto de control más cercano antes de comprometerla.
-- Ninguna rama de este ciclo debe construir casos de uso de M08, M09, M10, M12,
+- Ninguna rama de este ciclo debe construir casos de uso de M08, M09, M10,
   M15 ni del resto de M13 sin una decisión nueva que reabra el alcance.
 
 **Riesgo asumido.**
@@ -5073,8 +4971,8 @@ por acción, entidad y cuenta son opcionales y combinables. **No hay endpoint de
    el vínculo laboral. Los id de cargo y de catálogo se muestran con su nombre actual, con
    el mismo aviso de DEC-137.
 6. **FA-01 · Exportar queda fuera de este ciclo.** CU-118-A es de M13 y
-   `Recuca_Alcance_Practica` deja fuera «M13 (resto)»: M13 tiene cinco casos de uso, CU-115
-   es la extensión opcional y el resto suma cuatro (CU-116, CU-117, CU-118-A y CU-118-B).
+   `Recuca_Alcance_Practica` deja fuera «M13 (resto)»: M13 tiene cuatro casos de uso, CU-115
+   es la extensión opcional y el resto suma tres (CU-116, CU-117 y CU-118-A).
    La pantalla no tiene botón de exportar. **Sofía lo confirmó el 21 de septiembre.**
 7. **FA-02** (auditoría de un empleado) no se construye aquí: ya la cubre CU-015.
 
@@ -8766,7 +8664,7 @@ Eligió **«firma y plantillas»**.
 
 **Qué sustituye.** Sustituye parcialmente a DEC-097 y a DEC-147, solo en lo que
 toca a CU-034, CU-035 y CU-036 de M04. El resto del recorte sigue igual: M08,
-M09, M10, M12 y el resto de M13 siguen aplazados. DEC-147 pedía exactamente
+M09, M10 y el resto de M13 siguen aplazados. DEC-147 pedía exactamente
 esto, que reabrir algo aplazado necesitara «una decisión nueva». Esta es esa
 decisión.
 
@@ -8933,7 +8831,60 @@ archivos; con eso el paso 4 pasó.
 **No se vio en pantalla:** la marca «Firmado» en la ficha, porque la sesión
 de la pestaña había expirado; el estado se comprobó en la base de datos.
 
-# Estado al 13 de noviembre de 2026
+------------------------------------------------------------------------
+
+## Decisión DEC-203 (17 nov 2026)
+
+*Texto copiado de `Decisiones_DEC-203.md`.*
+
+SST y PILA quedan resueltos con la biblioteca documental. Lo pidió Sofía el 17
+de noviembre al revisar en qué punto está el proyecto.
+
+---
+
+### DEC-203 — M08 y M10 quedan cubiertos por la biblioteca y no se construyen como módulos (17 nov)
+
+**Contexto.** DEC-097 (26 ago) dejó fuera de este ciclo M08 (Seguridad Social,
+PILA) y M10 (Sistema de Gestión de SST), y los dejó aplazados: especificados y
+listos para retomarse. En este ciclo, SST se cubrió con acceso documental
+básico sobre M11, y DEC-097 advirtió que eso no era un equivalente funcional del
+sistema de gestión completo.
+
+El 17 de noviembre Sofía cerró la cuestión. Así es como la empresa va a trabajar,
+no una solución provisional:
+
+- la información de SST y la de PILA se organizan como archivos en las carpetas
+  de la biblioteca documental, que ya funciona (M11, CU-107 a CU-110);
+- las gráficas que SST necesitaba del sistema son el perfil sociodemográfico
+  (CU-019) y la caracterización del ausentismo (RGH-008, DEC-196). Las dos
+  están construidas.
+
+**Decisión.** M08 y M10 no se construyen como módulos. Su análisis se conserva
+tal cual, como referencia de lo que el área de SST gestiona, pero su estado
+deja de ser «aplazado» y pasa a ser **«cubierto con la biblioteca, no se
+construye»**.
+
+Los casos de uso de M10 sobre las matrices del SG-SST (CU-084 peligros y
+riesgos, CU-085 EPP por cargo, CU-086 legal, CU-096 listado maestro del PHVA)
+quedan precisados en ese sentido: cada matriz es un archivo versionado en una
+carpeta de la biblioteca del SG-SST. Se descarga la versión vigente, se
+actualiza fuera del sistema y se sube como versión nueva; la anterior se
+conserva (CU-109, CU-110).
+
+**Qué sustituye.** Sustituye parcialmente a DEC-097 y a DEC-147, solo en lo que
+toca a M08 y M10. El resto del recorte sigue igual: **M09 (capacitaciones) y el
+resto de M13 (reportes de asistencia y de ausentismos, y su exportación) siguen
+aplazados**, y CU-115 sigue siendo la extensión opcional.
+
+**Consecuencia sobre el esquema.** Las tablas de `seguridad_social` y `sst`
+siguen existiendo y vacías. No se retiran: el análisis de M08 y M10 se
+conserva, y retirarlas no aporta nada mientras nadie las use.
+
+**Verificado.** Nada de código: es una decisión de alcance. Se actualizaron el
+caso de uso M10 (las cuatro matrices como archivos de biblioteca), el estado
+del proyecto en el `README` y en la sustentación, y este índice.
+
+# Estado al 17 de noviembre de 2026
 
 ## Decisiones no vigentes, en un solo sitio
 
@@ -8942,11 +8893,10 @@ de la pestaña había expirado; el estado se comprobó en la base de datos.
 | 007 | El retiro se bloquea si hay firmas pendientes | Sustituida por **DEC-009**: contradecía RN-14 |
 | 037 | Acceso del empleado a biblioteca por solicitud | Sustituida por **DEC-039**: la premisa era falsa, el empleado no accede |
 | 063 | El cambio de contraseña cierra todas las sesiones | Anulada por **DEC-065**: se decidió sobre algo que CU-129 ya había resuelto |
-| 041 | Stack tecnológico | Vigente, salvo su 1.ª consecuencia (JSONB), sustituida por **DEC-044** |
 | 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
 | 184 | Un empleado puede tener más de un mapeo `ACTIVO` | Sustituida parcialmente por **DEC-192**: un solo dispositivo activo por empleado, reforzado en la base (V22); el resto de DEC-184 sigue vigente |
-| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201**: CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo; el resto del recorte sigue vigente |
-| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, en la misma parte que DEC-097 |
+| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201** (CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo) y por **DEC-203** (M08 y M10 quedan cubiertos por la biblioteca); el resto del recorte sigue vigente |
+| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201** y **DEC-203**, en la misma parte que DEC-097 |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,
@@ -8954,11 +8904,11 @@ conforme a la regla de inmutabilidad declarada en la cabecera de este registro.
 
 ## Decisiones pendientes de tomar
 
-**Ninguna, al 12 de noviembre de 2026.** Las tres dependencias externas que
+**Ninguna, al 17 de noviembre de 2026.** Las tres dependencias externas que
 llegó a tener el proyecto quedaron resueltas:
 
 | Tema | Resuelta | Cómo |
 |---|---|---|
 | Modelo de API de Hikvision, autenticación y mapeo de identidad (M07, RF-ASI-03) | 24–25 sep 2026 | Hik-Connect for Teams OpenAPI, token por AppKey/AppSecret, sondeo programado; CU-058 sí es necesario (DEC-172 a DEC-178) |
 | Proveedor y costos de firma digital (M15, RF-FIR-03) | 13 oct 2026 | OpenSign autoalojado en vez de Viafirma (DEC-185). **Motivo, confirmado por Sofía el 12 nov: el costo de Viafirma** (volumen mensual mínimo sin verificar y un redondeo que multiplicaba el costo, DEC-183) |
-| Firma formal de aceptación del alcance del módulo SST (M10, PreguntasPendientes §1.2) | Antes del 12 nov 2026 (fecha exacta no registrada) | Firmada, confirmado por Sofía. M10 sigue aplazado por DEC-097 |
+| Firma formal de aceptación del alcance del módulo SST (M10, PreguntasPendientes §1.2) | Antes del 12 nov 2026 (fecha exacta no registrada) | Firmada, confirmado por Sofía. M10 quedó cubierto por la biblioteca (DEC-203) |

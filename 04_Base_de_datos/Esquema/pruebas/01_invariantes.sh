@@ -77,9 +77,6 @@ p "RN-06 una segunda cuenta ADMINISTRADOR de RESPALDO sí se permite" \
 t "INV-PLA-02 dos versiones vigentes de la misma plantilla" \
 "INSERT INTO contratos.version_plantilla (plantilla_contrato_id,numero,archivo_ruta,archivo_nombre_original,archivo_formato,archivo_tamano_bytes,archivo_hash,vigente) VALUES (1,2,'s3://x/v2.docx','f.docx','DOCX',1024,repeat('b',64),true);"
 
-t "ABIERTO-29 celda con dos valores tipados simultáneos" \
-"INSERT INTO matrices.fila_matriz (definicion_matriz_id,estado) VALUES ((SELECT id FROM matrices.definicion_matriz LIMIT 1),'VISIBLE'); INSERT INTO matrices.valor_celda (fila_matriz_id,columna_matriz_id,valor_texto,valor_numero) VALUES (currval(pg_get_serial_sequence('matrices.fila_matriz','id')),(SELECT id FROM matrices.columna_matriz LIMIT 1),'texto',5);"
-
 t "INV-EMP-03 correo con formato inválido" \
 "UPDATE empleados.empleado SET correo='sin-arroba' WHERE id=1;"
 

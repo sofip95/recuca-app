@@ -39,11 +39,10 @@ CREATE SCHEMA asistencia;       COMMENT ON SCHEMA asistencia IS 'Marcaciones e i
 CREATE SCHEMA seguridad_social; COMMENT ON SCHEMA seguridad_social IS 'Planillas PILA y su cobertura por empleado (MER §11).';
 CREATE SCHEMA notificaciones;   COMMENT ON SCHEMA notificaciones IS 'Bandeja interna y configuración de anticipación de alertas (MER §12).';
 CREATE SCHEMA biblioteca;       COMMENT ON SCHEMA biblioteca IS 'Bibliotecas documentales genéricas: carpetas, archivos y versionado (MER §14).';
-CREATE SCHEMA matrices;         COMMENT ON SCHEMA matrices IS 'Motor genérico de matrices dirigido por metadatos (MER §15, DEC-020, DEC-036).';
-CREATE SCHEMA firma;            COMMENT ON SCHEMA firma IS 'Solicitudes de firma digital y evidencia de trazabilidad (MER §16).';
-CREATE SCHEMA capacitaciones;   COMMENT ON SCHEMA capacitaciones IS 'Actividades, sesiones, cuestionarios, asistencias, capacitaciones externas e inducciones (MER §17).';
-CREATE SCHEMA sst;              COMMENT ON SCHEMA sst IS 'Sistema de Gestión de SST: evaluaciones médicas, profesiograma, salud, reuniones, investigaciones, cambios, indicadores y documentos controlados (MER §18).';
-CREATE SCHEMA reportes;         COMMENT ON SCHEMA reportes IS 'Sin tablas. Publica únicamente vistas de solo lectura para lo derivable (MER §21.1, criterio C11).';
+CREATE SCHEMA firma;            COMMENT ON SCHEMA firma IS 'Solicitudes de firma digital y evidencia de trazabilidad (MER §15).';
+CREATE SCHEMA capacitaciones;   COMMENT ON SCHEMA capacitaciones IS 'Actividades, sesiones, cuestionarios, asistencias, capacitaciones externas e inducciones (MER §16).';
+CREATE SCHEMA sst;              COMMENT ON SCHEMA sst IS 'Sistema de Gestión de SST: evaluaciones médicas, profesiograma, salud, reuniones, investigaciones, cambios, indicadores y documentos controlados (MER §17).';
+CREATE SCHEMA reportes;         COMMENT ON SCHEMA reportes IS 'Sin tablas. Publica únicamente vistas de solo lectura para lo derivable (MER §20.1, criterio C11).';
 
 -- ---------------------------------------------------------------------------
 -- empleados.cargo
@@ -95,7 +94,7 @@ CREATE TABLE empleados.elemento_catalogo (
     CONSTRAINT ck_elemento_estado CHECK (estado IN ('ACTIVO','DESACTIVADO')),
     CONSTRAINT ck_elemento_orden  CHECK (orden >= 0)
 );
-COMMENT ON TABLE  empleados.elemento_catalogo IS 'Valores de cada catálogo paramétrico. Con texto libre, «Afro», «afrodescendiente» y «Negro» serían tres etnias distintas y ningún gráfico podría construirse (RF-HOJ-02, DEC-027). INV-CAT-01.';
+COMMENT ON TABLE  empleados.elemento_catalogo IS 'Valores de cada catálogo paramétrico. Con texto libre, «Afro», «afrodescendiente» y «Negro» serían tres etnias distintas y ningún gráfico del perfil sociodemográfico podría construirse (DEC-027). INV-CAT-01.';
 COMMENT ON COLUMN empleados.elemento_catalogo.id IS 'Clave primaria técnica.';
 COMMENT ON COLUMN empleados.elemento_catalogo.catalogo_parametrico_id IS 'Catálogo al que pertenece el valor.';
 COMMENT ON COLUMN empleados.elemento_catalogo.nombre IS 'Denominación del valor, única dentro de su catálogo e insensible a mayúsculas (INV-CAT-01).';
@@ -208,7 +207,7 @@ CREATE INDEX ix_empleado_estado ON empleados.empleado (estado);
 CREATE INDEX ix_empleado_cargo  ON empleados.empleado (cargo_id);
 CREATE INDEX ix_empleado_turno  ON empleados.empleado (turno_elemento_id);
 CREATE INDEX ix_empleado_nombre ON empleados.empleado USING gin ((apellidos || ' ' || nombres) gin_trgm_ops);
-COMMENT ON INDEX empleados.ix_empleado_estado IS 'Filtro por defecto de RN-04. El MER §19 la señala como la consulta más frecuente del sistema.';
+COMMENT ON INDEX empleados.ix_empleado_estado IS 'Filtro por defecto de RN-04. El MER §18 la señala como la consulta más frecuente del sistema.';
 COMMENT ON INDEX empleados.ix_empleado_cargo  IS 'Filtros por cargo y, a través de él, por área (CU-016).';
 COMMENT ON INDEX empleados.ix_empleado_turno  IS 'Filtro por turno de CU-016.';
 COMMENT ON INDEX empleados.ix_empleado_nombre IS 'Búsqueda por nombre parcial en CU-016, tolerante a coincidencias no exactas.';
@@ -245,7 +244,7 @@ COMMENT ON COLUMN empleados.periodo_laboral.observaciones_retiro IS 'Detalle lib
 CREATE UNIQUE INDEX uq_periodo_uno_vigente ON empleados.periodo_laboral (empleado_id) WHERE estado = 'VIGENTE';
 CREATE INDEX ix_periodo_empleado_estado    ON empleados.periodo_laboral (empleado_id, estado);
 COMMENT ON INDEX empleados.uq_periodo_uno_vigente IS 'INV-PER-01: a lo sumo un periodo vigente por empleado. Es la invariante que sostiene todo el archivado y sí es expresable en la base de datos.';
-COMMENT ON INDEX empleados.ix_periodo_empleado_estado IS 'MER §19: la segunda consulta más frecuente, resolver el periodo vigente en cada consulta activa.';
+COMMENT ON INDEX empleados.ix_periodo_empleado_estado IS 'MER §18: la segunda consulta más frecuente, resolver el periodo vigente en cada consulta activa.';
 
 -- ---------------------------------------------------------------------------
 -- empleados.campo_empleado — tabla de metadatos
@@ -415,7 +414,7 @@ CREATE TABLE compartido.registro_auditoria (
     CONSTRAINT pk_registro_auditoria  PRIMARY KEY (id, ocurrido_en),
     CONSTRAINT ck_auditoria_accion    CHECK (accion ~ '^[A-Z][A-Z0-9_]*$')
 ) PARTITION BY RANGE (ocurrido_en);
-COMMENT ON TABLE  compartido.registro_auditoria IS 'Bitácora inmutable de accesos y acciones críticas (RN-07, RF-USR-04, RF-EMP-05, Anexo H). Tabla de SOLO INSERCIÓN: el rol de aplicación no recibe UPDATE ni DELETE, porque una auditoría alterable no prueba nada (INV-AUD-01, CU-005). Ningún asiento contiene contraseñas, credenciales ni tokens, en ningún formato. PARTICIONADA POR RANGO de fecha desde el diseño, como recomienda el MER §19: es la tabla de mayor crecimiento y con retención indefinida (DEC-014) particionar después, con la tabla llena y sin poder borrar nada, es considerablemente más caro.';
+COMMENT ON TABLE  compartido.registro_auditoria IS 'Bitácora inmutable de accesos y acciones críticas (RN-07, RF-USR-04, RF-EMP-05, Anexo H). Tabla de SOLO INSERCIÓN: el rol de aplicación no recibe UPDATE ni DELETE, porque una auditoría alterable no prueba nada (INV-AUD-01, CU-005). Ningún asiento contiene contraseñas, credenciales ni tokens, en ningún formato. PARTICIONADA POR RANGO de fecha desde el diseño, como recomienda el MER §18: es la tabla de mayor crecimiento y con retención indefinida (DEC-014) particionar después, con la tabla llena y sin poder borrar nada, es considerablemente más caro.';
 COMMENT ON COLUMN compartido.registro_auditoria.id IS 'Identificador técnico. La clave primaria es compuesta (id, ocurrido_en) porque PostgreSQL exige que toda clave única de una tabla particionada incluya la columna de particionado. No altera el uso: el identificador sigue siendo único por la secuencia IDENTITY.';
 COMMENT ON COLUMN compartido.registro_auditoria.ocurrido_en IS 'Fecha y hora del hecho auditado. Es además la clave de particionado.';
 COMMENT ON COLUMN compartido.registro_auditoria.cuenta_acceso_id IS 'Cuenta que ejecutó la acción. Nula en acciones de procesos programados.';
@@ -544,7 +543,7 @@ CREATE UNIQUE INDEX uq_documento_tipo_vigente ON documental.documento_empleado (
 CREATE INDEX ix_documento_periodo_tipo ON documental.documento_empleado (periodo_laboral_id, tipo_documento_id);
 CREATE INDEX ix_documento_vencimiento  ON documental.documento_empleado (fecha_vencimiento) WHERE tiene_vencimiento AND estado = 'VIGENTE';
 COMMENT ON INDEX documental.uq_documento_tipo_vigente IS 'Un solo documento vigente por tipo y periodo: cargar otro del mismo tipo genera una versión, no un documento nuevo (CU-021 FA-01).';
-COMMENT ON INDEX documental.ix_documento_periodo_tipo IS 'Ficha del empleado y verificación de obligatoriedad (MER §19).';
+COMMENT ON INDEX documental.ix_documento_periodo_tipo IS 'Ficha del empleado y verificación de obligatoriedad (MER §18).';
 COMMENT ON INDEX documental.ix_documento_vencimiento IS 'Recorrido diario del motor de vencimientos (CU-030). Parcial: los permanentes y los retirados no participan.';
 
 CREATE TABLE documental.version_documento (
@@ -758,7 +757,7 @@ COMMENT ON CONSTRAINT ex_contrato_sin_traslape ON contratos.contrato IS 'INV-CON
 CREATE INDEX ix_contrato_periodo_estado ON contratos.contrato (periodo_laboral_id, estado);
 CREATE INDEX ix_contrato_vencimiento    ON contratos.contrato (fecha_terminacion) WHERE estado = 'VIGENTE' AND tiene_vencimiento;
 CREATE INDEX ix_contrato_empleado       ON contratos.contrato (empleado_id, fecha_inicio DESC);
-COMMENT ON INDEX contratos.ix_contrato_periodo_estado IS 'Contrato vigente e historial (MER §19).';
+COMMENT ON INDEX contratos.ix_contrato_periodo_estado IS 'Contrato vigente e historial (MER §18).';
 COMMENT ON INDEX contratos.ix_contrato_vencimiento IS 'Recorrido diario del motor de vencimientos (CU-037). Parcial: indefinidos y terminados no participan.';
 COMMENT ON INDEX contratos.ix_contrato_empleado IS 'Historial contractual en orden cronológico (CU-033).';
 
@@ -851,7 +850,7 @@ COMMENT ON CONSTRAINT ck_novedad_dias_aprobada ON novedades.novedad_ausentismo I
 CREATE INDEX ix_novedad_periodo_fechas ON novedades.novedad_ausentismo (periodo_laboral_id, fecha_inicio, fecha_fin);
 CREATE INDEX ix_novedad_tipo_fecha     ON novedades.novedad_ausentismo (tipo, fecha_inicio);
 CREATE INDEX ix_novedad_rango_gist     ON novedades.novedad_ausentismo USING gist (periodo);
-COMMENT ON INDEX novedades.ix_novedad_periodo_fechas IS 'Calendario, consolidado y ausentes del día (MER §19).';
+COMMENT ON INDEX novedades.ix_novedad_periodo_fechas IS 'Calendario, consolidado y ausentes del día (MER §18).';
 COMMENT ON INDEX novedades.ix_novedad_tipo_fecha IS 'Panel de indicadores y reporte de ausentismo, con aislamiento de las causas médicas (CU-117 FA-01).';
 COMMENT ON INDEX novedades.ix_novedad_rango_gist IS 'Consulta por solapamiento de rangos, que un B-tree sobre dos fechas no resuelve eficientemente (CU-048, CU-040 FE-03).';
 
@@ -990,7 +989,7 @@ CREATE UNIQUE INDEX uq_marcacion_evento_externo ON asistencia.marcacion (id_even
 CREATE INDEX ix_marcacion_empleado_fecha ON asistencia.marcacion (empleado_id, ocurrida_en);
 CREATE INDEX ix_marcacion_empleado_dia   ON asistencia.marcacion (empleado_id, fecha_local);
 COMMENT ON INDEX asistencia.uq_marcacion_evento_externo IS 'INV-MAR-04: idempotencia de la sincronización entre ejecuciones sucesivas o solapadas.';
-COMMENT ON INDEX asistencia.ix_marcacion_empleado_fecha IS 'Cálculo de horas trabajadas del día (MER §19).';
+COMMENT ON INDEX asistencia.ix_marcacion_empleado_fecha IS 'Cálculo de horas trabajadas del día (MER §18).';
 COMMENT ON INDEX asistencia.ix_marcacion_empleado_dia IS 'Calendario mensual y consolidado general, que agrupan por día local.';
 
 CREATE TABLE asistencia.evento_acceso_no_resuelto (
@@ -1080,7 +1079,7 @@ COMMENT ON COLUMN seguridad_social.cobertura_planilla.periodo_laboral_id IS 'Per
 COMMENT ON COLUMN seguridad_social.cobertura_planilla.fecha_retiro_empleado IS 'Fecha de retiro que la planilla reporta (RF-SS-04). Es un dato de la planilla, no del sistema: puede diferir de la registrada en el periodo laboral, y esa diferencia es en sí misma información útil.';
 
 CREATE INDEX ix_cobertura_empleado ON seguridad_social.cobertura_planilla (empleado_id);
-COMMENT ON INDEX seguridad_social.ix_cobertura_empleado IS 'Planillas que cubren a un empleado, desde su ficha (CU-067 FA-01, MER §19).';
+COMMENT ON INDEX seguridad_social.ix_cobertura_empleado IS 'Planillas que cubren a un empleado, desde su ficha (CU-067 FA-01, MER §18).';
 
 -- ---------------------------------------------------------------------------
 CREATE TABLE notificaciones.notificacion (
@@ -1117,7 +1116,7 @@ COMMENT ON COLUMN notificaciones.notificacion.emitida_en IS 'Instante de emisió
 COMMENT ON COLUMN notificaciones.notificacion.leida_en IS 'Instante de lectura, ligado al estado por CHECK.';
 
 CREATE INDEX ix_notificacion_bandeja ON notificaciones.notificacion (destinatario_cuenta_id, estado, emitida_en DESC);
-COMMENT ON INDEX notificaciones.ix_notificacion_bandeja IS 'Bandeja ordenada con las no leídas destacadas y contador de pendientes (CU-120 FA-03, MER §19).';
+COMMENT ON INDEX notificaciones.ix_notificacion_bandeja IS 'Bandeja ordenada con las no leídas destacadas y contador de pendientes (CU-120 FA-03, MER §18).';
 
 CREATE TABLE notificaciones.configuracion_anticipacion (
     id smallint PRIMARY KEY DEFAULT 1,
@@ -1168,7 +1167,7 @@ COMMENT ON COLUMN notificaciones.ejecucion_vencimientos.resultado IS 'Desenlace 
 COMMENT ON COLUMN notificaciones.ejecucion_vencimientos.detalle_fallo IS 'Detalle del fallo, cuando lo hubo.';
 COMMENT ON COLUMN notificaciones.ejecucion_vencimientos.ultimo_id_procesado IS 'Último identificador procesado, para reanudar sin duplicar ni omitir (CU-030 FE-02).';
 -- ============================================================================
--- Esquemas biblioteca (MER §14), matrices (§15) y firma (§16)
+-- Esquemas biblioteca (MER §14) y firma (§15)
 -- ============================================================================
 
 CREATE TABLE biblioteca.biblioteca_documental (
@@ -1270,138 +1269,7 @@ CREATE UNIQUE INDEX uq_version_archivo_vigente ON biblioteca.version_archivo (ar
 COMMENT ON INDEX biblioteca.uq_version_archivo_vigente IS 'Una sola versión vigente por archivo.';
 
 -- ---------------------------------------------------------------------------
--- Esquema matrices — cierre de ABIERTO-29
--- ---------------------------------------------------------------------------
-CREATE TABLE matrices.definicion_matriz (
-    id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    codigo       varchar(60)  NOT NULL,
-    nombre       varchar(160) NOT NULL,
-    modulo_dueno varchar(30)  NOT NULL,
-    estado       varchar(15)  NOT NULL DEFAULT 'ACTIVO',
-    CONSTRAINT uq_definicion_matriz UNIQUE (codigo),
-    CONSTRAINT ck_definicion_matriz_estado CHECK (estado IN ('ACTIVO','DESACTIVADO'))
-);
-COMMENT ON TABLE  matrices.definicion_matriz IS 'Definición de cada matriz estructurada (§6.15, DEC-036). ALMACENAMIENTO GENÉRICO en el contexto de matrices, con el significado definido por el módulo dueño: la nota de arquitectura de M12 confundía dónde vive el dato con quién define su significado, y DEC-036 las separó. Con almacenamiento propio por módulo, crear una matriz nueva exigiría desarrollo y la promesa de DEC-020 sería falsa.';
-COMMENT ON COLUMN matrices.definicion_matriz.id IS 'Clave primaria técnica.';
-COMMENT ON COLUMN matrices.definicion_matriz.codigo IS 'Código estable e inmutable de la matriz.';
-COMMENT ON COLUMN matrices.definicion_matriz.nombre IS 'Nombre legible.';
-COMMENT ON COLUMN matrices.definicion_matriz.modulo_dueno IS 'Contexto que define el significado de la matriz y sus reglas de negocio: M10 la de riesgos, M08 las planillas PILA, M09 los cronogramas.';
-COMMENT ON COLUMN matrices.definicion_matriz.estado IS 'Permite retirar una matriz del menú sin borrar sus datos.';
-
-CREATE TABLE matrices.columna_matriz (
-    id                      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    definicion_matriz_id    bigint       NOT NULL REFERENCES matrices.definicion_matriz(id) ON DELETE RESTRICT,
-    nombre                  varchar(160) NOT NULL,
-    tipo_dato               varchar(25)  NOT NULL,
-    obligatoria             boolean      NOT NULL DEFAULT false,
-    catalogo_parametrico_id bigint       REFERENCES empleados.catalogo_parametrico(id) ON DELETE RESTRICT,
-    orden                   smallint     NOT NULL DEFAULT 0,
-    estado                  varchar(15)  NOT NULL DEFAULT 'ACTIVO',
-    CONSTRAINT uq_columna_matriz UNIQUE (definicion_matriz_id, nombre),
-    CONSTRAINT uq_columna_orden  UNIQUE (definicion_matriz_id, orden),
-    CONSTRAINT ck_columna_estado CHECK (estado IN ('ACTIVO','DESACTIVADO')),
-    CONSTRAINT ck_columna_tipo   CHECK (tipo_dato IN ('TEXTO','ENTERO','DECIMAL','FECHA','BOOLEANO','SELECCION_DE_CATALOGO','SELECCION_DE_CARGO','ARCHIVO')),
-    CONSTRAINT ck_columna_catalogo CHECK (tipo_dato <> 'SELECCION_DE_CATALOGO' OR catalogo_parametrico_id IS NOT NULL)
-);
-COMMENT ON TABLE  matrices.columna_matriz IS 'Columnas de cada matriz, en metadatos (DEC-020). Una columna SE DESACTIVA, NUNCA SE ELIMINA, Y SU TIPO NO CAMBIA (INV-DMA-03): es lo que elimina el problema de migración de datos que hacía costoso el mecanismo.';
-COMMENT ON COLUMN matrices.columna_matriz.id IS 'Clave primaria técnica.';
-COMMENT ON COLUMN matrices.columna_matriz.definicion_matriz_id IS 'Matriz a la que pertenece.';
-COMMENT ON COLUMN matrices.columna_matriz.nombre IS 'Encabezado mostrado en la grilla y en el archivo exportado; único dentro de la matriz. Es lo que empareja la plantilla de importación con la matriz destino (CU-113).';
-COMMENT ON COLUMN matrices.columna_matriz.tipo_dato IS 'Base de la validación celda a celda (CU-111 paso 4). DEC-038 cerró la lista en seis tipos y previó revisarla al modelar M10; se amplía aquí a ocho con SELECCION_DE_CARGO, que la matriz de riesgos y el listado maestro necesitan (RF-SST-01, RF-SST-16), y ARCHIVO, que exige la evidencia fotográfica de RF-SST-16.';
-COMMENT ON COLUMN matrices.columna_matriz.obligatoria IS 'Si la celda debe estar diligenciada para guardar la fila (CU-111 FE-02).';
-COMMENT ON COLUMN matrices.columna_matriz.catalogo_parametrico_id IS 'Catálogo del que toma valores, cuando el tipo es SELECCION_DE_CATALOGO.';
-COMMENT ON COLUMN matrices.columna_matriz.orden IS 'Posición de la columna en la grilla.';
-COMMENT ON COLUMN matrices.columna_matriz.estado IS 'Desactivar retira la columna de la grilla sin borrar los valores registrados.';
-
-CREATE TABLE matrices.fila_matriz (
-    id                   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    definicion_matriz_id bigint      NOT NULL REFERENCES matrices.definicion_matriz(id) ON DELETE RESTRICT,
-    estado               varchar(20) NOT NULL DEFAULT 'VISIBLE',
-    motivo_retiro        varchar(500),
-    CONSTRAINT ck_fila_estado CHECK (estado IN ('VISIBLE','RETIRADO_DE_VISTA')),
-    CONSTRAINT ck_fila_retiro CHECK (estado <> 'RETIRADO_DE_VISTA' OR motivo_retiro IS NOT NULL)
-);
-COMMENT ON TABLE  matrices.fila_matriz IS 'Fila de una matriz. Se retira de la vista, nunca se elimina, y conserva su historial de cambios en la auditoría (CU-111 FA-03, RN-19).';
-COMMENT ON COLUMN matrices.fila_matriz.id IS 'Clave primaria técnica.';
-COMMENT ON COLUMN matrices.fila_matriz.definicion_matriz_id IS 'Matriz a la que pertenece la fila.';
-COMMENT ON COLUMN matrices.fila_matriz.estado IS 'VISIBLE o RETIRADO_DE_VISTA.';
-COMMENT ON COLUMN matrices.fila_matriz.motivo_retiro IS 'Obligatorio al retirar de la vista, conforme al criterio C6.';
-
-CREATE INDEX ix_fila_matriz ON matrices.fila_matriz (definicion_matriz_id) WHERE estado = 'VISIBLE';
-COMMENT ON INDEX matrices.ix_fila_matriz IS 'Carga de la grilla activa de una matriz (CU-111).';
-
-CREATE TABLE matrices.valor_celda (
-    fila_matriz_id       bigint NOT NULL REFERENCES matrices.fila_matriz(id) ON DELETE RESTRICT,
-    columna_matriz_id    bigint NOT NULL REFERENCES matrices.columna_matriz(id) ON DELETE RESTRICT,
-    valor_texto          text,
-    valor_numero         numeric(18,4),
-    valor_fecha          date,
-    valor_booleano       boolean,
-    elemento_catalogo_id bigint REFERENCES empleados.elemento_catalogo(id) ON DELETE RESTRICT,
-    cargo_id             bigint REFERENCES empleados.cargo(id) ON DELETE RESTRICT,
-    archivo_ruta         varchar(512),
-    archivo_nombre_original varchar(255),
-    archivo_hash         char(64),
-    PRIMARY KEY (fila_matriz_id, columna_matriz_id),
-    CONSTRAINT ck_celda_un_solo_valor CHECK (
-        (CASE WHEN valor_texto          IS NOT NULL THEN 1 ELSE 0 END
-       + CASE WHEN valor_numero         IS NOT NULL THEN 1 ELSE 0 END
-       + CASE WHEN valor_fecha          IS NOT NULL THEN 1 ELSE 0 END
-       + CASE WHEN valor_booleano       IS NOT NULL THEN 1 ELSE 0 END
-       + CASE WHEN elemento_catalogo_id IS NOT NULL THEN 1 ELSE 0 END
-       + CASE WHEN cargo_id             IS NOT NULL THEN 1 ELSE 0 END
-       + CASE WHEN archivo_ruta         IS NOT NULL THEN 1 ELSE 0 END) <= 1)
-);
-COMMENT ON TABLE  matrices.valor_celda IS 'CIERRE DE ABIERTO-29: se adopta la OPCIÓN B del MER §15.2, valor por celda con columnas tipadas, y no la opción A de documento JSON. El MER recomendaba la B «salvo que el motor sea PostgreSQL», y DEC-041 registró la A como consecuencia de haber elegido PostgreSQL. Se revisa esa consecuencia por tres razones: el volumen estimado —120 000 filas— es trivial para PostgreSQL y no sostiene el argumento de rendimiento; los disparadores de validación que la opción A exigía son estrictamente más débiles que una clave foránea, porque son procedimentales y no participan en el planificador; y el propio MER señala que «la integridad referencial de los valores de catálogo es lo que decide», que es el criterio de DEC-018 y DEC-027. La contrapartida asumida es que reconstruir una fila completa exige un pivote.';
-COMMENT ON COLUMN matrices.valor_celda.fila_matriz_id IS 'Fila a la que pertenece la celda.';
-COMMENT ON COLUMN matrices.valor_celda.columna_matriz_id IS 'Columna a la que pertenece la celda.';
-COMMENT ON COLUMN matrices.valor_celda.valor_texto IS 'Valor cuando el tipo de la columna es TEXTO.';
-COMMENT ON COLUMN matrices.valor_celda.valor_numero IS 'Valor cuando el tipo es ENTERO o DECIMAL.';
-COMMENT ON COLUMN matrices.valor_celda.valor_fecha IS 'Valor cuando el tipo es FECHA.';
-COMMENT ON COLUMN matrices.valor_celda.valor_booleano IS 'Valor cuando el tipo es BOOLEANO.';
-COMMENT ON COLUMN matrices.valor_celda.elemento_catalogo_id IS 'Valor cuando el tipo es SELECCION_DE_CATALOGO. Clave foránea REAL: por eso los reportes por nivel de riesgo o por estado de cambio agrupan de forma fiable (CU-118-B).';
-COMMENT ON COLUMN matrices.valor_celda.cargo_id IS 'Valor cuando el tipo es SELECCION_DE_CARGO. Clave foránea al catálogo de cargos, condición para que el cruce de la matriz de riesgos con la de EPP por cargo cuadre (CU-118-B FA-02, CU-084 FE-01).';
-COMMENT ON COLUMN matrices.valor_celda.archivo_ruta IS 'Clave del objeto cuando el tipo es ARCHIVO, por ejemplo la evidencia fotográfica del listado maestro (RF-SST-16).';
-COMMENT ON COLUMN matrices.valor_celda.archivo_nombre_original IS 'Nombre original del archivo de la celda.';
-COMMENT ON COLUMN matrices.valor_celda.archivo_hash IS 'Huella SHA-256 del archivo de la celda.';
-
-CREATE INDEX ix_celda_columna_texto    ON matrices.valor_celda (columna_matriz_id, valor_texto);
-CREATE INDEX ix_celda_columna_catalogo ON matrices.valor_celda (columna_matriz_id, elemento_catalogo_id) WHERE elemento_catalogo_id IS NOT NULL;
-CREATE INDEX ix_celda_columna_cargo    ON matrices.valor_celda (columna_matriz_id, cargo_id) WHERE cargo_id IS NOT NULL;
-COMMENT ON INDEX matrices.ix_celda_columna_texto IS 'Filtro y agrupación por una columna de texto en el generador de reportes (CU-118-B).';
-COMMENT ON INDEX matrices.ix_celda_columna_catalogo IS 'Agrupación por valor de catálogo: distribución de riesgos por nivel (CU-084 FA-03).';
-COMMENT ON INDEX matrices.ix_celda_columna_cargo IS 'Cruce de matrices por cargo (CU-118-B FA-02).';
-
-CREATE TABLE matrices.importacion_matriz (
-    id                   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    definicion_matriz_id bigint       NOT NULL REFERENCES matrices.definicion_matriz(id) ON DELETE RESTRICT,
-    archivo_ruta         varchar(512) NOT NULL,
-    archivo_nombre_original varchar(255) NOT NULL,
-    filas_validas        integer      NOT NULL DEFAULT 0,
-    filas_con_error      integer      NOT NULL DEFAULT 0,
-    filas_duplicadas     integer      NOT NULL DEFAULT 0,
-    filas_incorporadas   integer      NOT NULL DEFAULT 0,
-    estado               varchar(20)  NOT NULL DEFAULT 'EN_PREVISUALIZACION',
-    ejecutada_por        bigint       REFERENCES seguridad.cuenta_acceso(id) ON DELETE RESTRICT,
-    iniciada_en          timestamptz  NOT NULL DEFAULT now(),
-    CONSTRAINT ck_importacion_estado CHECK (estado IN ('EN_PREVISUALIZACION','CONFIRMADA','DESCARTADA','FALLIDA')),
-    CONSTRAINT ck_importacion_contadores CHECK (filas_validas >= 0 AND filas_con_error >= 0 AND filas_duplicadas >= 0 AND filas_incorporadas >= 0)
-);
-COMMENT ON TABLE  matrices.importacion_matriz IS 'Importación de datos históricos desde Excel (RF-HOJ-03, CU-113). LA PREVISUALIZACIÓN SE PERSISTE (DEC-038): una previsualización en sesión se pierde al expirar a los treinta minutos (RF-USR-10) y obliga a repetir la carga de un archivo grande; además RN-07 exige auditar la importación con su origen.';
-COMMENT ON COLUMN matrices.importacion_matriz.id IS 'Clave primaria técnica.';
-COMMENT ON COLUMN matrices.importacion_matriz.definicion_matriz_id IS 'Matriz destino.';
-COMMENT ON COLUMN matrices.importacion_matriz.archivo_ruta IS 'Archivo Excel de origen, conservado para trazabilidad (CU-113 paso 8).';
-COMMENT ON COLUMN matrices.importacion_matriz.archivo_nombre_original IS 'Nombre del archivo cargado.';
-COMMENT ON COLUMN matrices.importacion_matriz.filas_validas IS 'Filas interpretadas sin error.';
-COMMENT ON COLUMN matrices.importacion_matriz.filas_con_error IS 'Filas marcadas como problemáticas en la previsualización.';
-COMMENT ON COLUMN matrices.importacion_matriz.filas_duplicadas IS 'Filas que quedarían duplicadas respecto de los datos existentes (CU-113 FE-03).';
-COMMENT ON COLUMN matrices.importacion_matriz.filas_incorporadas IS 'Filas que el administrador confirmó tras la previsualización obligatoria.';
-COMMENT ON COLUMN matrices.importacion_matriz.estado IS 'EN_PREVISUALIZACION hasta que el administrador confirma o descarta.';
-COMMENT ON COLUMN matrices.importacion_matriz.ejecutada_por IS 'Cuenta administradora que ejecutó la importación.';
-COMMENT ON COLUMN matrices.importacion_matriz.iniciada_en IS 'Instante de inicio de la importación.';
-
--- ---------------------------------------------------------------------------
--- Esquema firma (MER §16)
+-- Esquema firma (MER §15)
 -- ---------------------------------------------------------------------------
 CREATE TABLE firma.solicitud_firma (
     id                   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -1462,7 +1330,7 @@ COMMENT ON COLUMN firma.firmante.evidencia_datos_proveedor IS 'Datos adicionales
 COMMENT ON COLUMN firma.firmante.evidencia_huella_documento IS 'Huella SHA-256 del documento firmado, que permite verificar que no fue alterado después. INMUTABLE.';
 COMMENT ON COLUMN firma.firmante.motivo_rechazo IS 'Motivo del rechazo, obligatorio por CHECK (INV-FTE-02). El rechazo conserva su motivo y no elimina la solicitud (CU-123 FA-01).';
 -- ============================================================================
--- Esquema capacitaciones (MER §17)
+-- Esquema capacitaciones (MER §16)
 -- ============================================================================
 
 CREATE TABLE capacitaciones.actividad (
@@ -1653,7 +1521,7 @@ COMMENT ON COLUMN capacitaciones.asistencia_actividad.respondido_en IS 'Instante
 
 CREATE INDEX ix_asistencia_empleado ON capacitaciones.asistencia_actividad (empleado_id);
 CREATE INDEX ix_asistencia_sesion   ON capacitaciones.asistencia_actividad (sesion_actividad_id);
-COMMENT ON INDEX capacitaciones.ix_asistencia_empleado IS 'Histórico de capacitaciones de un empleado (CU-078 FA-01, MER §19).';
+COMMENT ON INDEX capacitaciones.ix_asistencia_empleado IS 'Histórico de capacitaciones de un empleado (CU-078 FA-01, MER §18).';
 COMMENT ON INDEX capacitaciones.ix_asistencia_sesion IS 'Resultados por sesión y convocados que no asistieron (CU-078).';
 
 CREATE TABLE capacitaciones.respuesta_quiz (
@@ -1751,7 +1619,7 @@ COMMENT ON COLUMN capacitaciones.resultado_induccion.puntaje IS 'Puntaje obtenid
 COMMENT ON COLUMN capacitaciones.resultado_induccion.origen IS 'Si lo registró el propio empleado o el administrador tras una inducción presencial (CU-082 FA-02).';
 COMMENT ON COLUMN capacitaciones.resultado_induccion.registrado_por IS 'Cuenta administradora en el registro manual.';
 -- ============================================================================
--- Esquema sst (MER §18)
+-- Esquema sst (MER §17)
 -- PROTECCIÓN DE DATOS: las columnas marcadas como cifradas usan bytea con
 -- pgcrypto (criterio C10). Son datos de salud, categoría sensible bajo el
 -- artículo 5 de la Ley 1581 de 2012. Acceso exclusivo del administrador y toda
@@ -1832,7 +1700,7 @@ CREATE TABLE sst.profesiograma (
     CONSTRAINT uq_profesiograma_cargo UNIQUE (cargo_id),
     CONSTRAINT ck_profesiograma_estado CHECK (estado IN ('ACTIVO','DESACTIVADO'))
 );
-COMMENT ON TABLE  sst.profesiograma IS 'Profesiograma por cargo (RF-SST-11, CU-090). ENTIDAD PROPIA Y NO MATRIZ (DEC-040): sus exámenes requeridos son una lista anidada por cargo, con momento y periodicidad, que no encaja en una fila tabular; la §6.15 lo agrupó con las matrices por ser información estructurada, no por su forma. DESACTIVAR UN CARGO CONSERVA SU PROFESIOGRAMA (INV-PRO-03): los empleados que lo tuvieron conservan la trazabilidad de los exámenes que se les exigieron.';
+COMMENT ON TABLE  sst.profesiograma IS 'Profesiograma por cargo (RF-SST-11, CU-090). ENTIDAD PROPIA (DEC-040): sus exámenes requeridos son una lista anidada por cargo, con momento y periodicidad. DESACTIVAR UN CARGO CONSERVA SU PROFESIOGRAMA (INV-PRO-03): los empleados que lo tuvieron conservan la trazabilidad de los exámenes que se les exigieron.';
 COMMENT ON COLUMN sst.profesiograma.id IS 'Clave primaria técnica.';
 COMMENT ON COLUMN sst.profesiograma.cargo_id IS 'Cargo al que corresponde. Único: un cargo tiene un solo profesiograma.';
 COMMENT ON COLUMN sst.profesiograma.peligros_asociados IS 'Peligros del cargo que sustentan los exámenes definidos, derivados de la matriz de riesgos (CU-090 FA-01).';
@@ -2082,7 +1950,7 @@ CREATE TABLE sst.cambio_sgsst (
     estado_elemento_id bigint       NOT NULL REFERENCES empleados.elemento_catalogo(id) ON DELETE RESTRICT,
     registrado_en     timestamptz   NOT NULL DEFAULT now()
 );
-COMMENT ON TABLE  sst.cambio_sgsst IS 'Matriz de cambios del SG-SST con los siete campos del Anexo G (RF-SST-04). ENTIDAD PROPIA Y NO MATRIZ (DEC-040): no figura entre las siete matrices de §6.15 y lleva historial de seguimiento y evidencias adjuntas que una fila de grilla no soporta. La gestión del cambio es obligación expresa del Decreto 1072 de 2015.';
+COMMENT ON TABLE  sst.cambio_sgsst IS 'Matriz de cambios del SG-SST con los siete campos del Anexo G (RF-SST-04). ENTIDAD PROPIA (DEC-040): lleva historial de seguimiento y evidencias adjuntas. La gestión del cambio es obligación expresa del Decreto 1072 de 2015.';
 COMMENT ON COLUMN sst.cambio_sgsst.id IS 'Clave primaria técnica.';
 COMMENT ON COLUMN sst.cambio_sgsst.descripcion IS 'Descripción del cambio (Anexo G).';
 COMMENT ON COLUMN sst.cambio_sgsst.motivo IS 'Motivo o justificación (Anexo G).';
@@ -2264,7 +2132,7 @@ COMMENT ON COLUMN sst.formato_actividades_sst.archivo_ruta IS 'Documento generad
 COMMENT ON COLUMN sst.formato_actividades_sst.generado_en IS 'Instante de generación de esta versión.';
 COMMENT ON COLUMN sst.formato_actividades_sst.generado_por IS 'Cuenta administradora que lo generó.';
 -- ============================================================================
--- Vistas de lo derivable (MER §21.1, criterio C11)
+-- Vistas de lo derivable (MER §20.1, criterio C11)
 -- El esquema reportes NO contiene tablas: los reportes se generan bajo demanda.
 -- ============================================================================
 
@@ -2342,8 +2210,8 @@ COMMENT ON VIEW reportes.v_consolidado_mensual IS 'Consolidado general con las t
 -- NOTA SOBRE EL ALCANCE DE LA CARGA INICIAL
 -- Se precargan unicamente los dominios de valores que el Anexo D del Analisis
 -- de Requisitos v3.1 fija de antemano (RF-EMP-15), mas los tipos de documento
--- del Anexo B, los hitos de anticipacion de RF-NOT-02 y las matrices maestras
--- de RF-SST-01. Quedan DELIBERADAMENTE VACIOS:
+-- del Anexo B y los hitos de anticipacion de RF-NOT-02. Quedan DELIBERADAMENTE
+-- VACIOS:
 --   * empleados.cargo            -> son propios de Recuca, no los define ningun
 --                                   anexo; los crea el administrador (RF-EMP-11).
 --   * catalogo TURNO             -> igual razon (RF-EMP-13). El turno es un dato
@@ -2414,25 +2282,6 @@ SELECT id, 'PDF' FROM documental.tipo_documento;
 INSERT INTO notificaciones.configuracion_anticipacion (id) VALUES (1);
 INSERT INTO notificaciones.hito_anticipacion (cantidad, unidad) VALUES (1,'MESES'), (15,'DIAS_CALENDARIO'), (8,'DIAS_CALENDARIO');
 
-INSERT INTO matrices.definicion_matriz (codigo, nombre, modulo_dueno) VALUES
- ('MATRIZ_RIESGOS','Matriz de identificación de peligros y valoración de riesgos','sst'),
- ('MATRIZ_EPP','Matriz de elementos de protección personal por cargo','sst'),
- ('MATRIZ_LEGAL','Matriz legal','sst'),
- ('LISTADO_MAESTRO_PHVA','Listado maestro del ciclo PHVA','sst'),
- ('PLANILLAS_PILA','Planillas PILA','seguridad_social'),
- ('CRONOGRAMA_SST','Cronograma de actividades SST','capacitaciones'),
- ('CRONOGRAMA_TALENTO_HUMANO','Cronograma de actividades de Talento Humano','capacitaciones');
-
-INSERT INTO matrices.columna_matriz (definicion_matriz_id, nombre, tipo_dato, obligatoria, orden)
-SELECT m.id, v.nombre, v.tipo, v.oblig, v.orden
-FROM matrices.definicion_matriz m
-JOIN (VALUES
- ('Nivel de riesgo','TEXTO',true,1),('Proceso','TEXTO',true,2),('Actividad','TEXTO',true,3),
- ('Cargo','SELECCION_DE_CARGO',true,4),('Peligro','TEXTO',true,5),('Tipo de peligro','TEXTO',true,6),
- ('Descripción del peligro','TEXTO',false,7),('Intervención realizada','TEXTO',false,8),
- ('Evidencia fotográfica','ARCHIVO',false,9),('Fecha','FECHA',true,10)
-) AS v(nombre, tipo, oblig, orden) ON m.codigo = 'LISTADO_MAESTRO_PHVA';
-
 INSERT INTO empleados.campo_empleado (codigo, nombre, grupo_anexo_d, tipo_dato, catalogo_parametrico_id, obligatorio, habilitable_por_solicitud, es_derivado, orden)
 SELECT v.codigo, v.nombre, v.grupo, v.tipo,
        (SELECT id FROM empleados.catalogo_parametrico c WHERE c.codigo = v.catalogo),
@@ -2496,7 +2345,7 @@ DO $priv$
 DECLARE s text;
 BEGIN
   FOREACH s IN ARRAY ARRAY['compartido','seguridad','empleados','documental','contratos','novedades',
-                           'asistencia','seguridad_social','notificaciones','biblioteca','matrices',
+                           'asistencia','seguridad_social','notificaciones','biblioteca',
                            'firma','capacitaciones','sst','reportes']
   LOOP
     EXECUTE format('GRANT USAGE ON SCHEMA %I TO recuca_app, recuca_lectura, recuca_migracion', s);
@@ -2611,7 +2460,7 @@ DO $owner2$
 DECLARE
   v_esquemas text[] := ARRAY['compartido','seguridad','empleados','documental','contratos',
                              'novedades','asistencia','seguridad_social','notificaciones',
-                             'biblioteca','matrices','firma','capacitaciones','sst','reportes'];
+                             'biblioteca','firma','capacitaciones','sst','reportes'];
   s text; r record;
 BEGIN
   FOREACH s IN ARRAY v_esquemas LOOP

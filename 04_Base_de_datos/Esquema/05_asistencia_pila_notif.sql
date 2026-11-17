@@ -84,7 +84,7 @@ CREATE UNIQUE INDEX uq_marcacion_evento_externo ON asistencia.marcacion (id_even
 CREATE INDEX ix_marcacion_empleado_fecha ON asistencia.marcacion (empleado_id, ocurrida_en);
 CREATE INDEX ix_marcacion_empleado_dia   ON asistencia.marcacion (empleado_id, fecha_local);
 COMMENT ON INDEX asistencia.uq_marcacion_evento_externo IS 'INV-MAR-04: idempotencia de la sincronización entre ejecuciones sucesivas o solapadas.';
-COMMENT ON INDEX asistencia.ix_marcacion_empleado_fecha IS 'Cálculo de horas trabajadas del día (MER §19).';
+COMMENT ON INDEX asistencia.ix_marcacion_empleado_fecha IS 'Cálculo de horas trabajadas del día (MER §18).';
 COMMENT ON INDEX asistencia.ix_marcacion_empleado_dia IS 'Calendario mensual y consolidado general, que agrupan por día local.';
 
 CREATE TABLE asistencia.evento_acceso_no_resuelto (
@@ -174,7 +174,7 @@ COMMENT ON COLUMN seguridad_social.cobertura_planilla.periodo_laboral_id IS 'Per
 COMMENT ON COLUMN seguridad_social.cobertura_planilla.fecha_retiro_empleado IS 'Fecha de retiro que la planilla reporta (RF-SS-04). Es un dato de la planilla, no del sistema: puede diferir de la registrada en el periodo laboral, y esa diferencia es en sí misma información útil.';
 
 CREATE INDEX ix_cobertura_empleado ON seguridad_social.cobertura_planilla (empleado_id);
-COMMENT ON INDEX seguridad_social.ix_cobertura_empleado IS 'Planillas que cubren a un empleado, desde su ficha (CU-067 FA-01, MER §19).';
+COMMENT ON INDEX seguridad_social.ix_cobertura_empleado IS 'Planillas que cubren a un empleado, desde su ficha (CU-067 FA-01, MER §18).';
 
 -- ---------------------------------------------------------------------------
 CREATE TABLE notificaciones.notificacion (
@@ -211,7 +211,7 @@ COMMENT ON COLUMN notificaciones.notificacion.emitida_en IS 'Instante de emisió
 COMMENT ON COLUMN notificaciones.notificacion.leida_en IS 'Instante de lectura, ligado al estado por CHECK.';
 
 CREATE INDEX ix_notificacion_bandeja ON notificaciones.notificacion (destinatario_cuenta_id, estado, emitida_en DESC);
-COMMENT ON INDEX notificaciones.ix_notificacion_bandeja IS 'Bandeja ordenada con las no leídas destacadas y contador de pendientes (CU-120 FA-03, MER §19).';
+COMMENT ON INDEX notificaciones.ix_notificacion_bandeja IS 'Bandeja ordenada con las no leídas destacadas y contador de pendientes (CU-120 FA-03, MER §18).';
 
 CREATE TABLE notificaciones.configuracion_anticipacion (
     id smallint PRIMARY KEY DEFAULT 1,

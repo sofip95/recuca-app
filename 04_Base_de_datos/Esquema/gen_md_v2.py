@@ -27,8 +27,6 @@ MOD = [
   'Bandeja interna, configuración de anticipación, hitos y control de ejecución del proceso de vencimientos. Requisitos RF-NOT-01 a RF-NOT-07.'),
  ('biblioteca','M11 — Biblioteca documental genérica (`biblioteca`)',
   'Bibliotecas, carpetas, archivos y versiones. Mecanismo de escalabilidad documental del sistema. Requisitos RF-BIB-01 a RF-BIB-03; DEC-039.'),
- ('matrices','M12 — Edición tipo hoja de cálculo (`matrices`)',
-  'Motor genérico de matrices dirigido por metadatos, con valor tipado por celda (cierre de ABIERTO-29, DEC-044). Requisitos RF-HOJ-01 y RF-HOJ-03.'),
  ('firma','M15 — Firma digital (`firma`)',
   'Solicitudes de firma, firmantes y evidencia de trazabilidad inmutable. Requisitos RF-FIR-01 a RF-FIR-03.'),
  ('capacitaciones','M09 — Capacitaciones y actividades (`capacitaciones`)',
@@ -36,7 +34,7 @@ MOD = [
  ('sst','M10 — Sistema de Gestión de SST (`sst`)',
   'Profesiograma, evaluaciones médicas, seguimiento de salud, reuniones, investigación de eventos, indicadores, matriz de cambios y documentos controlados. Requisitos RF-SST-01 a RF-SST-23; Decreto 1072 de 2015 y Resolución 0312 de 2019.'),
  ('reportes','M13 — Reportes y consultas derivadas (`reportes`)',
-  'Vistas de solo lectura. No contienen ninguna tabla: todo lo derivable se calcula, nunca se almacena (criterio C11). Requisitos RF-REP-01 a RF-REP-06.'),
+  'Vistas de solo lectura. No contienen ninguna tabla: todo lo derivable se calcula, nunca se almacena (criterio C11). Requisitos RF-REP-01 a RF-REP-04.'),
 ]
 
 cols  = collections.defaultdict(list)
