@@ -41,7 +41,7 @@ No sustituye a ningún documento del proyecto: los remite. Cuando aquí se resum
 | Casos de uso especificados | 117 |
 | Casos de uso anulados durante el análisis | 11 |
 | Módulos funcionales | 13 |
-| Decisiones registradas (diseño y construcción) | 199 (DEC-001 a DEC-203; 3 sustituidas o anuladas y 5 sustituidas parcialmente) |
+| Decisiones registradas (diseño y construcción) | 200 (DEC-001 a DEC-204; 3 sustituidas o anuladas y 5 sustituidas parcialmente) |
 | Diagramas | 41 imágenes y 26 fuentes |
 
 Los casos de uso anulados no son un descarte: son casos que el análisis demostró innecesarios o duplicados. Están registrados con su motivo en `Catalogo_Casos_de_Uso`, sección 6, y esa lista es tan parte del análisis como los 117 que quedaron.
@@ -76,7 +76,7 @@ Todas las cifras de esta tabla excluyen las particiones de la bitácora de audit
 | Migraciones Flyway | 27 (≈ 3.200 líneas SQL) |
 | Frontend Angular | 58 pantallas y componentes con plantilla, ≈ 29.000 líneas |
 | Casos de uso implementados | Los 67 del alcance de DEC-097 (salvo las partes que la tabla de abajo declara), más los 3 de M15 |
-| Pruebas automatizadas | **543 del backend, todas en verde** (17 nov) y 133 del frontend |
+| Pruebas automatizadas | **565 del backend, todas en verde** (17 nov) y 139 del frontend |
 
 | Módulo | Casos de uso | Decisiones |
 |---|---|---|
@@ -88,6 +88,7 @@ Todas las cifras de esta tabla excluyen las particiones de la bitácora de audit
 | M07 · Asistencia | CU-057, CU-058; CU-059 solo en pantalla | DEC-171 a DEC-181, DEC-184, DEC-192 |
 | M11 · Biblioteca | CU-107 a CU-110 (sin CU-109 FA-03/FA-04) | DEC-190 |
 | M14 · Notificaciones | CU-119 a CU-121 | DEC-163, DEC-164 |
+| M13 · Reportes | CU-116 y CU-117, en pantalla y sin exportar (CU-118-A no se construye; CU-115 opcional) | DEC-204 |
 | M15 · Firma digital | CU-122 a CU-124 | DEC-185 a DEC-188, DEC-190 |
 | M08 · PILA y M10 · SG-SST | Cubiertos con la biblioteca: planillas, matrices, planes y PHVA como archivos en carpetas; las gráficas de SST son el perfil sociodemográfico (CU-019) y la caracterización del ausentismo (RGH-008) | DEC-196, DEC-203 |
 
@@ -362,7 +363,7 @@ RECUCA\
 ├── 03_Diseño\             Modelo de dominio, arquitectura, MER y los 41 diagramas
 ├── 04_Base_de_datos\      Diccionario de datos y el esquema físico original
 ├── 05_Infraestructura\    Stack, despliegue, respaldos y sus guiones
-├── 06_Decisiones\         Las 199 decisiones; se empieza por Indice_de_Decisiones.md
+├── 06_Decisiones\         Las 200 decisiones; se empieza por Indice_de_Decisiones.md
 ├── 07_Construcción\       El código: backend y frontend en recuca-app
 └── 08_Sustentación\       Este documento
 ```
@@ -475,6 +476,7 @@ recuca-app/
 │   ├── recuca-biblioteca/        M11 · ídem
 │   ├── recuca-notificaciones/    M14 · ídem
 │   ├── recuca-firma/             M15 · ídem
+│   ├── recuca-reportes/          M13 · solo lectura: dos puertos y ninguna entidad
 │   └── recuca-arranque/          Adaptadores, controladores, persistencia, tareas programadas
 │       └── src/main/resources/db/migration/    Las 27 migraciones Flyway
 ├── puesta_en_marcha/             Semilla del administrador y arrancar_backend.ps1. NO son migraciones
@@ -502,8 +504,8 @@ La tabla que sigue usa `recuca-seguridad` como ejemplo; vale igual para cualquie
 
 | Archivo | Qué contiene |
 |---|---|
-| `Indice_de_Decisiones.md` | **La puerta de entrada.** Las 199 decisiones, una fila cada una, agrupadas por bloque; dice dónde está el texto completo de cada una, cuáles ya no están vigentes y qué queda pendiente (hoy, nada). El número de una decisión nueva se toma de aquí |
-| `Decisiones.md` y su `.docx` | El registro consolidado: el texto completo de las 199 decisiones, con contexto, alternativas, decisión y consecuencias. DEC-001 a DEC-081 se escribieron ahí directamente; desde DEC-082 reúne, copiados sin redactar de nuevo, los extractos de cada tanda (completado el 12 nov) |
+| `Indice_de_Decisiones.md` | **La puerta de entrada.** Las 200 decisiones, una fila cada una, agrupadas por bloque; dice dónde está el texto completo de cada una, cuáles ya no están vigentes y qué queda pendiente (hoy, nada). El número de una decisión nueva se toma de aquí |
+| `Decisiones.md` y su `.docx` | El registro consolidado: el texto completo de las 200 decisiones, con contexto, alternativas, decisión y consecuencias. DEC-001 a DEC-081 se escribieron ahí directamente; desde DEC-082 reúne, copiados sin redactar de nuevo, los extractos de cada tanda (completado el 12 nov) |
 | `Extractos_por_tanda\` | DEC-057 a DEC-102, en `.docx`, agrupadas por el momento en que se tomaron |
 | `Decisiones_DEC-nnn….md` | DEC-103 en adelante, un extracto en Markdown por tanda |
 
@@ -560,10 +562,12 @@ El orden de `Catalogo_Casos_de_Uso` §7 se ajustó dos veces, cada una con su de
 | 8 | M15 · Firma digital | 19 oct |
 | 9 | M11 · Biblioteca documental | 19 oct |
 | — | Ampliaciones a pedido de Sofía (periodo de prueba, «Otro», alertas de atraso, RGH-008) | 9 nov |
+| 10 | M13 · Reportes de asistencia y de ausentismos, sin exportar | 17 nov |
 
 ### 11.2 Lo que queda fuera de este ciclo, a propósito
 
-- **M09 y el resto de M13**, aplazados por DEC-097 con su análisis intacto. Sus tablas existen y están vacías.
+- **M09**, aplazado por DEC-097 con su análisis intacto. Sus tablas existen y están vacías.
+- **La exportación de reportes (CU-118-A)**, por decisión de Sofía (DEC-204): la exportación que la empresa necesita ya la da la caracterización de ausentismo RGH-008. Los reportes de asistencia y de ausentismos (CU-116, CU-117) sí están construidos, en pantalla. CU-115 (vencimientos) sigue opcional.
 - **M08 y M10**, cubiertos con la biblioteca por decisión de Sofía (DEC-203): no se construyen como módulos. Sus tablas existen y están vacías.
 - **CU-109 FA-03 y FA-04 de M11** (exportar e importar carpetas completas, la migración desde Google Drive).
 - **CU-059 en el backend**: las horas trabajadas se calculan en pantalla.
@@ -591,17 +595,17 @@ El puerto de firma digital que esta sección pedía declarar antes de empezar M1
 
 ## 12. Resumen para la dirección
 
-**Qué se ha hecho.** El análisis y el diseño están cerrados: 120 requisitos, 21 reglas de negocio, 117 casos de uso especificados y un modelo de datos de 78 tablas. **Los ocho módulos comprometidos para este ciclo están construidos** —seguridad, empleados, gestión documental, contratos, novedades y tiempos, asistencia con Hikvision, biblioteca documental y notificaciones— **y además la firma digital**, con backend, pantallas y 543 pruebas automatizadas en verde. M04 quedó completo, con plantillas en Word, y SST y PILA quedaron cubiertos con la biblioteca. Sofía revisó a mano cada módulo contra el sistema real, incluida una firma de punta a punta.
+**Qué se ha hecho.** El análisis y el diseño están cerrados: 120 requisitos, 21 reglas de negocio, 117 casos de uso especificados y un modelo de datos de 78 tablas. **Los ocho módulos comprometidos para este ciclo están construidos** —seguridad, empleados, gestión documental, contratos, novedades y tiempos, asistencia con Hikvision, biblioteca documental y notificaciones— **y además la firma digital y los reportes de asistencia y de ausentismos**, con backend, pantallas y 565 pruebas automatizadas en verde. M04 quedó completo, con plantillas en Word, y SST y PILA quedaron cubiertos con la biblioteca. Sofía revisó a mano cada módulo contra el sistema real, incluida una firma de punta a punta; los reportes, del 17 de noviembre, están pendientes de su revisión.
 
 **Qué distingue este trabajo de una implementación al uso.**
 
-- **Cada decisión está registrada con sus alternativas**: 199 decisiones numeradas que se pueden auditar una por una, con un índice que dice cuáles siguen vigentes.
+- **Cada decisión está registrada con sus alternativas**: 200 decisiones numeradas que se pueden auditar una por una, con un índice que dice cuáles siguen vigentes.
 - **Las reglas de negocio las hace cumplir la base de datos**, no el código. Un dato inconsistente no puede entrar, venga por donde venga.
 - **La arquitectura documentada es verificable**: once reglas se comprueban solas en cada compilación, incluida la frontera entre módulos.
 - **La documentación no puede mentir**: el diccionario de datos y los diagramas MER se generan desde la base.
 - **Se evitó un costo recurrente**: el modelo de cobro de Viafirma, sustituido por OpenSign autoalojado.
 
-**Qué falta.** Desplegar en producción (secretos, Gotenberg, instancia propia de OpenSign, correo) y fusionar `develop` a `main` cuando Sofía lo autorice. Las capacitaciones (M09) y el resto de los reportes (M13) quedan especificados para un ciclo posterior. No hay ninguna dependencia externa abierta.
+**Qué falta.** Desplegar en producción (secretos, Gotenberg, instancia propia de OpenSign, correo) y fusionar `develop` a `main` cuando Sofía lo autorice. Las capacitaciones (M09) quedan especificadas para un ciclo posterior. No hay ninguna dependencia externa abierta.
 
 ---
 
