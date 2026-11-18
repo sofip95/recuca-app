@@ -127,6 +127,34 @@ ArchUnit ampliadas. Suite completa del backend: 565 pruebas, 0 fallos (eran
 543). Frontend: `ng build` sin errores y 139 pruebas (6 nuevas, de las
 funciones del reporte).
 
-**Sin verificar todavía:** las dos pantallas contra el backend real de Sofía,
-porque el backend que está corriendo no tiene el código nuevo y no se reinicia
-sin que ella lo pida.
+**Verificado en vivo el 18 nov**, en Edge, contra el backend real reiniciado
+con este código, solo con los empleados de prueba #3 y #47. Cada cifra se
+contrastó contra la base:
+
+- **CU-116, todo 2026:** el #3 tiene 15 días con marcación y 31 días cubiertos
+  (permiso 7, licencia de paternidad 20, incapacidad común 4); el #47, 3 de
+  permiso. Las cifras coinciden con un conteo directo en la base. Noviembre,
+  que no tiene datos, da todas las filas en cero y sin columnas de desglose
+  (FE-01). Los totales por cargo se muestran. El enlace «Calendario» abre
+  `/empleados/3/calendario?mes=2026-01`, en enero.
+- **CU-117, todo 2026, cédula del #3:** 4 novedades aprobadas, con 26 días
+  hábiles y 32 totales: la suma exacta de lo digitado. La distribución por causa
+  da paternidad 62,5 %, permiso 25 % e incapacidad 12,5 % (causa médica).
+  «Solo causa médica» deja 1 fila. La cédula del #47 da 1 permiso con 2 días.
+  En 2025 aparece el aviso de que no hay novedades (FE-01). Un periodo
+  invertido y uno de más de 366 días muestran su error.
+- **Detalle con soporte:** muestra la entidad expedidora y la versión vigente
+  del soporte. La descarga entrega el PDF real (`soporte-prueba.pdf`), y la
+  bitácora registra `SOPORTE_DE_NOVEDAD_DESCARGADO` sobre la novedad 4,
+  empleado 3. Hay dos asientos porque el primer intento de capturar el archivo
+  desde la consola falló después de que el servidor ya lo había entregado.
+
+**Defecto encontrado en vivo y corregido:** con un periodo inválido, el error
+aparecía pero debajo quedaba el reporte anterior, que ya no correspondía a los
+filtros. Ahora el reporte se limpia, en las dos pantallas. La corrección pasó
+`ng build` y las 139 pruebas, pero **no se volvió a ver en el navegador**: al
+guardarla, `ng serve` recargó la página y se cerró la sesión.
+
+**No verificable en vivo:** «incluir periodos laborales anteriores». En la base
+real no hay ninguna novedad de un periodo cerrado, así que la opción no cambia
+el resultado. La cubre la prueba HTTP, con un empleado retirado.

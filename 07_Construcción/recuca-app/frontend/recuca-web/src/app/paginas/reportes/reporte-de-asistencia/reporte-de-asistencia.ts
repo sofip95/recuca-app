@@ -75,6 +75,9 @@ export class ReporteDeAsistencia implements OnInit {
   generar(): void {
     const problema = problemaDelRango(this.desde(), this.hasta());
     if (problema) {
+      // Sin esto quedaba debajo del error el reporte anterior, que ya no
+      // corresponde a los filtros en pantalla (visto en la prueba en vivo).
+      this.reporte.set(null);
       this.error.set(problema);
       return;
     }
