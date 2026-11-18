@@ -152,9 +152,24 @@ contrastó contra la base:
 **Defecto encontrado en vivo y corregido:** con un periodo inválido, el error
 aparecía pero debajo quedaba el reporte anterior, que ya no correspondía a los
 filtros. Ahora el reporte se limpia, en las dos pantallas. La corrección pasó
-`ng build` y las 139 pruebas, pero **no se volvió a ver en el navegador**: al
-guardarla, `ng serve` recargó la página y se cerró la sesión.
+`ng build` y las 139 pruebas, y se volvió a ver en el navegador el mismo 18 nov,
+después de que Sofía iniciara sesión de nuevo (`ng serve` había recargado la
+página): un periodo invertido en CU-117 y uno de más de 366 días en CU-116
+muestran solo el error, sin tablas ni cifras, y al volver a un rango válido el
+reporte reaparece.
 
-**No verificable en vivo:** «incluir periodos laborales anteriores». En la base
-real no hay ninguna novedad de un periodo cerrado, así que la opción no cambia
-el resultado. La cubre la prueba HTTP, con un empleado retirado.
+**Periodos laborales anteriores, verificado en vivo con un empleado de prueba
+nuevo** (18 nov, a pedido de Sofía): el #48, «Prueba Retiro Reportes M13»,
+cédula 9999999988, se registró por la pantalla de alta. Se le registró una
+licencia de luto del 12 al 13 de marzo de 2026 (2 días hábiles y 2 totales) y
+se retiró por renuncia, con lo que su vínculo n.º 1 quedó cerrado.
+
+- Antes del retiro, el reporte de marzo la mostraba sin marca.
+- Después del retiro, sin la casilla, marzo da el aviso de que no hay novedades
+  (RN-13: solo el periodo vigente).
+- Con «Incluir periodos laborales anteriores» aparece con la marca «Periodo
+  anterior», suma sus 2 días y es el 100 % de la distribución (criterio 4).
+- En el reporte de asistencia de marzo el #48 ya no aparece (RN-11), y el #3,
+  activo, sí.
+
+El #48 queda en la base como empleado retirado de prueba.
