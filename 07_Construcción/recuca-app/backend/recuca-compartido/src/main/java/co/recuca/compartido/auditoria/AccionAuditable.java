@@ -274,6 +274,14 @@ public enum AccionAuditable {
     /** CU-043 · carga o reemplazo del soporte documental de una novedad. */
     SOPORTE_DE_NOVEDAD_CARGADO,
 
+    /**
+     * Descarga del soporte documental de una novedad (DEC-204), desde el
+     * detalle del reporte de ausentismos (CU-117 paso 5). No estaba en el
+     * Anexo H: hasta DEC-204 el soporte se subía pero no se podía descargar.
+     * Se audita porque suele ser una incapacidad, dato de salud.
+     */
+    SOPORTE_DE_NOVEDAD_DESCARGADO,
+
     /** CU-045 paso 6 · ajuste del saldo de vacaciones, con el valor anterior conservado. */
     SALDO_DE_VACACIONES_AJUSTADO,
 

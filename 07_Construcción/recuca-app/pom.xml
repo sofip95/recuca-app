@@ -29,6 +29,7 @@
     <module>backend/recuca-asistencia</module>
     <module>backend/recuca-biblioteca</module>
     <module>backend/recuca-firma</module>
+    <module>backend/recuca-reportes</module>
     <module>backend/recuca-arranque</module>
   </modules>
 
@@ -109,6 +110,11 @@
       <dependency>
         <groupId>co.recuca</groupId>
         <artifactId>recuca-firma</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-reportes</artifactId>
         <version>${project.version}</version>
       </dependency>
     </dependencies>

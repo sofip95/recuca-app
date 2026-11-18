@@ -120,6 +120,9 @@ class AccionAuditableTest {
             "NOVEDAD_RECHAZADA",
             "NOVEDAD_CANCELADA_POR_RETIRO",
             "SOPORTE_DE_NOVEDAD_CARGADO",
+            // DEC-204: el soporte se subía pero no se podía descargar; el
+            // reporte de ausentismos (CU-117 paso 5) abrió la descarga.
+            "SOPORTE_DE_NOVEDAD_DESCARGADO",
             "SALDO_DE_VACACIONES_AJUSTADO",
             "MARCACION_MANUAL_REGISTRADA",
             // No es del Anexo H v3.1: se añade a pedido directo de Sofía,
@@ -202,7 +205,8 @@ class AccionAuditableTest {
                 "VERIFICACION_DE_VENCIMIENTOS_EJECUTADA", "ALERTA_EMITIDA", "PROCESO_PROGRAMADO_FALLIDO",
                 "NOTIFICACION_GENERADA", "NOTIFICACION_FALLIDA", "ANTICIPACION_CONFIGURADA",
                 "NOVEDAD_RADICADA", "NOVEDAD_REGISTRADA", "NOVEDAD_RECHAZADA", "NOVEDAD_CANCELADA_POR_RETIRO",
-                "SOPORTE_DE_NOVEDAD_CARGADO", "SALDO_DE_VACACIONES_AJUSTADO", "MARCACION_MANUAL_REGISTRADA");
+                "SOPORTE_DE_NOVEDAD_CARGADO", "SALDO_DE_VACACIONES_AJUSTADO", "MARCACION_MANUAL_REGISTRADA",
+                "SOPORTE_DE_NOVEDAD_DESCARGADO");
     }
 
     @Test

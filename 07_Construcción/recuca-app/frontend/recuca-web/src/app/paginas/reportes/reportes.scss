@@ -1,0 +1,134 @@
+@use '../../../estilos/tokens' as t;
+
+// M13 · estilos compartidos por los dos reportes (CU-116 y CU-117, DEC-204).
+
+:host {
+  display: block;
+}
+
+.reportes {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.reportes__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--e-sm);
+}
+
+.reportes__pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-xs);
+}
+
+.reportes__filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-md);
+
+  .rejilla {
+    margin-top: 0;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+}
+
+.reportes__casillas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+}
+
+.campo--linea {
+  display: flex;
+  align-items: center;
+  gap: var(--e-xs);
+  font-size: var(--texto-sm);
+}
+
+.reportes__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-xs);
+}
+
+.reportes__cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--e-md);
+}
+
+.reportes__cifra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+}
+
+.reportes__barra {
+  display: inline-block;
+  width: 120px;
+  height: 8px;
+  margin-right: var(--e-xs);
+  border-radius: var(--r-completo);
+  background: var(--fondo-sutil);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.reportes__barra-relleno {
+  display: block;
+  height: 100%;
+  background: var(--fondo-primario);
+}
+
+.reportes__fila--elegida td {
+  background: var(--fondo-sutil);
+}
+
+.reportes__detalle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-sm);
+}
+
+.reportes__detalle-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-sm);
+}
+
+.reportes__soportes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-sm);
+    padding: var(--e-xs) 0;
+    border-bottom: 1px solid var(--borde-sutil);
+  }
+}
+
+.reportes__nombre {
+  white-space: nowrap;
+}

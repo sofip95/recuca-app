@@ -11,7 +11,7 @@ proyecto desde la primera pregunta hasta el código que funciona.
 | **03_Diseño** | Modelo de dominio, arquitectura, modelo entidad-relación y los 41 diagramas (`Diagramas/INDICE.md`) | Para entender **la forma** del sistema antes de tocar código |
 | **04_Base_de_datos** | El diccionario de datos (78 tablas, 671 columnas, regenerado contra la base real el 17 nov) y el esquema físico original | Para trabajar con **los datos** |
 | **05_Infraestructura** | Stack tecnológico, despliegue, respaldos y los guiones que los ejecutan | Para **poner en marcha** y mantener |
-| **06_Decisiones** | Las 199 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
+| **06_Decisiones** | Las 200 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
 | **07_Construcción** | El código: backend (Java/Spring) y frontend (Angular) en `recuca-app` | Para **programar** |
 | **08_Sustentación** | El documento que explica el proyecto entero | Para **explicárselo a alguien** |
 
@@ -44,12 +44,15 @@ especificados y un modelo de datos de 78 tablas.
 casos de uso no caben en el tiempo de la práctica con una sola persona. El ciclo se
 compromete a **ocho módulos y 67 casos de uso**; el resto queda especificado y aplazado,
 no descartado. Está en `Recuca_Alcance_Practica.docx`, con el cálculo que lo sostiene.
-Dos ajustes posteriores: DEC-201 reabrió las plantillas de M04, y DEC-203 dio por
-cubiertos M08 y M10 con la biblioteca.
+Tres ajustes posteriores: DEC-201 reabrió las plantillas de M04, DEC-203 dio por
+cubiertos M08 y M10 con la biblioteca, y DEC-204 construyó los reportes de M13 sin
+su exportación.
 
-**Construcción: los ocho módulos comprometidos están terminados, y además M15.** Todos
-revisados a mano por Sofía en el navegador contra el backend real, salvo las pantallas de
-plantillas de M04 (13 nov), que Claude verificó en vivo y Sofía todavía no revisó.
+**Construcción: los ocho módulos comprometidos están terminados, y además M15 y
+los reportes de M13.** Todos revisados a mano por Sofía en el navegador contra el
+backend real, salvo dos: las pantallas de plantillas de M04 (13 nov), que Claude
+verificó en vivo, y los reportes de M13 (17 nov). Sofía todavía no revisó ninguna de
+las dos.
 
 | Módulo | Estado | Decisiones |
 |---|---|---|
@@ -61,14 +64,16 @@ plantillas de M04 (13 nov), que Claude verificó en vivo y Sofía todavía no re
 | M07 · Asistencia (Hikvision) | ✅ Completo (CU-057, CU-058; CU-059 en pantalla) | DEC-171 a DEC-181, DEC-184, DEC-192 |
 | M11 · Biblioteca documental | ✅ Completo (CU-107 a CU-110), sin exportar/importar carpetas | DEC-190 |
 | M14 · Notificaciones | ✅ Completo (CU-119 a CU-121) | DEC-163, DEC-164 |
+| M13 · Reportes | ✅ CU-116 (asistencia y novedades) y CU-117 (ausentismos por periodo), en pantalla. Sin exportar: la exportación es la caracterización RGH-008. CU-115 queda opcional | DEC-204 |
 | M15 · Firma digital *(fuera del recorte, adelantado)* | ✅ Completo (CU-122 a CU-124), con OpenSign autoalojado | DEC-185 a DEC-188, DEC-190 |
 | M08 · Seguridad social (PILA) | ✅ Cubierto con la biblioteca: las planillas se organizan como archivos en carpetas. No se construye como módulo | DEC-203 |
 | M10 · SG-SST | ✅ Cubierto con la biblioteca: matrices, planes y PHVA como archivos en carpetas. Las gráficas que SST necesita —perfil sociodemográfico (CU-019) y caracterización del ausentismo (RGH-008)— están construidas. No se construye como módulo | DEC-196, DEC-203 |
 
 **Lo que falta construir**, con su análisis intacto: **M09** (capacitaciones: programar,
-convocar con QR, asistencia, evidencias y evaluación, CU-071 a CU-083) y **el resto de
-M13** (reportes de asistencia y de ausentismos, y su exportación: CU-116, CU-117 y
-CU-118-A); CU-115, el reporte consolidado de vencimientos, sigue como extensión opcional.
+convocar con QR, asistencia, evidencias y evaluación, CU-071 a CU-083). CU-115, el
+reporte consolidado de vencimientos, sigue como extensión opcional. CU-118-A (exportar
+un reporte a Excel o PDF) no se construye: la exportación que la empresa necesita ya la
+da la caracterización de ausentismo RGH-008 (DEC-196, DEC-204).
 Los tres casos de uso de M04 con plantillas (CU-034 a CU-036) también estaban aplazados;
 DEC-201 los reabrió el 13 nov y ya están construidos (DEC-202).
 
@@ -76,7 +81,7 @@ DEC-201 los reabrió el 13 nov y ya están construidos (DEC-202).
 > esquemas, incluidas las de M08, M09 y M10. Están vacías y así se quedan: que la tabla
 > exista no significa que el módulo esté construido (DEC-097, DEC-203).
 
-**Pruebas: 543 en el backend, 0 fallos** (17 nov), y 133 en el frontend. Las de
+**Pruebas: 565 en el backend, 0 fallos** (17 nov), y 139 en el frontend. Las de
 integración corren contra PostgreSQL real con Testcontainers; las reglas de arquitectura,
 con ArchUnit.
 
@@ -105,13 +110,13 @@ Cuando dos documentos discrepen, mandan estos, en este orden:
    estructura de la base: el diccionario y el MER se generan desde la base real, así que
    no pueden mentir.
 2. **`06_Decisiones\Indice_de_Decisiones.md` y los extractos que cita**, sobre cualquier
-   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 199.
+   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 200.
 3. **El Análisis de Requisitos v3.1**, sobre qué debe hacer el sistema. Sus anexos —en
    particular el **Anexo D** (campos del empleado) y el **Anexo H** (acciones
    auditables)— son la fuente autorizada y el código los copia, no al revés.
 
 *Última actualización: 17 de noviembre de 2026 (M04 completo, SST y PILA cubiertos con
-la biblioteca; decisiones hasta DEC-203).*
+la biblioteca, reportes de M13 construidos sin exportar; decisiones hasta DEC-204).*
 
 ---
 

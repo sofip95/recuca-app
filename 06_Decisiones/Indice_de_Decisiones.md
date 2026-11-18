@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 17 de noviembre de 2026
-· **Total: 199 decisiones**, de las cuales 191 vigentes, 3 sustituidas o anuladas
+· **Total: 200 decisiones**, de las cuales 192 vigentes, 3 sustituidas o anuladas
 y 5 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-203** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-204** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -92,6 +92,10 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-190 a DEC-196 | `06_Decisiones/Decisiones_DEC-190_a_DEC-196.md` | Extracto |
 | DEC-197 a DEC-198 | `06_Decisiones/Decisiones_DEC-197_a_DEC-198.md` | Extracto |
 | DEC-199 | `06_Decisiones/Decisiones_DEC-199.md` | Extracto |
+| DEC-200 a DEC-201 | `06_Decisiones/Decisiones_DEC-200_a_DEC-201.md` | Extracto |
+| DEC-202 | `06_Decisiones/Decisiones_DEC-202.md` | Extracto |
+| DEC-203 | `06_Decisiones/Decisiones_DEC-203.md` | Extracto |
+| DEC-204 | `06_Decisiones/Decisiones_DEC-204.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -718,6 +722,15 @@ Detalle en `Decisiones_DEC-203`.
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 203 | M08 (PILA) y M10 (SST) no se construyen como módulos: su información se organiza como archivos en las carpetas de la biblioteca (M11), y las gráficas que SST necesitaba —perfil sociodemográfico (CU-019) y caracterización del ausentismo (RGH-008)— ya están construidas. Las matrices de M10 (CU-084, CU-085, CU-086, CU-096) son archivos versionados en la biblioteca del SG-SST. Sustituye parcialmente a DEC-097 y DEC-147 en esa parte; M09 y el resto de M13 siguen aplazados | 17 nov | Aceptada · decisión de Sofía · solo documental |
+
+## Bloque 46 · M13: reportes de asistencia y de ausentismos, sin exportar (DEC-204)
+
+Sofía pidió construir lo que quedaba de M13 y decidió no construir la
+exportación. Detalle en `Decisiones_DEC-204`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 204 | Se construyen CU-116 (asistencia y novedades) y CU-117 (ausentismos por periodo) en un módulo Maven nuevo, `recuca-reportes`, que solo lee (dos puertos que implementa `recuca-arranque`, `reportes.v_calendario_empleado` de V10). CU-117: la tabla muestra todos los estados y los totales suman solo las aprobadas, con sus días digitados completos aunque crucen el borde del periodo; por defecto, solo el periodo laboral vigente. CU-116: días calendario distintos, sin columnas de jornada. Rango máximo de 366 días. El soporte de una novedad pasa a poder descargarse, con la descarga auditada (`SOPORTE_DE_NOVEDAD_DESCARGADO`). CU-118-A no se construye: la exportación la da la caracterización RGH-008 (DEC-196). CU-115 sigue opcional. Sustituye parcialmente a DEC-097 y DEC-147 en la parte de M13 | 17 nov | Aceptada · decisión de Sofía (construir sin exportar) · 22 pruebas nuevas en el backend y 6 en el frontend · verificado en vivo el 18 nov en Edge con los empleados #3 y #47 (cifras contrastadas contra la base, descarga del soporte auditada); corregido un defecto visto en vivo (el reporte anterior quedaba visible bajo el error de rango), sin volver a verlo en el navegador |
 ---
 
 ## Decisiones no vigentes, en un solo sitio
@@ -729,8 +742,8 @@ Detalle en `Decisiones_DEC-203`.
 | 063 | El cambio de contraseña cierra todas las sesiones | Anulada por **DEC-065**: se decidió sobre algo que CU-129 ya había resuelto |
 | 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
 | 184 | Un empleado puede tener más de un mapeo `ACTIVO` | Sustituida parcialmente por **DEC-192**: un solo dispositivo activo por empleado, reforzado en la base (V22); el resto de DEC-184 sigue vigente |
-| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201** (CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo) y por **DEC-203** (M08 y M10 quedan cubiertos por la biblioteca); el resto del recorte sigue vigente |
-| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201** y **DEC-203**, en la misma parte que DEC-097 |
+| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201** (CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo) por **DEC-203** (M08 y M10 quedan cubiertos por la biblioteca) y por **DEC-204** (CU-116 y CU-117 se construyen, CU-118-A se descarta); el resto del recorte sigue vigente |
+| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, **DEC-203** y **DEC-204**, en la misma parte que DEC-097 |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,

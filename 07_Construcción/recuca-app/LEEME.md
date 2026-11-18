@@ -15,9 +15,9 @@ la forma de este repositorio.
 | Frontend | Angular 22 · todas las pantallas de los ocho módulos del ciclo y de M15 (ver `frontend/LEEME.md`) |
 
 > **El alcance de este ciclo está recortado (DEC-097).** Se construyen ocho módulos y 67
-> casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M09 y el resto de
-> M13 quedan aplazados con su análisis intacto, y M08 y M10 quedan cubiertos con la
-> biblioteca (DEC-203). El esquema, en cambio, sigue creando las 78 tablas de los catorce
+> casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M09 queda aplazado
+> con su análisis intacto, M08 y M10 quedan cubiertos con la biblioteca (DEC-203), y de
+> M13 se construyeron los reportes CU-116 y CU-117, sin exportar (DEC-204). El esquema, en cambio, sigue creando las 78 tablas de los catorce
 > esquemas: **que una tabla exista no significa que su módulo esté construido**.
 >
 > **M15 (Firma Digital) no estaba en el recorte de DEC-097** (dependía de contratar
@@ -27,11 +27,12 @@ la forma de este repositorio.
 > con huecos esperándolo.
 
 > **Estado al 17 de noviembre de 2026: los ocho módulos comprometidos están
-> construidos, más M15, y M04 completo.** M01, M02, M03, M04, M05, M07, M11 y M14
+> construidos, más M15, M04 completo y los reportes de M13.** M01, M02, M03, M04, M05, M07, M11 y M14
 > completos, revisados a mano por Sofía en el navegador contra su backend real (las
-> plantillas de M04, del 13 nov, verificadas en vivo por Claude y sin revisión de Sofía).
-> Esquema en **V27**. Suite del backend: **543 pruebas, 0 fallos** (17 nov);
-> frontend: 133 pruebas. Lo que queda fuera, a propósito, está en «Lo que no se
+> plantillas de M04, del 13 nov, verificadas en vivo por Claude y sin revisión de Sofía;
+> los reportes de M13, del 17 nov, sin revisión de Sofía).
+> Esquema en **V27**. Suite del backend: **565 pruebas, 0 fallos** (17 nov);
+> frontend: 139 pruebas. Lo que queda fuera, a propósito, está en «Lo que no se
 > construyó» al final de la sección de endpoints.
 >
 > Las secciones «Estado de M01» y «Estado de M02» de más abajo son la
@@ -55,6 +56,7 @@ recuca/
 │   ├── recuca-biblioteca/       M11. Biblioteca documental genérica
 │   ├── recuca-notificaciones/   M14. Bandeja y anticipación de alertas
 │   ├── recuca-firma/            M15. Firma digital (OpenSign)
+│   ├── recuca-reportes/         M13. Reportes de solo lectura (CU-116, CU-117)
 │   └── recuca-arranque/         Adaptadores, controladores, migraciones, tareas programadas
 ├── frontend/recuca-web/         Angular 22. Todas las pantallas (ver frontend/LEEME.md)
 ├── puesta_en_marcha/            Guiones de instalación inicial. NO son migraciones
@@ -207,8 +209,8 @@ respalda a nivel de motor aunque alguien modificara el código.
 mvn test
 ```
 
-> **Recuento medido el 17 nov 2026: 543 pruebas, 0 fallos** (arranque 434 ·
-> M02 67 · M01 26 · M15 12 · núcleo compartido 4). Se corrió con
+> **Recuento medido el 17 nov 2026: 565 pruebas, 0 fallos** (arranque 446 ·
+> M02 67 · M01 26 · M15 12 · M13 10 · núcleo compartido 4). Se corrió con
 > `.\mvnw.cmd test` desde PowerShell, con las variables del `.env` cargadas
 > en el proceso y Docker activo para Testcontainers: **las pruebas de
 > integración no arrancan sin `RECUCA_HIKCONNECT_*` y `RECUCA_OPENSIGN_*`
@@ -621,6 +623,7 @@ que traduce `empleado.id` a `cuenta_acceso.id` para M15 (DEC-186).
 | GET | `/api/ausentismo/consolidado-general` | CU-053 · consolidado | Admin |
 | GET | `/api/ausentismo/calendario-general` | Panel general (DEC-167) | Admin |
 | GET | `/api/ausentismo/caracterizacion` | RGH-008 en Excel, auditado (DEC-196) | Admin |
+| GET | `/api/ausentismo/empleados/novedades/{novedadId}/soporte/descargar` | Soporte de la novedad (vigente, o `?numero=`), auditado (DEC-204) | Admin |
 
 ### M07 · Asistencia
 
@@ -649,6 +652,23 @@ que traduce `empleado.id` a `cuenta_acceso.id` para M15 (DEC-186).
 | GET | `/api/biblioteca/archivos/{id}/versiones` | CU-110 · historial | Admin |
 | GET | `/api/biblioteca/archivos/{id}/versiones/{numero}/descargar` | CU-110 | Admin |
 | POST | `/api/biblioteca/archivos/{id}/versiones/{numero}/restauracion` | CU-110 FA-02 · restaurar como vigente | Admin |
+
+### M13 · Reportes
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| GET | `/api/reportes/ausentismos?desde&hasta` | CU-117 · novedades del periodo, totales por tipo (FA-02) y totales. Filtros: `tipo`, `causaMedica` (FA-01), `estado`, `cargoId`, `area`, `empleadoId`, `incluirPeriodosAnteriores` (RN-13) | Admin |
+| GET | `/api/reportes/ausentismos/{novedadId}` | CU-117 paso 5 · detalle con código de enfermedad y versiones del soporte | Admin |
+| GET | `/api/reportes/asistencia?desde&hasta[&cargoId][&area]` | CU-116 · por empleado activo y totales por cargo (FA-01) | Admin |
+
+Módulo `recuca-reportes` (DEC-204): solo lee, por dos puertos que implementa
+`recuca-arranque` (`LecturaDeAusentismosJdbc`, `LecturaDeAsistenciaJdbc`, este
+sobre `reportes.v_calendario_empleado`). Un rango invertido responde 409
+`RANGO_INCOHERENTE`, y uno de más de 366 días, 409 `RANGO_DEMASIADO_AMPLIO`. En
+CU-117 los totales suman solo las novedades aprobadas, con sus días digitados
+completos; en CU-116 se cuentan días calendario distintos. **No hay
+exportación**: CU-118-A no se construye, porque la exportación la da la
+caracterización RGH-008 (`/api/ausentismo/caracterizacion`).
 
 ### M14 · Notificaciones
 
@@ -715,8 +735,11 @@ variables `RECUCA_OPENSIGN_*`.
 
 ### Lo que no se construyó, a propósito
 
-- **M09 y el resto de M13**: aplazados por DEC-097, con su análisis intacto.
-  Sus tablas existen y están vacías.
+- **M09**: aplazado por DEC-097, con su análisis intacto. Sus tablas existen y
+  están vacías.
+- **M13 · CU-118-A** (exportar un reporte a Excel o PDF): no se construye. La
+  exportación que la empresa necesita ya la da la caracterización RGH-008
+  (DEC-196, DEC-204). **CU-115** (reporte de vencimientos) sigue opcional.
 - **M08 y M10**: cubiertos con la biblioteca (DEC-203): sus planillas, matrices,
   planes y PHVA se organizan como archivos en carpetas. Sus tablas existen y
   están vacías.

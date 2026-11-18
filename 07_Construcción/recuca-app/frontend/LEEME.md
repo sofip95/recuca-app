@@ -78,8 +78,9 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 > revisadas a mano por Sofía en el navegador contra su backend real**,
 > incluido M15 de punta a punta. Donde una fila dice «sin revisión manual de
 > Sofía todavía», es el texto de la fecha en que se construyó y esa
-> condición ya se cumplió. `ng build` limpio y **133 pruebas en 12 archivos**
-> (`ng test`).
+> condición ya se cumplió. `ng build` limpio y **139 pruebas en 13 archivos**
+> (`ng test`, 17 nov). Los reportes de M13 (DEC-204) son del 17 nov y Sofía
+> todavía no los revisó.
 
 | Pantalla | Caso de uso | Estado |
 |---|---|---|
@@ -125,6 +126,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | «Otro» al cargar y al solicitar un documento (M03) | CU-021 · CU-022 · CU-024 | 5 y 9 nov (DEC-191, DEC-193): nombre libre en vez de tipo del catálogo; el nombre de la solicitud sale de una sola función compartida (`nombreDeTipoDeSolicitud`) |
 | Caracterización de ausentismo RGH-008 (M05) | — (formato propio de Recuca) | 5 nov (DEC-196): botón de descarga en el panel general de ausentismo, por año · el tipo `SANCION_DISCIPLINARIA` aparece en los formularios de novedad (DEC-191) |
 | Panel de solicitudes en curso (M15) | — (vacío de seguimiento, sin CU propio) | Construido el 13 oct: hasta entonces la única forma de ver una solicitud era conociendo de antemano su id · lista lo `PENDIENTE_DE_FIRMA` (endpoint nuevo `GET /api/firma/solicitudes`), con enlace a la evidencia de cada una y botón «Enviar a firma» · reemplazó la entrada de navegación «Enviar a firma» por «Solicitudes de firma» · `tsc`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-187) |
+| Reportes de asistencia y de ausentismos (M13) | CU-116 · CU-117 | 17 nov (DEC-204): entrada «Reportes» del administrador, con dos pestañas en `/reportes/asistencia` y `/reportes/ausentismos`; las dos abren con el mes en curso · CU-116: por empleado activo, días con marcación y días cubiertos, con una columna por cada tipo que aparece en el periodo, totales por cargo opcionales (FA-01) y enlace al calendario del empleado abierto en el mes del reporte (el calendario acepta `?mes=`) · CU-117: filtros por tipo, estado, cargo, área y cédula, «solo causa médica» (FA-01) e «incluir periodos laborales anteriores» (RN-13); totales y distribución por causa (FA-02) solo de las aprobadas; aviso expreso si no hay novedades (FE-01); detalle en la misma pantalla con el código de enfermedad y los soportes para descargar (descarga auditada) · **sin botón de exportar** (CU-118-A no se construye) · `nucleo/reportes.ts` con 6 pruebas de sus funciones puras · comprobado por HTTP como `recuca_app` (`ReportesComoAplicacionTest`, 10 pruebas) · verificado en vivo por Claude el 18 nov en Edge con los empleados #3 y #47 (cifras contrastadas contra la base); el reporte anterior ya no queda visible bajo un error de rango (corregido ese día, sin volver a verlo en el navegador) · **sin revisión manual de Sofía todavía** |
 
 **M15 (Firma Digital) usa OpenSign autoalojado (Docker), no Viafirma** (DEC-185):
 con un proveedor sin webhooks, el estado de una solicitud solo se actualiza

@@ -4,6 +4,7 @@ import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.novedades.aplicacion.casodeuso.AdjuntarSoporteDeNovedad;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioMensualDelEmpleado;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarHistorialDeAusentismos;
+import co.recuca.novedades.aplicacion.casodeuso.DescargarSoporteDeNovedad;
 import co.recuca.novedades.aplicacion.casodeuso.RegistrarIncapacidad;
 import co.recuca.novedades.aplicacion.casodeuso.RegistrarNovedadDeAusentismo;
 import co.recuca.novedades.aplicacion.puerto.ActorDeLaOperacion;
@@ -14,8 +15,11 @@ import co.recuca.novedades.dominio.SoporteDeNovedad;
 import co.recuca.novedades.dominio.TipoDeNovedad;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -50,17 +54,20 @@ public class NovedadDeAusentismoControlador {
     private final AdjuntarSoporteDeNovedad adjuntarSoporte;
     private final ConsultarHistorialDeAusentismos historial;
     private final ConsultarCalendarioMensualDelEmpleado calendario;
+    private final DescargarSoporteDeNovedad descargarSoporte;
 
     public NovedadDeAusentismoControlador(RegistrarNovedadDeAusentismo registrar,
                                           RegistrarIncapacidad registrarIncapacidad,
                                           AdjuntarSoporteDeNovedad adjuntarSoporte,
                                           ConsultarHistorialDeAusentismos historial,
-                                          ConsultarCalendarioMensualDelEmpleado calendario) {
+                                          ConsultarCalendarioMensualDelEmpleado calendario,
+                                          DescargarSoporteDeNovedad descargarSoporte) {
         this.registrar = registrar;
         this.registrarIncapacidad = registrarIncapacidad;
         this.adjuntarSoporte = adjuntarSoporte;
         this.historial = historial;
         this.calendario = calendario;
+        this.descargarSoporte = descargarSoporte;
     }
 
     public record PeticionNovedad(TipoDeNovedad tipo, LocalDate fechaInicio, LocalDate fechaFin,
@@ -116,6 +123,30 @@ public class NovedadDeAusentismoControlador {
         }
         return adjuntarSoporte.ejecutar(NovedadId.de(novedadId), formato, archivo.getOriginalFilename(), contenido,
                 actor(http));
+    }
+
+    /**
+     * Descargar el soporte de una novedad (DEC-204, CU-117 paso 5) · sin
+     * {@code numero}, el vigente. 404 si la novedad no tiene soporte. Auditado
+     * ({@code SOPORTE_DE_NOVEDAD_DESCARGADO}).
+     */
+    @GetMapping("/novedades/{novedadId}/soporte/descargar")
+    public ResponseEntity<byte[]> descargarSoporte(@PathVariable long novedadId,
+                                                   @RequestParam(required = false) Integer numero,
+                                                   HttpServletRequest http) {
+        DescargarSoporteDeNovedad.Descarga d = descargarSoporte.ejecutar(NovedadId.de(novedadId), numero, actor(http));
+        MediaType tipo = switch (d.soporte().archivo().formato()) {
+            case "PDF" -> MediaType.APPLICATION_PDF;
+            case "PNG" -> MediaType.IMAGE_PNG;
+            case "JPG" -> MediaType.IMAGE_JPEG;
+            default -> MediaType.APPLICATION_OCTET_STREAM;
+        };
+        return ResponseEntity.ok()
+                .contentType(tipo)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(d.soporte().archivo().nombreOriginal(), java.nio.charset.StandardCharsets.UTF_8)
+                        .build().toString())
+                .body(d.contenido());
     }
 
     /** CU-049. */

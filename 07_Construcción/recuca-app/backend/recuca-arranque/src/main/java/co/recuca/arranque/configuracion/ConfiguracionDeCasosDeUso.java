@@ -93,6 +93,12 @@ import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioMensualDelEmp
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarConsolidadoGeneralMensual;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarMarcacionesDelDia;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarHistorialDeAusentismos;
+import co.recuca.novedades.aplicacion.casodeuso.DescargarSoporteDeNovedad;
+import co.recuca.reportes.aplicacion.casodeuso.ConsultarDetalleDeNovedadDelReporte;
+import co.recuca.reportes.aplicacion.casodeuso.GenerarReporteDeAsistencia;
+import co.recuca.reportes.aplicacion.casodeuso.GenerarReporteDeAusentismos;
+import co.recuca.reportes.aplicacion.puerto.LecturaDeAsistencia;
+import co.recuca.reportes.aplicacion.puerto.LecturaDeAusentismos;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarPanelDeIndicadoresDeAusentismo;
 import co.recuca.novedades.aplicacion.casodeuso.ExportarCaracterizacionDeAusentismo;
 import co.recuca.novedades.aplicacion.casodeuso.RadicarSolicitudDeAusentismo;
@@ -838,6 +844,36 @@ public class ConfiguracionDeCasosDeUso {
     public ExportarCaracterizacionDeAusentismo exportarCaracterizacionDeAusentismo(NovedadRepositorio novedades,
             Auditor auditor) {
         return new ExportarCaracterizacionDeAusentismo(novedades, auditor);
+    }
+
+    /** Descargar el soporte de una novedad (DEC-204). Auditada: el archivo sale del sistema. */
+    @Bean
+    public DescargarSoporteDeNovedad descargarSoporteDeNovedad(NovedadRepositorio novedades,
+            SoporteDeNovedadRepositorio soportes, AlmacenDeArchivos almacen, Auditor auditor) {
+        return new DescargarSoporteDeNovedad(novedades, soportes, almacen, auditor);
+    }
+
+    // ------------------------------------------------------------------
+    // M13 · Reportes (DEC-204). Sin {@link Auditor}: son consultas en
+    // pantalla. CU-118-A (exportar) no se construye.
+    // ------------------------------------------------------------------
+
+    /** CU-117. */
+    @Bean
+    public GenerarReporteDeAusentismos generarReporteDeAusentismos(LecturaDeAusentismos lectura) {
+        return new GenerarReporteDeAusentismos(lectura);
+    }
+
+    /** CU-117 paso 5. */
+    @Bean
+    public ConsultarDetalleDeNovedadDelReporte consultarDetalleDeNovedadDelReporte(LecturaDeAusentismos lectura) {
+        return new ConsultarDetalleDeNovedadDelReporte(lectura);
+    }
+
+    /** CU-116. */
+    @Bean
+    public GenerarReporteDeAsistencia generarReporteDeAsistencia(LecturaDeAsistencia lectura) {
+        return new GenerarReporteDeAsistencia(lectura);
     }
 
     /** CU-049. Sin {@link Auditor}: es una consulta. */
