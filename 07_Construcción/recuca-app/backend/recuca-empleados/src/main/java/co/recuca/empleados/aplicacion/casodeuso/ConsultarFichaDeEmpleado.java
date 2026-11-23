@@ -140,9 +140,14 @@ public class ConsultarFichaDeEmpleado {
      * (DEC-166). Dejarlos en esta lista habría hecho que la ficha mostrara a
      * la vez la sección real y un marcador de «pendiente de construir» que
      * ya no es cierto.</p>
+     *
+     * <p><b>Desde DEC-205 la lista está vacía:</b> «capacitaciones (M09)»
+     * salió al construirse el módulo; la ficha muestra ahora su tarjeta real
+     * con el histórico de capacitaciones del empleado (CU-078 FA-01). El campo
+     * se conserva en la respuesta por si otro bloque vuelve a quedar
+     * pendiente.</p>
      */
-    private static final List<String> BLOQUES_PENDIENTES = List.of(
-            "capacitaciones (M09, aplazado en este ciclo — DEC-097)");
+    private static final List<String> BLOQUES_PENDIENTES = List.of();
 
     /**
      * CU-009 · la ficha del administrador.

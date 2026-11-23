@@ -78,9 +78,9 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 > revisadas a mano por Sofía en el navegador contra su backend real**,
 > incluido M15 de punta a punta. Donde una fila dice «sin revisión manual de
 > Sofía todavía», es el texto de la fecha en que se construyó y esa
-> condición ya se cumplió. `ng build` limpio y **139 pruebas en 13 archivos**
-> (`ng test`, 17 nov). Los reportes de M13 (DEC-204) son del 17 nov y Sofía
-> todavía no los revisó.
+> condición ya se cumplió. `ng build` limpio y **146 pruebas en 14 archivos**
+> (`ng test`, 23 nov). Los reportes de M13 (DEC-204) son del 17 nov y Sofía
+> todavía no los revisó. Las pantallas de M09 (DEC-205) son del 23 nov.
 
 | Pantalla | Caso de uso | Estado |
 |---|---|---|
@@ -127,6 +127,10 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Caracterización de ausentismo RGH-008 (M05) | — (formato propio de Recuca) | 5 nov (DEC-196): botón de descarga en el panel general de ausentismo, por año · el tipo `SANCION_DISCIPLINARIA` aparece en los formularios de novedad (DEC-191) |
 | Panel de solicitudes en curso (M15) | — (vacío de seguimiento, sin CU propio) | Construido el 13 oct: hasta entonces la única forma de ver una solicitud era conociendo de antemano su id · lista lo `PENDIENTE_DE_FIRMA` (endpoint nuevo `GET /api/firma/solicitudes`), con enlace a la evidencia de cada una y botón «Enviar a firma» · reemplazó la entrada de navegación «Enviar a firma» por «Solicitudes de firma» · `tsc`/`ng build` limpios · **sin revisión manual de Sofía todavía** (DEC-187) |
 | Reportes de asistencia y de ausentismos (M13) | CU-116 · CU-117 | 17 nov (DEC-204): entrada «Reportes» del administrador, con dos pestañas en `/reportes/asistencia` y `/reportes/ausentismos`; las dos abren con el mes en curso · CU-116: por empleado activo, días con marcación y días cubiertos, con una columna por cada tipo que aparece en el periodo, totales por cargo opcionales (FA-01) y enlace al calendario del empleado abierto en el mes del reporte (el calendario acepta `?mes=`) · CU-117: filtros por tipo, estado, cargo, área y cédula, «solo causa médica» (FA-01) e «incluir periodos laborales anteriores» (RN-13); totales y distribución por causa (FA-02) solo de las aprobadas; aviso expreso si no hay novedades (FE-01); detalle en la misma pantalla con el código de enfermedad y los soportes para descargar (descarga auditada) · **sin botón de exportar** (CU-118-A no se construye) · `nucleo/reportes.ts` con 6 pruebas de sus funciones puras · comprobado por HTTP como `recuca_app` (`ReportesComoAplicacionTest`, 10 pruebas) · verificado en vivo por Claude el 18 nov en Edge con los empleados #3 y #47 (cifras contrastadas contra la base); el reporte anterior ya no queda visible bajo un error de rango (corregido y verificado ese día), y «incluir periodos anteriores» verificado con el #48, un empleado de prueba retirado · **sin revisión manual de Sofía todavía** |
+| Capacitaciones (M09): planes SST y Talento Humano, programar, actividad, sesión, externas, inducciones | CU-071 a CU-083 | 23 nov (DEC-205): entrada «Capacitaciones» del administrador con cuatro pestañas (`/capacitaciones/plan/SST`, `/capacitaciones/plan/TALENTO_HUMANO`, `/capacitaciones/externas`, `/capacitaciones/inducciones`) · el plan muestra el porcentaje de ejecución por sesiones con su periodo (año, trimestre o mes) y los grupos ejecutadas/pendientes/vencidas (CU-083), y la cuadrícula anual actividad × mes (CU-072) · `/capacitaciones/actividades/nueva` programa con público, meses y ventana del QR, con vista previa de destinatarios (CU-071) · `/capacitaciones/actividades/:id`: sesiones, reprogramar meses (FA-02), destinatarios y el editor del cuestionario versionado (CU-076) · `/capacitaciones/sesiones/:id`: fecha y QR para proyectar o imprimir, regenerar (CU-073), convocar y cada envío con su resultado por bandeja y correo, reenviar (CU-074), asistentes con origen y quiz y convocados ausentes (CU-078), registro manual de varios (CU-079), evidencias y observaciones (CU-080) · externas con certificado general o individual y «Cargar como documento» (CU-081 FA-02) · inducciones con examen nativo, resultados, pendientes y registro presencial (CU-082) · botón «Ejecutar tarea diaria» (escotilla) · `nucleo/capacitaciones.ts` con 7 pruebas de sus funciones puras · comprobado por HTTP como `recuca_app` (`CapacitacionesComoAplicacionTest`, 26 pruebas) · **pendiente de verificar en vivo** |
+| Mis capacitaciones, confirmar con el QR, quiz e inducción (M09) | CU-075 · CU-077 · CU-082 | 23 nov (DEC-205): «Mis capacitaciones» en el menú del empleado y del administrador (`/mis-capacitaciones`) · el QR abre `/capacitaciones/asistencia/:codigo`; sin sesión, el inicio de sesión vuelve ahí (`?volverA=`, solo rutas internas, también tras el cambio obligatorio de contraseña) · quiz en `/mis-capacitaciones/quiz/:asistenciaId` sin la respuesta correcta, con las faltantes señaladas · inducción en `/mis-capacitaciones/inducciones/:id`: el examen se abre después de abrir el contenido · **pendiente de verificar en vivo** |
+| Tarjeta «Capacitaciones» en la ficha (M09) | CU-078 FA-01 | 23 nov (DEC-205): sesiones a las que asistió (con origen y quiz), externas e inducciones; solo el periodo vigente salvo que se pidan los anteriores · **pendiente de verificar en vivo** |
+| Restablecer la contraseña desde el correo | CU-128 pasos 5 a 10 | 23 nov (DEC-205): `/acceso/restablecer?token=`, la pantalla que faltaba ahora que el enlace sale por correo real · muestra los incumplimientos de la política · **pendiente de verificar en vivo** |
 
 **M15 (Firma Digital) usa OpenSign autoalojado (Docker), no Viafirma** (DEC-185):
 con un proveedor sin webhooks, el estado de una solicitud solo se actualiza
@@ -321,9 +325,10 @@ catálogo (turno y los ocho sociales) se resuelven a nombre con
 `/catalogos/{codigo}/valores` —que incluye los desactivados, a diferencia de
 `seleccionables`, y que esta pantalla sí puede pedir porque es de
 administrador— y el cargo con `/cargos`; todo se cachea por sesión. Documentos,
-contratos y novedades ya están construidos; solo el bloque de capacitaciones
-(M09) se dibuja como sección «pendiente de construcción», a partir de
-`bloquesPendientesDeConstruir` del propio backend. Retirado → modo consulta con fecha y motivo (FA-01);
+contratos, novedades, firmas y capacitaciones ya están construidos. Hasta el 23
+nov el bloque de capacitaciones (M09) se dibujaba como «pendiente de
+construcción», a partir de `bloquesPendientesDeConstruir`; desde DEC-205 es la
+tarjeta real «Capacitaciones» y esa lista llega vacía. Retirado → modo consulta con fecha y motivo (FA-01);
 reingresado → solo el vínculo vigente, con nota a CU-018 (FA-02); id inexistente
 → «no encontrado», no un error técnico (FE-01).
 

@@ -293,7 +293,8 @@ class ConsultasDeM02Test extends BaseDeDatosDePruebas {
         assertThat(ficha.periodosCerrados()).isEmpty();
         // Sin cuenta de acceso, que es un estado válido y frecuente (DEC-017).
         assertThat(ficha.cuenta()).isNull();
-        assertThat(ficha.bloquesPendientesDeConstruir()).isNotEmpty();
+        // Vacía desde DEC-205: M09, el último bloque pendiente, ya está construido.
+        assertThat(ficha.bloquesPendientesDeConstruir()).isEmpty();
     }
 
     @Test @Order(21)

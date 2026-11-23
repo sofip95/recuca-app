@@ -1,0 +1,141 @@
+<main class="cap">
+  <header class="cap__cab">
+    <div>
+      <p class="etiqueta secundario">Capacitaciones</p>
+      <h1 class="t1">{{ etiquetaPlan[plan()] }}</h1>
+    </div>
+    <recuca-pestanas-de-capacitaciones [activa]="plan()" />
+  </header>
+
+  <div class="cap__cab">
+    <div class="cap__filtros">
+      <label class="campo">
+        <span class="campo__etiqueta">Año</span>
+        <select class="campo__caja" name="anio" (change)="anio.set(+$any($event.target).value)">
+          @for (a of anios(); track a) {
+            <option [value]="a" [selected]="a === anio()">{{ a }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="cap__acciones">
+      <button class="boton boton--secundario boton--sm" type="button" [disabled]="verificando()"
+              (click)="verificarAhora()"
+              title="Ejecuta ahora la tarea de las 6 a. m.: convoca las sesiones de mañana, envía el recordatorio del día y actualiza los estados">
+        {{ verificando() ? 'Ejecutando…' : 'Ejecutar tarea diaria' }}
+      </button>
+      <a class="boton boton--primario boton--sm" routerLink="/capacitaciones/actividades/nueva"
+         [queryParams]="{ plan: plan(), anio: anio() }">Programar actividad</a>
+    </div>
+  </div>
+
+  @if (aviso()) {
+    <p class="aviso aviso--info" role="status">{{ aviso() }}</p>
+  }
+
+  <!-- CU-083 · porcentaje de ejecución ------------------------------------ -->
+  <section class="tarjeta cap__seccion">
+    <div class="cap__seccion-cab">
+      <h2 class="t3">Ejecución del plan</h2>
+      <label class="campo">
+        <span class="campo__etiqueta">Periodo</span>
+        <select class="campo__caja" name="periodo" (change)="cambiarPeriodo($any($event.target).value)">
+          <option value="A" [selected]="valorDelPeriodo() === 'A'">Año completo</option>
+          @for (t of [1, 2, 3, 4]; track t) {
+            <option [value]="'T' + t" [selected]="valorDelPeriodo() === 'T' + t">Trimestre {{ t }}</option>
+          }
+          @for (m of meses; track m) {
+            <option [value]="'M' + m" [selected]="valorDelPeriodo() === 'M' + m">{{ nombresDeMes[m - 1] }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    @if (ejecucion(); as e) {
+      <div class="cap__cifras">
+        <div class="cap__cifra">
+          <span class="peq secundario">Ejecución</span>
+          <span class="cap__grande">{{ textoDelPorcentaje(e) }}</span>
+        </div>
+        <button class="cap__cifra boton boton--secundario" type="button" (click)="grupo.set('EJECUTADA')">
+          <span class="peq secundario">Ejecutadas</span><span class="t2">{{ e.ejecutadas }}</span>
+        </button>
+        <button class="cap__cifra boton boton--secundario" type="button" (click)="grupo.set('PENDIENTE')">
+          <span class="peq secundario">Pendientes</span><span class="t2">{{ e.pendientes }}</span>
+        </button>
+        <button class="cap__cifra boton boton--secundario" type="button" (click)="grupo.set('VENCIDA_SIN_EJECUTAR')">
+          <span class="peq secundario">Vencidas sin ejecutar</span><span class="t2">{{ e.vencidasSinEjecutar }}</span>
+        </button>
+      </div>
+      <p class="micro secundario">
+        Cuenta sesiones: cada mes programado de cada actividad. Una sesión está ejecutada cuando tiene evidencias
+        cargadas o al menos una asistencia confirmada por QR. Las quitadas al reprogramar no cuentan.
+      </p>
+      @if (grupo()) {
+        <ul class="cap__lista">
+          @for (s of detalleDelGrupo(); track s.sesion.id) {
+            <li>
+              <span class="peq">{{ s.actividad.nombre }} · {{ nombresDeMes[s.sesion.mes - 1] }}</span>
+              <a class="boton boton--sutil boton--sm" [routerLink]="['/capacitaciones/sesiones', s.sesion.id]">Abrir</a>
+            </li>
+          } @empty {
+            <li class="peq secundario">Ninguna sesión en este grupo.</li>
+          }
+        </ul>
+      }
+    }
+  </section>
+
+  <!-- CU-072 · calendario ------------------------------------------------- -->
+  <section class="tarjeta">
+    @if (cargando()) {
+      <p class="estado-vacio">Cargando…</p>
+    } @else if (error()) {
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+    } @else if (!actividades().length) {
+      <p class="estado-vacio">
+        No hay actividades programadas en {{ anio() }} para este plan.
+        <a class="enlace" routerLink="/capacitaciones/actividades/nueva" [queryParams]="{ plan: plan(), anio: anio() }">
+          Programe la primera</a>.
+      </p>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="tabla cap__calendario">
+          <thead>
+            <tr>
+              <th>Actividad</th>
+              @for (m of meses; track m) {
+                <th>{{ mesCorto(m) }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of actividades(); track a.actividad.id) {
+              <tr>
+                <td>
+                  <a class="enlace peq-fuerte" [routerLink]="['/capacitaciones/actividades', a.actividad.id]">
+                    {{ a.actividad.nombre }}</a>
+                  <div class="micro secundario">{{ etiquetaEstado[a.actividad.estado] }}</div>
+                </td>
+                @for (m of meses; track m) {
+                  <td>
+                    @if (sesionDelMes(a, m); as s) {
+                      <a class="cap__celda-mes" [class]="'cap__celda-mes cap__celda-mes--' + situacion(s)"
+                         [routerLink]="['/capacitaciones/sesiones', s.id]" [title]="etiquetaSituacion(s)"
+                         [attr.aria-label]="a.actividad.nombre + ', ' + nombresDeMes[m - 1] + ': ' + etiquetaSituacion(s)">
+                        {{ s.fecha ? s.fecha.slice(8, 10) : '•' }}
+                      </a>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="micro secundario">
+        Verde: ejecutada · azul: pendiente · rojo: vencida sin ejecutar · gris: quitada. El número es el día fijado;
+        «•», aún sin fecha.
+      </p>
+    }
+  </section>
+</main>

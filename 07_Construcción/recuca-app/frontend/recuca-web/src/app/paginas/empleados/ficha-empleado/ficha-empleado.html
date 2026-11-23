@@ -433,6 +433,12 @@
       <recuca-firmas-del-empleado [empleadoId]="f.id" />
     </section>
 
+    <!-- Capacitaciones (CU-078 FA-01, M09, DEC-205) ------------------------ -->
+    <section class="tarjeta">
+      <h2 class="t3">Capacitaciones</h2>
+      <recuca-capacitaciones-del-empleado [empleadoId]="f.id" />
+    </section>
+
     <!-- Bloques de otros módulos, aún no construidos ---------------- -->
     @for (entrada of f.bloquesPendientesDeConstruir; track entrada) {
       @let bloque = bloquePendiente(entrada);

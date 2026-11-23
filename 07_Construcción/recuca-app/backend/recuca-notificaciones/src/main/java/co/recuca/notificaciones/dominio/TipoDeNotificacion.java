@@ -4,6 +4,9 @@ package co.recuca.notificaciones.dominio;
  * Los tipos de evento notificable de la tabla de CU-119, literal a literal de
  * {@code ck_notificacion_tipo}.
  *
+ * <p>{@code ACTIVIDAD_PROGRAMADA} lo emite M09 desde DEC-205 (CU-074, RF-NOT-05),
+ * junto con los dos tipos de la inducción que añadió V28.</p>
+ *
  * <p><b>No todos los tipos se emiten todavía.</b> {@code
  * SOLICITUD_AUSENTISMO_PENDIENTE}, {@code SOLICITUD_AUSENTISMO_RESUELTA}
  * (M05), {@code EXAMEN_MEDICO_PROXIMO} (M10) y {@code ACTIVIDAD_PROGRAMADA}
@@ -30,5 +33,9 @@ public enum TipoDeNotificacion {
     SEGURIDAD_DE_CUENTA,
     FIRMA_PENDIENTE,
     RETIRO_PROCESADO,
-    PERIODO_DE_PRUEBA_POR_VENCER
+    PERIODO_DE_PRUEBA_POR_VENCER,
+    /** M09 · inducción pendiente para el empleado (CU-082, DEC-205). */
+    INDUCCION_PENDIENTE,
+    /** M09 · resultado de una inducción, al administrador (CU-082 paso 6, DEC-205). */
+    RESULTADO_DE_INDUCCION
 }

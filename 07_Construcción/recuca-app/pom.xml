@@ -30,6 +30,7 @@
     <module>backend/recuca-biblioteca</module>
     <module>backend/recuca-firma</module>
     <module>backend/recuca-reportes</module>
+    <module>backend/recuca-capacitaciones</module>
     <module>backend/recuca-arranque</module>
   </modules>
 
@@ -44,6 +45,10 @@
     <testcontainers.version>1.21.3</testcontainers.version>
     <!-- CU-019 · generación del .xlsx del perfil sociodemográfico (RF-EMP-09). -->
     <poi.version>5.4.1</poi.version>
+    <!-- M09 · CU-073: imagen del QR de cada sesión (DEC-205). Apache 2.0. -->
+    <zxing.version>3.5.3</zxing.version>
+    <!-- M09 · prueba del correo real con un servidor SMTP en memoria (DEC-205). -->
+    <greenmail.version>2.1.3</greenmail.version>
   </properties>
 
   <dependencyManagement>
@@ -115,6 +120,11 @@
       <dependency>
         <groupId>co.recuca</groupId>
         <artifactId>recuca-reportes</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-capacitaciones</artifactId>
         <version>${project.version}</version>
       </dependency>
     </dependencies>

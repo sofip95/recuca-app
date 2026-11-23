@@ -79,6 +79,25 @@ public abstract class BaseDeDatosDePruebas {
     @BeforeAll
     void limpiarDatosDePruebasAnteriores() {
         jdbcDeLimpieza.execute("DELETE FROM compartido.registro_auditoria");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.respuesta_quiz");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.respuesta_induccion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.asistencia_actividad");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.resultado_induccion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.aviso_induccion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.opcion_pregunta");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.pregunta_quiz");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.cuestionario");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.induccion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.evidencia_sesion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.convocatoria_sesion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.codigo_qr_anterior");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.sesion_actividad");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.destinatario_actividad");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.actividad_cargo");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.actividad_area");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.actividad");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.participante_capacitacion_externa");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.capacitacion_externa");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.sesion");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.token_recuperacion");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.contrasena_anterior");

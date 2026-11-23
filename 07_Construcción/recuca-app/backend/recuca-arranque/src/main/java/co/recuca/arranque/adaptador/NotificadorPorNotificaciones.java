@@ -12,6 +12,7 @@ import co.recuca.seguridad.dominio.CuentaAcceso;
 import co.recuca.seguridad.dominio.TokenDeSesion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -34,8 +35,16 @@ import java.util.Optional;
  * registro de traza ({@link CorreoDeNotificacionPorRegistro}: no hay
  * infraestructura de correo todavía).</p>
  *
+ * <p><b>Desde DEC-205</b> los tres siguientes salen por correo real
+ * ({@link ServidorDeCorreo}), no por la bandeja: el enlace de recuperación y el
+ * aviso de contraseña modificada al buzón del titular (CU-128 pasos 4 y 9,
+ * CU-129 paso 8), y la deshabilitación por retiro al administrador principal
+ * (CU-004 paso 5). Sin servidor configurado siguen quedando en la traza. Lo
+ * que sigue es el texto anterior a DEC-205, que explica por qué no van por la
+ * bandeja:</p>
+ *
  * <p>{@link #enlaceDeRecuperacion}, {@link #contrasenaModificada} y {@link
- * #cuentaDeshabilitadaPorRetiro} <b>siguen sin encaminarse</b>: ninguno es
+ * #cuentaDeshabilitadaPorRetiro} <b>no se encaminaban</b>: ninguno es
  * uno de los tres eventos de RF-USR-15 —el enlace de recuperación, además,
  * lo recibe el propio titular, no el administrador, y es exactamente el dato
  * que no puede pasar por la bandeja interna del administrador—. Quedan como
@@ -49,10 +58,17 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
 
     private final GenerarNotificacionPorEvento generar;
     private final CuentaAccesoRepositorio cuentas;
+    private final ServidorDeCorreo correo;
+    private final String urlPublica;
 
-    public NotificadorPorNotificaciones(GenerarNotificacionPorEvento generar, CuentaAccesoRepositorio cuentas) {
+    public NotificadorPorNotificaciones(GenerarNotificacionPorEvento generar, CuentaAccesoRepositorio cuentas,
+                                        ServidorDeCorreo correo,
+                                        @Value("${recuca.web.url-publica:http://localhost:4200}") String urlPublica) {
         this.generar = generar;
         this.cuentas = cuentas;
+        this.correo = correo;
+        String base = urlPublica == null || urlPublica.isBlank() ? "http://localhost:4200" : urlPublica.strip();
+        this.urlPublica = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
     }
 
     @Override
@@ -76,22 +92,66 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
                 + cuenta.identificador().valor() + " (CU-003, CU-130, RF-USR-15).");
     }
 
+    /**
+     * CU-128 paso 4 · el enlace va SOLO al buzón del titular, nunca a la
+     * bandeja de nadie. Si no sale (sin servidor o rechazo), se lanza para que
+     * {@code RecuperarContrasena} registre el fallo (FE-04); el mensaje al
+     * usuario no cambia y el token caduca solo. El token no va a la traza.
+     */
     @Override
     public void enlaceDeRecuperacion(CuentaAcceso cuenta, TokenDeSesion token) {
-        log.warn("PENDIENTE infraestructura de correo (CU-128, RF-USR-06) · Enlace de recuperación NO enviado "
-               + "para {}. El token no se registra por seguridad.", cuenta);
+        String enlace = urlPublica + "/acceso/restablecer?token="
+                + java.net.URLEncoder.encode(token.valor(), java.nio.charset.StandardCharsets.UTF_8);
+        String texto = "Recibimos una solicitud para recuperar la contraseña de su cuenta de Recuca.\n\n"
+                + "Para elegir una contraseña nueva, abra este enlace. Sirve una sola vez y vence en 30 minutos:\n"
+                + enlace + "\n\nSi usted no lo pidió, ignore este correo: su contraseña no cambia.";
+        String html = "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#1f2937\">"
+                + "<p>Recibimos una solicitud para recuperar la contraseña de su cuenta de Recuca.</p>"
+                + "<p>Para elegir una contraseña nueva, abra este enlace. Sirve una sola vez y vence en 30 minutos:</p>"
+                + "<p><a href=\"" + ServidorDeCorreo.html(enlace) + "\">Restablecer mi contraseña</a></p>"
+                + "<p style=\"color:#6b7280;font-size:12px\">Si usted no lo pidió, ignore este correo: su contraseña "
+                + "no cambia.</p></div>";
+        if (!correo.configurado()) {
+            log.warn("Sin servidor de correo (RECUCA_SMTP_HOST) · CU-128 · enlace de recuperación NO enviado para {}. "
+                   + "El token no se registra por seguridad.", cuenta);
+        }
+        correo.enviar(cuenta.identificador().valor(), "Recuperación de contraseña · Recuca", texto, html, null);
     }
 
+    /** CU-128 paso 9 y CU-129 paso 8 · aviso al titular. Nunca lanza: la contraseña ya cambió. */
     @Override
     public void contrasenaModificada(CuentaAcceso cuenta) {
-        log.warn("PENDIENTE infraestructura de correo (RF-USR-15) · Aviso no enviado: contraseña modificada de {}",
-                cuenta);
+        String texto = "La contraseña de su cuenta de Recuca acaba de cambiar. Si no fue usted, avise de inmediato "
+                + "al administrador del sistema.";
+        enviarSinLanzar(cuenta.identificador().valor(), "Su contraseña cambió · Recuca", texto,
+                "RF-USR-15 · aviso de contraseña modificada de " + cuenta);
     }
 
+    /** CU-004 paso 5 · el resultado de la deshabilitación, al administrador principal. */
     @Override
     public void cuentaDeshabilitadaPorRetiro(CuentaAcceso cuenta, int sesionesCerradas) {
-        log.warn("PENDIENTE infraestructura de correo (RF-USR-11) · Aviso no enviado: cuenta deshabilitada por "
-               + "retiro {} ({} sesiones cerradas)", cuenta, sesionesCerradas);
+        Optional<String> admin = cuentas.administradorPrincipal().map(c -> c.identificador().valor());
+        if (admin.isEmpty()) {
+            log.warn("CU-004 paso 5 · sin cuenta administradora principal: aviso de deshabilitación no enviado");
+            return;
+        }
+        String texto = "La cuenta " + cuenta.identificador().valor() + " quedó deshabilitada por el retiro del "
+                + "empleado. Sesiones cerradas: " + sesionesCerradas + " (RF-USR-11, CU-004).";
+        enviarSinLanzar(admin.get(), "Cuenta deshabilitada por retiro · Recuca", texto,
+                "CU-004 paso 5 · aviso de deshabilitación de " + cuenta);
+    }
+
+    private void enviarSinLanzar(String para, String asunto, String texto, String paraLaTraza) {
+        if (!correo.configurado()) {
+            log.warn("Sin servidor de correo (RECUCA_SMTP_HOST) · {} NO enviado", paraLaTraza);
+            return;
+        }
+        try {
+            correo.enviar(para, asunto, texto, "<div style=\"font-family:Arial,Helvetica,sans-serif\"><p>"
+                    + ServidorDeCorreo.html(texto) + "</p></div>", null);
+        } catch (RuntimeException e) {
+            log.warn("{} · el correo falló: {}", paraLaTraza, e.getMessage());
+        }
     }
 
     private void emitir(String titulo, String descripcion) {

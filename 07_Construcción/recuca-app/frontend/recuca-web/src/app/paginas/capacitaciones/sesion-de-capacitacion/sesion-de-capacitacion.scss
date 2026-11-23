@@ -1,0 +1,22 @@
+// CU-073 · el QR de la sesión, para proyectarlo o imprimirlo.
+
+.cap__qr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-lg);
+  align-items: flex-start;
+
+  img {
+    width: 240px;
+    height: 240px;
+    border: 1px solid var(--borde-sutil);
+    border-radius: var(--r-md);
+    background: #fff;
+  }
+}
+
+.cap__enlace {
+  word-break: break-all;
+  font-family: ui-monospace, monospace;
+  font-size: var(--texto-xs);
+}

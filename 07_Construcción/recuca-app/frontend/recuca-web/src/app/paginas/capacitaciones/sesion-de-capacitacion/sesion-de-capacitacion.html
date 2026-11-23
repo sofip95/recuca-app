@@ -1,0 +1,356 @@
+<main class="cap">
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+  @if (resultados(); as r) {
+    <header class="cap__cab">
+      <div>
+        <p class="etiqueta secundario cap__no-imprimir">
+          <a class="enlace" [routerLink]="['/capacitaciones/actividades', r.actividad.id]">{{ r.actividad.nombre }}</a>
+          · Sesión
+        </p>
+        <h1 class="t1">{{ r.actividad.nombre }} · {{ nombresDeMes[r.sesion.mes - 1] }} {{ r.sesion.anio }}</h1>
+        @if (r.sesion.fecha) {
+          <p class="peq secundario">
+            {{ r.sesion.fecha | date: 'dd/MM/yyyy' }} · registro por QR de {{ horaDe(r.sesion.ventanaInicio) }}
+            a {{ horaDe(r.sesion.ventanaFin) }}
+          </p>
+        }
+      </div>
+      <span class="marca"
+            [class.marca--exito]="r.sesion.estado === 'EJECUTADA'"
+            [class.marca--info]="r.sesion.estado === 'PROGRAMADA'"
+            [class.marca--neutro]="r.sesion.estado === 'CANCELADA'">{{ etiquetaSesion[r.sesion.estado] }}</span>
+    </header>
+
+    <!-- Fecha, ventana y QR (CU-073) --------------------------------------- -->
+    <section class="tarjeta cap__seccion">
+      <h2 class="t3 cap__no-imprimir">Fecha y código QR</h2>
+      <form class="cap__filtros cap__no-imprimir" (submit)="$event.preventDefault(); fijarFecha()">
+        <label class="campo">
+          <span class="campo__etiqueta">Fecha</span>
+          <input class="campo__caja" type="date" name="fecha" [value]="fecha()" (change)="fecha.set($any($event.target).value)" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">QR desde</span>
+          <input class="campo__caja" type="time" name="inicio" [value]="horaInicio()"
+                 (change)="horaInicio.set($any($event.target).value)" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">QR hasta</span>
+          <input class="campo__caja" type="time" name="fin" [value]="horaFin()"
+                 (change)="horaFin.set($any($event.target).value)" />
+        </label>
+        <button class="boton boton--secundario boton--sm" type="submit">
+          {{ r.sesion.fecha ? 'Cambiar fecha' : 'Fijar fecha' }}
+        </button>
+      </form>
+      @if (errorFecha()) {
+        <p class="aviso aviso--error" role="alert">{{ errorFecha() }}</p>
+      }
+
+      @if (r.sesion.tieneQr && urlQr()) {
+        <div class="cap__qr">
+          <img [src]="urlQr()" alt="Código QR de confirmación de asistencia de esta sesión" />
+          <div class="cap__seccion">
+            <p class="peq">
+              Ventana: <strong>{{ etiquetaVentana[r.sesion.estadoVentana!] }}</strong>.
+              Al escanearlo, el empleado inicia sesión y confirma: la asistencia queda a su nombre.
+            </p>
+            <p class="cap__enlace">{{ r.sesion.enlace }}</p>
+            <div class="cap__acciones cap__no-imprimir">
+              <button class="boton boton--secundario boton--sm" type="button" (click)="imprimir()">Imprimir</button>
+              @if (!confirmandoRegenerar()) {
+                <button class="boton boton--sutil boton--sm" type="button" (click)="confirmandoRegenerar.set(true)">
+                  Regenerar QR
+                </button>
+              } @else {
+                <span class="peq">El QR actual dejará de servir; las asistencias se conservan.</span>
+                <button class="boton boton--peligro boton--sm" type="button" (click)="regenerar()">Sí, regenerar</button>
+                <button class="boton boton--secundario boton--sm" type="button" (click)="confirmandoRegenerar.set(false)">
+                  No
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      } @else if (r.sesion.fecha && r.sesion.estadoVentana === 'CERRADA') {
+        <p class="aviso aviso--info">
+          Sesión ya realizada: queda como histórico, sin QR ni convocatoria (CU-071 FE-03). Documéntela con
+          asistencia manual y evidencias.
+        </p>
+      } @else if (!r.sesion.fecha) {
+        <p class="peq secundario">El QR nace al fijar la fecha de la sesión.</p>
+      }
+    </section>
+
+    <!-- Convocatoria (CU-074) ------------------------------------------------ -->
+    <section class="tarjeta cap__seccion cap__no-imprimir">
+      <div class="cap__seccion-cab">
+        <h2 class="t3">Convocatoria</h2>
+        <button class="boton boton--primario boton--sm" type="button" [disabled]="!r.sesion.tieneQr || r.sesion.estadoVentana === 'CERRADA' || convocando()"
+                (click)="convocar()">
+          {{ convocando() ? 'Enviando…' : 'Convocar ahora' }}
+        </button>
+      </div>
+      <p class="micro secundario">
+        Envía a cada destinatario activo la notificación en su bandeja y un correo con el QR. Si nadie convoca, la
+        tarea de las 6 a. m. lo hace el día anterior, y el mismo día manda un recordatorio a quien aún no ha
+        confirmado.
+      </p>
+      @if (avisoConvocatoria()) {
+        <p class="aviso aviso--info" role="status">{{ avisoConvocatoria() }}</p>
+      }
+      @if (noRecibieron().length) {
+        <p class="aviso aviso--advertencia">
+          {{ noRecibieron().length }} envío(s) no llegaron ni a la bandeja ni al correo. Reenvíe o registre su
+          asistencia manualmente.
+        </p>
+      }
+      @if (envios().length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr><th>Empleado</th><th>Envío</th><th>Bandeja</th><th>Correo</th><th>Cuándo</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (e of envios(); track e.id) {
+                <tr>
+                  <td>{{ e.empleado.nombre }}</td>
+                  <td>{{ etiquetaTipoEnvio[e.tipo] }}{{ e.porLaTareaProgramada ? ' (automático)' : '' }}</td>
+                  <td>{{ etiquetaNotificacion[e.notificacion] }}</td>
+                  <td [title]="e.detalle ?? ''">{{ etiquetaCorreo[e.correo] }}</td>
+                  <td>{{ e.enviadaEn | date: 'dd/MM HH:mm' }}</td>
+                  <td>
+                    @if (e.tipo === 'CONVOCATORIA' && r.sesion.estadoVentana !== 'CERRADA') {
+                      <button class="boton boton--sutil boton--sm" type="button" (click)="reenviar(e.empleado.id)">
+                        Reenviar
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="peq secundario">Aún no se ha convocado esta sesión.</p>
+      }
+    </section>
+
+    <!-- Asistencias y resultados (CU-078) ------------------------------------ -->
+    <section class="tarjeta cap__seccion">
+      <h2 class="t3">Asistencia ({{ r.asistentes.length }})</h2>
+      @if (r.asistentes.length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Empleado</th><th>Registrada</th><th>Origen</th><th>Quiz</th><th class="cap__no-imprimir"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of r.asistentes; track a.asistencia.id) {
+                <tr>
+                  <td>
+                    {{ a.empleado.nombre }}
+                    <div class="micro secundario">{{ a.empleado.identificacion }}</div>
+                    @if (a.asistencia.adicionalAlPublico) {
+                      <span class="marca marca--neutro">No convocado</span>
+                    }
+                  </td>
+                  <td>{{ a.asistencia.registradaEn | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    <span class="marca" [class.marca--exito]="a.asistencia.origen === 'CONFIRMADO_POR_QR'"
+                          [class.marca--advertencia]="a.asistencia.origen === 'REGISTRADO_MANUALMENTE'">
+                      {{ etiquetaOrigen[a.asistencia.origen] }}</span>
+                    @if (a.asistencia.motivoRegistroManual) {
+                      <div class="micro secundario">{{ a.asistencia.motivoRegistroManual }}</div>
+                    }
+                  </td>
+                  <td>
+                    @if (a.asistencia.respondidoEn) {
+                      {{ a.asistencia.puntaje }}
+                      @if (a.asistencia.apruebaMinimo === false) {
+                        <span class="marca marca--error">Bajo el mínimo</span>
+                      } @else if (a.asistencia.apruebaMinimo === true) {
+                        <span class="marca marca--exito">Aprueba</span>
+                      }
+                    } @else if (r.cuestionario) {
+                      <span class="peq secundario">Pendiente</span>
+                    } @else {
+                      <span class="peq secundario">—</span>
+                    }
+                  </td>
+                  <td class="cap__no-imprimir">
+                    @if (a.asistencia.respondidoEn) {
+                      <button class="boton boton--sutil boton--sm" type="button" (click)="verRespuestas(a.asistencia.id)">
+                        Ver respuestas
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="peq secundario">Ningún convocado ha registrado asistencia.</p>
+      }
+
+      @if (r.convocadosSinAsistencia.length) {
+        <h3 class="peq-fuerte">Convocados que no registran asistencia ({{ r.convocadosSinAsistencia.length }})</h3>
+        <ul class="cap__lista">
+          @for (e of r.convocadosSinAsistencia; track e.id) {
+            <li><span class="peq">{{ e.nombre }} · {{ e.identificacion }}</span></li>
+          }
+        </ul>
+      }
+
+      @if (respuestas(); as q) {
+        <div class="tarjeta cap__seccion">
+          <div class="cap__seccion-cab">
+            <h3 class="peq-fuerte">
+              Respuestas de {{ q.asistente.empleado.nombre }} · versión {{ q.cuestionario.version }} ·
+              {{ q.asistente.asistencia.puntaje }} puntos
+            </h3>
+            <button class="boton boton--sutil boton--sm" type="button" (click)="respuestas.set(null)">Cerrar</button>
+          </div>
+          @for (p of q.cuestionario.preguntas; track p.id; let i = $index) {
+            <div>
+              <p class="peq-fuerte">{{ i + 1 }}. {{ p.enunciado }}</p>
+              <ul class="cap__lista">
+                @for (o of p.opciones; track o.id) {
+                  <li>
+                    <span class="peq">{{ o.texto }}</span>
+                    <span class="cap__acciones">
+                      @if (elegida(q, p.id) === o.id) {
+                        <span class="marca" [class.marca--exito]="o.correcta" [class.marca--error]="!o.correcta">Elegida</span>
+                      }
+                      @if (o.correcta) {
+                        <span class="marca marca--info">Correcta</span>
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Registro manual (CU-079) --------------------------------------------- -->
+    @if (r.sesion.estado !== 'CANCELADA') {
+      <section class="tarjeta cap__seccion cap__no-imprimir">
+        <h2 class="t3">Registrar asistencia manualmente</h2>
+        <p class="micro secundario">
+          Para quien asistió y no confirmó por QR, por ejemplo transcribiendo una planilla de firmas. Queda marcada como
+          manual y a su nombre. Se admite fuera de la ventana. No marca la sesión como ejecutada: para eso, cargue la
+          evidencia.
+        </p>
+        <recuca-buscador-de-empleados [yaElegidos]="ids(elegidos())" (elegido)="agregar($event)" />
+        @if (elegidos().length) {
+          <ul class="cap__lista">
+            @for (e of elegidos(); track e.id) {
+              <li>
+                <span class="peq">{{ e.nombre }} · {{ e.identificacion }}</span>
+                <button class="boton boton--sutil boton--sm" type="button" (click)="quitar(e.id)">Quitar</button>
+              </li>
+            }
+          </ul>
+          <label class="campo">
+            <span class="campo__etiqueta">Motivo (opcional)</span>
+            <input class="campo__caja" type="text" name="motivo" maxlength="500" [value]="motivo()"
+                   (input)="motivo.set($any($event.target).value)" />
+          </label>
+          <div class="cap__acciones">
+            <button class="boton boton--primario boton--sm" type="button" (click)="registrarManual()">
+              Registrar {{ elegidos().length }} asistencia(s)
+            </button>
+          </div>
+        }
+        @if (errorManual()) {
+          <p class="aviso aviso--error" role="alert">{{ errorManual() }}</p>
+        }
+        @if (resultadoManual(); as rm) {
+          <ul class="aviso aviso--info">
+            @for (x of rm; track x.empleadoId) {
+              <li>{{ x.nombre ?? ('Empleado #' + x.empleadoId) }}: {{ textoDesenlace(x) }}</li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- Evidencias y observaciones (CU-080) ---------------------------------- -->
+      <section class="tarjeta cap__seccion cap__no-imprimir">
+        <div class="cap__seccion-cab">
+          <h2 class="t3">Evidencias</h2>
+          <label class="cap__casilla">
+            <input type="checkbox" [checked]="incluirRetiradas()" (change)="alternarRetiradas($any($event.target).checked)" />
+            Incluir las retiradas de la vista
+          </label>
+        </div>
+        <p class="micro secundario">Fotografías o documentos en JPG, PNG o PDF. Cargar una marca la sesión como ejecutada.</p>
+        <div class="cap__filtros">
+          <label class="campo">
+            <span class="campo__etiqueta">Archivo</span>
+            <input #entrada class="campo__caja" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                   (change)="elegirArchivo(entrada)" />
+          </label>
+          <label class="campo" style="flex: 1">
+            <span class="campo__etiqueta">Descripción (opcional)</span>
+            <input class="campo__caja" type="text" maxlength="500" [value]="descripcion()"
+                   (input)="descripcion.set($any($event.target).value)" />
+          </label>
+          <button class="boton boton--primario boton--sm" type="button" [disabled]="!archivo() || cargandoEvidencia()"
+                  (click)="cargarEvidencia(entrada)">
+            {{ cargandoEvidencia() ? 'Cargando…' : 'Cargar' }}
+          </button>
+        </div>
+        @if (errorEvidencia()) {
+          <p class="aviso aviso--error" role="alert">{{ errorEvidencia() }}</p>
+        }
+        <ul class="cap__lista">
+          @for (e of evidencias(); track e.id) {
+            <li>
+              <div class="cap__fila-texto">
+                <span class="peq">{{ e.nombre }} · {{ e.formato }} · {{ tamano(e.tamanoBytes) }}</span>
+                <span class="micro secundario">
+                  {{ e.cargadaEn | date: 'dd/MM/yyyy HH:mm' }}{{ e.descripcion ? ' · ' + e.descripcion : '' }}
+                </span>
+              </div>
+              <span class="cap__acciones">
+                @if (e.estado === 'RETIRADO_DE_VISTA') {
+                  <span class="marca marca--neutro">Retirada de la vista</span>
+                }
+                <button class="boton boton--sutil boton--sm" type="button" (click)="descargarEvidencia(e)">Descargar</button>
+                @if (e.estado === 'VISIBLE') {
+                  <button class="boton boton--sutil boton--sm" type="button" (click)="retirarEvidencia(e.id)">
+                    Retirar de la vista
+                  </button>
+                }
+              </span>
+            </li>
+          } @empty {
+            <li class="peq secundario">Sin evidencias.</li>
+          }
+        </ul>
+
+        <label class="campo">
+          <span class="campo__etiqueta">Observaciones de la ejecución</span>
+          <textarea class="campo__caja" rows="3" maxlength="1000" [value]="observaciones()"
+                    (input)="observaciones.set($any($event.target).value)"></textarea>
+        </label>
+        <div class="cap__acciones">
+          <button class="boton boton--secundario boton--sm" type="button" (click)="guardarObservaciones()">
+            Guardar observaciones
+          </button>
+          @if (avisoObservaciones()) {
+            <span class="peq">{{ avisoObservaciones() }}</span>
+          }
+        </div>
+      </section>
+    }
+  }
+</main>

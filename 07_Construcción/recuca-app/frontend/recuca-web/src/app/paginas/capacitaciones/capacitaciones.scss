@@ -1,0 +1,153 @@
+@use '../../../estilos/tokens' as t;
+
+// M09 · estilos compartidos por las pantallas de capacitaciones (DEC-205).
+
+:host {
+  display: block;
+}
+
+.cap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+
+  &--angosta {
+    max-width: 760px;
+  }
+}
+
+.cap__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--e-sm);
+}
+
+.cap__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-xs);
+}
+
+.cap__seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-md);
+}
+
+.cap__seccion-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-sm);
+}
+
+.cap__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-sm);
+
+  .campo {
+    min-width: 140px;
+  }
+}
+
+.cap__rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--e-md);
+}
+
+.cap__cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--e-md);
+}
+
+.cap__cifra,
+.cap__fila-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+  min-width: 0;
+}
+
+.cap__grande {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.cap__meses {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--e-xs);
+
+  @include t.en-movil {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.cap__casilla,
+.cap__opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--e-xs);
+  font-size: var(--texto-sm);
+}
+
+.cap__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+
+  > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-sm);
+    padding: var(--e-sm) 0;
+    border-bottom: 1px solid var(--borde-sutil);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.cap__pregunta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+  padding: var(--e-md);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-md);
+
+  &--faltante {
+    border-color: var(--fondo-peligro);
+  }
+}
+
+.cap__opcion .campo__caja {
+  flex: 1;
+}
+
+@media print {
+  .cap__no-imprimir {
+    display: none !important;
+  }
+}

@@ -96,6 +96,25 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
         try (Connection comoSuperusuario = contenedor.createConnection("");
              Statement sentencia = comoSuperusuario.createStatement()) {
             sentencia.execute("DELETE FROM compartido.registro_auditoria");
+            sentencia.execute("DELETE FROM capacitaciones.respuesta_quiz");
+            sentencia.execute("DELETE FROM capacitaciones.respuesta_induccion");
+            sentencia.execute("DELETE FROM capacitaciones.asistencia_actividad");
+            sentencia.execute("DELETE FROM capacitaciones.resultado_induccion");
+            sentencia.execute("DELETE FROM capacitaciones.aviso_induccion");
+            sentencia.execute("DELETE FROM capacitaciones.opcion_pregunta");
+            sentencia.execute("DELETE FROM capacitaciones.pregunta_quiz");
+            sentencia.execute("DELETE FROM capacitaciones.cuestionario");
+            sentencia.execute("DELETE FROM capacitaciones.induccion");
+            sentencia.execute("DELETE FROM capacitaciones.evidencia_sesion");
+            sentencia.execute("DELETE FROM capacitaciones.convocatoria_sesion");
+            sentencia.execute("DELETE FROM capacitaciones.codigo_qr_anterior");
+            sentencia.execute("DELETE FROM capacitaciones.sesion_actividad");
+            sentencia.execute("DELETE FROM capacitaciones.destinatario_actividad");
+            sentencia.execute("DELETE FROM capacitaciones.actividad_cargo");
+            sentencia.execute("DELETE FROM capacitaciones.actividad_area");
+            sentencia.execute("DELETE FROM capacitaciones.actividad");
+            sentencia.execute("DELETE FROM capacitaciones.participante_capacitacion_externa");
+            sentencia.execute("DELETE FROM capacitaciones.capacitacion_externa");
             // CU-030/CU-037: sin FK (referencia polimórfica, DEC-045), se limpia sola.
             sentencia.execute("DELETE FROM compartido.aviso_vencimiento_emitido");
             // M04: contratos.contrato referencia empleado, periodo_laboral y
