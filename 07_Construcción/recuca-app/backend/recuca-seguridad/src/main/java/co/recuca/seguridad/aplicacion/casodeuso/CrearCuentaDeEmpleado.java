@@ -118,9 +118,10 @@ public class CrearCuentaDeEmpleado {
 
         // FE-05: el aviso es efecto secundario. Si falla, la cuenta queda
         // creada y operativa; se registra el fallo y se advierte al administrador.
-        boolean avisoEnviado = true;
+        boolean avisoEnviado;
         try {
-            notificador.credencialInicialEmitida(persistida);
+            // DEC-205 · verdadero solo si el correo le llegó al titular.
+            avisoEnviado = notificador.credencialInicialEmitida(persistida);
         } catch (RuntimeException e) {
             avisoEnviado = false;
             auditor.registrar(asiento(AccionAuditable.CREDENCIAL_INICIAL_REEMITIDA,
@@ -204,10 +205,10 @@ public class CrearCuentaDeEmpleado {
         auditor.registrarConLaOperacion(asiento(AccionAuditable.IDENTIFICADOR_CORREGIDO,
                 ResultadoDeLaAccion.EXITOSO, persistida, ejecutadaPor,
                 "Corrección antes del primer ingreso; anterior: " + anterior));
-        notificador.credencialInicialEmitida(persistida);
+        boolean avisoEnviado = notificador.credencialInicialEmitida(persistida);
 
         return new Respuesta(persistida.id().orElseThrow(), persistida.identificador().valor(),
-                persistida.credencialInicial().map(CredencialInicial::caducaEl).orElse(null), true);
+                persistida.credencialInicial().map(CredencialInicial::caducaEl).orElse(null), avisoEnviado);
     }
 
     private AsientoAuditoria asiento(AccionAuditable accion, ResultadoDeLaAccion resultado,

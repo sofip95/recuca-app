@@ -70,16 +70,15 @@ export interface CuentaDelEmpleado {
 /**
  * Lo que el sistema NO hizo, dicho al administrador (DEC-145).
  *
- * `avisoEnviado` viene `true` siempre que el notificador no lance excepción, y el
- * notificador provisional (`NotificadorPorRegistro`) solo escribe una línea en el
- * log y regresa con normalidad: el backend responde «aviso enviado» cuando no se
- * envió nada. Mientras M14 (correo) no exista, la pantalla **no** se fía de ese
- * campo y advierte siempre: la persona no fue avisada y hay que decírselo por otro
- * medio. La credencial no viaja en ningún aviso, así que este texto tampoco la
+ * Desde DEC-205 el servidor envía al empleado un correo con su usuario y las
+ * instrucciones, y `avisoEnviado` dice si salió. Este texto se muestra solo
+ * cuando no salió: sin servidor de correo configurado o con un fallo de envío.
+ * La credencial no viaja en ningún aviso, así que este texto tampoco la
  * contiene: solo dice cuál es (el número de documento, que el empleado ya conoce).
  */
 export const AVISO_SIN_CORREO =
-  'El sistema todavía no envía correos (M14): el empleado no ha sido avisado. Comuníquele usted ' +
+  'No se pudo enviar el correo al empleado (el sistema no tiene servidor de correo o el envío falló): ' +
+  'no ha sido avisado. Comuníquele usted ' +
   'su usuario (su correo), que su contraseña inicial es su número de documento y que debe ' +
   'cambiarla en el primer ingreso.';
 

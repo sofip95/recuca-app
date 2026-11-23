@@ -79,6 +79,8 @@ public abstract class BaseDeDatosDePruebas {
     @BeforeAll
     void limpiarDatosDePruebasAnteriores() {
         jdbcDeLimpieza.execute("DELETE FROM compartido.registro_auditoria");
+        jdbcDeLimpieza.execute("DELETE FROM firma.firmante");
+        jdbcDeLimpieza.execute("DELETE FROM firma.solicitud_firma");
         jdbcDeLimpieza.execute("DELETE FROM capacitaciones.respuesta_quiz");
         jdbcDeLimpieza.execute("DELETE FROM capacitaciones.respuesta_induccion");
         jdbcDeLimpieza.execute("DELETE FROM capacitaciones.asistencia_actividad");

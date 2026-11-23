@@ -96,6 +96,8 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
         try (Connection comoSuperusuario = contenedor.createConnection("");
              Statement sentencia = comoSuperusuario.createStatement()) {
             sentencia.execute("DELETE FROM compartido.registro_auditoria");
+            sentencia.execute("DELETE FROM firma.firmante");
+            sentencia.execute("DELETE FROM firma.solicitud_firma");
             sentencia.execute("DELETE FROM capacitaciones.respuesta_quiz");
             sentencia.execute("DELETE FROM capacitaciones.respuesta_induccion");
             sentencia.execute("DELETE FROM capacitaciones.asistencia_actividad");

@@ -52,8 +52,11 @@ const CODIGOS_QUE_INVALIDAN_LA_FICHA = new Set([
  * confirmación (CU-003 paso 4, CU-130 paso 2), y los textos de advertencia son los
  * que esos pasos piden.
  *
- * **No usa `avisoEnviado`** de las respuestas: hoy vale `true` aunque no se envíe nada
- * (DEC-145). Advierte siempre que el empleado no fue avisado.
+ * Desde DEC-205 **sí usa `avisoEnviado`**: el servidor envía al empleado un correo
+ * con su usuario y las instrucciones (nunca la contraseña), y el campo dice si
+ * salió. Si no salió (sin servidor de correo o fallo), advierte que hay que
+ * avisarle por otro medio. Hasta DEC-205 el campo valía `true` aunque no se
+ * enviara nada (DEC-145) y la pantalla advertía siempre.
  */
 @Component({
   selector: 'recuca-acciones-de-cuenta',

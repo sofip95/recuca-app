@@ -84,12 +84,46 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
                 "La cuenta administradora de respaldo se usó para iniciar sesión (RF-USR-14, RF-USR-15).");
     }
 
+    /**
+     * CU-003 paso 10 y CU-130 paso 9. Al administrador, por la bandeja (y el
+     * correo de RF-USR-15). Al titular, desde DEC-205, por correo: su usuario,
+     * que la contraseña inicial es su número de documento, que vence y que debe
+     * cambiarla al primer ingreso. <b>La contraseña NUNCA viaja</b> (ver el
+     * puerto): el titular ya conoce su cédula. Devuelve si el correo al titular
+     * salió; nunca lanza por el correo.
+     */
     @Override
-    public void credencialInicialEmitida(CuentaAcceso cuenta) {
-        // La contraseña NUNCA viaja aquí (RF-USR-15, ver también el puerto): el
-        // titular ya conoce su cédula, y el aviso solo confirma que ocurrió.
+    public boolean credencialInicialEmitida(CuentaAcceso cuenta) {
         emitir("Credencial reemitida", "Se emitió o reemitió la credencial de la cuenta "
                 + cuenta.identificador().valor() + " (CU-003, CU-130, RF-USR-15).");
+
+        String usuario = cuenta.identificador().valor();
+        String vence = cuenta.credencialInicial()
+                .map(c -> java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                        .format(c.caducaEl().atZone(java.time.ZoneId.of("America/Bogota"))))
+                .orElse(null);
+        String texto = "Se creó o se restableció su acceso a Recuca.\n\n"
+                + "Usuario: " + usuario + "\n"
+                + "Contraseña inicial: su número de documento de identidad, sin puntos ni espacios. "
+                + "Por seguridad no se escribe en este correo.\n"
+                + (vence == null ? "" : "Esa contraseña inicial vence el " + vence + ".\n")
+                + "Al ingresar por primera vez, el sistema le pedirá cambiarla.\n\n"
+                + "Ingrese en: " + urlPublica + "/acceso\n\n"
+                + "Si usted no esperaba este correo, avise al administrador del sistema.";
+        if (!correo.configurado()) {
+            log.warn("Sin servidor de correo (RECUCA_SMTP_HOST) · CU-003/CU-130 · aviso de credencial NO enviado "
+                   + "al titular {}", cuenta);
+            return false;
+        }
+        try {
+            correo.enviar(usuario, "Su acceso a Recuca", texto,
+                    "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#1f2937\"><p>"
+                    + ServidorDeCorreo.html(texto).replace("\n", "<br>") + "</p></div>", null);
+            return true;
+        } catch (RuntimeException e) {
+            log.warn("CU-003/CU-130 · el correo de credencial al titular {} falló: {}", cuenta, e.getMessage());
+            return false;
+        }
     }
 
     /**

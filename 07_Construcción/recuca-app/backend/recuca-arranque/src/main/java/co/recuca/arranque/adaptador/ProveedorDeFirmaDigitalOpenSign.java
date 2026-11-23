@@ -71,10 +71,15 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
     private volatile String nombreRemitente;
     private volatile String organizacionRemitente;
 
+    /** DEC-205 · el SMTP de Recuca; si está configurado, la invitación a firmar sale por él. */
+    private final ServidorDeCorreo servidorDeCorreo;
+
     public ProveedorDeFirmaDigitalOpenSign(@Value("${recuca.opensign.url}") String url,
                                            @Value("${recuca.opensign.app-id}") String appId,
                                            @Value("${recuca.opensign.correo}") String correo,
-                                           @Value("${recuca.opensign.clave}") String clave) {
+                                           @Value("${recuca.opensign.clave}") String clave,
+                                           ServidorDeCorreo servidorDeCorreo) {
+        this.servidorDeCorreo = servidorDeCorreo;
         this.rest = RestClient.builder().baseUrl(url).build();
         this.appId = appId;
         this.correo = correo;
@@ -341,6 +346,28 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
         String html = "<p>" + nombreRemitente + " (" + organizacionRemitente + ") te ha solicitado revisar y firmar "
                 + "<b>" + nombreDocumento + "</b>.</p>"
                 + "<p><a href=\"" + enlace + "\">Abrir y firmar el documento</a></p>";
+
+        // DEC-205 · con SMTP propio, la invitación sale por Recuca y llega de
+        // verdad al buzón del firmante (el correo de OpenSign local solo llega a
+        // su MailHog). Si no hay SMTP o el envío falla, se usa el de OpenSign.
+        if (servidorDeCorreo.configurado()) {
+            try {
+                String texto = nombreRemitente + " (" + organizacionRemitente + ") le solicitó revisar y firmar \""
+                        + nombreDocumento + "\".\n\nAbra este enlace para firmarlo en OpenSign:\n" + enlace
+                        + "\n\nTambién lo encuentra en Recuca, en «Mis firmas».";
+                servidorDeCorreo.enviar(firmante.correo(), "Documento para firmar: " + nombreDocumento + " · Recuca",
+                        texto, "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#1f2937\">"
+                        + "<p>" + ServidorDeCorreo.html(nombreRemitente) + " (" + ServidorDeCorreo.html(organizacionRemitente)
+                        + ") le solicitó revisar y firmar <b>" + ServidorDeCorreo.html(nombreDocumento) + "</b>.</p>"
+                        + "<p><a href=\"" + ServidorDeCorreo.html(enlace) + "\">Abrir y firmar el documento</a></p>"
+                        + "<p style=\"color:#6b7280;font-size:12px\">También lo encuentra en Recuca, en «Mis firmas».</p>"
+                        + "</div>", null);
+                return;
+            } catch (RuntimeException e) {
+                log.warn("DEC-205 · la invitación a firmar por el SMTP de Recuca falló para {}; se intenta con "
+                        + "OpenSign: {}", firmante.correo(), e.getMessage());
+            }
+        }
 
         ObjectNode cuerpo = mapper.createObjectNode()
                 .put("from", nombreRemitente)

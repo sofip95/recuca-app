@@ -53,9 +53,9 @@ describe('accionesDeCuenta', () => {
 });
 
 describe('AVISO_SIN_CORREO', () => {
-  it('no afirma que se avisó: dice lo contrario y por qué (M14)', () => {
+  it('no afirma que se avisó: dice lo contrario y por qué (DEC-205)', () => {
     expect(AVISO_SIN_CORREO).toContain('no ha sido avisado');
-    expect(AVISO_SIN_CORREO).toContain('M14');
+    expect(AVISO_SIN_CORREO).toContain('servidor de correo');
     expect(AVISO_SIN_CORREO.toLowerCase()).not.toContain('se envió');
   });
 });
