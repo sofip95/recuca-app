@@ -89,7 +89,8 @@ export interface FilaDeVersion {
   nombreOriginal: string;
   formato: FormatoDeArchivo;
   tamanoBytes: number;
-  origen: 'ADMINISTRADOR' | 'EMPLEADO_BAJO_SOLICITUD';
+  /** `FIRMA_DIGITAL`: la copia firmada que guarda M15 al completarse la firma (DEC-206). */
+  origen: 'ADMINISTRADOR' | 'EMPLEADO_BAJO_SOLICITUD' | 'FIRMA_DIGITAL';
 }
 
 /**
@@ -134,7 +135,8 @@ export interface FilaDeVersionDetallada {
   nombreOriginal: string;
   formato: FormatoDeArchivo;
   tamanoBytes: number;
-  origen: 'ADMINISTRADOR' | 'EMPLEADO_BAJO_SOLICITUD';
+  /** `FIRMA_DIGITAL`: la copia firmada que guarda M15 al completarse la firma (DEC-206). */
+  origen: 'ADMINISTRADOR' | 'EMPLEADO_BAJO_SOLICITUD' | 'FIRMA_DIGITAL';
   fechaCarga: string;
   cargadoPor: number | null;
   solicitudHabilitacionId: number | null;

@@ -126,6 +126,8 @@ export interface SolicitudDeFirma {
   enviadaEn: string;
   /** Si hay copia propia de Recuca descargable (V17); `false` en solicitudes anteriores. */
   tieneArchivoPropio: boolean;
+  /** Si ya está guardada la copia propia del PDF firmado (DEC-206); la guarda el sondeo al completarse la firma. */
+  tieneArchivoFirmado: boolean;
   firmantes: FirmanteConEvidencia[];
 }
 
@@ -202,10 +204,15 @@ export class Firma {
     return this.http.get<SolicitudDeFirma[]>(`${this.base}/solicitudes/firmante/${cuentaId}`);
   }
 
-  /** La copia propia de Recuca del documento enviado (V17). 404 si es anterior y nunca la guardó. */
-  descargar(id: number): Observable<ArchivoDescargado> {
+  /**
+   * Una copia propia de Recuca (DEC-188, DEC-206): `firmada` (el PDF firmado),
+   * `original` (lo que se envió a firma) o, sin indicar, la firmada si existe y
+   * si no la original. 404 si la pedida no existe.
+   */
+  descargar(id: number, copia?: 'firmada' | 'original'): Observable<ArchivoDescargado> {
+    const consulta = copia ? `?copia=${copia}` : '';
     return this.http
-      .get(`${this.base}/solicitudes/${id}/descargar`, { observe: 'response', responseType: 'blob' })
+      .get(`${this.base}/solicitudes/${id}/descargar${consulta}`, { observe: 'response', responseType: 'blob' })
       .pipe(
         map((r) => ({
           archivo: r.body as Blob,

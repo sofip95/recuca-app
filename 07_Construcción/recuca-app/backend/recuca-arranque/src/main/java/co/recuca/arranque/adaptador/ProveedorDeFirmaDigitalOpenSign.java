@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Adaptador de {@link ProveedorDeFirmaDigital} contra la API Parse REST de
@@ -190,20 +191,44 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
      * accesorio sería peor.</p>
      */
     private String huellaDelDocumentoFirmado(String signedUrl) {
+        byte[] pdf = descargarPdf(signedUrl, "calcular su huella");
+        if (pdf == null) {
+            return null;
+        }
+        try {
+            return java.util.HexFormat.of().formatHex(
+                    java.security.MessageDigest.getInstance("SHA-256").digest(pdf));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 no disponible", e);
+        }
+    }
+
+    /**
+     * DEC-206 · el PDF firmado para la copia propia de Recuca. Se pide el documento
+     * otra vez en vez de reusar el {@code SignedUrl} de {@link #consultarEstado}:
+     * su token vence a los pocos minutos y esta descarga puede ocurrir en una vuelta
+     * posterior del sondeo (reintento, o solicitudes firmadas antes de DEC-206).
+     */
+    @Override
+    public Optional<byte[]> descargarDocumentoFirmado(String referenciaProveedor) {
+        asegurarSesion();
+        JsonNode doc = llamar("GET", "/classes/contracts_Document/" + referenciaProveedor, null);
+        if (!doc.path("IsCompleted").asBoolean(false)) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(descargarPdf(doc.path("SignedUrl").asText(null), "guardar su copia"));
+    }
+
+    private byte[] descargarPdf(String signedUrl, String para) {
         if (signedUrl == null || signedUrl.isBlank()) {
             return null;
         }
         try {
             byte[] pdf = RestClient.create().get().uri(java.net.URI.create(signedUrl))
                     .retrieve().body(byte[].class);
-            if (pdf == null || pdf.length == 0) {
-                return null;
-            }
-            return java.util.HexFormat.of().formatHex(
-                    java.security.MessageDigest.getInstance("SHA-256").digest(pdf));
+            return pdf == null || pdf.length == 0 ? null : pdf;
         } catch (Exception e) {
-            log.warn("CU-123 · no se pudo descargar el documento firmado para calcular su huella: {}",
-                    e.getMessage());
+            log.warn("CU-123 · no se pudo descargar el documento firmado para {}: {}", para, e.getMessage());
             return null;
         }
     }

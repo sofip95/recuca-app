@@ -34,8 +34,8 @@ la forma de este repositorio.
 > completos, revisados a mano por Sofía en el navegador contra su backend real (las
 > plantillas de M04, del 13 nov, verificadas en vivo por Claude y sin revisión de Sofía;
 > los reportes de M13, del 17 nov, sin revisión de Sofía).
-> Esquema en **V28**. Suite del backend: **605 pruebas, 0 fallos** (23 nov);
-> frontend: 146 pruebas. Desde DEC-205 hay **correo real por SMTP, opcional**
+> Esquema en **V29** (copia del PDF firmado, DEC-206). Suite del backend: **609
+> pruebas, 0 fallos** (27 nov); frontend: 146 pruebas. Desde DEC-205 hay **correo real por SMTP, opcional**
 > (sección «Correo real»). Lo que queda fuera, a propósito, está en «Lo que no se
 > construyó» al final de la sección de endpoints.
 >
@@ -768,7 +768,7 @@ módulos por puerto.
 | GET | `/api/firma/solicitudes/todas` | Todas, cualquier estado | Admin |
 | GET | `/api/firma/solicitudes/firmante/{cuentaId}` | Lo que firmó o debe firmar una cuenta | Admin |
 | GET | `/api/firma/solicitudes/{id}` | CU-124 · evidencia (identidad, fecha y huella SHA-256 del documento firmado, DEC-199) | Admin |
-| GET | `/api/firma/solicitudes/{id}/descargar` | Copia propia del documento (DEC-188) | Admin |
+| GET | `/api/firma/solicitudes/{id}/descargar` | Copia propia: `?copia=firmada` (el PDF firmado, DEC-206), `?copia=original` (lo enviado, DEC-188); sin parámetro, la firmada si existe | Admin |
 | GET | `/api/firma/mis-firmas` | CU-124 FA-03 | Titular |
 
 CU-123 no tiene endpoint: OpenSign autoalojado no tiene webhooks y el estado lo
@@ -776,6 +776,13 @@ trae un sondeo programado cada 5 minutos
 (`ActualizarEstadoDeSolicitudesDeFirmaProgramada`). Si OpenSign no responde,
 el envío queda guardado como `FALLIDA` y la API responde **502
 `PROVEEDOR_DE_FIRMA_NO_DISPONIBLE`**.
+
+**Copia del PDF firmado (DEC-206).** En cada vuelta, el mismo sondeo descarga de
+OpenSign el PDF de toda solicitud `FIRMADO` que todavía no tenga copia propia
+(`archivo_firmado_*`, V29) y lo guarda en la carpeta `firma` del almacén. Si
+OpenSign no lo entrega, lo reintenta en la vuelta siguiente; el log dice
+cuántas quedan pendientes. Si el documento es del catálogo, la copia queda
+además como versión nueva en la ficha (origen `FIRMA_DIGITAL`).
 
 ### M15 · OpenSign local, para desarrollo
 

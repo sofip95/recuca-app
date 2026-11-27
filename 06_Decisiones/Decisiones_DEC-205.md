@@ -224,3 +224,34 @@ módulo aplazado. CU-115 sigue opcional, y CU-118-A, descartado (DEC-204).
 
 **Pendiente de verificar en vivo** con el backend reiniciado con este código,
 que aplica V28 a la base local.
+
+### Ampliación del 23 de noviembre: el correo real llega también a M01 y M15
+
+Con el SMTP ya configurado (Gmail con contraseña de aplicación), Sofía pidió
+que los demás avisos que antes no salían del sistema llegaran de verdad
+(commit df0f5ba):
+
+- **CU-003 y CU-130 (M01).** Al crear o restablecer una cuenta, el titular
+  recibe un correo con su usuario, la indicación de que la contraseña inicial
+  es su número de documento (nunca la contraseña misma) y su vencimiento. El
+  puerto `NotificadorDeSeguridad.credencialInicialEmitida` devuelve si el
+  correo salió, y la tarjeta de la cuenta en la ficha usa por fin
+  `avisoEnviado`.
+- **CU-122 paso 7 (M15).** La invitación a firmar sale por el SMTP de Recuca,
+  con el enlace de OpenSign. Si no hay SMTP o el envío falla, se usa
+  `sendmailv3` de OpenSign, como antes (en local, ese correo solo llega a su
+  MailHog). Además, cada firmante recibe `FIRMA_PENDIENTE` en su bandeja
+  (`AvisosDeFirmaPorNotificaciones`): ese tipo de aviso existía, pero nadie lo
+  emitía.
+- **Las pruebas nunca envían correo real.** `application-prueba.yml` deja el
+  SMTP vacío, y la suite se corre sin las variables `RECUCA_SMTP_*`. La
+  limpieza de pruebas borra también `firma.*`.
+
+**Verificado.** Prueba HTTP nueva del aviso de firma pendiente
+(`AvisoDeFirmaPendienteComoAplicacionTest`). Suite completa el 26 nov: 606
+pruebas, 0 fallos. Sofía verificó en vivo el correo de convocatoria y el de
+credencial. **El 26 nov se verificó en vivo la firma**, con la solicitud #19
+(tipo «Otro», solo al empleado #47): la invitación salió por el SMTP de
+Recuca, MailHog quedó vacío, el aviso `FIRMA_PENDIENTE` quedó en la bandeja
+del #47 y Sofía firmó desde el enlace del correo. El sondeo la pasó a
+`FIRMADO`. Esa prueba mostró el defecto que corrige DEC-206.

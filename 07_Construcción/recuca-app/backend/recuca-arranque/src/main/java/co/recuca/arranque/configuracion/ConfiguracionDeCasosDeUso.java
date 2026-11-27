@@ -1064,9 +1064,9 @@ public class ConfiguracionDeCasosDeUso {
     public ActualizarEstadoDeSolicitudesDeFirma actualizarEstadoDeSolicitudesDeFirma(
             SolicitudDeFirmaRepositorio solicitudes, EstadoDelFirmante estadoDelFirmante,
             ProveedorDeFirmaDigital proveedor, Auditor auditor, GestorDeTransacciones transacciones,
-            PublicadorDeEventos eventos, Reloj reloj) {
+            PublicadorDeEventos eventos, Reloj reloj, AlmacenDeArchivos almacen) {
         return new ActualizarEstadoDeSolicitudesDeFirma(solicitudes, estadoDelFirmante, proveedor, auditor,
-                transacciones, eventos, reloj);
+                transacciones, eventos, reloj, almacen);
     }
 
     /** CU-124. */

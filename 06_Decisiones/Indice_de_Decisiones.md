@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 17 de noviembre de 2026
-· **Total: 200 decisiones**, de las cuales 192 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 27 de noviembre de 2026
+· **Total: 202 decisiones**, de las cuales 194 vigentes, 3 sustituidas o anuladas
 y 5 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -96,6 +96,8 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-202 | `06_Decisiones/Decisiones_DEC-202.md` | Extracto |
 | DEC-203 | `06_Decisiones/Decisiones_DEC-203.md` | Extracto |
 | DEC-204 | `06_Decisiones/Decisiones_DEC-204.md` | Extracto |
+| DEC-205 | `06_Decisiones/Decisiones_DEC-205.md` | Extracto (aún no copiado al consolidado) |
+| DEC-206 | `06_Decisiones/Decisiones_DEC-206.md` | Extracto (aún no copiado al consolidado) |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -731,6 +733,24 @@ exportación. Detalle en `Decisiones_DEC-204`.
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 204 | Se construyen CU-116 (asistencia y novedades) y CU-117 (ausentismos por periodo) en un módulo Maven nuevo, `recuca-reportes`, que solo lee (dos puertos que implementa `recuca-arranque`, `reportes.v_calendario_empleado` de V10). CU-117: la tabla muestra todos los estados y los totales suman solo las aprobadas, con sus días digitados completos aunque crucen el borde del periodo; por defecto, solo el periodo laboral vigente. CU-116: días calendario distintos, sin columnas de jornada. Rango máximo de 366 días. El soporte de una novedad pasa a poder descargarse, con la descarga auditada (`SOPORTE_DE_NOVEDAD_DESCARGADO`). CU-118-A no se construye: la exportación la da la caracterización RGH-008 (DEC-196). CU-115 sigue opcional. Sustituye parcialmente a DEC-097 y DEC-147 en la parte de M13 | 17 nov | Aceptada · decisión de Sofía (construir sin exportar) · 22 pruebas nuevas en el backend y 6 en el frontend · verificado en vivo el 18 nov en Edge con los empleados #3 y #47 (cifras contrastadas contra la base, descarga del soporte auditada); corregido y verificado en vivo un defecto (el reporte anterior quedaba visible bajo el error de rango) · periodos anteriores verificados en vivo con un empleado de prueba nuevo, el #48, retirado |
+
+## Bloque 47 · M09: capacitaciones completas, con QR y correo real (DEC-205)
+
+Sofía pidió construir M09, lo único que quedaba del sistema. Detalle en
+`Decisiones_DEC-205`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 205 | Se construye M09 completo (CU-071 a CU-083) en el módulo `recuca-capacitaciones`, con V28. QR nativo con ZXing; la convocatoria y el recordatorio salen por la bandeja (M14) y por SMTP real (`RECUCA_SMTP_*`, opcional); la ejecución de CU-083 se cuenta por sesión (evidencia o al menos una asistencia por QR); examen de inducción nativo; tarea diaria de las 6 a. m. Pantalla `/acceso/restablecer` (CU-128) y regreso con `?volverA=` tras el inicio de sesión. Ampliación del 23 nov: correo real de credencial (CU-003/CU-130), invitación a firmar por el SMTP de Recuca y aviso `FIRMA_PENDIENTE` en la bandeja (M15). Sustituye parcialmente a DEC-097 y DEC-147 en la parte de M09 | 18 a 23 nov | Aceptada · decisiones de Sofía (correo, QR, ejecución por sesión, inducción nativa) · suite completa 606 pruebas, frontend 146 · correos de convocatoria y de credencial verificados en vivo por Sofía · invitación a firmar por SMTP verificada en vivo el 26 nov (#19) · resto de M09 pendiente de verificar en vivo |
+
+## Bloque 48 · M15: Recuca guarda el PDF firmado (DEC-206)
+
+La prueba en vivo de DEC-205 mostró que el documento firmado solo existía en
+OpenSign. Detalle en `Decisiones_DEC-206`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 206 | El sondeo (CU-123) guarda la copia propia del PDF firmado (`archivo_firmado_*`, V29) en un paso aparte que se reintenta y que recupera las solicitudes firmadas antes. Si el documento es del catálogo, la copia queda como versión nueva de la ficha con origen `FIRMA_DIGITAL`, sin borrar la marca de firmado y solo si la versión vigente es la que se envió. La descarga admite `?copia=firmada\|original` (sin parámetro, la firmada si existe) | 26 y 27 nov | Aceptada · decisiones de Sofía (guardar el firmado; versión nueva en la ficha) · 3 pruebas nuevas · suite completa 609 pruebas · las 5 solicitudes firmadas se recuperaron en vivo el 27 nov, con la huella comprobada · verificado en vivo en Edge el 27 nov: descarga del firmado y del original (#19) y versión firmada en la ficha del #47 con un documento del catálogo (#20, Dotación) |
 ---
 
 ## Decisiones no vigentes, en un solo sitio
@@ -742,8 +762,8 @@ exportación. Detalle en `Decisiones_DEC-204`.
 | 063 | El cambio de contraseña cierra todas las sesiones | Anulada por **DEC-065**: se decidió sobre algo que CU-129 ya había resuelto |
 | 105 | Enlaces solo sobre superficie blanca | Sustituida parcialmente por **DEC-106**: se corrigió el color en vez de restringir el uso |
 | 184 | Un empleado puede tener más de un mapeo `ACTIVO` | Sustituida parcialmente por **DEC-192**: un solo dispositivo activo por empleado, reforzado en la base (V22); el resto de DEC-184 sigue vigente |
-| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201** (CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo) por **DEC-203** (M08 y M10 quedan cubiertos por la biblioteca) y por **DEC-204** (CU-116 y CU-117 se construyen, CU-118-A se descarta); el resto del recorte sigue vigente |
-| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, **DEC-203** y **DEC-204**, en la misma parte que DEC-097 |
+| 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201** (CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo) por **DEC-203** (M08 y M10 quedan cubiertos por la biblioteca) por **DEC-204** (CU-116 y CU-117 se construyen, CU-118-A se descarta) y por **DEC-205** (M09 se construye); el resto del recorte sigue vigente |
+| 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, **DEC-203**, **DEC-204** y **DEC-205**, en la misma parte que DEC-097 |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,
@@ -751,7 +771,7 @@ conforme a la regla de inmutabilidad declarada en la cabecera de `Decisiones.md`
 
 ## Decisiones pendientes de tomar
 
-**Ninguna, al 17 de noviembre de 2026.** Las tres dependencias externas que
+**Ninguna, al 27 de noviembre de 2026.** Las tres dependencias externas que
 llegó a tener el proyecto quedaron resueltas:
 
 | Tema | Resuelta | Cómo |

@@ -39,15 +39,26 @@
         {{ etiquetaEstadoSolicitud[s.estado] }}
       </span>
       <button class="boton boton--secundario boton--sm" type="button" (click)="cargar()">Actualizar</button>
+      @if (s.tieneArchivoFirmado) {
+        <button class="boton boton--primario boton--sm" type="button" [disabled]="descargando()" (click)="descargar('firmada')">
+          {{ descargando() ? 'Descargando…' : 'Descargar firmado' }}
+        </button>
+      }
       @if (s.tieneArchivoPropio) {
-        <button class="boton boton--secundario boton--sm" type="button" [disabled]="descargando()" (click)="descargar()">
-          {{ descargando() ? 'Descargando…' : 'Descargar documento' }}
+        <button class="boton boton--secundario boton--sm" type="button" [disabled]="descargando()" (click)="descargar('original')">
+          {{ s.tieneArchivoFirmado ? 'Descargar original (sin firma)' : descargando() ? 'Descargando…' : 'Descargar documento' }}
         </button>
       }
     </header>
 
     @if (errorDescarga()) {
       <p class="aviso aviso--error" role="alert">{{ errorDescarga() }}</p>
+    }
+    @if (s.estado === 'FIRMADO' && !s.tieneArchivoFirmado) {
+      <p class="peq secundario">
+        La copia del documento firmado todavía no está guardada en Recuca: el sondeo programado la trae
+        de OpenSign en su próxima vuelta (cada 5 minutos).
+      </p>
     }
     @if (!s.tieneArchivoPropio) {
       <p class="peq secundario">

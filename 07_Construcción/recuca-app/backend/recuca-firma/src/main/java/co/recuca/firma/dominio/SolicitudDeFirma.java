@@ -32,11 +32,13 @@ public final class SolicitudDeFirma {
     private String detalleFallo;
     private final String nombreDocumento;
     private final ArchivoAlmacenado archivo;
+    private ArchivoAlmacenado archivoFirmado;
 
     private SolicitudDeFirma(SolicitudDeFirmaId id, String documentoTipo, long documentoId,
                              EstadoDeLaSolicitud estado, boolean ordenSecuencial, List<Firmante> firmantes,
                              Instant enviadaEn, CuentaAccesoId enviadaPor, String referenciaProveedor,
-                             String detalleFallo, String nombreDocumento, ArchivoAlmacenado archivo) {
+                             String detalleFallo, String nombreDocumento, ArchivoAlmacenado archivo,
+                             ArchivoAlmacenado archivoFirmado) {
         this.documentoTipo = Textos.obligatorio(documentoTipo, "tipo de documento", 30);
         if (documentoId <= 0) {
             throw new ReglaDeNegocioViolada("DOCUMENTO_INVALIDO", "El identificador del documento debe ser positivo.");
@@ -56,6 +58,10 @@ public final class SolicitudDeFirma {
         this.detalleFallo = detalleFallo;
         this.nombreDocumento = nombreDocumento;
         this.archivo = archivo;
+        if (archivoFirmado != null && estado != EstadoDeLaSolicitud.FIRMADO) {
+            throw new IllegalArgumentException("Solo una solicitud firmada tiene copia del documento firmado");
+        }
+        this.archivoFirmado = archivoFirmado;
     }
 
     /**
@@ -75,7 +81,7 @@ public final class SolicitudDeFirma {
         return new SolicitudDeFirma(null, documentoTipo, documentoId,
                 EstadoDeLaSolicitud.PENDIENTE_DE_FIRMA, ordenSecuencial, firmantes, enviadaEn, enviadaPor,
                 Textos.obligatorio(referenciaProveedor, "referencia del proveedor", 200), null,
-                nombreDocumento, archivo);
+                nombreDocumento, archivo, null);
     }
 
     /** Alta de un intento fallido (CU-122 FE-03): nunca estuvo pendiente de firma. */
@@ -84,7 +90,7 @@ public final class SolicitudDeFirma {
                                            String detalleFallo, String nombreDocumento, ArchivoAlmacenado archivo) {
         return new SolicitudDeFirma(null, documentoTipo, documentoId, EstadoDeLaSolicitud.FALLIDA,
                 ordenSecuencial, firmantes, enviadaEn, enviadaPor, null,
-                Textos.obligatorio(detalleFallo, "detalle del fallo", 1000), nombreDocumento, archivo);
+                Textos.obligatorio(detalleFallo, "detalle del fallo", 1000), nombreDocumento, archivo, null);
     }
 
     /** Reconstrucción desde persistencia. */
@@ -92,10 +98,29 @@ public final class SolicitudDeFirma {
                                              EstadoDeLaSolicitud estado, boolean ordenSecuencial,
                                              List<Firmante> firmantes, Instant enviadaEn, CuentaAccesoId enviadaPor,
                                              String referenciaProveedor, String detalleFallo,
-                                             String nombreDocumento, ArchivoAlmacenado archivo) {
+                                             String nombreDocumento, ArchivoAlmacenado archivo,
+                                             ArchivoAlmacenado archivoFirmado) {
         return new SolicitudDeFirma(Objects.requireNonNull(id, "El id es obligatorio al reconstruir"),
                 documentoTipo, documentoId, estado, ordenSecuencial, firmantes, enviadaEn, enviadaPor,
-                referenciaProveedor, detalleFallo, nombreDocumento, archivo);
+                referenciaProveedor, detalleFallo, nombreDocumento, archivo, archivoFirmado);
+    }
+
+    /**
+     * DEC-206 · Recuca guarda su propia copia del PDF ya firmado, como hizo con el
+     * original al enviarlo (DEC-188): sin ella, el documento firmado solo existía
+     * dentro del proveedor. Una sola vez, y solo sobre una solicitud firmada.
+     */
+    public void adjuntarCopiaFirmada(ArchivoAlmacenado copia) {
+        Objects.requireNonNull(copia, "La copia firmada es obligatoria");
+        if (estado != EstadoDeLaSolicitud.FIRMADO) {
+            throw new ReglaDeNegocioViolada("SOLICITUD_NO_FIRMADA",
+                    "Solo una solicitud firmada puede guardar la copia del documento firmado.");
+        }
+        if (archivoFirmado != null) {
+            throw new ReglaDeNegocioViolada("COPIA_FIRMADA_YA_GUARDADA",
+                    "La copia del documento firmado ya está guardada.");
+        }
+        this.archivoFirmado = copia;
     }
 
     /**
@@ -197,5 +222,10 @@ public final class SolicitudDeFirma {
     /** {@code empty} solo para solicitudes previas a V17, que nunca guardaron copia propia. */
     public Optional<ArchivoAlmacenado> archivo() {
         return Optional.ofNullable(archivo);
+    }
+
+    /** DEC-206 · la copia propia del PDF firmado; {@code empty} hasta que el sondeo la guarda. */
+    public Optional<ArchivoAlmacenado> archivoFirmado() {
+        return Optional.ofNullable(archivoFirmado);
     }
 }

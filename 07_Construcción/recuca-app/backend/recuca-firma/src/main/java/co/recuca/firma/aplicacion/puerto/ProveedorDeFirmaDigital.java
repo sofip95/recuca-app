@@ -2,6 +2,7 @@ package co.recuca.firma.aplicacion.puerto;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * El proveedor externo de firma digital, detrás de un puerto (nota de
@@ -36,6 +37,14 @@ public interface ProveedorDeFirmaDigital {
      * (Arquitectura.md §4, "sin precondiciones bloqueantes") ni el retiro del empleado (CU-017).
      */
     void cancelar(String referenciaProveedor);
+
+    /**
+     * DEC-206 · el PDF firmado, tal como el proveedor lo entrega cuando la solicitud
+     * está completa, para que Recuca guarde su propia copia. {@code empty} si el
+     * proveedor todavía no lo tiene completo o no lo pudo entregar en este momento
+     * (el sondeo lo reintenta en la vuelta siguiente).
+     */
+    Optional<byte[]> descargarDocumentoFirmado(String referenciaProveedor);
 
     record DocumentoAFirmar(byte[] contenido, String nombreArchivo) {}
 

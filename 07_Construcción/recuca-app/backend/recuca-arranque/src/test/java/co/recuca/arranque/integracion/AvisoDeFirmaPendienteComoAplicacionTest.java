@@ -17,6 +17,7 @@ import co.recuca.empleados.dominio.InformacionDeVida;
 import co.recuca.empleados.dominio.PerfilSocial;
 import co.recuca.empleados.dominio.Tallas;
 import co.recuca.empleados.dominio.TipoDocumento;
+import co.recuca.firma.aplicacion.casodeuso.ActualizarEstadoDeSolicitudesDeFirma;
 import co.recuca.firma.aplicacion.puerto.ProveedorDeFirmaDigital;
 import co.recuca.seguridad.aplicacion.casodeuso.AprovisionarCuentasAdministradoras;
 import co.recuca.seguridad.aplicacion.casodeuso.AutenticarCuenta;
@@ -41,20 +42,29 @@ import org.springframework.web.client.RestClient;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 /**
  * CU-122 paso 7 · al enviar a firma, cada firmante recibe en su bandeja el
  * aviso {@code FIRMA_PENDIENTE} (DEC-205). OpenSign va simulado: el correo de
  * invitación lo envía su adaptador y se verificó en vivo.
+ *
+ * <p>DEC-206 · al completarse la firma, el sondeo guarda la copia propia del
+ * PDF firmado; si el documento es del catálogo, queda además como versión
+ * nueva en la ficha, sin perder la marca de firmado.</p>
  */
-@DisplayName("M15 · aviso de firma pendiente en la bandeja del firmante (DEC-205)")
+@DisplayName("M15 · aviso de firma pendiente (DEC-205) y copia del PDF firmado (DEC-206)")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class AvisoDeFirmaPendienteComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
 
@@ -66,12 +76,14 @@ class AvisoDeFirmaPendienteComoAplicacionTest extends BaseDeDatosDePruebasComoAp
     @Autowired private CambiarContrasena cambiar;
     @Autowired private JdbcTemplate jdbc;
     @MockitoBean private ProveedorDeFirmaDigital proveedor;
+    @Autowired private ActualizarEstadoDeSolicitudesDeFirma sondeo;
 
     private static final String CLAVE = "R3cuca-Firma-Aviso-2026*";
     private long cargoId;
     private long turnoId;
     private String tokenAdmin;
     private long cuentaFirmante;
+    private long empleadoFirmante;
 
     @BeforeAll
     void escenario() {
@@ -88,6 +100,7 @@ class AvisoDeFirmaPendienteComoAplicacionTest extends BaseDeDatosDePruebasComoAp
                 ContrasenaEnClaro.deTextoDelBorde("clave-sellada-m15")));
         tokenAdmin = sesionPlena("admin.m15@recuca.com", "8899770001");
         EmpleadoId firmante = alta("8899770002", "firmante.m15@recuca.com", "Fabio");
+        empleadoFirmante = firmante.valor();
         crearCuenta.ejecutar(new CrearCuentaDeEmpleado.Peticion(firmante, null));
         cuentaFirmante = cuentaDe("firmante.m15@recuca.com").valor();
     }
@@ -118,6 +131,75 @@ class AvisoDeFirmaPendienteComoAplicacionTest extends BaseDeDatosDePruebasComoAp
                  WHERE tipo = 'FIRMA_PENDIENTE' AND destinatario_cuenta_id = ?
                    AND titulo LIKE '%Acuerdo de confidencialidad%'""", Integer.class, cuentaFirmante);
         assertThat(avisos).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("al firmarse, Recuca guarda el PDF firmado y lo deja como versión nueva en la ficha")
+    void copiaDelDocumentoFirmado() {
+        long tipoId = jdbc.queryForObject("""
+                INSERT INTO documental.tipo_documento (nombre, obligatoriedad) VALUES ('Acuerdo firmado M15', 'OPCIONAL')
+                RETURNING id""", Long.class);
+        jdbc.update("INSERT INTO documental.tipo_documento_formato (tipo_documento_id, formato) VALUES (?, 'PDF')", tipoId);
+        when(proveedor.enviarAFirma(any(), anyList(), anyBoolean())).thenReturn("doc-catalogo-1");
+        byte[] original = "%PDF-1.4\n% original sin firma\n".getBytes(StandardCharsets.US_ASCII);
+        byte[] firmado = "%PDF-1.4\n% firmado por Fabio\n".getBytes(StandardCharsets.US_ASCII);
+
+        MultiValueMap<String, Object> partes = new LinkedMultiValueMap<>();
+        HttpHeaders cab = new HttpHeaders();
+        cab.setContentType(MediaType.APPLICATION_PDF);
+        partes.add("archivo", new HttpEntity<>(new ByteArrayResource(original) {
+            @Override
+            public String getFilename() { return "acuerdo-catalogo.pdf"; }
+        }, cab));
+        partes.add("tipoDocumentoId", String.valueOf(tipoId));
+        partes.add("empleadoId", String.valueOf(empleadoFirmante));
+        partes.add("firmantes", String.valueOf(cuentaFirmante));
+        RestClient http = RestClient.builder().baseUrl("http://localhost:" + puerto).build();
+        Map<?, ?> enviada = http.post().uri("/api/firma/solicitudes").header("Authorization", "Bearer " + tokenAdmin)
+                .contentType(MediaType.MULTIPART_FORM_DATA).body(partes).retrieve().body(Map.class);
+        long solicitudId = ((Number) enviada.get("id")).longValue();
+        long documentoId = ((Number) enviada.get("documentoId")).longValue();
+
+        when(proveedor.consultarEstado(eq("doc-catalogo-1"))).thenReturn(
+                new ProveedorDeFirmaDigital.EstadoExternoDeSolicitud(true, null, List.of(
+                        new ProveedorDeFirmaDigital.EvidenciaExterna("firmante.m15@recuca.com", true, false,
+                                Instant.parse("2026-11-26T18:42:58Z"), "Fabio Prueba", null, "{}", null))));
+        when(proveedor.descargarDocumentoFirmado(eq("doc-catalogo-1"))).thenReturn(Optional.of(firmado));
+        sondeo.ejecutar();
+
+        Map<String, Object> fila = jdbc.queryForMap(
+                "SELECT estado, archivo_firmado_nombre_original, archivo_firmado_formato FROM firma.solicitud_firma WHERE id = ?",
+                solicitudId);
+        assertThat(fila.get("estado")).isEqualTo("FIRMADO");
+        assertThat(fila.get("archivo_firmado_nombre_original")).isEqualTo("acuerdo-catalogo-firmado.pdf");
+        assertThat(fila.get("archivo_firmado_formato")).isEqualTo("PDF");
+
+        Map<?, ?> evidencia = http.get().uri("/api/firma/solicitudes/" + solicitudId)
+                .header("Authorization", "Bearer " + tokenAdmin).retrieve().body(Map.class);
+        assertThat(evidencia.get("tieneArchivoFirmado")).isEqualTo(true);
+        assertThat(descargar(http, solicitudId, "")).isEqualTo(firmado);
+        assertThat(descargar(http, solicitudId, "?copia=firmada")).isEqualTo(firmado);
+        assertThat(descargar(http, solicitudId, "?copia=original")).isEqualTo(original);
+
+        List<Map<String, Object>> versiones = jdbc.queryForList(
+                "SELECT numero, origen, vigente, archivo_nombre_original FROM documental.version_documento "
+                + "WHERE documento_empleado_id = ? ORDER BY numero", documentoId);
+        assertThat(versiones).hasSize(2);
+        assertThat(versiones.get(1)).containsEntry("origen", "FIRMA_DIGITAL").containsEntry("vigente", true)
+                .containsEntry("archivo_nombre_original", "acuerdo-catalogo-firmado.pdf");
+        assertThat(versiones.get(0)).containsEntry("vigente", false);
+        assertThat(jdbc.queryForObject("SELECT estado_firma FROM documental.documento_empleado WHERE id = ?",
+                String.class, documentoId)).isEqualTo("FIRMADO");
+
+        // Una segunda vuelta del sondeo no repite nada.
+        sondeo.ejecutar();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM documental.version_documento WHERE documento_empleado_id = ?",
+                Integer.class, documentoId)).isEqualTo(2);
+    }
+
+    private byte[] descargar(RestClient http, long solicitudId, String consulta) {
+        return http.get().uri("/api/firma/solicitudes/" + solicitudId + "/descargar" + consulta)
+                .header("Authorization", "Bearer " + tokenAdmin).retrieve().body(byte[].class);
     }
 
     private EmpleadoId alta(String cedula, String correo, String nombres) {
