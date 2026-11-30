@@ -222,8 +222,39 @@ módulo aplazado. CU-115 sigue opcional, y CU-118-A, descartado (DEC-204).
 - **Frontend:** `ng build` sin errores y 146 pruebas (7 nuevas: funciones de
   capacitaciones y la ruta de regreso).
 
-**Pendiente de verificar en vivo** con el backend reiniciado con este código,
-que aplica V28 a la base local.
+**Verificado en vivo en Edge** con el backend reiniciado con este código, que
+aplicó V28 a la base local:
+
+- **23 nov.** Actividad #1 «Prueba M09 · Manejo de extintores», solo para el
+  empleado #47:
+  - fecha y QR de la sesión de noviembre;
+  - convocatoria y recordatorio del día, por bandeja y por correo real;
+  - confirmación por QR de un asistente no convocado, con quiz de 100;
+  - registro manual del #47.
+- **30 nov.** Actividad #2 «Prueba M09 · QR del #47», con una sesión el mismo
+  día, de 07:00 a 18:00, y un cuestionario de una pregunta con mínimo de 60.
+  - **QR con inicio de sesión.** Sin sesión, el enlace del QR lleva a
+    `/acceso?volverA=…`. Al iniciar sesión como el #47 vuelve a «Confirmar
+    asistencia», registra la asistencia y pasa al cuestionario: 100 sobre
+    100. Reabrir el QR responde «Su asistencia ya consta». La sesión queda
+    `Ejecutada`.
+  - **Quiz tras registro manual.** Responde la sesión del 23 nov: 50 sobre
+    100, «por debajo del mínimo (60)», y la asistencia se conserva.
+  - **Registro manual.** Asistencia manual de un no convocado, con motivo.
+  - **Evidencias.** Carga, «Retirar de la vista», «Incluir las retiradas» y
+    descarga de la retirada. Las observaciones también se guardan.
+  - **Capacitación externa.** Certificado general y un participante.
+    «Cargar como documento» lleva a la carga normal en la ficha.
+  - **Inducción.** Contenido enlazado, con un examen de mínimo 60. Sale
+    pendiente para los 46 activos. El #47 la presenta: el examen se
+    desbloquea al abrir el contenido y saca 100. El administrador ve el
+    resultado y recibe «Inducción presentada». Después se desactivó para que
+    la tarea diaria no avise a los demás.
+  - **Correo.** La convocatoria del 30 nov falló con
+    `MailAuthenticationException`: Gmail había revocado la contraseña de
+    aplicación. Sofía puso una nueva en el `.env`. Tras reiniciar, el
+    «Reenviar» quedó `Enviado` y le llegó al #47 con el QR. Los intentos
+    fallidos quedaron registrados como «Falló», con el botón «Reenviar».
 
 ### Ampliación del 23 de noviembre: el correo real llega también a M01 y M15
 
