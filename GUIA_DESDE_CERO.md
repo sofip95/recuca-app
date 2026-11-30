@@ -2,8 +2,10 @@
 
 **Para una máquina Windows recién formateada, sin nada instalado.**
 Escrita el 4 de septiembre de 2026, verificada contra los archivos reales del
-proyecto. **Actualizada el 12 de noviembre de 2026**: variables de M07 y M15
-(B.2), OpenSign local (B.4) y cómo correr las pruebas hoy (B.10).
+proyecto. **Actualizada el 30 de noviembre de 2026**: Gotenberg, obligatorio
+desde el 13 nov (B.2 y B.4), el correo real por SMTP, opcional (B.2), las 29
+migraciones (B.4) y las pruebas de hoy (B.10). La actualización anterior, del
+12 nov, añadió las variables de M07 y M15 y OpenSign local.
 
 Son dos partes. La **Parte A** instala los programas (una vez en la vida de la
 máquina). La **Parte B** pone el sistema en marcha (una vez en la vida del
@@ -288,12 +290,15 @@ RECUCA_OPENSIGN_URL=http://localhost:3011
 RECUCA_OPENSIGN_APP_ID=...
 RECUCA_OPENSIGN_CORREO=...
 RECUCA_OPENSIGN_CLAVE=...
+
+RECUCA_GOTENBERG_URL=http://localhost:3012
 ```
 
 Guarde (Ctrl+S) y cierre.
 
-**Las siete de Hik-Connect y OpenSign son obligatorias para arrancar**, aunque
-no vaya a sincronizar asistencia ni a firmar nada: no tienen valor por omisión
+**Las ocho de Hik-Connect, OpenSign y Gotenberg son obligatorias para
+arrancar**, aunque no vaya a sincronizar asistencia, firmar ni generar
+contratos: no tienen valor por omisión
 y sin ellas Spring no levanta. Si todavía no tiene las credenciales reales,
 ponga cualquier valor: el backend arranca, y solo fallarán (con un mensaje
 claro) la sincronización de M07 y el envío a firma de M15.
@@ -304,6 +309,35 @@ claro) la sincronización de M07 y el envío a firma de M15.
 - **OpenSign (M15):** en desarrollo, la URL del proxy Caddy de la pila local
   (ver B.4); el App ID, el correo y la clave son los de la cuenta creada en esa
   instancia de OpenSign.
+- **Gotenberg (M04):** convierte a PDF el contrato generado desde una
+  plantilla de Word (DEC-202). En desarrollo es un contenedor en el puerto
+  3012 (ver B.4). Si no está corriendo, el backend arranca igual y solo falla
+  «Generar documento».
+
+**Correo real (opcional, DEC-205).** Sin estas variables el backend arranca y
+los avisos llegan solo a la bandeja interna. Con ellas salen por correo la
+convocatoria a capacitaciones con su QR, el recordatorio, la credencial de una
+cuenta nueva o restablecida, el enlace de recuperación de contraseña y la
+invitación a firmar. Para una cuenta de Gmail con contraseña de aplicación:
+
+```
+RECUCA_SMTP_HOST=smtp.gmail.com
+RECUCA_SMTP_PUERTO=587
+RECUCA_SMTP_USUARIO=la-cuenta@gmail.com
+RECUCA_SMTP_CLAVE=la-contraseña-de-aplicación
+RECUCA_SMTP_STARTTLS=true
+RECUCA_CORREO_REMITENTE=la-cuenta@gmail.com
+RECUCA_URL_PUBLICA_WEB=http://localhost:4200
+```
+
+La contraseña de aplicación se crea en la cuenta de Google (requiere la
+verificación en dos pasos). **Google puede revocarla**: si pasa, los envíos
+quedan como «Falló» con `MailAuthenticationException` hasta poner una nueva
+y reiniciar el backend; luego se reenvían con «Reenviar». Para probar sin
+mandar correos de verdad, use el MailHog de OpenSign: `RECUCA_SMTP_HOST=localhost`
+y `RECUCA_SMTP_PUERTO=1026`, con el buzón en <http://localhost:8026>.
+`RECUCA_URL_PUBLICA_WEB` es la base de los enlaces del QR y de recuperación;
+para abrir el QR desde un teléfono, ponga la IP del equipo en la red local.
 
 **Sobre `RECUCA_CLAVE_DATOS_SENSIBLES`.** Es la clave con la que pgcrypto cifra
 `empleados.empleado.habitos_vida_salud`, que es dato de salud bajo el artículo 5
@@ -343,7 +377,7 @@ Las siguientes veces tarda menos de un minuto.
 Termina bien si ve `BUILD SUCCESS`.
 
 *(El `-DskipTests` es solo para esta primera vez, para separar "compila" de
-"pasan las pruebas". Las pruebas (543) se corren después, en B.10.)*
+"pasan las pruebas". Las pruebas (609) se corren después, en B.10.)*
 
 ---
 
@@ -366,7 +400,7 @@ sola vez:
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
-En este arranque **Flyway aplica las veintisiete migraciones** (V1 a V27). Va a ver muchas líneas
+En este arranque **Flyway aplica las veintinueve migraciones** (V1 a V29). Va a ver muchas líneas
 de log. Sabe que salió bien cuando aparece algo como
 `Started AplicacionRecuca in X seconds`.
 
@@ -378,7 +412,7 @@ Compruebe la base en **otra terminal**:
 psql -U recuca_migracion -d recuca -c "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema');"
 ```
 
-Debe dar **87**: las 78 tablas del modelo, las 3 particiones de la bitácora, las 5
+Debe dar **92**: las 83 tablas del modelo, las 3 particiones de la bitácora, las 5
 vistas de `reportes` y la tabla de control de Flyway (`flyway_schema_history`).
 
 **Si va a usar firma digital (M15) en esta máquina**, la pila local de
@@ -394,6 +428,17 @@ La primera vez hay que copiar `.env.ejemplo` a `.env` en esa carpeta y llenarlo,
 y crear en `http://localhost:3011` la cuenta que usará Recuca. Los pasos
 completos están en el `LEEME.md` de esa carpeta. Si se detiene (pasa al
 reiniciar Docker Desktop), basta con volver a correr `docker compose up -d`.
+
+**Si va a generar contratos desde una plantilla (M04)**, levante también
+Gotenberg. No tiene volúmenes ni secretos:
+
+```powershell
+cd "$env:USERPROFILE\Downloads\RECUCA\07_Construcción\recuca-app\puesta_en_marcha\gotenberg"
+docker compose up -d
+```
+
+Queda en `http://localhost:3012`; `http://localhost:3012/health` debe
+responder. Detalle en el `LEEME.md` de esa carpeta.
 
 ---
 
@@ -526,8 +571,9 @@ Get-Content .env | Where-Object { $_ -match '^\s*([A-Z_]+)=(.+)$' } | ForEach-Ob
 .\mvnw.cmd test
 ```
 
-Son **543 pruebas** (17 nov 2026). La segunda línea carga el `.env` en la
-terminal: **sin ella fallan todas las de integración**, porque levantan Spring
+Son **609 pruebas** (27 nov 2026). La segunda línea carga el `.env` en la
+terminal (el perfil de pruebas deja vacío el servidor SMTP, así que no sale
+ningún correo aunque el `.env` lo tenga configurado): **sin ella fallan todas las de integración**, porque levantan Spring
 completo y Spring no arranca sin las variables de B.2. Por omisión, además,
 **levantan un contenedor Docker** con PostgreSQL, así que sin Docker Desktop
 corriendo también fallarán.
@@ -584,8 +630,10 @@ abiertas en pestañas con el botón `+` del panel inferior.
 | `se ha denegado el permiso para crear el rol` / `permission denied to create role` en `V12` | Falta `recuca_lectura`. `V12` intenta crearlo y `recuca_migracion` no tiene `CREATEROLE` | `psql -U postgres -c "CREATE ROLE recuca_lectura NOLOGIN;"` y vuelva a arrancar. Flyway retoma en `V12` sola. **No** le dé `CREATEROLE` a `recuca_migracion`: rompería el privilegio mínimo de RN-19 |
 | `permission denied to create extension` | `recuca_migracion` no es dueño | Como `postgres`: `ALTER DATABASE recuca OWNER TO recuca_migracion;` |
 | No arranca y menciona `clave-datos-sensibles` | Falta `RECUCA_CLAVE_DATOS_SENSIBLES` | Complétela en `.env` |
-| `Could not resolve placeholder 'RECUCA_...'` | Arrancó sin el guion, o falta una variable en `.env` (las de Hik-Connect y OpenSign también son obligatorias) | Use `.\puesta_en_marcha\arrancar_backend.ps1`, no `mvnw` directo, y revise B.2 |
+| `Could not resolve placeholder 'RECUCA_...'` | Arrancó sin el guion, o falta una variable en `.env` (las de Hik-Connect, OpenSign y Gotenberg también son obligatorias) | Use `.\puesta_en_marcha\arrancar_backend.ps1`, no `mvnw` directo, y revise B.2 |
 | «Enviar a firma» responde 502 `PROVEEDOR_DE_FIRMA_NO_DISPONIBLE` | La pila local de OpenSign está detenida | `docker compose up -d` en `puesta_en_marcha\opensign` (final de B.4) |
+| «Generar documento» responde 502 `CONVERSION_A_PDF_NO_DISPONIBLE` | Gotenberg está detenido | `docker compose up -d` en `puesta_en_marcha\gotenberg` (final de B.4) |
+| Un correo queda «Falló» con `MailAuthenticationException` | La contraseña de aplicación de Gmail se revocó o es incorrecta | Cree una nueva, póngala en `RECUCA_SMTP_CLAVE`, reinicie el backend y use «Reenviar» |
 | `Port 8080 was already in use` | Quedó un backend corriendo | Cierre la otra terminal, o `Get-Process java \| Stop-Process` |
 | `no se puede cargar el archivo ... ps1` | Política de ejecución | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` |
 | El navegador muestra la página pero el login falla | El backend no está corriendo | Revise la Terminal 1 |
