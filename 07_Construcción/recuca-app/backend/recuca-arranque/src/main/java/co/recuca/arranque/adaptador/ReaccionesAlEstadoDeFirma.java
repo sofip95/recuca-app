@@ -1,6 +1,7 @@
 package co.recuca.arranque.adaptador;
 
 import co.recuca.compartido.dominio.EstadoDeFirma;
+import co.recuca.compartido.evento.CopiaFirmadaGuardada;
 import co.recuca.compartido.evento.SolicitudDeFirmaEnviada;
 import co.recuca.compartido.evento.SolicitudDeFirmaResuelta;
 import co.recuca.contratos.aplicacion.casodeuso.RegistrarEstadoDeFirmaDelContrato;
@@ -62,6 +63,34 @@ public class ReaccionesAlEstadoDeFirma {
             log.error("Solicitud de firma {}: fallo al marcar el {} {} como pendiente de firma. La solicitud "
                     + "se mantiene; el reflejo queda desactualizado (DEC-200).",
                     evento.solicitudFirmaId(), evento.documentoTipo(), evento.documentoId(), e);
+        }
+    }
+
+    /**
+     * DEC-206 · la copia firmada de un documento del catálogo queda como versión
+     * nueva en la ficha. Contratos y {@code AD_HOC}: la copia se descarga desde la
+     * solicitud de firma, no se refleja en otro módulo.
+     */
+    @EventListener
+    public void alGuardarseCopiaFirmada(CopiaFirmadaGuardada evento) {
+        if (!"DOCUMENTO_EMPLEADO".equals(evento.documentoTipo())) {
+            return;
+        }
+        try {
+            RegistrarEstadoDeFirmaDelDocumento.ResultadoDeCopiaFirmada r = documentos.alGuardarseCopiaFirmada(
+                    DocumentoId.de(evento.documentoId()), evento.hashDelOriginal(), evento.copiaFirmada(),
+                    evento.ocurridoEn());
+            switch (r) {
+                case AGREGADA, YA_ESTABA -> { }
+                case SIN_DOCUMENTO -> log.warn("Solicitud de firma {}: no existe el documento {} para guardar su "
+                        + "versión firmada", evento.solicitudFirmaId(), evento.documentoId());
+                case OTRA_VERSION_VIGENTE -> log.warn("Solicitud de firma {}: el documento {} tiene vigente un "
+                        + "archivo distinto del que se firmó; la versión firmada no se agrega a la ficha (queda en "
+                        + "la solicitud de firma)", evento.solicitudFirmaId(), evento.documentoId());
+            }
+        } catch (RuntimeException e) {
+            log.error("Solicitud de firma {}: fallo al guardar la versión firmada del documento {}. La copia "
+                    + "sigue en la solicitud de firma (DEC-206).", evento.solicitudFirmaId(), evento.documentoId(), e);
         }
     }
 

@@ -56,7 +56,11 @@
               <div class="dato">
                 <dt class="dato__k">Origen</dt>
                 <dd class="dato__v">
-                  {{ v.origen === 'ADMINISTRADOR' ? 'Cargada por el administrador' : 'Cargada por el empleado, bajo solicitud' }}
+                  @switch (v.origen) {
+                    @case ('ADMINISTRADOR') { Cargada por el administrador }
+                    @case ('FIRMA_DIGITAL') { Copia firmada, guardada al completarse la firma digital }
+                    @default { Cargada por el empleado, bajo solicitud }
+                  }
                 </dd>
               </div>
             </dl>

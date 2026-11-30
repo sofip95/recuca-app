@@ -89,7 +89,21 @@ public class SolicitudDeFirmaAdaptador implements SolicitudDeFirmaRepositorio {
 
     private void actualizar(SolicitudDeFirma solicitud) {
         long id = solicitud.id().orElseThrow().valor();
-        jdbc.update("UPDATE firma.solicitud_firma SET estado = ? WHERE id = ?", solicitud.estado().name(), id);
+        ArchivoAlmacenado firmado = solicitud.archivoFirmado().orElse(null);
+        jdbc.update("""
+                UPDATE firma.solicitud_firma
+                   SET estado = ?,
+                       archivo_firmado_ruta = ?, archivo_firmado_nombre_original = ?, archivo_firmado_formato = ?,
+                       archivo_firmado_tamano_bytes = ?, archivo_firmado_hash = ?
+                 WHERE id = ?
+                """,
+                solicitud.estado().name(),
+                firmado == null ? null : firmado.ruta(),
+                firmado == null ? null : firmado.nombreOriginal(),
+                firmado == null ? null : firmado.formato(),
+                firmado == null ? null : firmado.tamanoBytes(),
+                firmado == null ? null : firmado.hash(),
+                id);
 
         for (Firmante f : solicitud.firmantes()) {
             EvidenciaDeFirma e = f.evidencia().orElse(null);
@@ -137,6 +151,12 @@ public class SolicitudDeFirmaAdaptador implements SolicitudDeFirmaRepositorio {
     @Transactional(readOnly = true)
     public List<SolicitudDeFirma> pendientesDeActualizacion() {
         return cargar("WHERE sf.estado = 'PENDIENTE_DE_FIRMA'");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SolicitudDeFirma> firmadasSinCopiaFirmada() {
+        return cargar("WHERE sf.estado = 'FIRMADO' AND sf.archivo_firmado_ruta IS NULL");
     }
 
     @Override
@@ -220,7 +240,8 @@ public class SolicitudDeFirmaAdaptador implements SolicitudDeFirmaRepositorio {
             resultado.add(SolicitudDeFirma.existente(SolicitudDeFirmaId.de(id), cabecera.documentoTipo(),
                     cabecera.documentoId(), cabecera.estado(), cabecera.ordenSecuencial(), firmantes,
                     cabecera.enviadaEn(), cabecera.enviadaPor(), cabecera.referenciaProveedor(),
-                    cabecera.detalleFallo(), cabecera.nombreDocumento(), cabecera.archivo()));
+                    cabecera.detalleFallo(), cabecera.nombreDocumento(), cabecera.archivo(),
+                    cabecera.archivoFirmado()));
         }
         return resultado;
     }
@@ -229,16 +250,11 @@ public class SolicitudDeFirmaAdaptador implements SolicitudDeFirmaRepositorio {
     private record FilaCabecera(String documentoTipo, long documentoId, EstadoDeLaSolicitud estado,
                                 boolean ordenSecuencial, Instant enviadaEn, CuentaAccesoId enviadaPor,
                                 String referenciaProveedor, String detalleFallo, String nombreDocumento,
-                                ArchivoAlmacenado archivo) {}
+                                ArchivoAlmacenado archivo, ArchivoAlmacenado archivoFirmado) {}
 
     private FilaCabecera aCabecera(ResultSet rs, int fila) throws SQLException {
-        String archivoRuta = rs.getString("archivo_ruta");
-        ArchivoAlmacenado archivo = archivoRuta == null ? null : new ArchivoAlmacenado(
-                archivoRuta,
-                rs.getString("archivo_nombre_original"),
-                rs.getString("archivo_formato"),
-                rs.getLong("archivo_tamano_bytes"),
-                rs.getString("archivo_hash"));
+        ArchivoAlmacenado archivo = archivo(rs, "archivo_");
+        ArchivoAlmacenado archivoFirmado = archivo(rs, "archivo_firmado_");
         return new FilaCabecera(
                 rs.getString("documento_tipo"),
                 rs.getLong("documento_id"),
@@ -249,7 +265,19 @@ public class SolicitudDeFirmaAdaptador implements SolicitudDeFirmaRepositorio {
                 rs.getString("referencia_proveedor"),
                 rs.getString("detalle_fallo"),
                 rs.getString("nombre_documento"),
-                archivo);
+                archivo,
+                archivoFirmado);
+    }
+
+    /** Las cinco columnas {@code archivo_*} (V17) o {@code archivo_firmado_*} (V29, DEC-206). */
+    private static ArchivoAlmacenado archivo(ResultSet rs, String prefijo) throws SQLException {
+        String ruta = rs.getString(prefijo + "ruta");
+        return ruta == null ? null : new ArchivoAlmacenado(
+                ruta,
+                rs.getString(prefijo + "nombre_original"),
+                rs.getString(prefijo + "formato"),
+                rs.getLong(prefijo + "tamano_bytes"),
+                rs.getString(prefijo + "hash"));
     }
 
     private Firmante aFirmante(ResultSet rs, int fila) throws SQLException {

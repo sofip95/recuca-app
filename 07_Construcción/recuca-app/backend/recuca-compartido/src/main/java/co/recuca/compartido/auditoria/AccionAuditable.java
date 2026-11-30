@@ -378,7 +378,65 @@ public enum AccionAuditable {
     SOLICITUD_FIRMA_RECHAZADA,
 
     /** RN-14 · la solicitud se cancela como efecto del retiro del firmante, sin bloquearlo. */
-    SOLICITUD_FIRMA_CANCELADA_POR_RETIRO;
+    SOLICITUD_FIRMA_CANCELADA_POR_RETIRO,
+
+    // ================================================================
+    // Grupo «Capacitaciones» — M09 (DEC-205).
+    //
+    // El Anexo H v3.1 tampoco traía un grupo para M09. Mismo mecanismo que
+    // DEC-073, DEC-163, DEC-166, DEC-172 y DEC-185: se amplía el catálogo
+    // aquí. CU-071 a CU-083 piden auditar programar, generar y regenerar el
+    // QR, convocar, cada asistencia (con su origen), el cuestionario, el
+    // quiz, las evidencias, la capacitación externa y la inducción.
+    // ================================================================
+
+    ACTIVIDAD_PROGRAMADA,
+
+    ACTIVIDAD_REPROGRAMADA,
+
+    SESION_FECHA_DEFINIDA,
+
+    QR_GENERADO,
+
+    QR_REGENERADO,
+
+    CONVOCATORIA_ENVIADA,
+
+    CONVOCATORIA_REENVIADA,
+
+    RECORDATORIO_ENVIADO,
+
+    ASISTENCIA_CONFIRMADA_POR_QR,
+
+    ASISTENCIA_REGISTRADA_MANUALMENTE,
+
+    CUESTIONARIO_CONFIGURADO,
+
+    CUESTIONARIO_RETIRADO,
+
+    QUIZ_RESPONDIDO,
+
+    EVIDENCIA_CARGADA,
+
+    EVIDENCIA_RETIRADA_DE_VISTA,
+
+    EVIDENCIA_DESCARGADA,
+
+    OBSERVACIONES_REGISTRADAS,
+
+    CAPACITACION_EXTERNA_REGISTRADA,
+
+    CERTIFICADO_DESCARGADO,
+
+    INDUCCION_CREADA,
+
+    INDUCCION_MODIFICADA,
+
+    INDUCCION_PRESENTADA,
+
+    INDUCCION_REGISTRADA_MANUALMENTE,
+
+    VERIFICACION_DE_EJECUCION_EJECUTADA;
 
     /** El literal exacto que se persiste. Explícito para que nadie lo derive de {@code toString()}. */
     public String literal() {

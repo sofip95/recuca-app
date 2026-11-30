@@ -24,6 +24,7 @@ const ENTRADAS_ADMINISTRADOR: readonly EntradaDeNavegacion[] = [
   { etiqueta: 'Plantillas de contrato', ruta: '/contratos/plantillas' },
   { etiqueta: 'Solicitudes de documentos', ruta: '/documental/solicitudes-de-carga' },
   { etiqueta: 'Ausentismo', ruta: '/ausentismo' },
+  { etiqueta: 'Capacitaciones', ruta: '/capacitaciones' },
   { etiqueta: 'Reportes', ruta: '/reportes' },
   { etiqueta: 'Anticipación de alertas', ruta: '/notificaciones/configuracion-de-anticipacion' },
   { etiqueta: 'Roles', ruta: '/seguridad/roles' },
@@ -31,12 +32,15 @@ const ENTRADAS_ADMINISTRADOR: readonly EntradaDeNavegacion[] = [
   { etiqueta: 'Mapeo de identidad', ruta: '/asistencia/mapeo-de-identidad' },
   { etiqueta: 'Bibliotecas', ruta: '/biblioteca' },
   { etiqueta: 'Solicitudes de firma', ruta: '/firma/solicitudes' },
+  // El administrador también es empleado: confirma asistencia y presenta inducciones (DEC-205).
+  { etiqueta: 'Mis capacitaciones', ruta: '/mis-capacitaciones' },
 ];
 const ENTRADAS_EMPLEADO: readonly EntradaDeNavegacion[] = [
   { etiqueta: 'Mi ficha', ruta: '/mi-ficha' },
   { etiqueta: 'Notificaciones', ruta: '/notificaciones' },
   { etiqueta: 'Radicar ausentismo', ruta: '/mi-ficha/radicar-ausentismo' },
   { etiqueta: 'Mis firmas', ruta: '/mi-ficha/mis-firmas' },
+  { etiqueta: 'Mis capacitaciones', ruta: '/mis-capacitaciones' },
 ];
 
 /**

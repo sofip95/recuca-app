@@ -2,6 +2,7 @@ package co.recuca.arranque.web;
 
 import co.recuca.compartido.dominio.AlmacenDeArchivos;
 import co.recuca.compartido.dominio.ArchivoAlmacenado;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.compartido.dominio.CuentaAccesoId;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.firma.aplicacion.casodeuso.ConsultarEvidenciaDeTrazabilidadDeUnaFirma;
@@ -19,6 +20,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
@@ -58,12 +60,13 @@ public class EvidenciaDeFirmaControlador {
 
     public record RespuestaSolicitudDeFirma(long id, String documentoTipo, long documentoId,
                                             String nombreDocumento, String estado, Instant enviadaEn,
-                                            boolean tieneArchivoPropio, List<RespuestaFirmante> firmantes) {
+                                            boolean tieneArchivoPropio, boolean tieneArchivoFirmado,
+                                            List<RespuestaFirmante> firmantes) {
         static RespuestaSolicitudDeFirma de(SolicitudDeFirma s) {
             return new RespuestaSolicitudDeFirma(
                     s.id().map(SolicitudDeFirmaId::valor).orElseThrow(),
                     s.documentoTipo(), s.documentoId(), s.nombreDocumento().orElse(null), s.estado().name(),
-                    s.enviadaEn(), s.archivo().isPresent(),
+                    s.enviadaEn(), s.archivo().isPresent(), s.archivoFirmado().isPresent(),
                     s.firmantes().stream().map(RespuestaFirmante::de).toList());
         }
     }
@@ -76,16 +79,31 @@ public class EvidenciaDeFirmaControlador {
     }
 
     /**
-     * Descarga la copia propia de Recuca del documento enviado (V17),
-     * independiente de lo que OpenSign conserve. 404 si la solicitud es
-     * anterior a V17 y nunca guardó una (`tieneArchivoPropio: false`).
+     * Descarga una copia propia de Recuca, independiente de lo que OpenSign
+     * conserve (DEC-188, DEC-206). {@code copia}:
+     * <ul>
+     *   <li>{@code firmada}: el PDF firmado (V29), si ya se guardó
+     *       ({@code tieneArchivoFirmado}).</li>
+     *   <li>{@code original}: el documento tal como se envió a firma (V17).</li>
+     *   <li>sin parámetro: la firmada si existe; si no, la original.</li>
+     * </ul>
+     * 404 si la copia pedida no existe.
      */
     @GetMapping("/solicitudes/{id}/descargar")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public ResponseEntity<byte[]> descargar(@PathVariable long id) {
+    public ResponseEntity<byte[]> descargar(@PathVariable long id,
+                                            @RequestParam(required = false) String copia) {
         SolicitudDeFirma solicitud = consultar.porId(SolicitudDeFirmaId.de(id));
-        ArchivoAlmacenado archivo = solicitud.archivo().orElseThrow(
-                () -> new RecursoNoEncontrado("Esta solicitud no tiene una copia propia del documento guardada."));
+        ArchivoAlmacenado archivo = switch (copia == null ? "" : copia) {
+            case "firmada" -> solicitud.archivoFirmado().orElseThrow(() -> new RecursoNoEncontrado(
+                    "Esta solicitud todavía no tiene guardada la copia del documento firmado."));
+            case "original" -> solicitud.archivo().orElseThrow(() -> new RecursoNoEncontrado(
+                    "Esta solicitud no tiene una copia propia del documento enviado."));
+            case "" -> solicitud.archivoFirmado().or(solicitud::archivo).orElseThrow(() ->
+                    new RecursoNoEncontrado("Esta solicitud no tiene una copia propia del documento guardada."));
+            default -> throw new ReglaDeNegocioViolada("COPIA_INVALIDA",
+                    "La copia debe ser «firmada» u «original».");
+        };
         byte[] contenido = almacen.leer(archivo.ruta());
         return ResponseEntity.ok()
                 .contentType(mediaTypeDe(archivo.formato()))

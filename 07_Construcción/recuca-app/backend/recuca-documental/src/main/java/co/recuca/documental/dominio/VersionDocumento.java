@@ -60,7 +60,7 @@ public final class VersionDocumento {
             throw new IllegalArgumentException(
                     "Una versión cargada por el empleado debe indicar la solicitud que la habilitó (CU-023)");
         }
-        if (origen == OrigenDeLaVersion.ADMINISTRADOR && solicitudHabilitacionId != null) {
+        if (origen != OrigenDeLaVersion.EMPLEADO_BAJO_SOLICITUD && solicitudHabilitacionId != null) {
             throw new IllegalArgumentException("Solo las versiones cargadas por el empleado llevan solicitud");
         }
         this.solicitudHabilitacionId = solicitudHabilitacionId;

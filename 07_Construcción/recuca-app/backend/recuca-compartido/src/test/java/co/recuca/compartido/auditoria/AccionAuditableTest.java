@@ -159,7 +159,33 @@ class AccionAuditableTest {
             "SOLICITUD_FIRMA_ENVIO_FALLIDO",
             "SOLICITUD_FIRMA_COMPLETADA",
             "SOLICITUD_FIRMA_RECHAZADA",
-            "SOLICITUD_FIRMA_CANCELADA_POR_RETIRO");
+            "SOLICITUD_FIRMA_CANCELADA_POR_RETIRO",
+            // Capacitaciones — M09, incorporado por DEC-205, mismo mecanismo:
+            // el Anexo H v3.1 tampoco traía un grupo para M09.
+            "ACTIVIDAD_PROGRAMADA",
+            "ACTIVIDAD_REPROGRAMADA",
+            "SESION_FECHA_DEFINIDA",
+            "QR_GENERADO",
+            "QR_REGENERADO",
+            "CONVOCATORIA_ENVIADA",
+            "CONVOCATORIA_REENVIADA",
+            "RECORDATORIO_ENVIADO",
+            "ASISTENCIA_CONFIRMADA_POR_QR",
+            "ASISTENCIA_REGISTRADA_MANUALMENTE",
+            "CUESTIONARIO_CONFIGURADO",
+            "CUESTIONARIO_RETIRADO",
+            "QUIZ_RESPONDIDO",
+            "EVIDENCIA_CARGADA",
+            "EVIDENCIA_RETIRADA_DE_VISTA",
+            "EVIDENCIA_DESCARGADA",
+            "OBSERVACIONES_REGISTRADAS",
+            "CAPACITACION_EXTERNA_REGISTRADA",
+            "CERTIFICADO_DESCARGADO",
+            "INDUCCION_CREADA",
+            "INDUCCION_MODIFICADA",
+            "INDUCCION_PRESENTADA",
+            "INDUCCION_REGISTRADA_MANUALMENTE",
+            "VERIFICACION_DE_EJECUCION_EJECUTADA");
 
     @Test
     @DisplayName("ningún literal del enumerado está fuera del Anexo H")
@@ -193,6 +219,32 @@ class AccionAuditableTest {
         assertThat(enumerado).contains(
                 "PLANTILLA_CREADA", "PLANTILLA_VERSIONADA", "PLANTILLA_DESACTIVADA",
                 "DOCUMENTO_CONTRATO_GENERADO", "CONTRATO_ENVIADO_A_FIRMA");
+        // M09 (DEC-205).
+        assertThat(enumerado).contains(
+                "ACTIVIDAD_PROGRAMADA",
+                "ACTIVIDAD_REPROGRAMADA",
+                "SESION_FECHA_DEFINIDA",
+                "QR_GENERADO",
+                "QR_REGENERADO",
+                "CONVOCATORIA_ENVIADA",
+                "CONVOCATORIA_REENVIADA",
+                "RECORDATORIO_ENVIADO",
+                "ASISTENCIA_CONFIRMADA_POR_QR",
+                "ASISTENCIA_REGISTRADA_MANUALMENTE",
+                "CUESTIONARIO_CONFIGURADO",
+                "CUESTIONARIO_RETIRADO",
+                "QUIZ_RESPONDIDO",
+                "EVIDENCIA_CARGADA",
+                "EVIDENCIA_RETIRADA_DE_VISTA",
+                "EVIDENCIA_DESCARGADA",
+                "OBSERVACIONES_REGISTRADAS",
+                "CAPACITACION_EXTERNA_REGISTRADA",
+                "CERTIFICADO_DESCARGADO",
+                "INDUCCION_CREADA",
+                "INDUCCION_MODIFICADA",
+                "INDUCCION_PRESENTADA",
+                "INDUCCION_REGISTRADA_MANUALMENTE",
+                "VERIFICACION_DE_EJECUCION_EJECUTADA");
         assertThat(enumerado).contains(
                 "SESION_INICIADA", "CUENTA_BLOQUEADA", "CONTRASENA_MODIFICADA",
                 "BITACORA_CONSULTADA", "ACCESO_NO_AUTORIZADO_RECHAZADO",

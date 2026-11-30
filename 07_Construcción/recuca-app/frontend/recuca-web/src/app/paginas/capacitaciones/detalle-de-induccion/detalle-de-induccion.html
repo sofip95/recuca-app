@@ -1,0 +1,123 @@
+<main class="cap">
+  @if (detalle(); as d) {
+    <header class="cap__cab">
+      <div>
+        <p class="etiqueta secundario"><a class="enlace" routerLink="/capacitaciones/inducciones">Inducciones</a></p>
+        <h1 class="t1">{{ d.induccion.nombre }}</h1>
+      </div>
+      <span class="marca" [class.marca--exito]="d.induccion.estado === 'ACTIVO'" [class.marca--neutro]="d.induccion.estado !== 'ACTIVO'">
+        {{ d.induccion.estado === 'ACTIVO' ? 'Activa' : 'Desactivada' }}
+      </span>
+    </header>
+
+    @if (aviso()) {
+      <p class="aviso aviso--info" role="status">{{ aviso() }}</p>
+    }
+    @if (error()) {
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+    }
+
+    <form class="tarjeta cap__seccion" (submit)="$event.preventDefault(); guardarDatos()">
+      <h2 class="t3">Datos y contenido</h2>
+      <div class="cap__rejilla">
+        <label class="campo">
+          <span class="campo__etiqueta">Nombre</span>
+          <input class="campo__caja" type="text" maxlength="200" [value]="nombre()" (input)="nombre.set($any($event.target).value)" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Enlace al contenido</span>
+          <input class="campo__caja" type="url" maxlength="500" [value]="url()" (input)="url.set($any($event.target).value)" />
+        </label>
+      </div>
+      @if (!d.induccion.urlContenido) {
+        <p class="aviso aviso--advertencia">Sin enlace al contenido nadie puede presentar el examen (CU-082 FE-01).</p>
+      }
+      <div class="cap__acciones">
+        <button class="boton boton--primario boton--sm" type="submit">Guardar</button>
+        @if (d.induccion.estado === 'ACTIVO') {
+          <button class="boton boton--secundario boton--sm" type="button" (click)="guardarDatos('DESACTIVADO')">Desactivar</button>
+        } @else {
+          <button class="boton boton--secundario boton--sm" type="button" (click)="guardarDatos('ACTIVO')">Activar</button>
+        }
+      </div>
+      <p class="micro secundario">Desactivar no borra los resultados; solo deja de pedirse a los empleados.</p>
+    </form>
+
+    <section class="tarjeta cap__seccion">
+      <h2 class="t3">Examen {{ d.examen ? '· versión ' + d.examen.version : '' }}</h2>
+      <recuca-editor-de-cuestionario [vigente]="d.examen" [guardando]="guardandoExamen()" (guardado)="guardarExamen($event)" />
+    </section>
+
+    <section class="tarjeta cap__seccion">
+      <h2 class="t3">Resultados ({{ d.resultados.length }})</h2>
+      @if (d.resultados.length) {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead><tr><th>Empleado</th><th>Fecha</th><th>Puntaje</th><th>Origen</th></tr></thead>
+            <tbody>
+              @for (r of d.resultados; track r.resultado.id) {
+                <tr>
+                  <td>{{ r.empleado.nombre }}<div class="micro secundario">{{ r.empleado.identificacion }}</div></td>
+                  <td>{{ r.resultado.presentadaEn | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>
+                    {{ r.resultado.puntaje ?? '—' }}
+                    @if (r.resultado.apruebaMinimo === false) {
+                      <span class="marca marca--error">Bajo el mínimo</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="marca" [class.marca--exito]="r.resultado.origen === 'EMPLEADO'"
+                          [class.marca--advertencia]="r.resultado.origen === 'REGISTRO_MANUAL'">
+                      {{ r.resultado.origen === 'EMPLEADO' ? 'Presentada por el empleado' : 'Registro manual' }}</span>
+                    @if (r.resultado.motivoRegistroManual) {
+                      <div class="micro secundario">{{ r.resultado.motivoRegistroManual }}</div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="peq secundario">Nadie la ha presentado todavía.</p>
+      }
+
+      @if (d.pendientes.length) {
+        <h3 class="peq-fuerte">La tienen pendiente ({{ d.pendientes.length }})</h3>
+        <ul class="cap__lista">
+          @for (e of d.pendientes; track e.id) {
+            <li><span class="peq">{{ e.nombre }} · {{ e.identificacion }}</span></li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="tarjeta cap__seccion">
+      <h2 class="t3">Registrar una inducción presencial</h2>
+      <p class="micro secundario">Queda identificada como registro manual, a su nombre (CU-082 FA-02).</p>
+      @if (elegido(); as e) {
+        <p class="peq">Empleado: <strong>{{ e.nombre }}</strong>
+          <button class="boton boton--sutil boton--sm" type="button" (click)="elegido.set(null)">Cambiar</button></p>
+        <div class="cap__rejilla">
+          <label class="campo">
+            <span class="campo__etiqueta">Puntaje (opcional, 0 a 100)</span>
+            <input class="campo__caja" type="number" min="0" max="100" [value]="puntaje()" (input)="puntaje.set($any($event.target).value)" />
+          </label>
+          <label class="campo">
+            <span class="campo__etiqueta">Motivo (opcional)</span>
+            <input class="campo__caja" type="text" maxlength="500" [value]="motivo()" (input)="motivo.set($any($event.target).value)" />
+          </label>
+        </div>
+        <div class="cap__acciones">
+          <button class="boton boton--primario boton--sm" type="button" (click)="registrarManual()">Registrar</button>
+        </div>
+      } @else {
+        <recuca-buscador-de-empleados (elegido)="elegido.set($event)" />
+      }
+    </section>
+  } @else if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  } @else {
+    <p class="estado-vacio">Cargando…</p>
+  }
+</main>

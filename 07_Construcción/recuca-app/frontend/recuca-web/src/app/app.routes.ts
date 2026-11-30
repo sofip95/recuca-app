@@ -19,6 +19,12 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/acceso/recuperar/recuperar').then((m) => m.Recuperar),
   },
   {
+    // CU-128 pasos 5 a 10 · el enlace que llega por correo (DEC-205).
+    path: 'acceso/restablecer',
+    canActivate: [soloSinSesion],
+    loadComponent: () => import('./paginas/acceso/restablecer/restablecer').then((m) => m.Restablecer),
+  },
+  {
     // Aquí NO va soloSinSesion: se entra precisamente con sesión restringida.
     path: 'acceso/cambiar-contrasena',
     canActivate: [exigeSesion],
@@ -291,6 +297,84 @@ export const routes: Routes = [
           ),
       },
       {
+        // M09 (DEC-205) · «Capacitaciones»: un plan por pestaña, cada uno con su
+        // ruta (RF-CAP-02), más externas (CU-081) e inducciones (CU-082).
+        path: 'capacitaciones',
+        pathMatch: 'full',
+        redirectTo: 'capacitaciones/plan/SST',
+      },
+      {
+        // CU-072 calendario y CU-083 ejecución del plan.
+        path: 'capacitaciones/plan/:plan',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/plan-de-capacitaciones/plan-de-capacitaciones').then(
+            (m) => m.PlanDeCapacitaciones,
+          ),
+      },
+      {
+        // CU-071 · programar.
+        path: 'capacitaciones/actividades/nueva',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/programar-actividad/programar-actividad').then(
+            (m) => m.ProgramarActividad,
+          ),
+      },
+      {
+        // CU-072 paso 3, CU-071 FA-02, CU-076.
+        path: 'capacitaciones/actividades/:id',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/detalle-de-actividad/detalle-de-actividad').then(
+            (m) => m.DetalleDeActividad,
+          ),
+      },
+      {
+        // CU-073, CU-074, CU-078, CU-079, CU-080.
+        path: 'capacitaciones/sesiones/:id',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/sesion-de-capacitacion/sesion-de-capacitacion').then(
+            (m) => m.SesionDeCapacitacion,
+          ),
+      },
+      {
+        // CU-081.
+        path: 'capacitaciones/externas',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/capacitaciones-externas/capacitaciones-externas').then(
+            (m) => m.CapacitacionesExternas,
+          ),
+      },
+      {
+        // CU-082 (administrador).
+        path: 'capacitaciones/inducciones',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/inducciones/inducciones').then((m) => m.Inducciones),
+      },
+      {
+        path: 'capacitaciones/inducciones/:id',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/detalle-de-induccion/detalle-de-induccion').then(
+            (m) => m.DetalleDeInduccion,
+          ),
+      },
+      {
+        // CU-075 · el QR abre esta ruta. Sin restricción de rol: confirma
+        // cualquier cuenta asociada a un empleado, a su propio nombre. Sin
+        // sesión, la guarda lleva al inicio de sesión y lo devuelve aquí.
+        path: 'capacitaciones/asistencia/:codigo',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/confirmar-asistencia/confirmar-asistencia').then(
+            (m) => m.ConfirmarAsistencia,
+          ),
+      },
+      {
         // CU-025 paso 1 · bandeja de solicitudes de carga pendientes (M03).
         path: 'documental/solicitudes-de-carga',
         canActivate: [exigeSesionPlena, exigeAdministrador],
@@ -459,6 +543,30 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./paginas/mi-ficha/atender-solicitud/atender-solicitud').then(
             (m) => m.AtenderSolicitud,
+          ),
+      },
+      {
+        // «Mis capacitaciones» (M09, DEC-205): sesiones convocadas, quiz
+        // pendiente e inducciones. Titular: sale de la sesión (DEC-089).
+        path: 'mis-capacitaciones',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/mis-capacitaciones/mis-capacitaciones').then((m) => m.MisCapacitaciones),
+      },
+      {
+        // CU-077.
+        path: 'mis-capacitaciones/quiz/:asistenciaId',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/responder-quiz/responder-quiz').then((m) => m.ResponderQuiz),
+      },
+      {
+        // CU-082 (empleado).
+        path: 'mis-capacitaciones/inducciones/:id',
+        canActivate: [exigeSesionPlena],
+        loadComponent: () =>
+          import('./paginas/capacitaciones/presentar-induccion/presentar-induccion').then(
+            (m) => m.PresentarInduccion,
           ),
       },
       {

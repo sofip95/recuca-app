@@ -1,0 +1,40 @@
+// CU-072 · la cuadrícula anual: una fila por actividad, una columna por mes.
+
+.cap__calendario {
+  th,
+  td {
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  th:first-child,
+  td:first-child {
+    text-align: left;
+    white-space: normal;
+    min-width: 200px;
+  }
+}
+
+.cap__celda-mes {
+  display: inline-block;
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: var(--r-completo);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--texto-sobre-estado);
+  text-decoration: none;
+
+  &--EJECUTADA {
+    background: var(--fondo-estado-exito);
+  }
+  &--PENDIENTE {
+    background: var(--fondo-estado-info);
+  }
+  &--VENCIDA_SIN_EJECUTAR {
+    background: var(--fondo-estado-error);
+  }
+  &--CANCELADA {
+    background: var(--fondo-estado-neutro);
+  }
+}

@@ -24,6 +24,13 @@ recuca:
   # esta URL solo existe para que el contexto arranque sin la variable.
   gotenberg:
     url: http://localhost:9
+  # DEC-205 · las pruebas NUNCA envían correo real, aunque el .env cargado tenga
+  # un servidor SMTP: sin host no se crea el remitente. La prueba de M09 levanta
+  # su propio servidor en memoria (GreenMail) y lo sobrescribe.
+  correo:
+    smtp-host: ""
+    usuario: ""
+    clave: ""
 
 logging:
   level:

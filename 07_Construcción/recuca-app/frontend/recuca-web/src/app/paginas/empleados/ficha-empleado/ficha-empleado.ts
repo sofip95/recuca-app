@@ -1,3 +1,4 @@
+import { CapacitacionesDelEmpleado } from './capacitaciones-del-empleado';
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -26,10 +27,11 @@ import {
  *
  * Muestra el catálogo completo del Anexo D agrupado por categoría, con los
  * cuatro derivados (RN-21) y el estado de la cuenta de acceso. Documentos,
- * contratos y novedades (M03, M04, M05) ya están construidos. Solo
- * capacitaciones (M09, DEC-097) sigue pendiente: el servidor la enumera en
- * `bloquesPendientesDeConstruir` y aquí se dibuja como sección con marcador
- * de posición, nunca oculta.
+ * contratos, novedades, firmas y capacitaciones (M03, M04, M05, M15, M09)
+ * ya están construidos. Si algún bloque volviera a quedar pendiente, el
+ * servidor lo enumeraría en `bloquesPendientesDeConstruir` y aquí se dibujaría
+ * como sección con marcador de posición, nunca oculta (desde DEC-205 la lista
+ * llega vacía).
  *
  * FA-01 · retirado: la ficha se muestra en modo consulta, sin acciones de
  * edición, con la fecha y el motivo del retiro. FA-02 · reingresado: solo el
@@ -58,6 +60,7 @@ import {
     ContratosDelEmpleado,
     AusentismoDelEmpleado,
     FirmasDelEmpleado,
+    CapacitacionesDelEmpleado,
   ],
   templateUrl: './ficha-empleado.html',
   styleUrl: './ficha-empleado.scss',

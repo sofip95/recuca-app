@@ -37,6 +37,13 @@ public class ActualizarEstadoDeSolicitudesDeFirmaProgramada {
                 log.info("CU-123 · sondeo de firmas: {} revisadas, {} actualizadas, {} fallidas",
                         r.revisadas(), r.actualizadas(), r.fallidas());
             }
+            if (r.copiasGuardadas() > 0) {
+                log.info("DEC-206 · {} copia(s) del PDF firmado guardadas en Recuca", r.copiasGuardadas());
+            }
+            if (r.copiasPendientes() > 0) {
+                log.warn("DEC-206 · {} solicitud(es) firmadas siguen sin copia del PDF firmado: el proveedor no "
+                        + "lo entregó; se reintenta en la próxima vuelta", r.copiasPendientes());
+            }
         } catch (RuntimeException e) {
             log.error("CU-123 · fallo no controlado en el sondeo programado de firmas", e);
         }

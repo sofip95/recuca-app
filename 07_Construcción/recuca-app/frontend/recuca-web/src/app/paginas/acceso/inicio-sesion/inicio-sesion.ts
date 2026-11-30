@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Autenticacion } from '../../../nucleo/autenticacion';
+import { rutaDeRegreso } from '../../../nucleo/guardas';
 import { MarcoAcceso } from '../marco-acceso/marco-acceso';
 
 /**
@@ -20,6 +21,10 @@ export class InicioSesion {
   private readonly fb = inject(FormBuilder);
   private readonly autenticacion = inject(Autenticacion);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  /** CU-075 paso 2 · a dónde volver (p. ej. la confirmación del QR), solo si es una ruta interna. */
+  private readonly volverA = rutaDeRegreso(this.route.snapshot.queryParamMap.get('volverA'));
 
   readonly formulario = this.fb.nonNullable.group({
     correo: ['', [Validators.required, Validators.email]],
@@ -43,9 +48,13 @@ export class InicioSesion {
         this.enviando.set(false);
         // FA-01 · Primer ingreso con la credencial inicial: sesión restringida
         // que solo habilita el cambio de contraseña (RN-20).
-        void this.router.navigate([
-          respuesta.debeCambiarContrasena ? '/acceso/cambiar-contrasena' : '/inicio',
-        ]);
+        if (respuesta.debeCambiarContrasena) {
+          void this.router.navigate(['/acceso/cambiar-contrasena'], {
+            queryParams: this.volverA ? { volverA: this.volverA } : {},
+          });
+        } else {
+          void this.router.navigateByUrl(this.volverA ?? '/inicio');
+        }
       },
       error: (e: Error) => {
         this.enviando.set(false);

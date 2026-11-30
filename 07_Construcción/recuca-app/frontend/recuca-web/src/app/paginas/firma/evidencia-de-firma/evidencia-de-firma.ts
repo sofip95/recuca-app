@@ -77,13 +77,13 @@ export class EvidenciaDeFirma implements OnInit {
     });
   }
 
-  /** La copia propia de Recuca del documento (V17), independiente de OpenSign. */
-  descargar(): void {
+  /** Una copia propia de Recuca (V17 original, DEC-206 firmada), independiente de OpenSign. */
+  descargar(copia: 'firmada' | 'original'): void {
     const id = this.id();
     if (id === null || this.descargando()) return;
     this.descargando.set(true);
     this.errorDescarga.set(null);
-    this.api.descargar(id).subscribe({
+    this.api.descargar(id, copia).subscribe({
       next: ({ archivo, nombre }) => {
         this.descargando.set(false);
         guardarArchivo(archivo, nombre);

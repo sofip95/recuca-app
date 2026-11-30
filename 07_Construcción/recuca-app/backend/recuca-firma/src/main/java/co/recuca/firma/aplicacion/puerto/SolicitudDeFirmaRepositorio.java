@@ -30,6 +30,12 @@ public interface SolicitudDeFirmaRepositorio {
     /** Todas las {@code PENDIENTE_DE_FIRMA}, para el barrido del sondeo programado. */
     List<SolicitudDeFirma> pendientesDeActualizacion();
 
+    /**
+     * DEC-206 · las {@code FIRMADO} que todavía no tienen la copia propia del PDF
+     * firmado: el sondeo las completa (y así recupera las firmadas antes de DEC-206).
+     */
+    List<SolicitudDeFirma> firmadasSinCopiaFirmada();
+
     /** CU-124 FA-03 · lo que una cuenta firmó o debe firmar. */
     List<SolicitudDeFirma> porFirmante(CuentaAccesoId cuentaId);
 

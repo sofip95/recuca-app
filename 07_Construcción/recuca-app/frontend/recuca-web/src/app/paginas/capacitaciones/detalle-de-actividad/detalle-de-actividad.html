@@ -1,0 +1,131 @@
+<main class="cap">
+  @if (cargando() && !detalle()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  } @else if (detalle(); as d) {
+    <header class="cap__cab">
+      <div>
+        <p class="etiqueta secundario">
+          <a class="enlace" [routerLink]="['/capacitaciones/plan', d.actividad.plan]">{{ etiquetaPlan[d.actividad.plan] }}</a>
+          · {{ d.actividad.anio }}
+        </p>
+        <h1 class="t1">{{ d.actividad.nombre }}</h1>
+        @if (d.actividad.descripcion) {
+          <p class="peq secundario">{{ d.actividad.descripcion }}</p>
+        }
+      </div>
+      <span class="marca"
+            [class.marca--exito]="d.actividad.estado === 'EJECUTADA'"
+            [class.marca--error]="d.actividad.estado === 'VENCIDA_SIN_EJECUTAR'"
+            [class.marca--info]="d.actividad.estado === 'PROGRAMADA'">
+        {{ etiquetaEstado[d.actividad.estado] }}
+      </span>
+    </header>
+
+    <!-- Sesiones ---------------------------------------------------------- -->
+    <section class="tarjeta cap__seccion">
+      <div class="cap__seccion-cab">
+        <h2 class="t3">Sesiones</h2>
+        @if (!reprogramando()) {
+          <button class="boton boton--secundario boton--sm" type="button" (click)="empezarReprogramacion()">
+            Reprogramar meses
+          </button>
+        }
+      </div>
+      <p class="micro secundario">
+        Ventana de validez del QR: de {{ d.actividad.horaInicio.slice(0, 5) }} a {{ d.actividad.horaFin.slice(0, 5) }}
+        el día de cada sesión.
+      </p>
+
+      @if (reprogramando()) {
+        <div class="cap__meses">
+          @for (m of meses; track m) {
+            <label class="cap__casilla">
+              <input type="checkbox" [checked]="mesesNuevos().includes(m)"
+                     (change)="alternarMes(m, $any($event.target).checked)" />
+              {{ nombresDeMes[m - 1] }}
+            </label>
+          }
+        </div>
+        <p class="micro secundario">
+          Una sesión ejecutada, o con convocatoria, asistencias o evidencias, conserva su fecha y sus registros: no
+          se puede quitar (CU-071 FA-02). Quitar un mes no borra la sesión; queda marcada como quitada.
+        </p>
+        @if (errorReprogramar()) {
+          <p class="aviso aviso--error" role="alert">{{ errorReprogramar() }}</p>
+        }
+        <div class="cap__acciones">
+          <button class="boton boton--primario boton--sm" type="button" (click)="reprogramar()">Guardar meses</button>
+          <button class="boton boton--secundario boton--sm" type="button" (click)="reprogramando.set(false)">
+            Cancelar
+          </button>
+        </div>
+      }
+
+      <ul class="cap__lista">
+        @for (s of d.sesiones; track s.id) {
+          <li>
+            <div class="cap__fila-texto">
+              <span class="peq-fuerte">{{ nombresDeMes[s.mes - 1] }} {{ s.anio }}</span>
+              <span class="micro secundario">
+                {{ s.fecha ? ('Fecha: ' + (s.fecha | date: 'dd/MM/yyyy')) : 'Sin fecha fijada' }}
+                · {{ s.tieneQr ? 'con QR' : 'sin QR' }}
+              </span>
+            </div>
+            <span class="cap__acciones">
+              <span class="marca"
+                    [class.marca--exito]="s.estado === 'EJECUTADA'"
+                    [class.marca--neutro]="s.estado === 'CANCELADA'"
+                    [class.marca--info]="s.estado === 'PROGRAMADA'">{{ etiquetaSesion[s.estado] }}</span>
+              @if (s.estado !== 'CANCELADA') {
+                <a class="boton boton--sutil boton--sm" [routerLink]="['/capacitaciones/sesiones', s.id]">Abrir</a>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Destinatarios ----------------------------------------------------- -->
+    <section class="tarjeta cap__seccion">
+      <h2 class="t3">Destinatarios ({{ d.destinatarios.length }})</h2>
+      <p class="micro secundario">
+        {{ etiquetaPublico[d.actividad.publico.tipo] }}{{ d.actividad.publico.areas.length ? ': ' + d.actividad.publico.areas.join(', ') : '' }}.
+        Resueltos al programar, solo activos. Por cargo o por área, cada sesión se vuelve a resolver al convocarla.
+      </p>
+      <ul class="cap__lista">
+        @for (e of d.destinatarios; track e.id) {
+          <li>
+            <span class="peq">{{ e.nombre }} · {{ e.identificacion }}</span>
+            <span class="micro secundario">{{ e.cargo }}{{ e.activo ? '' : ' · retirado' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- CU-076 · cuestionario --------------------------------------------- -->
+    <section class="tarjeta cap__seccion">
+      <div class="cap__seccion-cab">
+        <h2 class="t3">Cuestionario {{ d.cuestionario ? '· versión ' + d.cuestionario.version : '(opcional)' }}</h2>
+        @if (d.cuestionario) {
+          <button class="boton boton--sutil boton--sm" type="button" (click)="retirarCuestionario()">
+            Dejar sin cuestionario
+          </button>
+        }
+      </div>
+      <p class="micro secundario">
+        Se presenta al empleado cuando confirma su asistencia. Guardar crea una versión nueva: un resultado ya
+        registrado se sigue leyendo contra las preguntas con que se obtuvo.
+      </p>
+      @if (avisoCuestionario()) {
+        <p class="aviso aviso--info" role="status">{{ avisoCuestionario() }}</p>
+      }
+      @if (errorCuestionario()) {
+        <p class="aviso aviso--error" role="alert">{{ errorCuestionario() }}</p>
+      }
+      <recuca-editor-de-cuestionario [vigente]="d.cuestionario" [guardando]="guardandoCuestionario()"
+                                     (guardado)="guardarCuestionario($event)" />
+    </section>
+  }
+</main>

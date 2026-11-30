@@ -58,6 +58,10 @@
       <groupId>co.recuca</groupId>
       <artifactId>recuca-reportes</artifactId>
     </dependency>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-capacitaciones</artifactId>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -106,6 +110,32 @@
       <version>${poi.version}</version>
     </dependency>
 
+    <!--
+      ZXing · M09, CU-073 (DEC-205). Genera la imagen PNG del QR de cada
+      sesión, que se muestra en pantalla y va incrustada en el correo de la
+      convocatoria. Infraestructura, por eso vive aquí y no en el módulo de
+      capacitaciones, que solo conoce el puerto GeneradorDeCodigosQr.
+    -->
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>core</artifactId>
+      <version>${zxing.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>javase</artifactId>
+      <version>${zxing.version}</version>
+    </dependency>
+    <!--
+      Correo real por SMTP (DEC-205): convocatorias de M09 con el QR, enlace de
+      recuperación de CU-128 y avisos de seguridad. Sin RECUCA_SMTP_HOST no se
+      crea el remitente y cada envío queda registrado como no configurado.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-mail</artifactId>
+    </dependency>
+
     <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
@@ -130,6 +160,12 @@
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.icegreen</groupId>
+      <artifactId>greenmail</artifactId>
+      <version>${greenmail.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>

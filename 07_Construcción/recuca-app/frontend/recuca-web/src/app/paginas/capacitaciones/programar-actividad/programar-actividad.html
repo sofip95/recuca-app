@@ -1,0 +1,162 @@
+<main class="cap cap--angosta">
+  <header class="cap__cab">
+    <div>
+      <p class="etiqueta secundario">
+        <a class="enlace" [routerLink]="['/capacitaciones/plan', plan()]">Capacitaciones</a> · Programar
+      </p>
+      <h1 class="t1">Programar actividad o capacitación</h1>
+    </div>
+  </header>
+
+  <form class="tarjeta cap__seccion" (submit)="$event.preventDefault(); programar()">
+    <label class="campo">
+      <span class="campo__etiqueta">Nombre</span>
+      <input class="campo__caja" type="text" name="nombre" maxlength="200" required [value]="nombre()"
+             (input)="nombre.set($any($event.target).value)" />
+    </label>
+    <label class="campo">
+      <span class="campo__etiqueta">Tema o descripción (opcional)</span>
+      <textarea class="campo__caja" name="descripcion" maxlength="1000" rows="2" [value]="descripcion()"
+                (input)="descripcion.set($any($event.target).value)"></textarea>
+    </label>
+    <div class="cap__rejilla">
+      <label class="campo">
+        <span class="campo__etiqueta">Plan</span>
+        <select class="campo__caja" name="plan" (change)="plan.set($any($event.target).value)">
+          <option value="SST" [selected]="plan() === 'SST'">{{ etiquetaPlan.SST }}</option>
+          <option value="TALENTO_HUMANO" [selected]="plan() === 'TALENTO_HUMANO'">{{ etiquetaPlan.TALENTO_HUMANO }}</option>
+        </select>
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Año</span>
+        <input class="campo__caja" type="number" name="anio" min="2000" max="2200" [value]="anio()"
+               (input)="anio.set(+$any($event.target).value)" />
+      </label>
+    </div>
+
+    <fieldset class="cap__seccion">
+      <legend class="peq-fuerte">Meses programados</legend>
+      <div class="cap__meses">
+        @for (m of meses; track m) {
+          <label class="cap__casilla">
+            <input type="checkbox" [checked]="mesesElegidos().includes(m)"
+                   (change)="alternarMes(m, $any($event.target).checked)" />
+            {{ nombresDeMes[m - 1] }}
+          </label>
+        }
+      </div>
+      <p class="micro secundario">Cada mes es una sesión con su propio QR y su propio registro de asistencia.</p>
+      @if (historicos().length) {
+        <p class="aviso aviso--info">
+          Hay meses que ya pasaron: esas sesiones quedan como histórico, sin QR ni convocatoria. Se documentan con
+          evidencias y asistencia manual.
+        </p>
+      }
+    </fieldset>
+
+    <fieldset class="cap__seccion">
+      <legend class="peq-fuerte">Ventana de validez del registro por QR</legend>
+      <div class="cap__rejilla">
+        <label class="campo">
+          <span class="campo__etiqueta">Desde (hora)</span>
+          <input class="campo__caja" type="time" name="inicio" [value]="horaInicio()"
+                 (change)="horaInicio.set($any($event.target).value)" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Hasta (hora)</span>
+          <input class="campo__caja" type="time" name="fin" [value]="horaFin()"
+                 (change)="horaFin.set($any($event.target).value)" />
+        </label>
+      </div>
+      <p class="micro secundario">
+        El día de cada sesión, el QR solo se acepta en ese horario. La fecha de cada sesión se fija después, desde
+        la sesión; ahí nace su QR. Fuera de la ventana, solo usted puede registrar la asistencia.
+      </p>
+      @if (ventanaIncoherente()) {
+        <p class="aviso aviso--advertencia">La hora de fin debe ser posterior a la de inicio.</p>
+      }
+    </fieldset>
+
+    <fieldset class="cap__seccion">
+      <legend class="peq-fuerte">Público objetivo</legend>
+      <div class="cap__acciones">
+        @for (t of tiposDePublico; track t) {
+          <label class="cap__casilla">
+            <input type="radio" name="publico" [checked]="tipoPublico() === t"
+                   (change)="tipoPublico.set(t); vista.set(null)" />
+            {{ etiquetaPublico[t] }}
+          </label>
+        }
+      </div>
+
+      @switch (tipoPublico()) {
+        @case ('POR_CARGO') {
+          <div class="cap__rejilla">
+            @for (c of cargos(); track c.id) {
+              <label class="cap__casilla">
+                <input type="checkbox" [checked]="cargosElegidos().includes(c.id)"
+                       (change)="alternarCargo(c.id, $any($event.target).checked)" />
+                {{ c.nombre }}
+              </label>
+            }
+          </div>
+        }
+        @case ('POR_AREA') {
+          <div class="cap__rejilla">
+            @for (a of areas(); track a) {
+              <label class="cap__casilla">
+                <input type="checkbox" [checked]="areasElegidas().includes(a)"
+                       (change)="alternarArea(a, $any($event.target).checked)" />
+                {{ a }}
+              </label>
+            }
+          </div>
+        }
+        @case ('EMPLEADOS_ESPECIFICOS') {
+          <recuca-buscador-de-empleados [yaElegidos]="ids(especificos())" (elegido)="agregarEmpleado($event)" />
+          <ul class="cap__lista">
+            @for (e of especificos(); track e.id) {
+              <li>
+                <span class="peq">{{ e.nombre }} · {{ e.identificacion }}</span>
+                <button class="boton boton--sutil boton--sm" type="button" (click)="quitarEmpleado(e.id)">Quitar</button>
+              </li>
+            }
+          </ul>
+        }
+      }
+
+      <div class="cap__acciones">
+        <button class="boton boton--secundario boton--sm" type="button" (click)="verDestinatarios()">
+          Ver a quiénes alcanza
+        </button>
+      </div>
+      @if (vista(); as v) {
+        @if (v.length) {
+          <p class="peq">{{ v.length }} empleado(s) activo(s):
+            @for (e of v; track e.id; let ultimo = $last) {
+              {{ e.nombre }}{{ ultimo ? '.' : ', ' }}
+            }
+          </p>
+        } @else {
+          <p class="aviso aviso--advertencia">
+            Ningún empleado activo cumple este público objetivo. Revíselo antes de programar (CU-071 FE-01).
+          </p>
+        }
+      }
+      <p class="micro secundario">
+        Los destinatarios se toman solo entre empleados activos. Por cargo o por área se vuelven a resolver al
+        convocar cada sesión, con el cargo que cada empleado tenga ese día.
+      </p>
+    </fieldset>
+
+    @if (error()) {
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+    }
+    <div class="cap__acciones">
+      <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Programando…' : 'Programar' }}
+      </button>
+      <a class="boton boton--secundario" [routerLink]="['/capacitaciones/plan', plan()]">Cancelar</a>
+    </div>
+  </form>
+</main>

@@ -47,15 +47,15 @@ class MigracionesTest extends BaseDeDatosDePruebas {
     }
 
     @Test
-    @DisplayName("crea las 78 tablas lógicas, sin contar particiones")
-    void creaLasSetentaYOchoTablas() {
+    @DisplayName("crea las 83 tablas lógicas, sin contar particiones (78 hasta V27; V28 añade cinco de M09)")
+    void creaLasOchentaYTresTablas() {
         Integer tablas = jdbc.queryForObject("""
                 SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                 WHERE c.relkind IN ('r','p')
                   AND n.nspname IN %s
                   AND NOT EXISTS (SELECT 1 FROM pg_inherits i WHERE i.inhrelid = c.oid)
                 """.formatted(ESQUEMAS), Integer.class);
-        assertThat(tablas).isEqualTo(78);
+        assertThat(tablas).isEqualTo(83);
     }
 
     @Test

@@ -132,6 +132,33 @@ recuca:
   gotenberg:
     url: ${RECUCA_GOTENBERG_URL}
 
+  # ---------------------------------------------------------------------------
+  # Correo real por SMTP (DEC-205): convocatorias de M09 con el QR, enlace de
+  # recuperación de CU-128 y avisos de seguridad. OPCIONAL, a diferencia de
+  # OpenSign o Gotenberg: sin RECUCA_SMTP_HOST el backend arranca igual y cada
+  # envío queda registrado como "no configurado" (nunca se finge). En local,
+  # el MailHog de OpenSign: RECUCA_SMTP_HOST=localhost, RECUCA_SMTP_PUERTO=1026.
+  # ---------------------------------------------------------------------------
+  correo:
+    smtp-host: ${RECUCA_SMTP_HOST:}
+    smtp-puerto: ${RECUCA_SMTP_PUERTO:587}
+    usuario: ${RECUCA_SMTP_USUARIO:}
+    clave: ${RECUCA_SMTP_CLAVE:}
+    starttls: ${RECUCA_SMTP_STARTTLS:false}
+    remitente: ${RECUCA_CORREO_REMITENTE:no-responder@recuca.local}
+
+  # La URL con que el usuario abre el frontend: base de los enlaces que salen
+  # del sistema (QR de las sesiones de M09, enlace de recuperación de CU-128).
+  # Para probar el QR con un teléfono en la misma red, la IP del equipo.
+  web:
+    url-publica: ${RECUCA_URL_PUBLICA_WEB:http://localhost:4200}
+
+  # M09 · convocatoria del día anterior, recordatorio del mismo día, estado de
+  # ejecución de las actividades e inducciones pendientes (DEC-205).
+  tareas-programadas:
+    capacitaciones:
+      cron: "0 0 6 * * *"
+
 server:
   port: ${PORT:8080}
 

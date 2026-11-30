@@ -107,6 +107,41 @@ class SolicitudDeFirmaTest {
         }
     }
 
+    @Nested
+    @DisplayName("DEC-206 · copia propia del PDF firmado")
+    class CopiaFirmada {
+
+        private final co.recuca.compartido.dominio.ArchivoAlmacenado copia =
+                new co.recuca.compartido.dominio.ArchivoAlmacenado("firma/x.pdf", "acuerdo-firmado.pdf", "PDF", 10,
+                        "b".repeat(64));
+
+        @Test
+        @DisplayName("se adjunta una vez a una solicitud firmada")
+        void unaVezSobreFirmada() {
+            SolicitudDeFirma s = solicitudConDosFirmantes();
+            s.firmantes().forEach(f -> f.registrarFirma(evidencia()));
+            s.marcarComoFirmada();
+
+            s.adjuntarCopiaFirmada(copia);
+
+            assertThat(s.archivoFirmado()).contains(copia);
+            assertThatThrownBy(() -> s.adjuntarCopiaFirmada(copia))
+                    .isInstanceOf(co.recuca.compartido.dominio.ReglaDeNegocioViolada.class)
+                    .hasMessageContaining("ya está guardada");
+        }
+
+        @Test
+        @DisplayName("no se adjunta a una solicitud todavía pendiente")
+        void noSobrePendiente() {
+            SolicitudDeFirma s = solicitudConDosFirmantes();
+
+            assertThatThrownBy(() -> s.adjuntarCopiaFirmada(copia))
+                    .isInstanceOf(co.recuca.compartido.dominio.ReglaDeNegocioViolada.class)
+                    .hasMessageContaining("Solo una solicitud firmada");
+            assertThat(s.archivoFirmado()).isEmpty();
+        }
+    }
+
     @Test
     @DisplayName("no se puede construir sin firmantes")
     void sinFirmantes() {

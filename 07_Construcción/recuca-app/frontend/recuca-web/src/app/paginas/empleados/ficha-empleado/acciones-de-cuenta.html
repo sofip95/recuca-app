@@ -47,7 +47,14 @@
       {{ r.datos.sesionesCerradas === 1 ? 'Se cerró 1 sesión abierta.' : 'Se cerraron ' + r.datos.sesionesCerradas + ' sesiones abiertas.' }}
     </p>
   }
-  <p class="aviso aviso--advertencia" role="status">{{ avisoSinCorreo }}</p>
+  @if (r.datos.avisoEnviado) {
+    <p class="aviso aviso--marca" role="status">
+      Se le envió un correo a <strong>{{ correo() }}</strong> con su usuario y las instrucciones de ingreso. La
+      contraseña no va en el correo: es su número de documento. Si no le llega, que revise el correo no deseado.
+    </p>
+  } @else {
+    <p class="aviso aviso--advertencia" role="status">{{ avisoSinCorreo }}</p>
+  }
   </div>
 }
 

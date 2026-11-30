@@ -147,6 +147,17 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
     }
 
     /**
+     * CU-077 FE-01 y CU-082 · el quiz o el examen tienen preguntas sin
+     * responder: 409 con la lista, para que la pantalla las señale.
+     */
+    @ExceptionHandler(co.recuca.capacitaciones.dominio.Cuestionario.PreguntasSinResponder.class)
+    public ProblemDetail preguntasSinResponder(co.recuca.capacitaciones.dominio.Cuestionario.PreguntasSinResponder e) {
+        ProblemDetail p = detalle(HttpStatus.CONFLICT, e);
+        p.setProperty("preguntas", e.preguntas());
+        return p;
+    }
+
+    /**
      * CU-007 FA-02 · la cédula corresponde a alguien que ya estuvo vinculado.
      *
      * <p>Es 409 como cualquier otro conflicto, pero <b>lleva el identificador del
