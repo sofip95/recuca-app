@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-204** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-206** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -96,8 +96,8 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-202 | `06_Decisiones/Decisiones_DEC-202.md` | Extracto |
 | DEC-203 | `06_Decisiones/Decisiones_DEC-203.md` | Extracto |
 | DEC-204 | `06_Decisiones/Decisiones_DEC-204.md` | Extracto |
-| DEC-205 | `06_Decisiones/Decisiones_DEC-205.md` | Extracto (aún no copiado al consolidado) |
-| DEC-206 | `06_Decisiones/Decisiones_DEC-206.md` | Extracto (aún no copiado al consolidado) |
+| DEC-205 | `06_Decisiones/Decisiones_DEC-205.md` | Extracto |
+| DEC-206 | `06_Decisiones/Decisiones_DEC-206.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -741,7 +741,7 @@ Sofía pidió construir M09, lo único que quedaba del sistema. Detalle en
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 205 | Se construye M09 completo (CU-071 a CU-083) en el módulo `recuca-capacitaciones`, con V28. QR nativo con ZXing; la convocatoria y el recordatorio salen por la bandeja (M14) y por SMTP real (`RECUCA_SMTP_*`, opcional); la ejecución de CU-083 se cuenta por sesión (evidencia o al menos una asistencia por QR); examen de inducción nativo; tarea diaria de las 6 a. m. Pantalla `/acceso/restablecer` (CU-128) y regreso con `?volverA=` tras el inicio de sesión. Ampliación del 23 nov: correo real de credencial (CU-003/CU-130), invitación a firmar por el SMTP de Recuca y aviso `FIRMA_PENDIENTE` en la bandeja (M15). Sustituye parcialmente a DEC-097 y DEC-147 en la parte de M09 | 18 a 23 nov | Aceptada · decisiones de Sofía (correo, QR, ejecución por sesión, inducción nativa) · suite completa 606 pruebas, frontend 146 · correos de convocatoria y de credencial verificados en vivo por Sofía · invitación a firmar por SMTP verificada en vivo el 26 nov (#19) · resto de M09 pendiente de verificar en vivo |
+| 205 | Se construye M09 completo (CU-071 a CU-083) en el módulo `recuca-capacitaciones`, con V28. QR nativo con ZXing; la convocatoria y el recordatorio salen por la bandeja (M14) y por SMTP real (`RECUCA_SMTP_*`, opcional); la ejecución de CU-083 se cuenta por sesión (evidencia o al menos una asistencia por QR); examen de inducción nativo; tarea diaria de las 6 a. m. Pantalla `/acceso/restablecer` (CU-128) y regreso con `?volverA=` tras el inicio de sesión. Ampliación del 23 nov: correo real de credencial (CU-003/CU-130), invitación a firmar por el SMTP de Recuca y aviso `FIRMA_PENDIENTE` en la bandeja (M15). Sustituye parcialmente a DEC-097 y DEC-147 en la parte de M09 | 18 a 23 nov | Aceptada · decisiones de Sofía (correo, QR, ejecución por sesión, inducción nativa) · suite completa 606 pruebas, frontend 146 · correos de convocatoria y de credencial verificados en vivo por Sofía · invitación a firmar por SMTP verificada en vivo el 26 nov (#19) · resto de M09 verificado en vivo en Edge el 30 nov (QR con inicio de sesión del #47, quiz, registro manual, evidencias, externas e inducción) |
 
 ## Bloque 48 · M15: Recuca guarda el PDF firmado (DEC-206)
 
