@@ -14,6 +14,9 @@ import {
  * del quiz), las capacitaciones externas (CU-081 criterio 4) y las
  * inducciones (CU-082 criterio 4). Por omisión, solo el periodo laboral
  * vigente (RN-13); los anteriores, si se piden.
+ *
+ * Con `periodoLaboralId` muestra solo ese vínculo, sin la casilla: así la usa
+ * la consulta de un vínculo cerrado (CU-018, DEC-207).
  */
 @Component({
   selector: 'recuca-capacitaciones-del-empleado',
@@ -22,12 +25,18 @@ import {
     @if (error()) {
       <p class="aviso aviso--error" role="alert">{{ error() }}</p>
     } @else if (historial(); as h) {
-      <label class="peq" style="display: flex; gap: var(--e-xs); align-items: center">
-        <input type="checkbox" [checked]="anteriores()" (change)="anteriores.set($any($event.target).checked)" />
-        Incluir periodos laborales anteriores
-      </label>
+      @if (periodoLaboralId() === null) {
+        <label class="peq" style="display: flex; gap: var(--e-xs); align-items: center">
+          <input type="checkbox" [checked]="anteriores()" (change)="anteriores.set($any($event.target).checked)" />
+          Incluir periodos laborales anteriores
+        </label>
+      }
       @if (!h.asistencias.length && !h.externas.length && !h.inducciones.length) {
-        <p class="peq secundario">Sin capacitaciones registradas{{ anteriores() ? '' : ' en el periodo vigente' }}.</p>
+        <p class="peq secundario">
+          Sin capacitaciones registradas{{
+            periodoLaboralId() !== null ? ' en este vínculo' : anteriores() ? '' : ' en el periodo vigente'
+          }}.
+        </p>
       }
       @if (h.asistencias.length) {
         <h3 class="peq-fuerte">Sesiones a las que asistió</h3>
@@ -73,6 +82,8 @@ export class CapacitacionesDelEmpleado {
   private readonly api = inject(Capacitaciones);
 
   readonly empleadoId = input.required<number>();
+  /** CU-018 · un solo vínculo; nulo es el comportamiento de la ficha. */
+  readonly periodoLaboralId = input<number | null>(null);
   readonly anteriores = signal(false);
 
   readonly etiquetaPlan = ETIQUETAS_PLAN;
@@ -86,8 +97,10 @@ export class CapacitacionesDelEmpleado {
     effect(() => {
       const id = this.empleadoId();
       const anteriores = this.anteriores();
+      const periodo = this.periodoLaboralId();
       this.error.set(null);
-      this.api.historial(id, anteriores).subscribe({
+      const consulta = periodo !== null ? this.api.historialDelPeriodo(id, periodo) : this.api.historial(id, anteriores);
+      consulta.subscribe({
         next: (h) => this.historial.set(h),
         error: (e: Error) => this.error.set(e.message),
       });

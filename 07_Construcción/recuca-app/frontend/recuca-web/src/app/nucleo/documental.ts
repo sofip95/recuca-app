@@ -168,10 +168,15 @@ export class DocumentosDeEmpleadoAdmin {
    *
    * CU-021 FA-04 · `tipoDocumentoId` nulo carga el documento como «Otro»: sin
    * tipo del catálogo, solo el nombre libre.
+   *
+   * CU-017 FA-01 (DEC-207) · con `periodoLaboralId`, la carga va al vínculo que
+   * cerró el retiro de un empleado retirado (la carta, la liquidación). Con
+   * cualquier otro vínculo, 409 `VINCULO_NO_ADMITE_CARGA`.
    */
   cargar(empleadoId: number, tipoDocumentoId: number | null, nombre: string, tieneVencimiento: boolean,
-         fechaVencimiento: string | null, archivo: File): Observable<FilaDeDocumento> {
+         fechaVencimiento: string | null, archivo: File, periodoLaboralId?: number): Observable<FilaDeDocumento> {
     const datos = new FormData();
+    if (periodoLaboralId) datos.set('periodoLaboralId', String(periodoLaboralId));
     if (tipoDocumentoId !== null) datos.set('tipoDocumentoId', String(tipoDocumentoId));
     datos.set('nombre', nombre);
     datos.set('tieneVencimiento', String(tieneVencimiento));
@@ -183,10 +188,12 @@ export class DocumentosDeEmpleadoAdmin {
   /**
    * Soporte de la ficha del administrador: los documentos del periodo
    * vigente del empleado, vigentes y retirados de la vista (CU-026, CU-028
-   * FA-01, CU-029). Sin CU numerado propio (DEC-159).
+   * FA-01, CU-029). Sin CU numerado propio (DEC-159). Con `periodoLaboralId`,
+   * los de ese vínculo (CU-018, DEC-207).
    */
-  listar(empleadoId: number): Observable<FilaDeDocumento[]> {
-    return this.http.get<FilaDeDocumento[]>(`${this.base}/${empleadoId}/documentos`);
+  listar(empleadoId: number, periodoLaboralId?: number): Observable<FilaDeDocumento[]> {
+    const params = periodoLaboralId ? { periodoLaboralId } : undefined;
+    return this.http.get<FilaDeDocumento[]>(`${this.base}/${empleadoId}/documentos`, { params });
   }
 }
 

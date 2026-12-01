@@ -20,13 +20,15 @@
       <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
     </div>
   } @else if (ficha(); as f) {
-    @if (!f.editable) {
-      <!-- CU-021 FE-03: no se admiten cargas para un empleado retirado (RN-11) -->
+    @if (!f.editable && vinculo() === null) {
+      <!-- CU-021 FE-03: no se admiten cargas para un empleado retirado (RN-11),
+           salvo en el vínculo que cerró su retiro (CU-017 FA-01, ?vinculo=) -->
       <div class="tarjeta estado-vacio">
         <p class="t3">No se puede cargar un documento a este empleado</p>
         <p class="secundario">
           El empleado está retirado. El sistema no admite cargas de documentos para un empleado
-          retirado (CU-021 FE-03, RN-11).
+          retirado (CU-021 FE-03, RN-11). La carta y la liquidación se cargan desde la consulta del
+          vínculo que cerró el retiro, en la tarjeta «Vínculos laborales cerrados» de la ficha.
         </p>
         <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
       </div>
@@ -55,7 +57,11 @@
           }
         </dl>
         <div class="cargar-documento__acciones">
-          <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Volver a la ficha</a>
+          @if (vinculo() !== null) {
+            <a class="boton boton--primario" [routerLink]="['/empleados', f.id, 'vinculos', vinculo()]">Volver al vínculo</a>
+          } @else {
+            <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Volver a la ficha</a>
+          }
           <button class="boton boton--secundario" type="button" (click)="resultado.set(null)">
             Cargar otro documento
           </button>
@@ -68,6 +74,9 @@
         </span>
         <div class="cargar-documento__cab-datos">
           <h1 class="t1">Cargar documento</h1>
+          @if (vinculo() !== null) {
+            <p class="peq">En el vínculo que cerró el retiro (CU-017 FA-01): la carta, la liquidación y lo demás.</p>
+          }
           <p class="peq secundario">
             {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} ·
             {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }}
@@ -160,7 +169,8 @@
           </section>
 
           <div class="cargar-documento__barra">
-            <a class="boton boton--sutil" [routerLink]="['/empleados', f.id]">Cancelar</a>
+            <a class="boton boton--sutil"
+               [routerLink]="vinculo() !== null ? ['/empleados', f.id, 'vinculos', vinculo()] : ['/empleados', f.id]">Cancelar</a>
             <button class="boton boton--primario" type="submit" [disabled]="enviando()">
               {{ enviando() ? 'Cargando…' : 'Cargar documento' }}
             </button>

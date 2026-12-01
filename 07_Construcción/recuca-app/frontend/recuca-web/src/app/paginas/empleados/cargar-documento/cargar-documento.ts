@@ -29,6 +29,11 @@ type ModoTipoDocumento = 'CATALOGO' | 'OTRO';
  * catálogo: solo nombre y archivo, sin tipo de `documental.tipo_documento` ni
  * sus reglas de obligatoriedad o formato por tipo (mismo criterio que el modo
  * «Otro» de `EnviarAFirma`, sin catálogo).
+ *
+ * **CU-017 FA-01 · `?vinculo=<id>` (DEC-207).** Desde la consulta de un
+ * vínculo cerrado: la carga va al vínculo que cerró el retiro de un empleado
+ * retirado (la carta, la liquidación). El servidor decide si ese vínculo la
+ * admite; esta pantalla solo deja de bloquear al retirado y vuelve al vínculo.
  */
 @Component({
   selector: 'recuca-cargar-documento',
@@ -47,6 +52,8 @@ export class CargarDocumento implements OnInit {
   readonly etiquetaTipoDoc = ETIQUETAS_TIPO_DOCUMENTO;
 
   readonly id = signal<number | null>(null);
+  /** CU-017 FA-01 · el vínculo cerrado al que va la carga; nulo es el vínculo vigente. */
+  readonly vinculo = signal<number | null>(null);
   readonly cargando = signal(true);
   readonly noEncontrado = signal(false);
   readonly errorCarga = signal<string | null>(null);
@@ -74,6 +81,10 @@ export class CargarDocumento implements OnInit {
   }
 
   ngOnInit(): void {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((q) => {
+      const vinculo = Number(q.get('vinculo'));
+      this.vinculo.set(Number.isInteger(vinculo) && vinculo > 0 ? vinculo : null);
+    });
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametros) => {
       const id = Number(parametros.get('id'));
       this.id.set(Number.isInteger(id) && id > 0 ? id : null);
@@ -151,7 +162,7 @@ export class CargarDocumento implements OnInit {
     this.enviando.set(true);
     this.documentosApi
       .cargar(id, this.modo() === 'CATALOGO' ? tipoDocumentoId : null, nombre, tieneVencimiento,
-          tieneVencimiento ? fechaVencimiento : null, archivo)
+          tieneVencimiento ? fechaVencimiento : null, archivo, this.vinculo() ?? undefined)
       .subscribe({
         next: (r) => {
           this.enviando.set(false);

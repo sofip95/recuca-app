@@ -142,10 +142,18 @@ public class ConsultarResultados {
      * periodo laboral vigente (RN-13); los anteriores, si se piden.
      */
     public Historial historial(EmpleadoId empleadoId, boolean incluirPeriodosAnteriores) {
+        Optional<PeriodoLaboralId> vigente = empleados.periodoVigente(empleadoId);
+        return historial(empleadoId, p -> incluirPeriodosAnteriores || vigente.map(p::equals).orElse(false));
+    }
+
+    /** CU-018 paso 5 y FA-01 · lo de un solo vínculo del empleado, normalmente uno cerrado (DEC-207). */
+    public Historial historialDelPeriodo(EmpleadoId empleadoId, PeriodoLaboralId periodo) {
+        return historial(empleadoId, periodo::equals);
+    }
+
+    private Historial historial(EmpleadoId empleadoId, Predicate<PeriodoLaboralId> delAlcance) {
         Empleado empleado = empleados.porId(empleadoId)
                 .orElseThrow(() -> new RecursoNoEncontrado("El empleado no existe."));
-        Optional<PeriodoLaboralId> vigente = empleados.periodoVigente(empleadoId);
-        Predicate<PeriodoLaboralId> delAlcance = p -> incluirPeriodosAnteriores || vigente.map(p::equals).orElse(false);
 
         List<Asistencia> propias = asistencias.deEmpleado(empleadoId).stream()
                 .filter(a -> delAlcance.test(a.periodoLaboralId())).toList();

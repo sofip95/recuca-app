@@ -197,6 +197,14 @@ export const routes: Routes = [
           ),
       },
       {
+        // CU-018 paso 5 y FA-01 · un vínculo laboral cerrado, en modo consulta,
+        // con la carga del retiro de CU-017 FA-01 en el último (DEC-207).
+        path: 'empleados/:id/vinculos/:periodoId',
+        canActivate: [exigeSesionPlena, exigeAdministrador],
+        loadComponent: () =>
+          import('./paginas/empleados/vinculo-cerrado/vinculo-cerrado').then((m) => m.VinculoCerrado),
+      },
+      {
         // CU-031 · registrar contrato laboral (M04 simplificado). Acción en
         // la tarjeta «Contratos» de la ficha.
         path: 'empleados/:id/contratos/nuevo',

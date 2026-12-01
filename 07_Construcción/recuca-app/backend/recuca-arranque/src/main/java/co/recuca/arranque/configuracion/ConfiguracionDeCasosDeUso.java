@@ -531,9 +531,11 @@ public class ConfiguracionDeCasosDeUso {
     @Bean
     public CargarDocumentoDeEmpleado cargarDocumentoDeEmpleado(
             DocumentoEmpleadoRepositorio documentos, TipoDocumentoRepositorio tipos,
-            PeriodoLaboralVigenteDelEmpleado periodoVigente, AlmacenDeArchivos almacen,
-            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
-        return new CargarDocumentoDeEmpleado(documentos, tipos, periodoVigente, almacen, auditor, transacciones, reloj);
+            PeriodoLaboralVigenteDelEmpleado periodoVigente,
+            co.recuca.documental.aplicacion.puerto.VinculoCerradoDelRetirado vinculoDelRetirado,
+            AlmacenDeArchivos almacen, Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new CargarDocumentoDeEmpleado(documentos, tipos, periodoVigente, vinculoDelRetirado, almacen, auditor,
+                transacciones, reloj);
     }
 
     // ==================================================================

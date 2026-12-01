@@ -671,6 +671,13 @@ export class Capacitaciones {
     return this.http.get<HistorialDeCapacitaciones>(`${this.base}/empleados/${empleadoId}/historial`, { params });
   }
 
+  /** CU-018 · lo de un solo vínculo del empleado, normalmente uno cerrado (DEC-207). */
+  historialDelPeriodo(empleadoId: number, periodoLaboralId: number): Observable<HistorialDeCapacitaciones> {
+    return this.http.get<HistorialDeCapacitaciones>(`${this.base}/empleados/${empleadoId}/historial`, {
+      params: { periodoLaboralId },
+    });
+  }
+
   // ---- El empleado ---------------------------------------------------------
   consultarAsistencia(codigo: string): Observable<ConsultaDeAsistencia> {
     return this.http.get<ConsultaDeAsistencia>(`${this.base}/asistencia/${encodeURIComponent(codigo)}`);

@@ -181,9 +181,13 @@ export class Contratos {
     return this.http.post<Contrato>(`${this.baseEmpleados}/${empleadoId}/contratos`, datos);
   }
 
-  /** CU-033 · el historial completo, de cualquier periodo, en orden cronológico. */
-  historial(empleadoId: number): Observable<Contrato[]> {
-    return this.http.get<Contrato[]>(`${this.baseEmpleados}/${empleadoId}/contratos`);
+  /**
+   * CU-033 · el historial completo, de cualquier periodo, en orden cronológico.
+   * Con `periodoLaboralId`, solo los de ese vínculo (CU-018, DEC-207).
+   */
+  historial(empleadoId: number, periodoLaboralId?: number): Observable<Contrato[]> {
+    const params = periodoLaboralId ? { periodoLaboralId } : undefined;
+    return this.http.get<Contrato[]>(`${this.baseEmpleados}/${empleadoId}/contratos`, { params });
   }
 
   /**

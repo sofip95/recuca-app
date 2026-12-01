@@ -13,6 +13,7 @@ import co.recuca.capacitaciones.dominio.EstadoDeInduccion;
 import co.recuca.capacitaciones.dominio.Induccion;
 import co.recuca.capacitaciones.dominio.ResultadoDeInduccion;
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -242,8 +243,12 @@ public class CapacitacionesExternasEInduccionesControlador {
 
     @GetMapping("/empleados/{empleadoId}/historial")
     public HistorialDto historial(@PathVariable long empleadoId,
-                                  @RequestParam(defaultValue = "false") boolean incluirPeriodosAnteriores) {
-        ConsultarResultados.Historial h = resultados.historial(EmpleadoId.de(empleadoId), incluirPeriodosAnteriores);
+                                  @RequestParam(defaultValue = "false") boolean incluirPeriodosAnteriores,
+                                  @RequestParam(required = false) Long periodoLaboralId) {
+        // DEC-207 · con periodoLaboralId, solo lo de ese vínculo (CU-018); manda sobre incluirPeriodosAnteriores.
+        ConsultarResultados.Historial h = periodoLaboralId == null
+                ? resultados.historial(EmpleadoId.de(empleadoId), incluirPeriodosAnteriores)
+                : resultados.historialDelPeriodo(EmpleadoId.de(empleadoId), PeriodoLaboralId.de(periodoLaboralId));
         return new HistorialDto(EmpleadoDto.de(h.empleado()),
                 h.asistencias().stream().map(a -> new AsistenciaHistoricaDto(
                         CapacitacionesDto.AsistenciaDto.de(a.asistencia()), a.actividad().id(), a.actividad().nombre(),

@@ -16,6 +16,7 @@ import co.recuca.documental.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.aplicacion.puerto.TipoDocumentoRepositorio;
+import co.recuca.documental.aplicacion.puerto.VinculoCerradoDelRetirado;
 import co.recuca.documental.dominio.DocumentoEmpleado;
 import co.recuca.documental.dominio.DocumentoId;
 import co.recuca.documental.dominio.TipoDocumentoId;
@@ -51,19 +52,29 @@ import java.time.LocalDate;
  * ni las reglas de obligatoriedad o formato por tipo que ese catálogo trae.
  * Siempre nace como documento nuevo (ver {@link
  * RegistradorDeCargaDeDocumento#registrar}).</p>
+ *
+ * <h2>CU-017 FA-01 · después del retiro (DEC-207)</h2>
+ *
+ * <p>{@link #ejecutarEnVinculoCerrado} carga en el vínculo que cerró el retiro
+ * de un empleado retirado: la carta y la liquidación que FA-01 deja «para cargar
+ * después». Es la única excepción a FE-03, y solo para ese vínculo; los cerrados
+ * más antiguos no reciben nada (RN-13).</p>
  */
 public class CargarDocumentoDeEmpleado {
 
     private final RegistradorDeCargaDeDocumento registrador;
     private final PeriodoLaboralVigenteDelEmpleado periodoVigente;
+    private final VinculoCerradoDelRetirado vinculoDelRetirado;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
 
     public CargarDocumentoDeEmpleado(DocumentoEmpleadoRepositorio documentos, TipoDocumentoRepositorio tipos,
-                                     PeriodoLaboralVigenteDelEmpleado periodoVigente, AlmacenDeArchivos almacen,
+                                     PeriodoLaboralVigenteDelEmpleado periodoVigente,
+                                     VinculoCerradoDelRetirado vinculoDelRetirado, AlmacenDeArchivos almacen,
                                      Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
         this.registrador = new RegistradorDeCargaDeDocumento(documentos, tipos, almacen, reloj);
         this.periodoVigente = periodoVigente;
+        this.vinculoDelRetirado = vinculoDelRetirado;
         this.auditor = auditor;
         this.transacciones = transacciones;
     }
@@ -79,6 +90,37 @@ public class CargarDocumentoDeEmpleado {
                 () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
                         "No se admiten cargas de documentos para un empleado retirado (CU-021 FE-03, RN-11)."));
 
+        return cargar(empleadoId, periodoLaboralId, tipoDocumentoId, nombre, tieneVencimiento, fechaVencimiento,
+                nombreArchivoOriginal, contenido, actor, "Carga de documento por el administrador (CU-021)");
+    }
+
+    /**
+     * CU-017 FA-01 · carga en el vínculo cerrado de un empleado retirado
+     * (DEC-207). {@code periodoLaboralId} tiene que ser el vínculo que cerró su
+     * retiro; con un empleado activo, o con un vínculo cerrado más antiguo,
+     * responde {@code VINCULO_NO_ADMITE_CARGA}.
+     */
+    public Resultado ejecutarEnVinculoCerrado(EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId,
+                                              TipoDocumentoId tipoDocumentoId, String nombre,
+                                              boolean tieneVencimiento, LocalDate fechaVencimiento,
+                                              String nombreArchivoOriginal, byte[] contenido,
+                                              ActorDeLaOperacion actor) {
+        boolean admitido = vinculoDelRetirado.vinculoQueCerroElRetiro(empleadoId).map(periodoLaboralId::equals).orElse(false);
+        if (!admitido) {
+            throw new ReglaDeNegocioViolada("VINCULO_NO_ADMITE_CARGA",
+                    "Después del retiro solo se cargan documentos en el vínculo que el retiro cerró "
+                            + "(CU-017 FA-01). Un empleado activo los carga en su vínculo vigente.");
+        }
+        return cargar(empleadoId, periodoLaboralId, tipoDocumentoId, nombre, tieneVencimiento, fechaVencimiento,
+                nombreArchivoOriginal, contenido, actor,
+                "Carga de documento en el vínculo cerrado por el retiro (CU-017 FA-01)");
+    }
+
+    private Resultado cargar(EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId,
+                             TipoDocumentoId tipoDocumentoId, String nombre,
+                             boolean tieneVencimiento, LocalDate fechaVencimiento,
+                             String nombreArchivoOriginal, byte[] contenido, ActorDeLaOperacion actor,
+                             String motivo) {
         // CU-021 paso 4 / FE-01: se comprueba antes de tocar el almacenamiento.
         RegistradorDeCargaDeDocumento.ValidacionDeFormato validacion = registrador.validar(tipoDocumentoId, contenido);
 
@@ -88,7 +130,7 @@ public class CargarDocumentoDeEmpleado {
                     true, nombreArchivoOriginal, validacion.formato(), contenido, actor.cuentaId(),
                     OrigenDeLaVersion.ADMINISTRADOR, null);
 
-            auditar(r.documento(), r.version(), actor, "Carga de documento por el administrador (CU-021)");
+            auditar(r.documento(), r.version(), actor, motivo);
             return new Resultado(r.documento(), r.version());
         });
     }

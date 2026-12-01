@@ -27,7 +27,8 @@ import java.util.Optional;
 public class PeriodoLaboralVigenteDelEmpleadoAdaptador
         implements co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado,
                    co.recuca.contratos.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado,
-                   co.recuca.novedades.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado {
+                   co.recuca.novedades.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado,
+                   co.recuca.documental.aplicacion.puerto.VinculoCerradoDelRetirado {
 
     private final JdbcTemplate jdbc;
 
@@ -45,5 +46,23 @@ public class PeriodoLaboralVigenteDelEmpleadoAdaptador
         } catch (EmptyResultDataAccessException noHayVigente) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * {@code VinculoCerradoDelRetirado} de M03 (CU-017 FA-01, DEC-207): el
+     * vínculo de número más alto de un empleado RETIRADO, que es el que cerró
+     * su retiro. Con un empleado activo, vacío.
+     */
+    @Override
+    public Optional<PeriodoLaboralId> vinculoQueCerroElRetiro(EmpleadoId empleadoId) {
+        return jdbc.query("""
+                        SELECT p.id
+                          FROM empleados.periodo_laboral p
+                          JOIN empleados.empleado e ON e.id = p.empleado_id
+                         WHERE p.empleado_id = ? AND e.estado = 'RETIRADO' AND p.estado = 'CERRADO'
+                         ORDER BY p.numero_vinculo DESC
+                         LIMIT 1
+                        """, (rs, i) -> PeriodoLaboralId.de(rs.getLong(1)), empleadoId.valor())
+                .stream().findFirst();
     }
 }

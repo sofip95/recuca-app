@@ -2,6 +2,7 @@ package co.recuca.arranque.web;
 
 import co.recuca.compartido.dominio.AlmacenDeArchivos;
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.contratos.aplicacion.casodeuso.ConsultarHistorialDeContratos;
 import co.recuca.contratos.aplicacion.casodeuso.CorregirPeriodoDePrueba;
@@ -180,8 +181,13 @@ public class ContratoControlador {
 
     @GetMapping("/api/empleados/{empleadoId}/contratos")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public List<RespuestaContrato> historial(@PathVariable long empleadoId) {
-        return casoHistorial.historialDe(EmpleadoId.de(empleadoId)).stream().map(this::respuesta).toList();
+    public List<RespuestaContrato> historial(@PathVariable long empleadoId,
+                                             @RequestParam(required = false) Long periodoLaboralId) {
+        // DEC-207 · con periodoLaboralId, solo los de ese vínculo (CU-018).
+        EmpleadoId empleado = EmpleadoId.de(empleadoId);
+        return (periodoLaboralId == null ? casoHistorial.historialDe(empleado)
+                : casoHistorial.historialDelPeriodo(empleado, PeriodoLaboralId.de(periodoLaboralId)))
+                .stream().map(this::respuesta).toList();
     }
 
     // ==================================================================

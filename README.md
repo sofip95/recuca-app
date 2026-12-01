@@ -11,7 +11,7 @@ proyecto desde la primera pregunta hasta el código que funciona.
 | **03_Diseño** | Modelo de dominio, arquitectura, modelo entidad-relación y los 41 diagramas (`Diagramas/INDICE.md`) | Para entender **la forma** del sistema antes de tocar código |
 | **04_Base_de_datos** | El diccionario de datos (83 tablas, 705 columnas, regenerado contra la base real el 30 nov) y el esquema físico original | Para trabajar con **los datos** |
 | **05_Infraestructura** | Stack tecnológico, despliegue, respaldos y los guiones que los ejecutan | Para **poner en marcha** y mantener |
-| **06_Decisiones** | Las 202 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
+| **06_Decisiones** | Las 203 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
 | **07_Construcción** | El código: backend (Java/Spring) y frontend (Angular) en `recuca-app` | Para **programar** |
 | **08_Sustentación** | El documento que explica el proyecto entero | Para **explicárselo a alguien** |
 
@@ -35,7 +35,7 @@ Windows vacía) y **`FLUJO_DE_RAMAS.md`** (cómo se trabaja con Git).
 
 ---
 
-## Estado del proyecto (30 de noviembre de 2026)
+## Estado del proyecto (1 de diciembre de 2026)
 
 **Análisis y diseño: cerrados.** 120 requisitos, 21 reglas de negocio, 117 casos de uso
 especificados y un modelo de datos de 78 tablas.
@@ -52,13 +52,13 @@ su exportación y DEC-205 construyó M09 completo.
 reportes de M13 y M09.** Todos revisados a mano por Sofía en el navegador contra el
 backend real, salvo dos: las pantallas de plantillas de M04 (13 nov), que Claude
 verificó en vivo, y los reportes de M13 (17 nov). Sofía todavía no revisó ninguna de
-las dos. M09 se verificó en vivo en Edge entre el 23 y el 30 nov, con Sofía iniciando
+las dos. M09 se verificó en vivo en Edge entre el 23 nov y el 1 dic, con Sofía iniciando
 sesión como administradora y como el empleado de prueba.
 
 | Módulo | Estado | Decisiones |
 |---|---|---|
 | M01 · Seguridad y usuarios | ✅ Completo | DEC-057 a DEC-081, DEC-145 a DEC-150 |
-| M02 · Gestión de empleados | ✅ Completo | DEC-082 a DEC-102, DEC-151 a DEC-153 |
+| M02 · Gestión de empleados | ✅ Completo. Desde el 1 dic, con la consulta de cada vínculo laboral cerrado (CU-018) y la carta y la liquidación cargables después del retiro (CU-017 FA-01) | DEC-082 a DEC-102, DEC-151 a DEC-153, DEC-207 |
 | M03 · Gestión documental | ✅ Completo (CU-020 a CU-030), con documento «Otro» y alerta de solicitud atrasada | DEC-155 a DEC-161, DEC-165, DEC-191, DEC-193, DEC-194 |
 | M04 · Contratos | ✅ Completo (CU-031 a CU-038): plantillas en Word convertidas a PDF, envío a firma con su estado en el contrato, documento real y periodo de prueba | DEC-162, DEC-182, DEC-189, DEC-195, DEC-200 a DEC-202 |
 | M05 · Novedades y tiempos | ✅ Completo (CU-039 a CU-054), con panel general y caracterización RGH-008 | DEC-166 a DEC-170, DEC-191, DEC-196 |
@@ -82,7 +82,7 @@ DEC-201 los reabrió el 13 nov y ya están construidos (DEC-202).
 > esquemas, incluidas las de M08 y M10. Esas están vacías y así se quedan: que la tabla
 > exista no significa que el módulo esté construido (DEC-097, DEC-203).
 
-**Pruebas: 609 en el backend, 0 fallos** (27 nov), y 146 en el frontend. Las de
+**Pruebas: 615 en el backend, 0 fallos** (1 dic), y 146 en el frontend. Las de
 integración corren contra PostgreSQL real con Testcontainers; las reglas de arquitectura,
 con ArchUnit.
 
@@ -116,13 +116,13 @@ Cuando dos documentos discrepen, mandan estos, en este orden:
    estructura de la base: el diccionario y el MER se generan desde la base real, así que
    no pueden mentir.
 2. **`06_Decisiones\Indice_de_Decisiones.md` y los extractos que cita**, sobre cualquier
-   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 202.
+   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 203.
 3. **El Análisis de Requisitos v3.1**, sobre qué debe hacer el sistema. Sus anexos —en
    particular el **Anexo D** (campos del empleado) y el **Anexo H** (acciones
    auditables)— son la fuente autorizada y el código los copia, no al revés.
 
-*Última actualización: 30 de noviembre de 2026 (M09 construido y verificado en vivo,
-correo real por SMTP, copia propia del PDF firmado; decisiones hasta DEC-206).*
+*Última actualización: 1 de diciembre de 2026 (M09 verificado en vivo del todo, CU-018
+completo con la consulta de los vínculos cerrados; decisiones hasta DEC-207).*
 
 ---
 

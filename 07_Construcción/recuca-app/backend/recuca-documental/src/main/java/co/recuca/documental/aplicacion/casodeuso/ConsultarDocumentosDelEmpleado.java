@@ -1,6 +1,7 @@
 package co.recuca.documental.aplicacion.casodeuso;
 
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.documental.aplicacion.puerto.DocumentoEmpleadoRepositorio;
 import co.recuca.documental.aplicacion.puerto.PeriodoLaboralVigenteDelEmpleado;
 import co.recuca.documental.dominio.DocumentoEmpleado;
@@ -32,6 +33,21 @@ public class ConsultarDocumentosDelEmpleado {
 
     public List<ConVersionVigente> documentosDe(EmpleadoId empleadoId) {
         return periodoVigente.de(empleadoId).map(documentos::porPeriodo).orElseGet(List::of).stream()
+                .map(d -> new ConVersionVigente(d,
+                        documentos.versionVigenteDe(d.id().orElseThrow())
+                                .orElseThrow(() -> new IllegalStateException(
+                                        "Todo documento tiene al menos una versión (CU-021)."))))
+                .toList();
+    }
+
+    /**
+     * CU-018 paso 5 y FA-01 · los documentos de un vínculo del empleado,
+     * normalmente uno cerrado (DEC-207). Un vínculo de otro empleado responde
+     * vacío, no los de ese otro.
+     */
+    public List<ConVersionVigente> documentosDelPeriodo(EmpleadoId empleadoId, PeriodoLaboralId periodo) {
+        return documentos.porPeriodo(periodo).stream()
+                .filter(d -> d.empleadoId().equals(empleadoId))
                 .map(d -> new ConVersionVigente(d,
                         documentos.versionVigenteDe(d.id().orElseThrow())
                                 .orElseThrow(() -> new IllegalStateException(
