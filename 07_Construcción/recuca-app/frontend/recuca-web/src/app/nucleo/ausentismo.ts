@@ -345,9 +345,10 @@ export class Ausentismo {
     return this.http.post<Soporte>(`${this.base}/empleados/novedades/${novedadId}/soporte`, datos);
   }
 
-  /** CU-049. */
-  historial(empleadoId: number): Observable<Novedad[]> {
-    return this.http.get<Novedad[]>(`${this.base}/empleados/${empleadoId}/historial`);
+  /** CU-049. Con `periodoLaboralId`, solo las de ese vínculo (CU-018, DEC-207). */
+  historial(empleadoId: number, periodoLaboralId?: number): Observable<Novedad[]> {
+    const params = periodoLaboralId ? { periodoLaboralId } : undefined;
+    return this.http.get<Novedad[]>(`${this.base}/empleados/${empleadoId}/historial`, { params });
   }
 
   /** CU-051, CU-052 · `mes` en formato AAAA-MM; sin él, el mes actual. */

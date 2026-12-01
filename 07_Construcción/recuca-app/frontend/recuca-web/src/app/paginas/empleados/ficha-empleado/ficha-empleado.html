@@ -455,16 +455,32 @@
       </section>
     }
 
-    <!-- FA-02 · periodos laborales anteriores (CU-018, pendiente) --- -->
-    @if (tieneVinculosAnteriores()) {
-      <section class="tarjeta tarjeta--pendiente">
-        <h2 class="t3">Periodos laborales anteriores</h2>
-        <p class="secundario">
-          Este empleado reingresó: tiene {{ f.periodosCerrados.length }}
-          {{ f.periodosCerrados.length === 1 ? 'vínculo cerrado' : 'vínculos cerrados' }}. Arriba se
-          muestra solo el vínculo vigente (RN-13); la consulta de los periodos cerrados y sus
-          bloques es CU-018, pendiente de construcción.
+    <!-- CU-018 paso 5 y FA-01 · vínculos cerrados, uno por pantalla (DEC-207) --- -->
+    @if (vinculosCerrados().length) {
+      <section class="tarjeta">
+        <h2 class="t3">Vínculos laborales cerrados</h2>
+        <p class="peq secundario">
+          @if (tieneVinculosAnteriores()) {
+            Este empleado reingresó. Arriba se muestra el vínculo vigente (RN-13); los cerrados se
+            consultan aparte, cada uno con sus contratos, documentos, novedades y capacitaciones.
+          } @else {
+            Cada vínculo se consulta aparte, con sus contratos, documentos, novedades y capacitaciones.
+            En el que cerró el retiro se pueden cargar la carta y la liquidación (CU-017 FA-01).
+          }
         </p>
+        <ul class="pila">
+          @for (v of vinculosCerrados(); track v.id) {
+            <li>
+              <a class="enlace" [routerLink]="['/empleados', f.id, 'vinculos', v.id]">Vínculo {{ v.numeroVinculo }}</a>
+              <span class="peq secundario">
+                · del {{ v.fechaInicio | date: 'dd/MM/yyyy' }} al {{ v.fechaRetiro | date: 'dd/MM/yyyy' }}
+                @if (v.motivoRetiro) {
+                  · {{ etiquetaMotivo[v.motivoRetiro] }}
+                }
+              </span>
+            </li>
+          }
+        </ul>
       </section>
     }
   }

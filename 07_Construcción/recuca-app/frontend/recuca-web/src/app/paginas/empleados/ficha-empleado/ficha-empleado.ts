@@ -35,7 +35,8 @@ import {
  *
  * FA-01 · retirado: la ficha se muestra en modo consulta, sin acciones de
  * edición, con la fecha y el motivo del retiro. FA-02 · reingresado: solo el
- * vínculo vigente; los cerrados se consultan en CU-018 (pendiente). FE-01 · id
+ * vínculo vigente; los cerrados se consultan en CU-018, una pantalla por
+ * vínculo (DEC-207), desde la tarjeta «Vínculos laborales cerrados». FE-01 · id
  * inexistente: mensaje de «no encontrado», no un error técnico.
  *
  * Trazabilidad de la agrupación:
@@ -96,6 +97,11 @@ export class FichaEmpleado implements OnInit {
     const f = this.ficha();
     return !!f && f.estado === 'ACTIVO' && f.periodosCerrados.length > 0;
   });
+
+  /** CU-018 · los vínculos cerrados, el más reciente primero, en activos reingresados y en retirados (DEC-207). */
+  readonly vinculosCerrados = computed(() =>
+    [...(this.ficha()?.periodosCerrados ?? [])].sort((a, b) => b.numeroVinculo - a.numeroVinculo),
+  );
 
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parametros) => {

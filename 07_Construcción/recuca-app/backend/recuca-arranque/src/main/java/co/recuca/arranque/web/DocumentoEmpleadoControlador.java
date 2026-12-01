@@ -1,6 +1,7 @@
 package co.recuca.arranque.web;
 
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.compartido.dominio.EstadoDeFirma;
 import co.recuca.documental.aplicacion.casodeuso.CargarDocumentoDeEmpleado;
 import co.recuca.documental.aplicacion.casodeuso.ConsultarDocumentosDelEmpleado;
@@ -94,6 +95,7 @@ public class DocumentoEmpleadoControlador {
                                      @RequestParam boolean tieneVencimiento,
                                      @RequestParam(required = false) LocalDate fechaVencimiento,
                                      @RequestParam MultipartFile archivo,
+                                     @RequestParam(required = false) Long periodoLaboralId,
                                      HttpServletRequest http) {
         byte[] contenido;
         try {
@@ -102,9 +104,15 @@ public class DocumentoEmpleadoControlador {
             throw new UncheckedIOException("No se pudo leer el archivo recibido", e);
         }
 
-        CargarDocumentoDeEmpleado.Resultado resultado = cargarDocumento.ejecutar(
-                EmpleadoId.de(empleadoId), tipoDocumentoId == null ? null : TipoDocumentoId.de(tipoDocumentoId),
-                nombre, tieneVencimiento, fechaVencimiento, archivo.getOriginalFilename(), contenido, actor(http));
+        // DEC-207 · con periodoLaboralId, CU-017 FA-01: la carga va al vínculo
+        // que cerró el retiro de un empleado retirado.
+        TipoDocumentoId tipo = tipoDocumentoId == null ? null : TipoDocumentoId.de(tipoDocumentoId);
+        CargarDocumentoDeEmpleado.Resultado resultado = periodoLaboralId == null
+                ? cargarDocumento.ejecutar(EmpleadoId.de(empleadoId), tipo, nombre, tieneVencimiento,
+                        fechaVencimiento, archivo.getOriginalFilename(), contenido, actor(http))
+                : cargarDocumento.ejecutarEnVinculoCerrado(EmpleadoId.de(empleadoId),
+                        PeriodoLaboralId.de(periodoLaboralId), tipo, nombre, tieneVencimiento,
+                        fechaVencimiento, archivo.getOriginalFilename(), contenido, actor(http));
 
         return RespuestaDocumento.de(resultado.documento(), resultado.version());
     }
@@ -117,8 +125,12 @@ public class DocumentoEmpleadoControlador {
      */
     @GetMapping("/{empleadoId}/documentos")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public List<RespuestaDocumento> documentos(@PathVariable long empleadoId) {
-        return consultarDocumentos.documentosDe(EmpleadoId.de(empleadoId)).stream()
+    public List<RespuestaDocumento> documentos(@PathVariable long empleadoId,
+                                               @RequestParam(required = false) Long periodoLaboralId) {
+        // DEC-207 · con periodoLaboralId, los de ese vínculo (CU-018); sin él, los del vigente.
+        EmpleadoId empleado = EmpleadoId.de(empleadoId);
+        return (periodoLaboralId == null ? consultarDocumentos.documentosDe(empleado)
+                : consultarDocumentos.documentosDelPeriodo(empleado, PeriodoLaboralId.de(periodoLaboralId))).stream()
                 .map(c -> RespuestaDocumento.de(c.documento(), c.versionVigente()))
                 .toList();
     }

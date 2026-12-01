@@ -1,5 +1,6 @@
 package co.recuca.contratos.aplicacion.casodeuso;
 
+import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.contratos.aplicacion.puerto.ContratoRepositorio;
@@ -27,6 +28,13 @@ public class ConsultarHistorialDeContratos {
     /** Todos los contratos del empleado, de cualquier periodo laboral, en orden cronológico. */
     public List<Contrato> historialDe(EmpleadoId empleadoId) {
         return contratos.porEmpleado(empleadoId);
+    }
+
+    /** CU-018 paso 5 y FA-01 · solo los contratos de un vínculo del empleado (DEC-207). */
+    public List<Contrato> historialDelPeriodo(EmpleadoId empleadoId, PeriodoLaboralId periodo) {
+        return contratos.porEmpleado(empleadoId).stream()
+                .filter(c -> c.periodoLaboralId().equals(periodo))
+                .toList();
     }
 
     /** Un contrato puntual, para descargar su documento real. */

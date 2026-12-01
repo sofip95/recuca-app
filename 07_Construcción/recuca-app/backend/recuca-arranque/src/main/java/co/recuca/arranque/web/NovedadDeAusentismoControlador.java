@@ -1,6 +1,7 @@
 package co.recuca.arranque.web;
 
 import co.recuca.compartido.dominio.EmpleadoId;
+import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.novedades.aplicacion.casodeuso.AdjuntarSoporteDeNovedad;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarCalendarioMensualDelEmpleado;
 import co.recuca.novedades.aplicacion.casodeuso.ConsultarHistorialDeAusentismos;
@@ -151,8 +152,13 @@ public class NovedadDeAusentismoControlador {
 
     /** CU-049. */
     @GetMapping("/{empleadoId}/historial")
-    public List<RespuestaNovedad> historial(@PathVariable long empleadoId) {
-        return historial.ejecutar(EmpleadoId.de(empleadoId)).stream().map(RespuestaNovedad::de).toList();
+    public List<RespuestaNovedad> historial(@PathVariable long empleadoId,
+                                            @RequestParam(required = false) Long periodoLaboralId) {
+        // DEC-207 · con periodoLaboralId, solo las de ese vínculo (CU-018).
+        EmpleadoId empleado = EmpleadoId.de(empleadoId);
+        return (periodoLaboralId == null ? historial.ejecutar(empleado)
+                : historial.delPeriodo(empleado, PeriodoLaboralId.de(periodoLaboralId)))
+                .stream().map(RespuestaNovedad::de).toList();
     }
 
     public record RespuestaCalendario(String mes, List<RespuestaNovedad> novedades,

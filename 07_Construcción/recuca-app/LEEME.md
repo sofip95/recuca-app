@@ -28,14 +28,15 @@ la forma de este repositorio.
 > DEC-187). Se adelantó porque M04 (DEC-162) y M10 (DEC-183) ya habían quedado
 > con huecos esperándolo.
 
-> **Estado al 23 de noviembre de 2026: los ocho módulos comprometidos están
+> **Estado al 1 de diciembre de 2026: los ocho módulos comprometidos están
 > construidos, más M15, M04 completo, los reportes de M13 y M09 completo
-> (DEC-205).** M01, M02, M03, M04, M05, M07, M11 y M14
+> (DEC-205), y CU-018 completo con la consulta de cada vínculo cerrado
+> (DEC-207).** M01, M02, M03, M04, M05, M07, M11 y M14
 > completos, revisados a mano por Sofía en el navegador contra su backend real (las
 > plantillas de M04, del 13 nov, verificadas en vivo por Claude y sin revisión de Sofía;
 > los reportes de M13, del 17 nov, sin revisión de Sofía).
-> Esquema en **V29** (copia del PDF firmado, DEC-206). Suite del backend: **609
-> pruebas, 0 fallos** (27 nov); frontend: 146 pruebas. Desde DEC-205 hay **correo real por SMTP, opcional**
+> Esquema en **V29** (copia del PDF firmado, DEC-206). Suite del backend: **615
+> pruebas, 0 fallos** (1 dic); frontend: 146 pruebas. Desde DEC-205 hay **correo real por SMTP, opcional**
 > (sección «Correo real»). Lo que queda fuera, a propósito, está en «Lo que no se
 > construyó» al final de la sección de endpoints.
 >
@@ -559,8 +560,8 @@ que traduce `empleado.id` a `cuenta_acceso.id` para M15 (DEC-186).
 | GET | `/api/documental/tipos-documento/seleccionables` | CU-020 · tipos activos | Token |
 | PUT | `/api/documental/tipos-documento/{id}` | CU-020 · editar | Admin |
 | POST | `/api/documental/tipos-documento/{id}/desactivacion` · `/reactivacion` | CU-020 | Admin |
-| POST | `/api/documental/empleados/{empleadoId}/documentos` | CU-021 · cargar (multipart; tipo del catálogo u «Otro») | Admin |
-| GET | `/api/documental/empleados/{empleadoId}/documentos` | Documentos del empleado (tarjeta de la ficha) | Admin |
+| POST | `/api/documental/empleados/{empleadoId}/documentos` | CU-021 · cargar (multipart; tipo del catálogo u «Otro»). Con `periodoLaboralId`, CU-017 FA-01: solo el vínculo que cerró el retiro de un retirado; si no, 409 `VINCULO_NO_ADMITE_CARGA` (DEC-207) | Admin |
+| GET | `/api/documental/empleados/{empleadoId}/documentos[?periodoLaboralId]` | Documentos del vínculo vigente (tarjeta de la ficha); con `periodoLaboralId`, los de ese vínculo (CU-018, DEC-207) | Admin |
 | GET | `/api/documental/documentos/{id}` | Detalle (pantallas de CU-028 y CU-029) | Admin |
 | POST | `/api/documental/documentos/{id}/retiro` | CU-026 · retirar con motivo | Admin |
 | POST | `/api/documental/documentos/{id}/vencimiento` | CU-029 · corregir vencimiento | Admin |
@@ -588,7 +589,7 @@ que traduce `empleado.id` a `cuenta_acceso.id` para M15 (DEC-186).
 | Método | Ruta | Caso de uso | Quién |
 |---|---|---|---|
 | POST | `/api/empleados/{empleadoId}/contratos` | CU-031 · registrar (multipart: archivo y periodo de prueba opcionales; FA-02 histórico) | Admin |
-| GET | `/api/empleados/{empleadoId}/contratos` | CU-033 · historial | Admin |
+| GET | `/api/empleados/{empleadoId}/contratos[?periodoLaboralId]` | CU-033 · historial; con `periodoLaboralId`, solo ese vínculo (CU-018, DEC-207) | Admin |
 | POST | `/api/contratos/{id}/renovacion` | CU-032 · renovar (multipart) | Admin |
 | POST | `/api/contratos/{id}/terminacion` | CU-038 · terminar | Admin |
 | POST | `/api/contratos/{id}/periodo-de-prueba` | Corregir o quitar el periodo de prueba (DEC-195) | Admin |
@@ -617,7 +618,7 @@ que traduce `empleado.id` a `cuenta_acceso.id` para M15 (DEC-186).
 | POST | `/api/ausentismo/empleados/{empleadoId}/novedades` | CU-040 · registrar novedad | Admin |
 | POST | `/api/ausentismo/empleados/{empleadoId}/incapacidades` | CU-044 · registrar incapacidad | Admin |
 | POST | `/api/ausentismo/empleados/novedades/{novedadId}/soporte` | CU-043 · soporte (multipart) | Admin |
-| GET | `/api/ausentismo/empleados/{empleadoId}/historial` | CU-049 · historial | Admin |
+| GET | `/api/ausentismo/empleados/{empleadoId}/historial[?periodoLaboralId]` | CU-049 · historial; con `periodoLaboralId`, solo ese vínculo (CU-018, DEC-207) | Admin |
 | GET | `/api/ausentismo/empleados/{empleadoId}/calendario` | CU-051, CU-052 · calendario del empleado | Admin |
 | GET · PUT | `/api/ausentismo/empleados/{empleadoId}/saldo-vacaciones` | CU-045 · saldo | Admin |
 | POST | `/api/ausentismo/empleados/{empleadoId}/marcaciones-manuales` | CU-054 · marcación manual | Admin |
@@ -691,7 +692,7 @@ que traduce `empleado.id` a `cuenta_acceso.id` para M15 (DEC-186).
 | GET · PUT | `/api/capacitaciones/inducciones/{id}` | CU-082 · detalle (resultados y pendientes) y modificar o desactivar | Admin |
 | PUT | `/api/capacitaciones/inducciones/{id}/examen` | Examen nativo, versionado como CU-076 | Admin |
 | POST | `/api/capacitaciones/inducciones/{id}/resultados-manuales` | CU-082 FA-02 · inducción presencial | Admin |
-| GET | `/api/capacitaciones/empleados/{id}/historial[?incluirPeriodosAnteriores]` | CU-078 FA-01 · tarjeta de la ficha | Admin |
+| GET | `/api/capacitaciones/empleados/{id}/historial[?incluirPeriodosAnteriores][?periodoLaboralId]` | CU-078 FA-01 · tarjeta de la ficha; con `periodoLaboralId`, solo ese vínculo, y manda sobre la casilla (CU-018, DEC-207) | Admin |
 | GET | `/api/capacitaciones/asistencia/{codigo}` | CU-075 · lo que muestra el QR (409 `QR_INVALIDADO`, 404 si no existe) | Titular |
 | POST | `/api/capacitaciones/asistencia/{codigo}/confirmacion` | CU-075 · confirmar (fuera de ventana 409) | Titular |
 | GET | `/api/capacitaciones/mis-capacitaciones` | Sesiones convocadas, quiz pendiente e inducciones | Titular |

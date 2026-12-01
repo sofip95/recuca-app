@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 27 de noviembre de 2026
-· **Total: 202 decisiones**, de las cuales 194 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 1 de diciembre de 2026
+· **Total: 203 decisiones**, de las cuales 195 vigentes, 3 sustituidas o anuladas
 y 5 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -98,6 +98,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-204 | `06_Decisiones/Decisiones_DEC-204.md` | Extracto |
 | DEC-205 | `06_Decisiones/Decisiones_DEC-205.md` | Extracto |
 | DEC-206 | `06_Decisiones/Decisiones_DEC-206.md` | Extracto |
+| DEC-207 | `06_Decisiones/Decisiones_DEC-207.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -260,7 +261,7 @@ todo en el mismo commit. Este índice sigue siendo la fuente autorizada de
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 111 | La plantilla garantiza el tipo de un control; el mapeo es defensa en profundidad | 14 sep | Aceptada |
-| 112 | El retiro no ofrece carga de documentos: aviso de módulo pendiente, no cargador | 14 sep | Aceptada |
+| 112 | El retiro no ofrece carga de documentos: aviso de módulo pendiente, no cargador | 14 sep | Aceptada · complementada por **DEC-207** (1 dic): la carta y la liquidación se cargan después del retiro, en el vínculo que el retiro cerró |
 | 113 | El reingreso tiene dos puntos de entrada y una sola pantalla | 14 sep | Aceptada |
 | 114 | El diálogo de confirmación deriva su superposición de un token existente | 14 sep | Aceptada |
 
@@ -751,6 +752,14 @@ OpenSign. Detalle en `Decisiones_DEC-206`.
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 206 | El sondeo (CU-123) guarda la copia propia del PDF firmado (`archivo_firmado_*`, V29) en un paso aparte que se reintenta y que recupera las solicitudes firmadas antes. Si el documento es del catálogo, la copia queda como versión nueva de la ficha con origen `FIRMA_DIGITAL`, sin borrar la marca de firmado y solo si la versión vigente es la que se envió. La descarga admite `?copia=firmada\|original` (sin parámetro, la firmada si existe) | 26 y 27 nov | Aceptada · decisiones de Sofía (guardar el firmado; versión nueva en la ficha) · 3 pruebas nuevas · suite completa 609 pruebas · las 5 solicitudes firmadas se recuperaron en vivo el 27 nov, con la huella comprobada · verificado en vivo en Edge el 27 nov: descarga del firmado y del original (#19) y versión firmada en la ficha del #47 con un documento del catálogo (#20, Dotación) |
+
+## Bloque 49 · M02 y M03: vínculos cerrados (CU-018) y carga después del retiro (DEC-207)
+
+La revisión en vivo del 1 dic mostró que CU-018 estaba a medias y que CU-017 FA-01 no se podía cumplir. Detalle en `Decisiones_DEC-207`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 207 | Cada vínculo laboral cerrado se consulta en su propia pantalla (`/empleados/:id/vinculos/:periodoId`), con sus contratos, documentos, novedades y capacitaciones y nada del vigente (RN-13), desde la tarjeta «Vínculos laborales cerrados» de la ficha. Las cuatro consultas de la ficha aceptan `periodoLaboralId` opcional, sin endpoints nuevos. CU-017 FA-01: el `POST` de documentos acepta `periodoLaboralId` solo para el vínculo que cerró el retiro de un retirado (si no, 409 `VINCULO_NO_ADMITE_CARGA`); puerto `VinculoCerradoDelRetirado`. Se retira el marcador de M03 de «Mi ficha» y se corrige el texto del retiro. Sustituye parcialmente a CU-021 FE-03 en ese caso y complementa a DEC-112 | 1 dic | Aceptada · decisiones de Sofía (construir CU-018; incluir la carga después del retiro) · 6 pruebas nuevas por HTTP · suite completa 615 pruebas, 0 fallos; frontend 146 · sin migración · pendiente de verificar en vivo |
 ---
 
 ## Decisiones no vigentes, en un solo sitio

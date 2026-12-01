@@ -1,5 +1,6 @@
 package co.recuca.novedades.aplicacion.casodeuso;
 
+import co.recuca.compartido.dominio.PeriodoLaboralId;
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.novedades.aplicacion.puerto.NovedadRepositorio;
 import co.recuca.novedades.dominio.NovedadDeAusentismo;
@@ -28,5 +29,12 @@ public class ConsultarHistorialDeAusentismos {
 
     public List<NovedadDeAusentismo> ejecutar(EmpleadoId empleadoId) {
         return novedades.historialDe(empleadoId);
+    }
+
+    /** CU-018 paso 5 y FA-01 · solo las novedades de un vínculo del empleado (DEC-207). */
+    public List<NovedadDeAusentismo> delPeriodo(EmpleadoId empleadoId, PeriodoLaboralId periodo) {
+        return novedades.historialDe(empleadoId).stream()
+                .filter(n -> n.periodoLaboralId().equals(periodo))
+                .toList();
     }
 }

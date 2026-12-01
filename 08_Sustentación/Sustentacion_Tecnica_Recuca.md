@@ -6,8 +6,8 @@
 |---|---|
 | Proyecto | SG de SST y RRHH — Recuca |
 | Documento | Sustentación técnica y mapa de artefactos |
-| Versión | 3.1 |
-| Fecha | 30 de noviembre de 2026 (versión 3.0: 12 de noviembre; versión 2.1: 21 de agosto de 2026) |
+| Versión | 3.2 |
+| Fecha | 1 de diciembre de 2026 (versión 3.1: 30 de noviembre; versión 3.0: 12 de noviembre; versión 2.1: 21 de agosto de 2026) |
 | Autora | Sofía Pérez Vanegas |
 | Estado del proyecto | Análisis y diseño cerrados · **los ocho módulos del ciclo construidos** (M01, M02, M03, M04, M05, M07, M11, M14), **y además M15, los reportes de M13 y M09** · M08 y M10 cubiertos con la biblioteca · verificados en vivo |
 | Para qué sirve este documento | Explicar qué se ha hecho, dónde está cada cosa y por qué se decidió así |
@@ -26,6 +26,8 @@ No sustituye a ningún documento del proyecto: los remite. Cuando aquí se resum
 
 > **Versión 3.0 (12 nov 2026).** Las secciones 2, 3, 9, 11 y 12 se actualizaron al cierre de la construcción del ciclo. Las secciones 4 a 8 y 10 explican decisiones que siguen vigentes y se conservan; donde una cifra cambió, se corrigió. El anexo conserva las revisiones anteriores y añade la sexta.
 
+> **Versión 3.2 (1 dic 2026).** CU-018 se completó: cada vínculo laboral cerrado se consulta aparte, y la carta y la liquidación se pueden cargar después del retiro (DEC-207). Se actualizaron las cifras de decisiones y de pruebas y el anexo añade la octava revisión.
+
 > **Versión 3.1 (30 nov 2026).** M09 se construyó completo (DEC-205), con correo real por SMTP, y Recuca guarda su propia copia del PDF firmado (DEC-206). Se actualizaron las cifras de las secciones 2, 8 y 9, las secciones 11 y 12 y el anexo, que añade la séptima revisión.
 
 **Un criterio recorre todo el proyecto y conviene enunciarlo de entrada:** el riesgo principal de Recuca no es técnico, es de capacidad. Lo desarrolla **una sola persona** (§13 del documento de requisitos). Entre dos opciones válidas, siempre gana la que exige menos trabajo de operación y menos mantenimiento, aunque sea la menos sofisticada. Varias decisiones que a primera vista parecen conservadoras se explican solo con este criterio.
@@ -43,7 +45,7 @@ No sustituye a ningún documento del proyecto: los remite. Cuando aquí se resum
 | Casos de uso especificados | 117 |
 | Casos de uso anulados durante el análisis | 11 |
 | Módulos funcionales | 13 |
-| Decisiones registradas (diseño y construcción) | 202 (DEC-001 a DEC-206; 3 sustituidas o anuladas y 5 sustituidas parcialmente) |
+| Decisiones registradas (diseño y construcción) | 203 (DEC-001 a DEC-207; 3 sustituidas o anuladas y 5 sustituidas parcialmente) |
 | Diagramas | 41 imágenes y 26 fuentes |
 
 Los casos de uso anulados no son un descarte: son casos que el análisis demostró innecesarios o duplicados. Están registrados con su motivo en `Catalogo_Casos_de_Uso`, sección 6, y esa lista es tan parte del análisis como los 117 que quedaron.
@@ -78,12 +80,12 @@ Todas las cifras de esta tabla excluyen las particiones de la bitácora de audit
 | Migraciones Flyway | 29 (≈ 3.400 líneas SQL) |
 | Frontend Angular | 66 pantallas y componentes con plantilla, ≈ 29.500 líneas sin contar las pruebas |
 | Casos de uso implementados | Los 67 del alcance de DEC-097 (salvo las partes que la tabla de abajo declara), más los 3 de M15, CU-116 y CU-117 de M13 y los 13 de M09 |
-| Pruebas automatizadas | **609 del backend, todas en verde** (27 nov) y 146 del frontend |
+| Pruebas automatizadas | **615 del backend, todas en verde** (1 dic) y 146 del frontend |
 
 | Módulo | Casos de uso | Decisiones |
 |---|---|---|
 | M01 · Seguridad | CU-001 a CU-006, CU-128 a CU-130, CU-133 | DEC-057 a DEC-081, DEC-145 a DEC-150 |
-| M02 · Empleados | CU-007 a CU-019, CU-127, CU-131, CU-132 | DEC-082 a DEC-102, DEC-151 a DEC-153 |
+| M02 · Empleados | CU-007 a CU-019, CU-127, CU-131, CU-132; CU-018 con la consulta de cada vínculo cerrado desde el 1 dic | DEC-082 a DEC-102, DEC-151 a DEC-153, DEC-207 |
 | M03 · Gestión documental | CU-020 a CU-030 | DEC-155 a DEC-161, DEC-165, DEC-191, DEC-193, DEC-194 |
 | M04 · Contratos | CU-031 a CU-038, con plantillas en Word (CU-034 a CU-036 reabiertos el 13 nov) | DEC-162, DEC-182, DEC-189, DEC-195, DEC-200 a DEC-202 |
 | M05 · Novedades y tiempos | CU-039 a CU-054 | DEC-166 a DEC-170, DEC-191, DEC-196 |
@@ -366,7 +368,7 @@ RECUCA\
 ├── 03_Diseño\             Modelo de dominio, arquitectura, MER y los 41 diagramas
 ├── 04_Base_de_datos\      Diccionario de datos y el esquema físico original
 ├── 05_Infraestructura\    Stack, despliegue, respaldos y sus guiones
-├── 06_Decisiones\         Las 202 decisiones; se empieza por Indice_de_Decisiones.md
+├── 06_Decisiones\         Las 203 decisiones; se empieza por Indice_de_Decisiones.md
 ├── 07_Construcción\       El código: backend y frontend en recuca-app
 └── 08_Sustentación\       Este documento
 ```
@@ -507,8 +509,8 @@ La tabla que sigue usa `recuca-seguridad` como ejemplo; vale igual para cualquie
 
 | Archivo | Qué contiene |
 |---|---|
-| `Indice_de_Decisiones.md` | **La puerta de entrada.** Las 202 decisiones, una fila cada una, agrupadas por bloque; dice dónde está el texto completo de cada una, cuáles ya no están vigentes y qué queda pendiente (hoy, nada). El número de una decisión nueva se toma de aquí |
-| `Decisiones.md` y su `.docx` | El registro consolidado: el texto completo de las 202 decisiones, con contexto, alternativas, decisión y consecuencias. DEC-001 a DEC-081 se escribieron ahí directamente; desde DEC-082 reúne, copiados sin redactar de nuevo, los extractos de cada tanda (completado el 12 nov) |
+| `Indice_de_Decisiones.md` | **La puerta de entrada.** Las 203 decisiones, una fila cada una, agrupadas por bloque; dice dónde está el texto completo de cada una, cuáles ya no están vigentes y qué queda pendiente (hoy, nada). El número de una decisión nueva se toma de aquí |
+| `Decisiones.md` y su `.docx` | El registro consolidado: el texto completo de las 203 decisiones, con contexto, alternativas, decisión y consecuencias. DEC-001 a DEC-081 se escribieron ahí directamente; desde DEC-082 reúne, copiados sin redactar de nuevo, los extractos de cada tanda (completado el 12 nov) |
 | `Extractos_por_tanda\` | DEC-057 a DEC-102, en `.docx`, agrupadas por el momento en que se tomaron |
 | `Decisiones_DEC-nnn….md` | DEC-103 en adelante, un extracto en Markdown por tanda |
 
@@ -568,6 +570,7 @@ El orden de `Catalogo_Casos_de_Uso` §7 se ajustó dos veces, cada una con su de
 | 10 | M13 · Reportes de asistencia y de ausentismos, sin exportar | 17 nov |
 | 11 | M09 · Capacitaciones, con QR y correo real (DEC-205) | 23 nov (verificado en vivo el 30 nov) |
 | — | Copia propia del PDF firmado (DEC-206) | 27 nov |
+| — | CU-018 completo: consulta de cada vínculo cerrado y carga después del retiro (DEC-207) | 1 dic |
 
 ### 11.2 Lo que queda fuera de este ciclo, a propósito
 
@@ -598,11 +601,11 @@ El puerto de firma digital que esta sección pedía declarar antes de empezar M1
 
 ## 12. Resumen para la dirección
 
-**Qué se ha hecho.** El análisis y el diseño están cerrados: 120 requisitos, 21 reglas de negocio, 117 casos de uso especificados y un modelo de datos de 78 tablas (83 en la base actual). **Los ocho módulos comprometidos para este ciclo están construidos** —seguridad, empleados, gestión documental, contratos, novedades y tiempos, asistencia con Hikvision, biblioteca documental y notificaciones— **y además la firma digital, los reportes de asistencia y de ausentismos y las capacitaciones**, con backend, pantallas y 609 pruebas automatizadas en verde. El sistema envía correo real (convocatorias con QR, credenciales, recuperación de contraseña e invitaciones a firmar). M04 quedó completo, con plantillas en Word, y SST y PILA quedaron cubiertos con la biblioteca. Sofía revisó a mano cada módulo contra el sistema real, incluida una firma de punta a punta; los reportes, del 17 de noviembre, están pendientes de su revisión. Las capacitaciones se verificaron en vivo con ella entre el 23 y el 30 de noviembre.
+**Qué se ha hecho.** El análisis y el diseño están cerrados: 120 requisitos, 21 reglas de negocio, 117 casos de uso especificados y un modelo de datos de 78 tablas (83 en la base actual). **Los ocho módulos comprometidos para este ciclo están construidos** —seguridad, empleados, gestión documental, contratos, novedades y tiempos, asistencia con Hikvision, biblioteca documental y notificaciones— **y además la firma digital, los reportes de asistencia y de ausentismos y las capacitaciones**, con backend, pantallas y 615 pruebas automatizadas en verde. El sistema envía correo real (convocatorias con QR, credenciales, recuperación de contraseña e invitaciones a firmar). M04 quedó completo, con plantillas en Word, y SST y PILA quedaron cubiertos con la biblioteca. Sofía revisó a mano cada módulo contra el sistema real, incluida una firma de punta a punta; los reportes, del 17 de noviembre, están pendientes de su revisión. Las capacitaciones se verificaron en vivo con ella entre el 23 y el 30 de noviembre.
 
 **Qué distingue este trabajo de una implementación al uso.**
 
-- **Cada decisión está registrada con sus alternativas**: 202 decisiones numeradas que se pueden auditar una por una, con un índice que dice cuáles siguen vigentes.
+- **Cada decisión está registrada con sus alternativas**: 203 decisiones numeradas que se pueden auditar una por una, con un índice que dice cuáles siguen vigentes.
 - **Las reglas de negocio las hace cumplir la base de datos**, no el código. Un dato inconsistente no puede entrar, venga por donde venga.
 - **La arquitectura documentada es verificable**: once reglas se comprueban solas en cada compilación, incluida la frontera entre módulos.
 - **La documentación no puede mentir**: el diccionario de datos y los diagramas MER se generan desde la base.
@@ -820,3 +823,7 @@ Las cifras de la sección 2.2 se tomaron del catálogo de la base local con las 
 1. **Este documento seguía dando a M09 por aplazado y al correo por inexistente.** DEC-205 construyó los dos; las secciones 11 y 12 se reescribieron en esa parte.
 2. **El registro consolidado no tenía DEC-205 ni DEC-206.** Se copiaron completos al final de la Parte II y se regeneró su `.docx`.
 3. **El diccionario de datos no incluía V28 ni V29.** Se regeneró contra la base real.
+
+### Octava revisión · versión 3.2, con CU-018 completo (1 dic 2026)
+
+En la revisión en vivo del 1 de diciembre, la ficha de un empleado que reingresó decía que la consulta de sus vínculos cerrados era «CU-018, pendiente de construcción», mientras este documento daba M02 por completo. Era cierto solo a medias: el listado de retirados existía, pero no la consulta de cada vínculo cerrado con sus documentos, contratos, novedades y capacitaciones. Al mismo tiempo apareció que CU-017 FA-01 no se podía cumplir: después del retiro, la carta y la liquidación ya no se podían cargar. Las dos cosas se construyeron (DEC-207) y la suite completa quedó en 615 pruebas, 0 fallos. La lección: un «completo» en un resumen se contrasta contra todos los flujos del caso de uso, no solo contra el principal.
