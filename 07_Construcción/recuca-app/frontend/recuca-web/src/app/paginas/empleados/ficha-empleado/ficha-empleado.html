@@ -412,7 +412,11 @@
     <!-- Contratos (CU-031 a CU-033, CU-038) -------------------------------- -->
     <section class="tarjeta">
       <h2 class="t3">Contratos</h2>
-      <recuca-contratos-del-empleado [empleadoId]="f.id" />
+      @if (f.periodoVigente; as pv) {
+        <recuca-contratos-del-empleado [empleadoId]="f.id" [periodoLaboralId]="pv.id" />
+      } @else {
+        <p class="peq secundario">Sin vínculo vigente: los contratos se consultan en «Vínculos laborales cerrados».</p>
+      }
     </section>
 
     <!-- Documentos (CU-021, CU-026 a CU-029) ------------------------------ -->
@@ -424,7 +428,11 @@
     <!-- Novedades y tiempos (CU-040, CU-044, CU-045, CU-049, DEC-166) ----- -->
     <section class="tarjeta">
       <h2 class="t3">Novedades y tiempos</h2>
-      <recuca-ausentismo-del-empleado [empleadoId]="f.id" />
+      @if (f.periodoVigente; as pv) {
+        <recuca-ausentismo-del-empleado [empleadoId]="f.id" [periodoLaboralId]="pv.id" />
+      } @else {
+        <p class="peq secundario">Sin vínculo vigente: las novedades se consultan en «Vínculos laborales cerrados».</p>
+      }
     </section>
 
     <!-- Firmas (CU-122/CU-123/CU-124, M15) --------------------------------- -->
@@ -461,7 +469,7 @@
         <h2 class="t3">Vínculos laborales cerrados</h2>
         <p class="peq secundario">
           @if (tieneVinculosAnteriores()) {
-            Este empleado reingresó. Arriba se muestra el vínculo vigente (RN-13); los cerrados se
+            Este empleado reingresó. Arriba —contratos, documentos, novedades y capacitaciones— solo se muestra el vínculo vigente (RN-13); los cerrados se
             consultan aparte, cada uno con sus contratos, documentos, novedades y capacitaciones.
           } @else {
             Cada vínculo se consulta aparte, con sus contratos, documentos, novedades y capacitaciones.
