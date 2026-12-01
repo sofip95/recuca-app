@@ -91,7 +91,7 @@ El detalle está en `recuca-web/README.md`. Lo esencial:
 | Recuperar contraseña | CU-128 | Construida |
 | Listado de empleados | CU-016 · CU-018 | Construida |
 | Ficha del empleado | CU-009 | Construida · 1 dic: tarjeta «Vínculos laborales cerrados» (activos que reingresaron y retirados), con enlace a la consulta de cada uno; reemplaza al marcador «CU-018, pendiente de construcción» (DEC-207) |
-| Vínculo laboral cerrado | CU-018 paso 5 y FA-01 · CU-017 FA-01 | 1 dic (DEC-207): `/empleados/:id/vinculos/:periodoId`, en modo consulta: fechas y motivo del retiro, contratos (con descarga), documentos (enlace a versiones y descarga), novedades y capacitaciones de ese vínculo, nada del vigente (RN-13) · en el vínculo que cerró el retiro de un retirado, «Cargar documento» · comprobada por HTTP como `recuca_app` (`PeriodosCerradosComoAplicacionTest`, 6 pruebas) · `ng build` y `ng test` limpios · **pendiente de verificar en vivo** |
+| Vínculo laboral cerrado | CU-018 paso 5 y FA-01 · CU-017 FA-01 | 1 dic (DEC-207): `/empleados/:id/vinculos/:periodoId`, en modo consulta: fechas y motivo del retiro, contratos (con descarga), documentos (enlace a versiones y descarga), novedades y capacitaciones de ese vínculo, nada del vigente (RN-13) · en el vínculo que cerró el retiro de un retirado, «Cargar documento» · comprobada por HTTP como `recuca_app` (`PeriodosCerradosComoAplicacionTest`, 6 pruebas) · `ng build` y `ng test` limpios · **verificada en vivo en Edge el 1 dic**: #2 y #3 (reingresados), carga de una carta en el vínculo cerrado del #48 (retirado), con su auditoría y sus versiones |
 | Crear empleado | CU-007 | Construida |
 | Editar empleado | CU-008 | Construida |
 | Registrar retiro | CU-017 | Construida |

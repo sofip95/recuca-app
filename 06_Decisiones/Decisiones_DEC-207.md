@@ -100,3 +100,26 @@ del 14 sep).
   del retiro, reingreso y segundo retiro, usando los casos de uso reales.
   Frontend: `ng build` y las 146 pruebas en verde.
 - **Sin migración.** El esquema ya tenía todo lo necesario.
+
+### Verificado en vivo
+
+Verificado en vivo en Edge el 1 de diciembre, con el backend reiniciado con
+este código:
+
+- **Empleado #2** (reingresó, dos vínculos cerrados): la tarjeta lista los dos,
+  el más reciente primero. El vínculo 1 se abre en modo consulta con fechas,
+  motivo y observaciones del retiro; vacío, como confirma la base.
+- **Empleado #3** (reingresó, con datos en el vínculo vigente): las tarjetas de
+  documentos, contratos y capacitaciones de la ficha siguen como antes, y la
+  tarjeta nueva lista su vínculo cerrado.
+- **Empleado #48** (de prueba, retirado): la consulta de su vínculo muestra la
+  licencia de luto de ese vínculo y el botón «Cargar documento». Se cargó
+  «Carta de renuncia (prueba DEC-207)» como «Otro»: quedó en el vínculo 51,
+  auditada como `DOCUMENTO_CARGADO` con el motivo «CU-017 FA-01», y la pantalla
+  de versiones la muestra con su descarga. El documento queda como dato de
+  prueba.
+- **Retiro:** la pantalla del #47 muestra el texto nuevo, sin registrar ningún
+  retiro.
+- **No verificado en vivo:** «Mi ficha» sin la tarjeta vieja (exige entrar como
+  empleado) y el rechazo `VINCULO_NO_ADMITE_CARGA`, que cubre la prueba de
+  integración.
