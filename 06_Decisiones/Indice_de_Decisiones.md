@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-206** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-209** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -99,6 +99,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-205 | `06_Decisiones/Decisiones_DEC-205.md` | Extracto |
 | DEC-206 | `06_Decisiones/Decisiones_DEC-206.md` | Extracto |
 | DEC-207 | `06_Decisiones/Decisiones_DEC-207.md` | Extracto |
+| DEC-208 | `06_Decisiones/Decisiones_DEC-208.md` | Extracto |
 | DEC-209 | `06_Decisiones/Decisiones_DEC-209.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
@@ -762,14 +763,22 @@ La revisión en vivo del 1 dic mostró que CU-018 estaba a medias y que CU-017 F
 |---|---|---|---|
 | 207 | Cada vínculo laboral cerrado se consulta en su propia pantalla (`/empleados/:id/vinculos/:periodoId`), con sus contratos, documentos, novedades y capacitaciones y nada del vigente (RN-13), desde la tarjeta «Vínculos laborales cerrados» de la ficha. Las cuatro consultas de la ficha aceptan `periodoLaboralId` opcional, sin endpoints nuevos. CU-017 FA-01: el `POST` de documentos acepta `periodoLaboralId` solo para el vínculo que cerró el retiro de un retirado (si no, 409 `VINCULO_NO_ADMITE_CARGA`); puerto `VinculoCerradoDelRetirado`. Se retira el marcador de M03 de «Mi ficha» y se corrige el texto del retiro. Sustituye parcialmente a CU-021 FE-03 en ese caso y complementa a DEC-112 | 1 dic | Aceptada · decisiones de Sofía (construir CU-018; incluir la carga después del retiro) · 6 pruebas nuevas por HTTP · suite completa 615 pruebas, 0 fallos; frontend 146 · sin migración · verificado en vivo en Edge el 1 dic (#2 y #3 reingresados; carta cargada en el vínculo cerrado del #48, auditada) |
 
+## Bloque 50 · M02 y M05: ficha solo con el vínculo vigente y días dentro del rango (DEC-208)
+
+Hallazgos de la revisión en vivo del 1 dic, después de DEC-207. Detalle en `Decisiones_DEC-208`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 208 | Las tarjetas «Contratos» y «Novedades y tiempos» de la ficha consultan solo el vínculo vigente; en un retirado remiten a «Vínculos laborales cerrados». Al registrar o aprobar una novedad, los días totales no superan los días calendario del rango y los hábiles no superan los totales (409 `DIAS_FUERA_DEL_RANGO`); RN-12 sigue: no se recalculan, y lo ya guardado no se revalida. Se corrige `.campo--linea` (casillas de M13 y de la biblioteca). El orden de las novedades en la ficha queda por fecha de registro | 1 y 2 dic | Aceptada · decisiones de Sofía · 1 prueba nueva por HTTP · suite completa 616 pruebas, 0 fallos; frontend 146 · sin migración · verificado en vivo en Edge el 2 dic (rechazo de 4 días en un rango de 3 para el #3; casillas de los dos reportes) |
+
 ## Bloque 51 · M15: el firmante ubica su firma y correos de producción (DEC-209)
 
 Sofía pidió el 2 dic que el firmante pudiera mover el recuadro de firma. Detalle en `Decisiones_DEC-209`.
-DEC-208 está en la rama `feat/ficha-vinculo-actual` (bloque 50); el total de arriba ya la cuenta.
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 209 | El documento va a OpenSign con `AllowModifications` y sin recuadro fijo: cada firmante arrastra su firma a la página y el lugar que quiera. Si finaliza sin firmar (`Signature` vacío en el `AuditTrail`), el adaptador lo convierte en rechazo con motivo y la solicitud queda `RECHAZADO` para reenviarla. El correo y OpenSign usan el nombre del documento en Recuca. Todos los correos del sistema salen con un diseño común (encabezado, pie de correo automático) y textos de producción, sin códigos internos | 2 dic | Aceptada · decisión de Sofía («Firmante libre + revisión») · 3 pruebas nuevas en el backend · verificado en vivo con el #47 (#23 firmada en la página 2 → `FIRMADO`; #24 sin firma → `RECHAZADO`) |
+
 ---
 
 ## Decisiones no vigentes, en un solo sitio

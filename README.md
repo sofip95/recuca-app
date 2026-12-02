@@ -11,7 +11,7 @@ proyecto desde la primera pregunta hasta el código que funciona.
 | **03_Diseño** | Modelo de dominio, arquitectura, modelo entidad-relación y los 41 diagramas (`Diagramas/INDICE.md`) | Para entender **la forma** del sistema antes de tocar código |
 | **04_Base_de_datos** | El diccionario de datos (83 tablas, 705 columnas, regenerado contra la base real el 30 nov) y el esquema físico original | Para trabajar con **los datos** |
 | **05_Infraestructura** | Stack tecnológico, despliegue, respaldos y los guiones que los ejecutan | Para **poner en marcha** y mantener |
-| **06_Decisiones** | Las 203 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
+| **06_Decisiones** | Las 205 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
 | **07_Construcción** | El código: backend (Java/Spring) y frontend (Angular) en `recuca-app` | Para **programar** |
 | **08_Sustentación** | El documento que explica el proyecto entero | Para **explicárselo a alguien** |
 
@@ -35,7 +35,7 @@ Windows vacía) y **`FLUJO_DE_RAMAS.md`** (cómo se trabaja con Git).
 
 ---
 
-## Estado del proyecto (1 de diciembre de 2026)
+## Estado del proyecto (2 de diciembre de 2026)
 
 **Análisis y diseño: cerrados.** 120 requisitos, 21 reglas de negocio, 117 casos de uso
 especificados y un modelo de datos de 78 tablas.
@@ -58,16 +58,16 @@ sesión como administradora y como el empleado de prueba.
 | Módulo | Estado | Decisiones |
 |---|---|---|
 | M01 · Seguridad y usuarios | ✅ Completo | DEC-057 a DEC-081, DEC-145 a DEC-150 |
-| M02 · Gestión de empleados | ✅ Completo. Desde el 1 dic, con la consulta de cada vínculo laboral cerrado (CU-018) y la carta y la liquidación cargables después del retiro (CU-017 FA-01) | DEC-082 a DEC-102, DEC-151 a DEC-153, DEC-207 |
+| M02 · Gestión de empleados | ✅ Completo. Desde el 1 dic, con la consulta de cada vínculo laboral cerrado (CU-018) y la carta y la liquidación cargables después del retiro (CU-017 FA-01). Las tarjetas de contratos y novedades de la ficha muestran solo el vínculo vigente | DEC-082 a DEC-102, DEC-151 a DEC-153, DEC-207, DEC-208 |
 | M03 · Gestión documental | ✅ Completo (CU-020 a CU-030), con documento «Otro» y alerta de solicitud atrasada | DEC-155 a DEC-161, DEC-165, DEC-191, DEC-193, DEC-194 |
 | M04 · Contratos | ✅ Completo (CU-031 a CU-038): plantillas en Word convertidas a PDF, envío a firma con su estado en el contrato, documento real y periodo de prueba | DEC-162, DEC-182, DEC-189, DEC-195, DEC-200 a DEC-202 |
-| M05 · Novedades y tiempos | ✅ Completo (CU-039 a CU-054), con panel general y caracterización RGH-008 | DEC-166 a DEC-170, DEC-191, DEC-196 |
+| M05 · Novedades y tiempos | ✅ Completo (CU-039 a CU-054), con panel general y caracterización RGH-008. Los días de una novedad tienen que caber en sus fechas | DEC-166 a DEC-170, DEC-191, DEC-196, DEC-208 |
 | M07 · Asistencia (Hikvision) | ✅ Completo (CU-057, CU-058; CU-059 en pantalla) | DEC-171 a DEC-181, DEC-184, DEC-192 |
 | M11 · Biblioteca documental | ✅ Completo (CU-107 a CU-110), sin exportar/importar carpetas | DEC-190 |
 | M09 · Capacitaciones | ✅ Completo (CU-071 a CU-083): plan anual, sesiones con QR, convocatoria por bandeja y correo, asistencia, cuestionarios, evidencias, capacitaciones externas e inducción con examen | DEC-205 |
 | M14 · Notificaciones | ✅ Completo (CU-119 a CU-121) | DEC-163, DEC-164 |
 | M13 · Reportes | ✅ CU-116 (asistencia y novedades) y CU-117 (ausentismos por periodo), en pantalla. Sin exportar: la exportación es la caracterización RGH-008. CU-115 queda opcional | DEC-204 |
-| M15 · Firma digital *(fuera del recorte, adelantado)* | ✅ Completo (CU-122 a CU-124), con OpenSign autoalojado; Recuca guarda su copia del PDF firmado | DEC-185 a DEC-188, DEC-190, DEC-206 |
+| M15 · Firma digital *(fuera del recorte, adelantado)* | ✅ Completo (CU-122 a CU-124), con OpenSign autoalojado; Recuca guarda su copia del PDF firmado. El firmante pone su firma donde quiera; si termina sin firmar, la solicitud queda rechazada para reenviarla | DEC-185 a DEC-188, DEC-190, DEC-206, DEC-209 |
 | M08 · Seguridad social (PILA) | ✅ Cubierto con la biblioteca: las planillas se organizan como archivos en carpetas. No se construye como módulo | DEC-203 |
 | M10 · SG-SST | ✅ Cubierto con la biblioteca: matrices, planes y PHVA como archivos en carpetas. Las gráficas que SST necesita —perfil sociodemográfico (CU-019) y caracterización del ausentismo (RGH-008)— están construidas. No se construye como módulo | DEC-196, DEC-203 |
 
@@ -116,13 +116,13 @@ Cuando dos documentos discrepen, mandan estos, en este orden:
    estructura de la base: el diccionario y el MER se generan desde la base real, así que
    no pueden mentir.
 2. **`06_Decisiones\Indice_de_Decisiones.md` y los extractos que cita**, sobre cualquier
-   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 203.
+   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 205.
 3. **El Análisis de Requisitos v3.1**, sobre qué debe hacer el sistema. Sus anexos —en
    particular el **Anexo D** (campos del empleado) y el **Anexo H** (acciones
    auditables)— son la fuente autorizada y el código los copia, no al revés.
 
-*Última actualización: 1 de diciembre de 2026 (M09 verificado en vivo del todo, CU-018
-completo con la consulta de los vínculos cerrados; decisiones hasta DEC-207).*
+*Última actualización: 2 de diciembre de 2026 (ficha solo con el vínculo vigente, firma
+ubicada por el firmante, correos con el texto de producción; decisiones hasta DEC-209).*
 
 ---
 
