@@ -56,6 +56,15 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
 
     private static final Logger log = LoggerFactory.getLogger(ProveedorDeFirmaDigitalOpenSign.class);
 
+    /** DEC-209 · cómo firmar, en la invitación: ya no hay recuadro fijo. */
+    static final String COMO_FIRMAR = "Cómo firmar: en el documento, arrastre el campo «Firma» desde el panel de "
+            + "campos hasta el lugar donde quiere firmar, ponga su firma y finalice. Si finaliza sin poner la "
+            + "firma, el documento no queda firmado y habrá que enviárselo de nuevo.";
+
+    /** DEC-209 · motivo con que queda «rechazada» la firma de quien terminó sin ponerla. */
+    static final String TERMINO_SIN_FIRMAR =
+            "Finalizó en OpenSign sin poner su firma en el documento. Hay que enviárselo de nuevo.";
+
     private final RestClient rest;
     private final String appId;
     private final String correo;
@@ -74,13 +83,18 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
 
     /** DEC-205 · el SMTP de Recuca; si está configurado, la invitación a firmar sale por él. */
     private final ServidorDeCorreo servidorDeCorreo;
+    /** DEC-209 · la dirección de Recuca, para enlazar «Mis firmas» desde la invitación. */
+    private final String urlPublicaWeb;
 
     public ProveedorDeFirmaDigitalOpenSign(@Value("${recuca.opensign.url}") String url,
                                            @Value("${recuca.opensign.app-id}") String appId,
                                            @Value("${recuca.opensign.correo}") String correo,
                                            @Value("${recuca.opensign.clave}") String clave,
-                                           ServidorDeCorreo servidorDeCorreo) {
+                                           ServidorDeCorreo servidorDeCorreo,
+                                           @Value("${recuca.web.url-publica:http://localhost:4200}") String urlPublicaWeb) {
         this.servidorDeCorreo = servidorDeCorreo;
+        String web = urlPublicaWeb == null || urlPublicaWeb.isBlank() ? "http://localhost:4200" : urlPublicaWeb.strip();
+        this.urlPublicaWeb = web.endsWith("/") ? web.substring(0, web.length() - 1) : web;
         this.rest = RestClient.builder().baseUrl(url).build();
         this.appId = appId;
         this.correo = correo;
@@ -99,14 +113,14 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
             for (DatosDelFirmante f : firmantes) {
                 contactIds.add(contactoDe(f));
             }
-            String docId = crearDocumento(documento.nombreArchivo(), url, contactIds, ordenSecuencial);
+            String docId = crearDocumento(documento.nombreParaMostrar(), url, contactIds, ordenSecuencial);
             // createdocumentfromapp SOLO crea el registro (verificado leyendo su
             // código fuente): no envía ningún correo por sí solo, a diferencia
             // del flujo de la interfaz, que arma el aviso y llama aparte a
             // sendmailv3. CU-122 paso 7 exige notificar a cada firmante, así
             // que este adaptador tiene que hacer ese segundo paso también.
             for (int i = 0; i < firmantes.size(); i++) {
-                notificarFirmante(docId, documento.nombreArchivo(), firmantes.get(i), contactIds.get(i));
+                notificarFirmante(docId, documento.nombreParaMostrar(), firmantes.get(i), contactIds.get(i));
             }
             return docId;
         } catch (RuntimeException e) {
@@ -143,6 +157,17 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
                 if (!huellaCalculada) {
                     huella = huellaDelDocumentoFirmado(signedUrl);
                     huellaCalculada = true;
+                }
+                if (entrada.path("Signature").asText("").isBlank()) {
+                    // DEC-209 · con AllowModifications el firmante pone su firma
+                    // donde quiere, pero OpenSign le deja terminar sin ponerla y
+                    // aun así lo anota como "Signed" (verificado en vivo el 2 dic:
+                    // la entrada queda con Signature vacío). Para Recuca eso no es
+                    // una firma: se trata como rechazo, y el administrador la
+                    // vuelve a enviar.
+                    evidencias.add(new EvidenciaExterna(correoFirmante, false, true, firmadoEn, identidad,
+                            TERMINO_SIN_FIRMAR, entrada.toString(), huella));
+                    continue;
                 }
                 evidencias.add(new EvidenciaExterna(correoFirmante, true, false, firmadoEn, identidad, null,
                         entrada.toString(), huella));
@@ -367,26 +392,27 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
         String crudo = docId + "/" + firmante.correo() + "/" + contactId;
         String enlace = publicUrl + "/login/" + Base64.getEncoder().encodeToString(crudo.getBytes(StandardCharsets.UTF_8));
 
-        String asunto = nombreRemitente + " te ha solicitado firmar \"" + nombreDocumento + "\"";
-        String html = "<p>" + nombreRemitente + " (" + organizacionRemitente + ") te ha solicitado revisar y firmar "
-                + "<b>" + nombreDocumento + "</b>.</p>"
-                + "<p><a href=\"" + enlace + "\">Abrir y firmar el documento</a></p>";
+        // DEC-209 · textos de producción: el nombre que el documento tiene en
+        // Recuca (no el del archivo, ni el de la cuenta de servicio de OpenSign)
+        // y cómo firmar, ya que no hay recuadro fijo.
+        String misFirmas = urlPublicaWeb + "/mi-ficha/mis-firmas";
+        String asunto = "Documento para firmar: " + nombreDocumento + " · Recuca";
+        String presentacion = "Recuca le envió el documento «" + nombreDocumento + "» para que lo revise y lo firme.";
+        String pie = "También encuentra sus documentos por firmar en Recuca, en «Mis firmas»: " + misFirmas;
+        String texto = "Hola.\n\n" + presentacion + "\n\nÁbralo aquí para firmarlo:\n" + enlace
+                + "\n\n" + COMO_FIRMAR + "\n\n" + pie;
+        String html = ServidorDeCorreo.parrafos("Hola.\n\n" + presentacion)
+                + ServidorDeCorreo.boton(enlace, "Abrir y firmar el documento")
+                + ServidorDeCorreo.parrafos(COMO_FIRMAR)
+                + "<p style=\"margin:0;color:#6b7280;font-size:13px\">También encuentra sus documentos por firmar "
+                + "en Recuca, en <a href=\"" + ServidorDeCorreo.html(misFirmas) + "\">«Mis firmas»</a>.</p>";
 
         // DEC-205 · con SMTP propio, la invitación sale por Recuca y llega de
         // verdad al buzón del firmante (el correo de OpenSign local solo llega a
         // su MailHog). Si no hay SMTP o el envío falla, se usa el de OpenSign.
         if (servidorDeCorreo.configurado()) {
             try {
-                String texto = nombreRemitente + " (" + organizacionRemitente + ") le solicitó revisar y firmar \""
-                        + nombreDocumento + "\".\n\nAbra este enlace para firmarlo en OpenSign:\n" + enlace
-                        + "\n\nTambién lo encuentra en Recuca, en «Mis firmas».";
-                servidorDeCorreo.enviar(firmante.correo(), "Documento para firmar: " + nombreDocumento + " · Recuca",
-                        texto, "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#1f2937\">"
-                        + "<p>" + ServidorDeCorreo.html(nombreRemitente) + " (" + ServidorDeCorreo.html(organizacionRemitente)
-                        + ") le solicitó revisar y firmar <b>" + ServidorDeCorreo.html(nombreDocumento) + "</b>.</p>"
-                        + "<p><a href=\"" + ServidorDeCorreo.html(enlace) + "\">Abrir y firmar el documento</a></p>"
-                        + "<p style=\"color:#6b7280;font-size:12px\">También lo encuentra en Recuca, en «Mis firmas».</p>"
-                        + "</div>", null);
+                servidorDeCorreo.enviar(firmante.correo(), asunto, texto, html, null);
                 return;
             } catch (RuntimeException e) {
                 log.warn("DEC-205 · la invitación a firmar por el SMTP de Recuca falló para {}; se intenta con "
@@ -395,10 +421,10 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
         }
 
         ObjectNode cuerpo = mapper.createObjectNode()
-                .put("from", nombreRemitente)
+                .put("from", "Recuca")
                 .put("recipient", firmante.correo())
                 .put("subject", asunto)
-                .put("text", "Por favor revisa y firma el documento: " + enlace)
+                .put("text", texto)
                 .put("html", html);
         try {
             llamar("POST", "/functions/sendmailv3", cuerpo);
@@ -437,31 +463,22 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
     private String crearDocumento(String nombre, String url, List<String> contactIds, boolean ordenSecuencial) {
         ArrayNode signers = mapper.createArrayNode();
         ArrayNode placeholders = mapper.createArrayNode();
-        int orden = 0;
         for (String contactId : contactIds) {
             signers.add(puntero("contracts_Contactbook", contactId));
 
-            ObjectNode posicion = mapper.createObjectNode()
-                    .put("xPosition", 100)
-                    .put("yPosition", 700 - (orden * 80))
-                    .put("isStamp", false)
-                    .put("zIndex", orden + 1)
-                    .put("type", "signature")
-                    .put("Width", 150)
-                    .put("Height", 60);
-            posicion.putObject("options").put("name", "signature-" + (orden + 1)).put("status", "required");
-
-            ObjectNode placeHolderDePagina = mapper.createObjectNode().put("pageNumber", 1);
-            placeHolderDePagina.putArray("pos").add(posicion);
-
+            // DEC-209 · sin recuadro fijo: cada firmante arrastra su firma desde
+            // el panel de campos de OpenSign (AllowModifications) a la página y
+            // el lugar que quiera. Un recuadro puesto aquí quedaría bloqueado
+            // para él: OpenSign no deja mover los campos que asignó el
+            // remitente. Si termina sin firmar, consultarEstado lo convierte en
+            // rechazo.
             ObjectNode marcador = mapper.createObjectNode()
                     .put("Id", (int) (Math.random() * 100_000_000))
                     .put("blockColor", "#93a3db")
                     .put("signerObjId", contactId);
             marcador.set("signerPtr", puntero("contracts_Contactbook", contactId));
-            marcador.putArray("placeHolder").add(placeHolderDePagina);
+            marcador.putArray("placeHolder");
             placeholders.add(marcador);
-            orden++;
         }
 
         ArrayNode tiposDeFirma = mapper.createArrayNode();
@@ -477,6 +494,7 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
                 .put("SendInOrderStrict", ordenSecuencial)
                 .put("IsEnableOTP", false)
                 .put("NotifyOnSignatures", true)
+                .put("AllowModifications", true)
                 .put("Note", "Firma solicitada desde Recuca (CU-122)");
         doc.set("ExtUserPtr", puntero("contracts_Users", extUserId));
         doc.set("CreatedBy", puntero("_User", userId));

@@ -75,13 +75,14 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
     public void cuentaBloqueadaPorIntentos(CuentaAcceso cuenta) {
         emitir("Cuenta bloqueada por intentos fallidos",
                 "La cuenta " + cuenta.identificador().valor() + " quedó bloqueada por intentos fallidos "
-                + "de inicio de sesión (RF-USR-15).");
+                + "de inicio de sesión. Se desbloquea sola a los 15 minutos.");
     }
 
     @Override
     public void cuentaDeRespaldoUsada(CuentaAcceso cuenta) {
         emitir("Uso de la cuenta de respaldo",
-                "La cuenta administradora de respaldo se usó para iniciar sesión (RF-USR-14, RF-USR-15).");
+                "Alguien inició sesión con la cuenta administradora de respaldo. Si no fue usted, revise la "
+                + "auditoría y cambie las contraseñas de las cuentas administradoras.");
     }
 
     /**
@@ -94,31 +95,32 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
      */
     @Override
     public boolean credencialInicialEmitida(CuentaAcceso cuenta) {
-        emitir("Credencial reemitida", "Se emitió o reemitió la credencial de la cuenta "
-                + cuenta.identificador().valor() + " (CU-003, CU-130, RF-USR-15).");
+        emitir("Credencial emitida", "Se creó o se restableció el acceso de la cuenta "
+                + cuenta.identificador().valor() + ". La contraseña inicial es el número de documento del titular.");
 
         String usuario = cuenta.identificador().valor();
         String vence = cuenta.credencialInicial()
                 .map(c -> java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
                         .format(c.caducaEl().atZone(java.time.ZoneId.of("America/Bogota"))))
                 .orElse(null);
-        String texto = "Se creó o se restableció su acceso a Recuca.\n\n"
+        String acceso = urlPublica + "/acceso";
+        String datos = "Hola.\n\nSe creó o se restableció su acceso a Recuca.\n\n"
                 + "Usuario: " + usuario + "\n"
                 + "Contraseña inicial: su número de documento de identidad, sin puntos ni espacios. "
                 + "Por seguridad no se escribe en este correo.\n"
                 + (vence == null ? "" : "Esa contraseña inicial vence el " + vence + ".\n")
-                + "Al ingresar por primera vez, el sistema le pedirá cambiarla.\n\n"
-                + "Ingrese en: " + urlPublica + "/acceso\n\n"
-                + "Si usted no esperaba este correo, avise al administrador del sistema.";
+                + "Al ingresar por primera vez, el sistema le pedirá cambiarla.";
+        String cierre = "Si usted no esperaba este correo, avise al área de Talento Humano.";
+        String texto = datos + "\n\nIngrese en: " + acceso + "\n\n" + cierre;
+        String html = ServidorDeCorreo.parrafos(datos) + ServidorDeCorreo.boton(acceso, "Ingresar a Recuca")
+                + ServidorDeCorreo.parrafos(cierre);
         if (!correo.configurado()) {
             log.warn("Sin servidor de correo (RECUCA_SMTP_HOST) · CU-003/CU-130 · aviso de credencial NO enviado "
                    + "al titular {}", cuenta);
             return false;
         }
         try {
-            correo.enviar(usuario, "Su acceso a Recuca", texto,
-                    "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#1f2937\"><p>"
-                    + ServidorDeCorreo.html(texto).replace("\n", "<br>") + "</p></div>", null);
+            correo.enviar(usuario, "Su acceso a Recuca", texto, html, null);
             return true;
         } catch (RuntimeException e) {
             log.warn("CU-003/CU-130 · el correo de credencial al titular {} falló: {}", cuenta, e.getMessage());
@@ -136,15 +138,12 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
     public void enlaceDeRecuperacion(CuentaAcceso cuenta, TokenDeSesion token) {
         String enlace = urlPublica + "/acceso/restablecer?token="
                 + java.net.URLEncoder.encode(token.valor(), java.nio.charset.StandardCharsets.UTF_8);
-        String texto = "Recibimos una solicitud para recuperar la contraseña de su cuenta de Recuca.\n\n"
-                + "Para elegir una contraseña nueva, abra este enlace. Sirve una sola vez y vence en 30 minutos:\n"
-                + enlace + "\n\nSi usted no lo pidió, ignore este correo: su contraseña no cambia.";
-        String html = "<div style=\"font-family:Arial,Helvetica,sans-serif;color:#1f2937\">"
-                + "<p>Recibimos una solicitud para recuperar la contraseña de su cuenta de Recuca.</p>"
-                + "<p>Para elegir una contraseña nueva, abra este enlace. Sirve una sola vez y vence en 30 minutos:</p>"
-                + "<p><a href=\"" + ServidorDeCorreo.html(enlace) + "\">Restablecer mi contraseña</a></p>"
-                + "<p style=\"color:#6b7280;font-size:12px\">Si usted no lo pidió, ignore este correo: su contraseña "
-                + "no cambia.</p></div>";
+        String intro = "Hola.\n\nRecibimos una solicitud para recuperar la contraseña de su cuenta de Recuca.\n\n"
+                + "Para elegir una contraseña nueva, abra este enlace. Sirve una sola vez y vence en 30 minutos.";
+        String cierre = "Si usted no lo pidió, ignore este correo: su contraseña no cambia.";
+        String texto = intro + "\n" + enlace + "\n\n" + cierre;
+        String html = ServidorDeCorreo.parrafos(intro) + ServidorDeCorreo.boton(enlace, "Restablecer mi contraseña")
+                + ServidorDeCorreo.parrafos(cierre);
         if (!correo.configurado()) {
             log.warn("Sin servidor de correo (RECUCA_SMTP_HOST) · CU-128 · enlace de recuperación NO enviado para {}. "
                    + "El token no se registra por seguridad.", cuenta);
@@ -155,8 +154,8 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
     /** CU-128 paso 9 y CU-129 paso 8 · aviso al titular. Nunca lanza: la contraseña ya cambió. */
     @Override
     public void contrasenaModificada(CuentaAcceso cuenta) {
-        String texto = "La contraseña de su cuenta de Recuca acaba de cambiar. Si no fue usted, avise de inmediato "
-                + "al administrador del sistema.";
+        String texto = "Hola.\n\nLa contraseña de su cuenta de Recuca acaba de cambiar.\n\nSi no fue usted, avise de "
+                + "inmediato al área de Talento Humano.";
         enviarSinLanzar(cuenta.identificador().valor(), "Su contraseña cambió · Recuca", texto,
                 "RF-USR-15 · aviso de contraseña modificada de " + cuenta);
     }
@@ -170,7 +169,7 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
             return;
         }
         String texto = "La cuenta " + cuenta.identificador().valor() + " quedó deshabilitada por el retiro del "
-                + "empleado. Sesiones cerradas: " + sesionesCerradas + " (RF-USR-11, CU-004).";
+                + "empleado. Sesiones abiertas que se cerraron: " + sesionesCerradas + ".";
         enviarSinLanzar(admin.get(), "Cuenta deshabilitada por retiro · Recuca", texto,
                 "CU-004 paso 5 · aviso de deshabilitación de " + cuenta);
     }
@@ -181,8 +180,7 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
             return;
         }
         try {
-            correo.enviar(para, asunto, texto, "<div style=\"font-family:Arial,Helvetica,sans-serif\"><p>"
-                    + ServidorDeCorreo.html(texto) + "</p></div>", null);
+            correo.enviar(para, asunto, texto, ServidorDeCorreo.parrafos(texto), null);
         } catch (RuntimeException e) {
             log.warn("{} · el correo falló: {}", paraLaTraza, e.getMessage());
         }

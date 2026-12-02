@@ -121,7 +121,8 @@ public class EnviarDocumentoAFirma {
         String referenciaProveedor;
         try {
             referenciaProveedor = proveedor.enviarAFirma(
-                    new ProveedorDeFirmaDigital.DocumentoAFirmar(peticion.contenido(), peticion.nombreArchivo()),
+                    new ProveedorDeFirmaDigital.DocumentoAFirmar(peticion.contenido(), peticion.nombreArchivo(),
+                            peticion.nombreDocumento()),
                     datosProveedor, peticion.ordenSecuencial());
         } catch (ProveedorDeFirmaDigital.FalloDelProveedor e) {
             SolicitudDeFirma fallida = SolicitudDeFirma.fallida(peticion.documentoTipo(), peticion.documentoId(),

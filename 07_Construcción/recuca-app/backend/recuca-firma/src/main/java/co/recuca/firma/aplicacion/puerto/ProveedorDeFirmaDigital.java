@@ -46,7 +46,22 @@ public interface ProveedorDeFirmaDigital {
      */
     Optional<byte[]> descargarDocumentoFirmado(String referenciaProveedor);
 
-    record DocumentoAFirmar(byte[] contenido, String nombreArchivo) {}
+    /**
+     * @param nombreParaMostrar el nombre que el firmante ve en el correo y en el
+     *                          proveedor (DEC-209): el que se le dio en Recuca, o el
+     *                          del archivo si no se le dio ninguno.
+     */
+    record DocumentoAFirmar(byte[] contenido, String nombreArchivo, String nombreParaMostrar) {
+        public DocumentoAFirmar {
+            if (nombreParaMostrar == null || nombreParaMostrar.isBlank()) {
+                nombreParaMostrar = nombreArchivo;
+            }
+        }
+
+        public DocumentoAFirmar(byte[] contenido, String nombreArchivo) {
+            this(contenido, nombreArchivo, null);
+        }
+    }
 
     record DatosDelFirmante(String nombre, String correo) {}
 
