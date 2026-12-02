@@ -53,6 +53,7 @@
 
 .campo--linea {
   display: flex;
+  flex-direction: row; // .campo (global) la pone en columna
   align-items: center;
   gap: var(--e-xs);
   font-size: var(--texto-sm);

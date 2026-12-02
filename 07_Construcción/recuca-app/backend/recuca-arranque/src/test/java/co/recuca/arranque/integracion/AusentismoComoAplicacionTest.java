@@ -151,6 +151,22 @@ class AusentismoComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
         assertThat(codigo(r)).isEqualTo("FECHAS_INCOHERENTES");
     }
 
+    @Test @Order(2)
+    @DisplayName("DEC-208 · más días totales que los del rango, o más hábiles que totales: 409")
+    void diasFueraDelRango() {
+        Respuesta totales = post("/api/ausentismo/empleados/" + empleadoAId + "/novedades", """
+                {"tipo":"PERMISO","fechaInicio":"2026-06-01","fechaFin":"2026-06-03","diasHabiles":3,
+                 "diasTotales":4,"remunerada":true,"confirmarTraslape":false}""", tokenAdmin);
+        assertThat(totales.estado).isEqualTo(409);
+        assertThat(codigo(totales)).isEqualTo("DIAS_FUERA_DEL_RANGO");
+
+        Respuesta habiles = post("/api/ausentismo/empleados/" + empleadoAId + "/novedades", """
+                {"tipo":"PERMISO","fechaInicio":"2026-06-01","fechaFin":"2026-06-03","diasHabiles":3,
+                 "diasTotales":2,"remunerada":true,"confirmarTraslape":false}""", tokenAdmin);
+        assertThat(habiles.estado).isEqualTo(409);
+        assertThat(codigo(habiles)).isEqualTo("DIAS_FUERA_DEL_RANGO");
+    }
+
     @Test @Order(3)
     @DisplayName("CU-040 FE-04 · empleado retirado: 409")
     void empleadoRetiradoNoAdmiteNovedad() {

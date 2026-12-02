@@ -7,6 +7,7 @@ import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -108,7 +109,7 @@ public final class NovedadDeAusentismo {
                                                                    BigDecimal diasTotales, String motivo,
                                                                    boolean remunerada, String codigoEnfermedad,
                                                                    String entidadExpedidora, Instant ahora) {
-        exigirDiasParaRegistroDirecto(diasHabiles, diasTotales);
+        exigirDiasParaRegistroDirecto(fechaInicio, fechaFin, diasHabiles, diasTotales);
         return new NovedadDeAusentismo(null, empleadoId, periodoLaboralId, tipo, fechaInicio, fechaFin, diasHabiles,
                 diasTotales, motivo, remunerada, codigoEnfermedad, entidadExpedidora, EstadoDeNovedad.APROBADA,
                 OrigenDeNovedad.ADMINISTRADOR, null, ahora);
@@ -130,7 +131,7 @@ public final class NovedadDeAusentismo {
     /** CU-041 paso 4 · aprueba una solicitud pendiente, con los días que el administrador completa. */
     public void aprobarConDias(BigDecimal diasHabiles, BigDecimal diasTotales) {
         exigirPendiente("CU-041 FE-02");
-        exigirDiasParaRegistroDirecto(diasHabiles, diasTotales);
+        exigirDiasParaRegistroDirecto(fechaInicio, fechaFin, diasHabiles, diasTotales);
         this.estado = EstadoDeNovedad.APROBADA;
         this.diasHabiles = diasHabiles;
         this.diasTotales = diasTotales;
@@ -177,7 +178,14 @@ public final class NovedadDeAusentismo {
         return dias;
     }
 
-    private static void exigirDiasParaRegistroDirecto(BigDecimal diasHabiles, BigDecimal diasTotales) {
+    /**
+     * RN-12 deja los días como se digitan, sin recalcularlos; pero tienen que
+     * caber en las fechas (DEC-208): los totales, en los días calendario del
+     * rango, y los hábiles, en los totales. Solo al registrar o aprobar: una
+     * novedad ya guardada se rehidrata tal cual.
+     */
+    private static void exigirDiasParaRegistroDirecto(LocalDate fechaInicio, LocalDate fechaFin,
+                                                      BigDecimal diasHabiles, BigDecimal diasTotales) {
         if (diasHabiles == null || diasTotales == null) {
             throw new ReglaDeNegocioViolada("DIAS_OBLIGATORIOS",
                     "Los días hábiles y totales son obligatorios al registrar o aprobar una novedad "
@@ -185,6 +193,18 @@ public final class NovedadDeAusentismo {
         }
         exigirDiasPositivosONulo(diasHabiles, "días hábiles");
         exigirDiasPositivosONulo(diasTotales, "días totales");
+        exigirCoherenciaDeFechas(fechaInicio, fechaFin);
+        BigDecimal diasDelRango = BigDecimal.valueOf(ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1);
+        if (diasTotales.compareTo(diasDelRango) > 0) {
+            throw new ReglaDeNegocioViolada("DIAS_FUERA_DEL_RANGO",
+                    "Los días totales (" + diasTotales.stripTrailingZeros().toPlainString()
+                    + ") no pueden superar los " + diasDelRango + " días calendario entre la fecha de inicio "
+                    + "y la de fin (DEC-208).");
+        }
+        if (diasHabiles.compareTo(diasTotales) > 0) {
+            throw new ReglaDeNegocioViolada("DIAS_FUERA_DEL_RANGO",
+                    "Los días hábiles no pueden superar los días totales (DEC-208).");
+        }
     }
 
     private static void exigirDiasSiAprobada(EstadoDeNovedad estado, BigDecimal diasHabiles, BigDecimal diasTotales) {
