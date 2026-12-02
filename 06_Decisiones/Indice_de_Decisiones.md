@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 1 de diciembre de 2026
-· **Total: 203 decisiones**, de las cuales 195 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 2 de diciembre de 2026
+· **Total: 205 decisiones**, de las cuales 197 vigentes, 3 sustituidas o anuladas
 y 5 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -99,6 +99,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-205 | `06_Decisiones/Decisiones_DEC-205.md` | Extracto |
 | DEC-206 | `06_Decisiones/Decisiones_DEC-206.md` | Extracto |
 | DEC-207 | `06_Decisiones/Decisiones_DEC-207.md` | Extracto |
+| DEC-209 | `06_Decisiones/Decisiones_DEC-209.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -760,6 +761,15 @@ La revisión en vivo del 1 dic mostró que CU-018 estaba a medias y que CU-017 F
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 207 | Cada vínculo laboral cerrado se consulta en su propia pantalla (`/empleados/:id/vinculos/:periodoId`), con sus contratos, documentos, novedades y capacitaciones y nada del vigente (RN-13), desde la tarjeta «Vínculos laborales cerrados» de la ficha. Las cuatro consultas de la ficha aceptan `periodoLaboralId` opcional, sin endpoints nuevos. CU-017 FA-01: el `POST` de documentos acepta `periodoLaboralId` solo para el vínculo que cerró el retiro de un retirado (si no, 409 `VINCULO_NO_ADMITE_CARGA`); puerto `VinculoCerradoDelRetirado`. Se retira el marcador de M03 de «Mi ficha» y se corrige el texto del retiro. Sustituye parcialmente a CU-021 FE-03 en ese caso y complementa a DEC-112 | 1 dic | Aceptada · decisiones de Sofía (construir CU-018; incluir la carga después del retiro) · 6 pruebas nuevas por HTTP · suite completa 615 pruebas, 0 fallos; frontend 146 · sin migración · verificado en vivo en Edge el 1 dic (#2 y #3 reingresados; carta cargada en el vínculo cerrado del #48, auditada) |
+
+## Bloque 51 · M15: el firmante ubica su firma y correos de producción (DEC-209)
+
+Sofía pidió el 2 dic que el firmante pudiera mover el recuadro de firma. Detalle en `Decisiones_DEC-209`.
+DEC-208 está en la rama `feat/ficha-vinculo-actual` (bloque 50); el total de arriba ya la cuenta.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 209 | El documento va a OpenSign con `AllowModifications` y sin recuadro fijo: cada firmante arrastra su firma a la página y el lugar que quiera. Si finaliza sin firmar (`Signature` vacío en el `AuditTrail`), el adaptador lo convierte en rechazo con motivo y la solicitud queda `RECHAZADO` para reenviarla. El correo y OpenSign usan el nombre del documento en Recuca. Todos los correos del sistema salen con un diseño común (encabezado, pie de correo automático) y textos de producción, sin códigos internos | 2 dic | Aceptada · decisión de Sofía («Firmante libre + revisión») · 3 pruebas nuevas en el backend · verificado en vivo con el #47 (#23 firmada en la página 2 → `FIRMADO`; #24 sin firma → `RECHAZADO`) |
 ---
 
 ## Decisiones no vigentes, en un solo sitio

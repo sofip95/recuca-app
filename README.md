@@ -82,7 +82,7 @@ DEC-201 los reabrió el 13 nov y ya están construidos (DEC-202).
 > esquemas, incluidas las de M08 y M10. Esas están vacías y así se quedan: que la tabla
 > exista no significa que el módulo esté construido (DEC-097, DEC-203).
 
-**Pruebas: 615 en el backend, 0 fallos** (1 dic), y 146 en el frontend. Las de
+**Pruebas: 618 en el backend, 0 fallos** (2 dic), y 146 en el frontend. Las de
 integración corren contra PostgreSQL real con Testcontainers; las reglas de arquitectura,
 con ArchUnit.
 
