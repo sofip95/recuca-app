@@ -37,6 +37,8 @@ export class ContratosDelEmpleado implements OnInit {
   private readonly plantillasApi = inject(PlantillasDeContrato);
 
   readonly empleadoId = input.required<number>();
+  /** Solo el vínculo vigente (RN-13): los cerrados se consultan en CU-018. */
+  readonly periodoLaboralId = input.required<number>();
   /** DEC-200 · marca y texto del estado de firma digital. */
   readonly etiquetaFirma = ETIQUETAS_ESTADO_DE_FIRMA;
   readonly marcaFirma = MARCA_ESTADO_DE_FIRMA;
@@ -78,7 +80,7 @@ export class ContratosDelEmpleado implements OnInit {
   cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
-    this.api.historial(this.empleadoId()).subscribe({
+    this.api.historial(this.empleadoId(), this.periodoLaboralId()).subscribe({
       next: (c) => {
         // Cronológico ascendente del servidor; se muestra el más reciente primero.
         this.contratos.set([...c].reverse());

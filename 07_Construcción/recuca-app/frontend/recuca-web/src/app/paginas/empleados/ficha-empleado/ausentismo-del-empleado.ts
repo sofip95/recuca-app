@@ -28,6 +28,8 @@ export class AusentismoDelEmpleado implements OnInit {
   private readonly api = inject(Ausentismo);
 
   readonly empleadoId = input.required<number>();
+  /** Solo el vínculo vigente (RN-13): los cerrados se consultan en CU-018. */
+  readonly periodoLaboralId = input.required<number>();
 
   readonly cargando = signal(true);
   readonly error = signal<string | null>(null);
@@ -53,7 +55,7 @@ export class AusentismoDelEmpleado implements OnInit {
   cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
-    this.api.historial(this.empleadoId()).subscribe({
+    this.api.historial(this.empleadoId(), this.periodoLaboralId()).subscribe({
       next: (h) => {
         // El backend ya las trae de la más reciente a la más antigua (CU-049).
         this.historial.set(h);
