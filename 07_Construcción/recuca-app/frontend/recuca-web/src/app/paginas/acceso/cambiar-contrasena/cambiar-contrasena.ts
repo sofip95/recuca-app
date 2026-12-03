@@ -1,7 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Autenticacion } from '../../../nucleo/autenticacion';
+import { rutaDeRegreso } from '../../../nucleo/guardas';
 import { MarcoAcceso } from '../marco-acceso/marco-acceso';
 
 /**
@@ -20,6 +21,8 @@ export class CambiarContrasena {
   private readonly fb = inject(FormBuilder);
   private readonly autenticacion = inject(Autenticacion);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly volverA = rutaDeRegreso(this.route.snapshot.queryParamMap.get('volverA'));
 
   readonly sesion = this.autenticacion.sesion;
   readonly enviando = signal(false);
@@ -51,7 +54,7 @@ export class CambiarContrasena {
     this.autenticacion.cambiarContrasena(actual, nueva).subscribe({
       next: () => {
         this.enviando.set(false);
-        void this.router.navigate(['/inicio']);
+        void this.router.navigateByUrl(this.volverA ?? '/inicio');
       },
       error: (e: Error) => {
         this.enviando.set(false);

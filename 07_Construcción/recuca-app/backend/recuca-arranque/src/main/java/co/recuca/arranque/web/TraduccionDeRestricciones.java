@@ -70,6 +70,10 @@ final class TraduccionDeRestricciones {
             Map.entry("uq_campo_codigo",
                     "Ya existe un campo del empleado con ese código (RF-EMP-14)."),
 
+            // --- documental.tipo_documento (M03)
+            Map.entry("uq_tipo_documento_nombre",
+                    "Ya existe un tipo de documento con ese nombre (CU-020 FE-01)."),
+
             // --- empleados.periodo_laboral
             Map.entry("uq_periodo_uno_vigente",
                     "El empleado ya tiene un periodo laboral vigente; hay que cerrarlo antes de abrir otro (INV-PER-01, RN-13)."),
@@ -96,7 +100,16 @@ final class TraduccionDeRestricciones {
             Map.entry("ck_contrato_fijo",
                     "Un contrato a término fijo exige fecha de terminación (INV-CON-03)."),
             Map.entry("uq_version_plantilla_vigente",
-                    "Esa plantilla ya tiene una versión vigente (INV-PLA-02)."));
+                    "Esa plantilla ya tiene una versión vigente (INV-PLA-02)."),
+
+            // --- biblioteca (M11)
+            Map.entry("uq_biblioteca_nombre",
+                    "Ya existe una biblioteca con ese nombre (CU-107 FE-01)."),
+            Map.entry("uq_carpeta_nombre_en_padre",
+                    "Ya existe una carpeta con ese nombre dentro de la misma carpeta contenedora (CU-108 FE-01)."),
+            Map.entry("uq_archivo_biblioteca_nombre",
+                    "Ya existe un archivo con ese nombre en esta carpeta; súbalo de nuevo para crear una versión "
+                    + "en vez de un archivo aparte (RF-BIB-03)."));
 
     /** Mensaje para la restricción, si la conocemos. */
     static Optional<String> mensajePara(String restriccion) {

@@ -1,0 +1,199 @@
+<div class="contratos-empleado__acciones-cab">
+  <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', empleadoId(), 'contratos', 'nuevo']">
+    Registrar contrato
+  </a>
+</div>
+
+@if (avisoAccion()) {
+  <p class="aviso aviso--info" role="status">{{ avisoAccion() }}</p>
+}
+
+@if (!cargando() && !error() && sinContratoVigente()) {
+  <p class="aviso aviso--advertencia" role="status">
+    Este empleado no tiene un contrato vigente — regístrelo arriba para completar su vinculación.
+  </p>
+}
+
+@if (cargando()) {
+  <p class="peq secundario">Cargando…</p>
+} @else if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+} @else if (contratos().length) {
+  <ul class="pila">
+    @for (c of contratos(); track c.id) {
+      <li class="contratos-empleado__fila">
+        <div class="contratos-empleado__cab">
+          <span class="peq-fuerte">{{ etiquetaTipo[c.tipo] }}</span>
+          <span
+            class="marca"
+            [class.marca--exito]="c.estado === 'VIGENTE'"
+            [class.marca--neutro]="c.estado !== 'VIGENTE'"
+          >
+            {{ etiquetaEstado[c.estado] }}
+          </span>
+          @if (contratoVencido(c)) {
+            <span class="marca marca--error">Vencido</span>
+          }
+          @if (c.estadoFirma) {
+            <span class="marca" [class]="marcaFirma[c.estadoFirma]">{{ etiquetaFirma[c.estadoFirma] }}</span>
+          }
+        </div>
+        <p class="peq secundario">{{ c.areaDependencia }}</p>
+        @if (c.estadoFirma === 'RECHAZADO' && c.motivoRechazoFirma) {
+          <p class="peq secundario">Motivo del rechazo: {{ c.motivoRechazoFirma }}</p>
+        }
+        <p class="peq secundario">
+          {{ c.fechaInicio | date: 'dd/MM/yyyy' }} –
+          @if (c.tieneVencimiento) {
+            {{ c.fechaTerminacion | date: 'dd/MM/yyyy' }}
+          } @else {
+            sin fecha de terminación
+          }
+        </p>
+        @if (c.tienePeriodoDePrueba) {
+          <p class="peq secundario">
+            Periodo de prueba: {{ c.duracionPeriodoDePrueba }}
+            {{ c.unidadPeriodoDePrueba ? etiquetaUnidadPeriodoDePrueba[c.unidadPeriodoDePrueba] : '' }}
+            (hasta {{ c.fechaFinPeriodoDePrueba | date: 'dd/MM/yyyy' }})
+          </p>
+        }
+        @if (c.estado !== 'VIGENTE' && c.motivoTerminacion) {
+          <p class="peq secundario">
+            {{ c.estado === 'TERMINADO_POR_RENOVACION' ? 'Renovado' : 'Terminado' }}:
+            {{ etiquetaMotivo[c.motivoTerminacion] }}
+            @if (c.fechaTerminacionEfectiva) {
+              el {{ c.fechaTerminacionEfectiva | date: 'dd/MM/yyyy' }}
+            }
+          </p>
+        }
+        @if (c.documentoGenerado; as g) {
+          <p class="peq secundario">
+            Documento generado desde «{{ g.plantilla }}»@if (g.versionPlantilla) { (v{{ g.versionPlantilla }})}
+            el {{ g.generadoEn | date: 'dd/MM/yyyy HH:mm' }}@if (g.numero > 1) { · generación {{ g.numero }}}
+          </p>
+        }
+        @if (generadoRecien() === c.id) {
+          <p class="aviso aviso--info" role="status">
+            Documento generado. Ya puede descargarlo, o enviarlo a firma desde
+            <a routerLink="/firma/nueva">Enviar a firma</a> (modo «Contrato»): se ofrecerá este PDF.
+          </p>
+        }
+        @if (generandoPara() === c.id) {
+          <div class="contratos-empleado__generar">
+            @if (plantillasDisponibles() === null && !errorDeGeneracion()) {
+              <p class="peq secundario">Buscando plantillas…</p>
+            } @else if (plantillasDisponibles()?.length === 0) {
+              <p class="peq secundario">
+                No hay ninguna plantilla activa para «{{ etiquetaTipo[c.tipo] }}». Créela en
+                <a routerLink="/contratos/plantillas">Plantillas de contrato</a> (CU-034 FE-01).
+              </p>
+            } @else if (plantillasDisponibles(); as lista) {
+              <label class="campo">
+                <span class="campo__etiqueta">Plantilla</span>
+                <select class="campo__caja" [value]="plantillaElegida() ?? ''"
+                        (change)="plantillaElegida.set(+$any($event.target).value)">
+                  <option value="" disabled>Seleccione una plantilla</option>
+                  @for (p of lista; track p.id) {
+                    <option [value]="p.id">{{ p.nombre }}</option>
+                  }
+                </select>
+              </label>
+            }
+            @if (errorDeGeneracion()) {
+              <p class="aviso aviso--error" role="alert">{{ errorDeGeneracion() }}</p>
+            }
+            <div class="contratos-empleado__acciones">
+              @if (plantillasDisponibles()?.length) {
+                <button class="boton boton--primario boton--sm" type="button"
+                        [disabled]="generando() || plantillaElegida() === null" (click)="generar(c)">
+                  {{ generando() ? 'Generando…' : (c.documentoGenerado ? 'Generar de nuevo' : 'Generar') }}
+                </button>
+              }
+              <button class="boton boton--sutil boton--sm" type="button" [disabled]="generando()"
+                      (click)="cerrarGeneracion()">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        }
+        <div class="contratos-empleado__acciones">
+          @if (c.estado === 'VIGENTE' && generandoPara() !== c.id) {
+            <button class="boton boton--sutil boton--sm" type="button" (click)="abrirGeneracion(c)">
+              {{ c.documentoGenerado ? 'Generar documento de nuevo' : 'Generar documento' }}
+            </button>
+          }
+          @if (c.tieneArchivoPropio) {
+            <button
+              class="boton boton--sutil boton--sm"
+              type="button"
+              [disabled]="descargando() !== null"
+              (click)="descargar(c)"
+            >
+              {{ descargando() === c.id ? 'Descargando…' : 'Descargar documento' }}
+            </button>
+          }
+          @if (c.estado === 'VIGENTE') {
+            <a
+              class="boton boton--sutil boton--sm"
+              [routerLink]="['/empleados', empleadoId(), 'contratos', c.id, 'renovacion']"
+            >
+              Renovar
+            </a>
+            <a
+              class="boton boton--sutil boton--sm"
+              [routerLink]="['/empleados', empleadoId(), 'contratos', c.id, 'periodo-de-prueba']"
+            >
+              {{ c.tienePeriodoDePrueba ? 'Corregir periodo de prueba' : 'Agregar periodo de prueba' }}
+            </a>
+            <button class="boton boton--sutil boton--sm" type="button" (click)="abrirTerminacion(c)">
+              Terminar
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="peq secundario">Este empleado no tiene contratos registrados en su vínculo vigente.</p>
+}
+
+<recuca-dialogo-confirmacion
+  [abierto]="terminando() !== null"
+  titulo="Terminar el contrato"
+  textoConfirmar="Terminar"
+  variante="peligro"
+  [deshabilitado]="enviando()"
+  (cancelado)="cerrarTerminacion()"
+  (confirmado)="confirmarTerminacion()"
+>
+  @if (terminando(); as c) {
+    <p>
+      El empleado seguirá activo, sin contrato vigente hasta que se registre uno nuevo (CU-038,
+      RN-11: terminar un contrato no es retirar a la persona).
+    </p>
+  }
+  <label class="campo" [class.campo--error]="camposInvalidos() && !fechaEfectiva()">
+    <span class="campo__etiqueta">Fecha efectiva de terminación</span>
+    <input
+      class="campo__caja"
+      type="date"
+      [value]="fechaEfectiva()"
+      (input)="fechaEfectiva.set($any($event.target).value)"
+    />
+    <span class="campo__ayuda">
+      {{ camposInvalidos() && !fechaEfectiva() ? 'La fecha es obligatoria.' : '' }}
+    </span>
+  </label>
+  <label class="campo" [class.campo--error]="camposInvalidos() && !motivo()">
+    <span class="campo__etiqueta">Motivo</span>
+    <select class="campo__caja" [value]="motivo()" (change)="motivo.set($any($event.target).value)">
+      <option value="" disabled>Seleccione un motivo</option>
+      @for (m of motivosSeleccionables; track m) {
+        <option [value]="m">{{ etiquetaMotivo[m] }}</option>
+      }
+    </select>
+    <span class="campo__ayuda">
+      {{ camposInvalidos() && !motivo() ? 'El motivo es obligatorio.' : '' }}
+    </span>
+  </label>
+</recuca-dialogo-confirmacion>

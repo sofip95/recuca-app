@@ -10,6 +10,7 @@ import co.recuca.compartido.dominio.GestorDeTransacciones;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.compartido.dominio.Reloj;
 import co.recuca.empleados.aplicacion.puerto.ActorDeLaOperacion;
+import co.recuca.empleados.aplicacion.puerto.NotificadorDeSolicitudes;
 import co.recuca.empleados.aplicacion.puerto.SolicitudRepositorio;
 import co.recuca.empleados.dominio.EstadoDeSolicitud;
 import co.recuca.empleados.dominio.SolicitudDeActualizacion;
@@ -48,15 +49,18 @@ import java.util.List;
 public class ResolverSolicitudDeActualizacion {
 
     private final SolicitudRepositorio solicitudes;
+    private final NotificadorDeSolicitudes notificador;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
     private final Reloj reloj;
 
     public ResolverSolicitudDeActualizacion(SolicitudRepositorio solicitudes,
+                                            NotificadorDeSolicitudes notificador,
                                             Auditor auditor,
                                             GestorDeTransacciones transacciones,
                                             Reloj reloj) {
         this.solicitudes = solicitudes;
+        this.notificador = notificador;
         this.auditor = auditor;
         this.transacciones = transacciones;
         this.reloj = reloj;
@@ -82,6 +86,7 @@ public class ResolverSolicitudDeActualizacion {
                     "El administrador aprobó la solicitud; el empleado queda habilitado sobre "
                     + guardada.campos().size()
                     + (guardada.campos().size() == 1 ? " campo" : " campos") + " (CU-013)");
+            notificador.resuelta(guardada, actor);
             return guardada;
         });
     }
@@ -94,6 +99,7 @@ public class ResolverSolicitudDeActualizacion {
             SolicitudDeActualizacion guardada = solicitudes.guardar(solicitud);
             auditar(guardada, AccionAuditable.SOLICITUD_RECHAZADA, actor,
                     "El administrador rechazó la solicitud (CU-013)");
+            notificador.resuelta(guardada, actor);
             return guardada;
         });
     }

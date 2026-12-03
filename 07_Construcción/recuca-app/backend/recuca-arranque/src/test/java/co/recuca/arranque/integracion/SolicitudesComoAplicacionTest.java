@@ -161,6 +161,34 @@ class SolicitudesComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
     }
 
     @Test
+    @DisplayName("DEC-164 · iniciar notifica al administrador y resolver notifica al empleado")
+    void elCicloDeSolicitudesNotifica() {
+        EmpleadoId admin = empleadoConCuenta("9922330044", "admin.notifica@recuca.com", "Admin");
+        jdbc.update("UPDATE seguridad.cuenta_acceso SET rol = 'ADMINISTRADOR' WHERE empleado_id = ?",
+                admin.valor());
+        EmpleadoId empleado = empleadoConCuenta("9922330055", "empleado.notifica@recuca.com", "Empleado");
+
+        SolicitudDeActualizacion pendiente = iniciar.ejecutar(empleado, List.of("profesion"),
+                "Terminé mi tecnología", EMPLEADO);
+
+        Integer paraElAdmin = jdbc.queryForObject("""
+                SELECT count(*) FROM notificaciones.notificacion n
+                 JOIN seguridad.cuenta_acceso c ON c.id = n.destinatario_cuenta_id
+                 WHERE c.empleado_id = ? AND n.tipo = 'SOLICITUD_HABILITACION'
+                """, Integer.class, admin.valor());
+        assertThat(paraElAdmin).as("CU-012 notifica al administrador que hay una solicitud pendiente").isEqualTo(1);
+
+        resolver.aprobar(pendiente.id().orElseThrow(), ADMIN);
+
+        Integer paraElEmpleado = jdbc.queryForObject("""
+                SELECT count(*) FROM notificaciones.notificacion n
+                 JOIN seguridad.cuenta_acceso c ON c.id = n.destinatario_cuenta_id
+                 WHERE c.empleado_id = ? AND n.tipo = 'SOLICITUD_HABILITACION'
+                """, Integer.class, empleado.valor());
+        assertThat(paraElEmpleado).as("CU-013 notifica al empleado el desenlace").isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("Atender con cambios no reasigna campos: mismas filas, mismo ctid")
     void atenderConCambiosConservaLasFilas() {
         EmpleadoId empleado = empleadoConCuenta("9922330033", "atender.app@recuca.com", "Atender");

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>co.recuca</groupId>
+    <artifactId>recuca</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>recuca-capacitaciones</artifactId>
+  <name>Recuca · M09 Capacitaciones y actividades</name>
+  <description>
+    Contexto de capacitaciones (M09, CU-071 a CU-083, DEC-205): planes SST y de
+    Talento Humano, sesiones mensuales con su QR, convocatoria, asistencia por
+    QR o manual, cuestionarios versionados, evidencias, capacitaciones externas,
+    inducciones y porcentaje de ejecución.
+
+    Solo depende de recuca-compartido. Lo que necesita de empleados (M02), de
+    las cuentas (M01) y de las notificaciones (M14) llega por puertos pequeños
+    que recuca-arranque implementa (Arquitectura.md §3, precedente DEC-066).
+  </description>
+  <dependencies>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-compartido</artifactId>
+    </dependency>
+  </dependencies>
+</project>

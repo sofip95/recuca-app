@@ -1,0 +1,290 @@
+<main class="reportes">
+  <header class="reportes__cab">
+    <div>
+      <p class="etiqueta secundario">Reportes</p>
+      <h1 class="t1">Ausentismos por periodo</h1>
+    </div>
+    <nav class="reportes__pestanas" aria-label="Reportes">
+      <a class="boton boton--sm boton--secundario" routerLink="/reportes/asistencia">Asistencia y novedades</a>
+      <a class="boton boton--sm boton--primario" routerLink="/reportes/ausentismos" aria-current="page">
+        Ausentismos por periodo
+      </a>
+    </nav>
+  </header>
+
+  <!-- Filtros (pasos 1 y 4, FA-01, RN-13) ------------------------------- -->
+  <form class="tarjeta reportes__filtros" (submit)="$event.preventDefault(); generar()">
+    <div class="rejilla">
+      <label class="campo">
+        <span class="campo__etiqueta">Desde</span>
+        <input class="campo__caja" type="date" name="desde" [value]="desde()"
+               (change)="desde.set($any($event.target).value)" />
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Hasta</span>
+        <input class="campo__caja" type="date" name="hasta" [value]="hasta()"
+               (change)="hasta.set($any($event.target).value)" />
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Tipo de novedad</span>
+        <select class="campo__caja" name="tipo" (change)="tipo.set($any($event.target).value)">
+          <option value="" [selected]="tipo() === ''">Todos</option>
+          @for (t of tipos; track t) {
+            <option [value]="t" [selected]="tipo() === t">{{ etiquetaTipo[t] }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Estado</span>
+        <select class="campo__caja" name="estado" (change)="estado.set($any($event.target).value)">
+          <option value="" [selected]="estado() === ''">Todos</option>
+          @for (e of estados; track e) {
+            <option [value]="e" [selected]="estado() === e">{{ etiquetaEstado[e] }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Cargo</span>
+        <select class="campo__caja" name="cargo" (change)="cargoId.set(numero($any($event.target).value))">
+          <option value="" [selected]="cargoId() === null">Todos</option>
+          @for (c of cargos(); track c.id) {
+            <option [value]="c.id" [selected]="cargoId() === c.id">{{ c.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Área</span>
+        <select class="campo__caja" name="area" (change)="area.set($any($event.target).value)">
+          <option value="" [selected]="area() === ''">Todas</option>
+          @for (a of areas(); track a) {
+            <option [value]="a" [selected]="area() === a">{{ a }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Cédula del empleado</span>
+        <input class="campo__caja" type="text" inputmode="numeric" name="cedula" placeholder="Todos"
+               [value]="cedula()" (input)="cedula.set($any($event.target).value)" />
+      </label>
+    </div>
+
+    <div class="reportes__casillas">
+      <label class="campo campo--linea">
+        <input type="checkbox" name="causaMedica" [checked]="causaMedica()"
+               (change)="causaMedica.set($any($event.target).checked)" />
+        <span>Solo causa médica (incapacidad común, accidente de trabajo y enfermedad laboral)</span>
+      </label>
+      <label class="campo campo--linea">
+        <input type="checkbox" name="anteriores" [checked]="incluirPeriodosAnteriores()"
+               (change)="incluirPeriodosAnteriores.set($any($event.target).checked)" />
+        <span>Incluir periodos laborales anteriores (también los de empleados retirados)</span>
+      </label>
+    </div>
+
+    <div class="reportes__acciones">
+      <button class="boton boton--primario boton--sm" type="submit" [disabled]="cargando()">
+        {{ cargando() ? 'Generando…' : 'Generar reporte' }}
+      </button>
+      <button class="boton boton--sutil boton--sm" type="button" (click)="limpiarFiltros()">Quitar filtros</button>
+    </div>
+  </form>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (reporte(); as r) {
+    @if (r.sinNovedades) {
+      <!-- FE-01 -->
+      <p class="aviso aviso--info" role="status">
+        No hay novedades entre el {{ r.desde | date: 'dd/MM/yyyy' }} y el {{ r.hasta | date: 'dd/MM/yyyy' }}
+        con los filtros elegidos.
+      </p>
+    } @else {
+      <!-- Paso 3 · totales -->
+      <section class="reportes__cifras" aria-label="Totales del periodo">
+        <div class="tarjeta reportes__cifra">
+          <span class="etiqueta secundario">Novedades</span>
+          <strong class="t2">{{ r.totales.novedades }}</strong>
+          <span class="peq secundario">{{ r.totales.aprobadas }} aprobadas</span>
+        </div>
+        <div class="tarjeta reportes__cifra">
+          <span class="etiqueta secundario">Días hábiles</span>
+          <strong class="t2">{{ dias(r.totales.diasHabiles) }}</strong>
+        </div>
+        <div class="tarjeta reportes__cifra">
+          <span class="etiqueta secundario">Días totales</span>
+          <strong class="t2">{{ dias(r.totales.diasTotales) }}</strong>
+        </div>
+      </section>
+      <p class="peq secundario">
+        Los totales suman los días digitados de las novedades aprobadas, completos aunque la novedad empiece o
+        termine fuera del periodo. Las pendientes, rechazadas o canceladas aparecen en la tabla pero no suman.
+      </p>
+
+      <!-- FA-02 · distribución por causa -->
+      @if (r.totalesPorTipo.length) {
+        <section class="tarjeta">
+          <h2 class="t3">Distribución por causa</h2>
+          <div class="tabla-scroll">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th>Tipo de novedad</th>
+                  <th class="tabla__numero">Novedades</th>
+                  <th class="tabla__numero">Días hábiles</th>
+                  <th class="tabla__numero">Días totales</th>
+                  <th>Participación</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (t of r.totalesPorTipo; track t.tipo) {
+                  <tr>
+                    <td>
+                      {{ etiquetaTipo[t.tipo] }}
+                      @if (t.causaMedica) {
+                        <span class="marca marca--info">Causa médica</span>
+                      }
+                    </td>
+                    <td class="tabla__numero">{{ t.cantidad }}</td>
+                    <td class="tabla__numero">{{ dias(t.diasHabiles) }}</td>
+                    <td class="tabla__numero">{{ dias(t.diasTotales) }}</td>
+                    <td>
+                      <div class="reportes__barra" [attr.aria-label]="t.porcentajeDeDias + ' %'">
+                        <span class="reportes__barra-relleno" [style.width.%]="t.porcentajeDeDias"></span>
+                      </div>
+                      <span class="peq">{{ dias(t.porcentajeDeDias) }} %</span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <!-- Paso 2 · las novedades -->
+      <section class="tarjeta">
+        <h2 class="t3">Novedades del periodo</h2>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Cédula</th>
+                <th>Cargo</th>
+                <th>Tipo</th>
+                <th>Inicio</th>
+                <th>Fin</th>
+                <th class="tabla__numero">Días hábiles</th>
+                <th class="tabla__numero">Días totales</th>
+                <th>Estado</th>
+                <th aria-label="Acciones"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of r.filas; track f.novedadId) {
+                <tr [class.reportes__fila--elegida]="detalle()?.novedad?.novedadId === f.novedadId">
+                  <td>
+                    {{ f.nombreEmpleado }}
+                    @if (!f.delPeriodoVigente) {
+                      <span class="marca marca--neutro" title="Novedad de un periodo laboral anterior">
+                        Periodo anterior
+                      </span>
+                    }
+                  </td>
+                  <td>{{ f.cedula }}</td>
+                  <td>{{ f.cargo ?? '—' }}</td>
+                  <td>{{ etiquetaTipo[f.tipo] }}</td>
+                  <td>{{ f.fechaInicio | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ f.fechaFin | date: 'dd/MM/yyyy' }}</td>
+                  <td class="tabla__numero">{{ dias(f.diasHabiles) }}</td>
+                  <td class="tabla__numero">{{ dias(f.diasTotales) }}</td>
+                  <td><span [class]="'marca ' + claseDeEstado[f.estado]">{{ etiquetaEstado[f.estado] }}</span></td>
+                  <td>
+                    <button class="boton boton--sutil boton--sm" type="button" (click)="verDetalle(f.novedadId)">
+                      Ver detalle{{ f.tieneSoporte ? ' y soporte' : '' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+
+  <!-- Paso 5 · detalle con su soporte -->
+  @if (cargandoDetalle()) {
+    <p class="estado-vacio">Abriendo el detalle…</p>
+  }
+  @if (errorDetalle()) {
+    <p class="aviso aviso--error" role="alert">{{ errorDetalle() }}</p>
+  }
+  @if (detalle(); as d) {
+    <section class="tarjeta reportes__detalle" id="detalle-de-novedad" aria-label="Detalle de la novedad">
+      <div class="reportes__detalle-cab">
+        <h2 class="t3">{{ etiquetaTipo[d.novedad.tipo] }} · {{ d.novedad.nombreEmpleado }}</h2>
+        <button class="boton boton--sutil boton--sm" type="button" (click)="cerrarDetalle()">Cerrar</button>
+      </div>
+      <dl class="datos-grid">
+        <div class="dato"><dt class="dato__k">Cédula</dt><dd class="dato__v">{{ d.novedad.cedula }}</dd></div>
+        <div class="dato"><dt class="dato__k">Cargo</dt><dd class="dato__v">{{ d.novedad.cargo ?? '—' }}</dd></div>
+        <div class="dato">
+          <dt class="dato__k">Fechas</dt>
+          <dd class="dato__v">{{ d.novedad.fechaInicio | date: 'dd/MM/yyyy' }} al {{ d.novedad.fechaFin | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div class="dato">
+          <dt class="dato__k">Días</dt>
+          <dd class="dato__v">{{ dias(d.novedad.diasHabiles) }} hábiles · {{ dias(d.novedad.diasTotales) }} totales</dd>
+        </div>
+        <div class="dato"><dt class="dato__k">Estado</dt><dd class="dato__v">{{ etiquetaEstado[d.novedad.estado] }}</dd></div>
+        <div class="dato"><dt class="dato__k">Remunerada</dt><dd class="dato__v">{{ d.novedad.remunerada ? 'Sí' : 'No' }}</dd></div>
+        @if (d.entidadExpedidora) {
+          <div class="dato"><dt class="dato__k">Entidad expedidora</dt><dd class="dato__v">{{ d.entidadExpedidora }}</dd></div>
+        }
+        @if (d.codigoEnfermedad) {
+          <div class="dato"><dt class="dato__k">Código de enfermedad</dt><dd class="dato__v">{{ d.codigoEnfermedad }}</dd></div>
+        }
+        @if (d.motivo) {
+          <div class="dato"><dt class="dato__k">Motivo</dt><dd class="dato__v">{{ d.motivo }}</dd></div>
+        }
+        @if (d.motivoResolucion) {
+          <div class="dato"><dt class="dato__k">Motivo de la resolución</dt><dd class="dato__v">{{ d.motivoResolucion }}</dd></div>
+        }
+        <div class="dato">
+          <dt class="dato__k">Registrada</dt>
+          <dd class="dato__v">
+            {{ d.creadaEn | date: 'dd/MM/yyyy HH:mm' }} ·
+            {{ d.origen === 'SOLICITUD_EMPLEADO' ? 'radicada por el empleado' : 'por el administrador' }}
+          </dd>
+        </div>
+      </dl>
+
+      <h3 class="cuerpo-fuerte">Soporte documental</h3>
+      @if (d.soportes.length === 0) {
+        <p class="peq secundario">Esta novedad no tiene soporte adjunto.</p>
+      } @else {
+        <ul class="reportes__soportes">
+          @for (s of d.soportes; track s.numero) {
+            <li>
+              <span>
+                {{ s.nombreOriginal }} · versión {{ s.numero }}
+                @if (s.vigente) {
+                  <span class="marca marca--exito">Vigente</span>
+                }
+                <span class="peq secundario">· {{ s.fechaCarga | date: 'dd/MM/yyyy' }}</span>
+              </span>
+              <button class="boton boton--secundario boton--sm" type="button" [disabled]="descargando() === s.numero"
+                      (click)="descargarSoporte(d.novedad.novedadId, s.numero)">
+                {{ descargando() === s.numero ? 'Descargando…' : 'Descargar' }}
+              </button>
+            </li>
+          }
+        </ul>
+        <p class="peq secundario">La descarga queda registrada en la bitácora: el soporte puede contener datos de salud.</p>
+      }
+    </section>
+  }
+</main>

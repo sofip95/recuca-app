@@ -1,0 +1,13 @@
+# Proxy de OpenSign local (M15, DEC-185). Recuca usa la URL de este proxy
+# (RECUCA_OPENSIGN_URL=http://localhost:3011/api/app).
+#   /api/*  -> servidor de OpenSign (Parse, montado en /app), sin el prefijo /api
+#   resto   -> cliente web de OpenSign
+# Reconstruido el 12 nov 2026 desde la configuración que Caddy guardó en su
+# volumen (autosave.json); equivale al Caddyfile con que se montó en agosto.
+{$HOST_URL} {
+	handle_path /api/* {
+		rewrite * {uri}
+		reverse_proxy server:8080
+	}
+	reverse_proxy client:3000
+}

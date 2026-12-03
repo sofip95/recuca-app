@@ -1,0 +1,133 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.panel-general {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.panel-general__cab {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-2xs);
+}
+
+.panel-general__mes-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--e-sm);
+}
+
+.panel-general__calendario {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--e-2xs);
+  opacity: 1;
+  transition: opacity 0.15s ease;
+
+  &--cargando {
+    opacity: 0.5;
+  }
+}
+
+.panel-general__dia-semana {
+  text-align: center;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--texto-secundario);
+  padding-bottom: var(--e-2xs);
+}
+
+.panel-general__celda {
+  aspect-ratio: 1;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--r-md);
+  background: var(--fondo-app);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+
+  &--vacia {
+    border: none;
+    background: transparent;
+    cursor: default;
+  }
+
+  &--con-ausentes {
+    background: var(--fondo-estado-advertencia);
+    border-color: transparent;
+  }
+
+  &--seleccionada {
+    outline: 2px solid var(--borde-foco);
+    outline-offset: -2px;
+  }
+
+  @include t.en-movil {
+    min-height: 40px;
+  }
+}
+
+.panel-general__celda-numero {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.panel-general__celda-conteo {
+  font-size: var(--texto-xs);
+  color: var(--texto-sobre-estado);
+}
+
+.panel-general__detalle-dia {
+  margin-top: var(--e-md);
+  padding-top: var(--e-md);
+  border-top: 1px solid var(--borde-sutil);
+}
+
+.panel-general__fila-detalle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--e-sm);
+  padding: var(--e-xs) 0;
+  border-bottom: 1px solid var(--borde-sutil);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.panel-general__fila-acciones {
+  display: flex;
+  gap: var(--e-xs);
+}
+
+.panel-general__consolidado-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--e-sm);
+}

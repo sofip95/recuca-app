@@ -48,6 +48,12 @@ public class CuentaAccesoAdaptador implements CuentaAccesoRepositorio {
 
     @Override
     @Transactional(readOnly = true)
+    public Optional<CuentaAcceso> administradorPrincipal() {
+        return jpa.findByRolAndTipoCuenta(Rol.ADMINISTRADOR.name(), TipoCuenta.PRINCIPAL.name()).map(this::aDominio);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public boolean existeCuentaDeRespaldo() {
         return jpa.existeCuentaDeRespaldo();
     }

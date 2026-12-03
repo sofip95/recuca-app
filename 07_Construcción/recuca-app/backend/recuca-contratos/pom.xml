@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>co.recuca</groupId>
+    <artifactId>recuca</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>recuca-contratos</artifactId>
+  <name>Recuca · M04 Gestión de contratos (simplificado)</name>
+  <description>
+    Contexto de contratos (M04 simplificado, DEC-097): registrar, renovar,
+    consultar el historial y terminar contratos laborales, más la
+    verificación automática de vencimientos (CU-031, CU-032, CU-033, CU-037,
+    CU-038). Deliberadamente NO incluye CU-034/035/036 (generar desde
+    plantilla, enviar a firma digital, administrar plantillas): dependen del
+    flujo de firma de M15, fuera de alcance de este ciclo (DEC-097).
+
+    NO depende de recuca-empleados ni de recuca-seguridad, ni al revés: los
+    contextos se comunican por los eventos de dominio que declara
+    recuca-compartido, o por puertos pequeños que este módulo declara y que
+    recuca-arranque implementa (Arquitectura.md §3, precedente DEC-066).
+  </description>
+  <dependencies>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-compartido</artifactId>
+    </dependency>
+  </dependencies>
+</project>

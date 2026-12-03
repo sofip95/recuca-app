@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { debounceTime } from 'rxjs';
 import {
   CargoSeleccionable,
+  criteriosDeExportacion,
   Empleados,
   ETIQUETAS_MOTIVO_RETIRO,
   ETIQUETAS_TIPO_CONTRATO,
@@ -14,6 +15,7 @@ import {
   TIPOS_DE_CONTRATO,
   ValorDeCatalogo,
 } from '../../../nucleo/empleados';
+import { DescargarPerfil } from './descargar-perfil';
 
 /**
  * CU-016 · Buscar y filtrar empleados. Extiende a CU-018 (histórico de
@@ -34,7 +36,7 @@ import {
  */
 @Component({
   selector: 'recuca-listado-empleados',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, DescargarPerfil],
   templateUrl: './listado-empleados.html',
   styleUrl: './listado-empleados.scss',
 })
@@ -61,6 +63,10 @@ export class ListadoEmpleados implements OnInit {
   readonly etiquetaMotivo = ETIQUETAS_MOTIVO_RETIRO;
 
   readonly cargando = signal(false);
+
+  /** CU-019 · el diálogo de descarga del perfil, y el aviso de que ya se entregó. */
+  readonly descargaAbierta = signal(false);
+  readonly archivoDescargado = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   readonly resultado = signal<ResultadoDeBusqueda | null>(null);
 
@@ -70,6 +76,9 @@ export class ListadoEmpleados implements OnInit {
   private readonly valorFiltros = toSignal(this.filtros.valueChanges, {
     initialValue: this.filtros.getRawValue(),
   });
+
+  /** Los filtros vigentes, tal como los recibe CU-019 al abrir el diálogo (paso 2). */
+  readonly criteriosDeDescarga = computed(() => criteriosDeExportacion(this.valorFiltros()));
 
   /** Habilita «Limpiar» solo cuando hay algo que limpiar. */
   readonly hayFiltros = computed(() => {
@@ -128,6 +137,11 @@ export class ListadoEmpleados implements OnInit {
     this.buscar();
   }
 
+  abrirDescarga(): void {
+    this.archivoDescargado.set(null);
+    this.descargaAbierta.set(true);
+  }
+
   limpiar(): void {
     // El reset dispara `valueChanges`, que rebusca.
     this.filtros.reset({
@@ -151,13 +165,7 @@ export class ListadoEmpleados implements OnInit {
 
     this.api
       .buscar({
-        busqueda: f.busqueda.trim() || undefined,
-        area: f.area || undefined,
-        cargoId: f.cargoId ? Number(f.cargoId) : undefined,
-        turnoId: f.turnoId ? Number(f.turnoId) : undefined,
-        tipoContrato: f.tipoContrato
-          ? (f.tipoContrato as (typeof TIPOS_DE_CONTRATO)[number])
-          : undefined,
+        ...criteriosDeExportacion(f),
         incluirRetirados: f.incluirRetirados,
         pagina: this.pagina(),
         tamano: Empleados.TAMANO_PAGINA,

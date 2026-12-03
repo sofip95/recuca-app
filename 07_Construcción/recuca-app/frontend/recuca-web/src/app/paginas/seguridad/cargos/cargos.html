@@ -1,0 +1,86 @@
+<main class="pagina-cargos">
+  <header class="encabezado">
+    <div class="encabezado__texto">
+      <p class="etiqueta secundario">Inicio · Empleados</p>
+      <h1 class="t1">Cargos</h1>
+      <p class="peq secundario">
+        El cargo del empleado se selecciona de aquí, nunca se digita (CU-131).
+      </p>
+    </div>
+    <button class="boton boton--primario" type="button" (click)="abrirCreacion()">Nuevo cargo</button>
+  </header>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando cargos…</p>
+  } @else if (cargos().length === 0) {
+    <p class="estado-vacio">Todavía no hay ningún cargo. Cree el primero para poder registrar empleados (CU-007).</p>
+  } @else {
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Área o dependencia</th>
+            <th>Estado</th>
+            <th class="tabla__numero">Empleados</th>
+            <th class="tabla__numero">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of cargos(); track c.id) {
+            <tr>
+              <td>{{ c.nombre }}</td>
+              <td>{{ c.areaDependencia }}</td>
+              <td>
+                <span class="marca" [class.marca--exito]="c.estado === 'ACTIVO'" [class.marca--neutro]="c.estado !== 'ACTIVO'">
+                  {{ c.estado === 'ACTIVO' ? 'Activo' : 'Desactivado' }}
+                </span>
+              </td>
+              <td class="tabla__numero">{{ c.empleadosAsignados }}</td>
+              <td class="tabla__numero">
+                <div class="acciones-fila">
+                  <button class="boton boton--sutil" type="button" (click)="abrirEdicion(c)">Editar</button>
+                  <button class="boton boton--sutil" type="button" (click)="cambiarEstado(c)">
+                    {{ c.estado === 'ACTIVO' ? 'Desactivar' : 'Reactivar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <recuca-dialogo-confirmacion
+    [abierto]="dialogoAbierto()"
+    [titulo]="esCreacion() ? 'Nuevo cargo' : 'Editar cargo'"
+    [textoConfirmar]="esCreacion() ? 'Crear' : 'Guardar'"
+    [deshabilitado]="enviando()"
+    (cancelado)="cerrarDialogo()"
+    (confirmado)="guardar()"
+  >
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <label class="campo">
+        <span class="campo__etiqueta">Nombre</span>
+        <input class="campo__caja" type="text" formControlName="nombre" maxlength="120" autocomplete="off" />
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Área o dependencia</span>
+        <input class="campo__caja" type="text" formControlName="areaDependencia" maxlength="120" autocomplete="off" />
+      </label>
+    </form>
+    @if (errorDelDialogo()) {
+      <p class="aviso aviso--error" role="alert">{{ errorDelDialogo() }}</p>
+    }
+    @if (!esCreacion()) {
+      <p class="micro secundario">
+        El cambio se refleja en todos los empleados que ya tienen este cargo (CU-131 FA-02).
+      </p>
+    }
+  </recuca-dialogo-confirmacion>
+</main>

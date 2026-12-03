@@ -1,0 +1,105 @@
+<div class="ausentismo-empleado__acciones-cab">
+  <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', empleadoId(), 'calendario']">
+    Ver calendario
+  </a>
+  <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', empleadoId(), 'novedades', 'nueva']">
+    Registrar novedad
+  </a>
+</div>
+
+@if (avisoAccion()) {
+  <p class="aviso aviso--info" role="status">{{ avisoAccion() }}</p>
+}
+
+@if (saldo(); as s) {
+  <div class="ausentismo-empleado__saldo">
+    <p class="peq-fuerte">Saldo de vacaciones: {{ s.diasDisponibles }} días</p>
+    @if (s.observacion) {
+      <p class="peq secundario">{{ s.observacion }}</p>
+    }
+    <button class="boton boton--sutil boton--sm" type="button" (click)="abrirAjusteSaldo()">
+      Ajustar saldo
+    </button>
+  </div>
+}
+
+@if (cargando()) {
+  <p class="peq secundario">Cargando…</p>
+} @else if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+} @else if (historial().length) {
+  <ul class="pila">
+    @for (n of historial(); track n.id) {
+      <li class="ausentismo-empleado__fila">
+        <div class="ausentismo-empleado__cab">
+          <span class="peq-fuerte">{{ etiquetaTipo[n.tipo] }}</span>
+          <span
+            class="marca"
+            [class.marca--exito]="n.estado === 'APROBADA'"
+            [class.marca--advertencia]="n.estado === 'PENDIENTE'"
+            [class.marca--error]="n.estado === 'RECHAZADA'"
+            [class.marca--neutro]="n.estado === 'CANCELADA_POR_RETIRO'"
+          >
+            {{ etiquetaEstado[n.estado] }}
+          </span>
+        </div>
+        <p class="peq secundario">
+          {{ n.fechaInicio | date: 'dd/MM/yyyy' }} – {{ n.fechaFin | date: 'dd/MM/yyyy' }}
+          @if (n.diasHabiles !== null) {
+            · {{ n.diasHabiles }} días hábiles
+          }
+        </p>
+        @if (n.motivo) {
+          <p class="peq secundario">{{ n.motivo }}</p>
+        }
+        @if (n.estado !== 'RECHAZADA' && n.estado !== 'CANCELADA_POR_RETIRO') {
+          <div class="ausentismo-empleado__acciones">
+            <label class="boton boton--sutil boton--sm">
+              {{ subiendoSoporte() === n.id ? 'Subiendo…' : 'Adjuntar soporte' }}
+              <input
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                hidden
+                [disabled]="subiendoSoporte() === n.id"
+                (change)="adjuntarSoporte(n, $event)"
+              />
+            </label>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="peq secundario">Este empleado no tiene novedades de ausentismo registradas en su vínculo vigente.</p>
+}
+
+<recuca-dialogo-confirmacion
+  [abierto]="ajustandoSaldo()"
+  titulo="Ajustar saldo de vacaciones"
+  textoConfirmar="Guardar"
+  [deshabilitado]="enviando()"
+  (cancelado)="cerrarAjusteSaldo()"
+  (confirmado)="confirmarAjusteSaldo()"
+>
+  <label class="campo" [class.campo--error]="camposInvalidos() && !diasDisponibles()">
+    <span class="campo__etiqueta">Días disponibles</span>
+    <input
+      class="campo__caja"
+      type="number"
+      step="0.5"
+      [value]="diasDisponibles()"
+      (input)="diasDisponibles.set($any($event.target).value)"
+    />
+  </label>
+  <label class="campo" [class.campo--error]="camposInvalidos() && !observacion()">
+    <span class="campo__etiqueta">Observación</span>
+    <textarea
+      class="campo__caja"
+      [value]="observacion()"
+      (input)="observacion.set($any($event.target).value)"
+    ></textarea>
+    <span class="campo__ayuda">
+      {{ camposInvalidos() && !observacion() ? 'La observación es obligatoria.' : '' }}
+    </span>
+  </label>
+</recuca-dialogo-confirmacion>

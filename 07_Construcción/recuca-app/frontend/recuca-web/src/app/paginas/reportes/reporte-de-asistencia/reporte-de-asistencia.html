@@ -1,0 +1,157 @@
+<main class="reportes">
+  <header class="reportes__cab">
+    <div>
+      <p class="etiqueta secundario">Reportes</p>
+      <h1 class="t1">Asistencia y novedades</h1>
+    </div>
+    <nav class="reportes__pestanas" aria-label="Reportes">
+      <a class="boton boton--sm boton--primario" routerLink="/reportes/asistencia" aria-current="page">
+        Asistencia y novedades
+      </a>
+      <a class="boton boton--sm boton--secundario" routerLink="/reportes/ausentismos">Ausentismos por periodo</a>
+    </nav>
+  </header>
+
+  <!-- Pasos 1 y 3 ------------------------------------------------------- -->
+  <form class="tarjeta reportes__filtros" (submit)="$event.preventDefault(); generar()">
+    <div class="rejilla">
+      <label class="campo">
+        <span class="campo__etiqueta">Desde</span>
+        <input class="campo__caja" type="date" name="desde" [value]="desde()"
+               (change)="desde.set($any($event.target).value)" />
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Hasta</span>
+        <input class="campo__caja" type="date" name="hasta" [value]="hasta()"
+               (change)="hasta.set($any($event.target).value)" />
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Cargo</span>
+        <select class="campo__caja" name="cargo" (change)="cargoId.set(numero($any($event.target).value))">
+          <option value="" [selected]="cargoId() === null">Todos</option>
+          @for (c of cargos(); track c.id) {
+            <option [value]="c.id" [selected]="cargoId() === c.id">{{ c.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Área</span>
+        <select class="campo__caja" name="area" (change)="area.set($any($event.target).value)">
+          <option value="" [selected]="area() === ''">Todas</option>
+          @for (a of areas(); track a) {
+            <option [value]="a" [selected]="area() === a">{{ a }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="reportes__casillas">
+      <label class="campo campo--linea">
+        <input type="checkbox" name="porCargo" [checked]="totalesPorCargo()"
+               (change)="totalesPorCargo.set($any($event.target).checked)" />
+        <span>Mostrar también los totales por cargo</span>
+      </label>
+    </div>
+
+    <div class="reportes__acciones">
+      <button class="boton boton--primario boton--sm" type="submit" [disabled]="cargando()">
+        {{ cargando() ? 'Generando…' : 'Generar reporte' }}
+      </button>
+    </div>
+  </form>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (reporte(); as r) {
+    <p class="peq secundario">
+      Del {{ r.desde | date: 'dd/MM/yyyy' }} al {{ r.hasta | date: 'dd/MM/yyyy' }}, empleados activos. Cada cifra
+      cuenta días calendario distintos: un día con varias marcaciones, o cubierto por dos novedades, cuenta una vez.
+      Solo cuentan las novedades aprobadas. El reporte muestra lo registrado; no compara contra ninguna jornada.
+    </p>
+
+    <!-- FA-01 · totales por cargo -->
+    @if (totalesPorCargo() && r.totalesPorCargo.length) {
+      <section class="tarjeta">
+        <h2 class="t3">Totales por cargo</h2>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Cargo</th>
+                <th>Área</th>
+                <th class="tabla__numero">Empleados</th>
+                <th class="tabla__numero">Días con marcación</th>
+                <th class="tabla__numero">Días cubiertos por novedades</th>
+                @for (t of columnas(); track t) {
+                  <th class="tabla__numero">{{ etiquetaTipo[t] }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of r.totalesPorCargo; track c.cargoId) {
+                <tr>
+                  <td>{{ c.cargo }}</td>
+                  <td>{{ c.area ?? '—' }}</td>
+                  <td class="tabla__numero">{{ c.empleados }}</td>
+                  <td class="tabla__numero">{{ c.diasConMarcacion }}</td>
+                  <td class="tabla__numero">{{ c.diasCubiertosPorNovedades }}</td>
+                  @for (t of columnas(); track t) {
+                    <td class="tabla__numero">{{ c.diasPorTipo[t] ?? 0 }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <!-- Paso 2 · por empleado (FE-01: un periodo sin datos deja las filas en cero) -->
+    <section class="tarjeta">
+      <h2 class="t3">Por empleado</h2>
+      @if (r.filas.length === 0) {
+        <p class="estado-vacio">Ningún empleado activo coincide con el cargo o el área elegidos.</p>
+      } @else {
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Cédula</th>
+                <th>Cargo</th>
+                <th class="tabla__numero">Días con marcación</th>
+                <th class="tabla__numero">Días cubiertos por novedades</th>
+                @for (t of columnas(); track t) {
+                  <th class="tabla__numero">{{ etiquetaTipo[t] }}</th>
+                }
+                <th aria-label="Calendario"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of r.filas; track f.empleadoId) {
+                <tr>
+                  <td class="reportes__nombre">{{ f.nombreCompleto }}</td>
+                  <td>{{ f.cedula }}</td>
+                  <td>{{ f.cargo ?? '—' }}</td>
+                  <td class="tabla__numero">{{ f.diasConMarcacion }}</td>
+                  <td class="tabla__numero">{{ f.diasCubiertosPorNovedades }}</td>
+                  @for (t of columnas(); track t) {
+                    <td class="tabla__numero">{{ f.diasPorTipo[t] ?? 0 }}</td>
+                  }
+                  <td>
+                    <a class="boton boton--sutil boton--sm" [routerLink]="['/empleados', f.empleadoId, 'calendario']"
+                       [queryParams]="{ mes: mesDelCalendario() }">
+                      Calendario
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

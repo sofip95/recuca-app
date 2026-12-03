@@ -1,0 +1,39 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+// Solo la disposición. Panel, tabla y celdas son de `_base.scss`.
+.bandeja {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.bandeja__cab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2xs);
+}
+
+.bandeja__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-md);
+}
+
+// Resalta visualmente la fila de una notificación aún no leída, además de la
+// marca de estado en su propia columna.
+.bandeja__fila--no-leida {
+  font-weight: 600;
+}

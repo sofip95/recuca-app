@@ -1,0 +1,192 @@
+<main class="calendario-empleado">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (id() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', id()]">Ficha</a>
+    }
+    · Calendario
+  </p>
+
+  @if (cargando() && !calendario()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    <header class="calendario-empleado__cab">
+      <div class="calendario-empleado__cab-datos">
+        <h1 class="t1">Calendario · {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }}</h1>
+      </div>
+      <label class="campo campo--inline">
+        <span class="campo__etiqueta">Mes</span>
+        <input
+          class="campo__caja"
+          type="month"
+          [value]="mes()"
+          (change)="cambiarMes($any($event.target).value)"
+        />
+      </label>
+    </header>
+
+    <!-- Calendario a color (DEC-169), mismo criterio visual que el panel general -->
+    <section class="tarjeta">
+      <div class="calendario-empleado__calendario" [class.calendario-empleado__calendario--cargando]="cargando()">
+        <div class="calendario-empleado__dia-semana">Lun</div>
+        <div class="calendario-empleado__dia-semana">Mar</div>
+        <div class="calendario-empleado__dia-semana">Mié</div>
+        <div class="calendario-empleado__dia-semana">Jue</div>
+        <div class="calendario-empleado__dia-semana">Vie</div>
+        <div class="calendario-empleado__dia-semana">Sáb</div>
+        <div class="calendario-empleado__dia-semana">Dom</div>
+
+        @for (vacia of celdasVacias(); track $index) {
+          <div class="calendario-empleado__celda calendario-empleado__celda--vacia"></div>
+        }
+        @for (c of celdas(); track c.fecha) {
+          <button
+            class="calendario-empleado__celda"
+            type="button"
+            [class.calendario-empleado__celda--pendiente]="c.pendiente"
+            [class.calendario-empleado__celda--seleccionada]="diaSeleccionado() === c.fecha"
+            [style.background]="c.color"
+            (click)="seleccionarDia(c.fecha)"
+          >
+            {{ c.dia }}
+          </button>
+        }
+      </div>
+
+      @if (celdaSeleccionada(); as sel) {
+        <div class="calendario-empleado__detalle-dia">
+          <p class="peq-fuerte">{{ sel.fecha }}</p>
+          @if (sel.tieneMarcacion) {
+            <ul class="pila">
+              @for (par of paresDelDiaSeleccionado(); track $index) {
+                <li class="peq">
+                  Entrada: {{ par.entrada ? formatearHora(par.entrada.ocurridaEn) : '--' }}
+                  · Salida: {{ par.salida ? formatearHora(par.salida.ocurridaEn) : '--' }}
+                  @if (par.entrada && par.salida) {
+                    <span class="secundario">
+                      ({{ formatearDuracion(par.entrada.ocurridaEn, par.salida.ocurridaEn) }})
+                    </span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          @if (sel.novedad; as n) {
+            <p class="peq">{{ etiquetaTipo[n.tipo] }} · {{ etiquetaEstado[n.estado] }}</p>
+          }
+          @if (!sel.tieneMarcacion && !sel.novedad) {
+            <p class="peq secundario">Sin novedad ni marcación este día.</p>
+          }
+        </div>
+      }
+
+      <div class="calendario-empleado__leyenda">
+        <span class="calendario-empleado__leyenda-item">
+          <span class="calendario-empleado__punto" [style.background]="colorAsistencia"></span>
+          Asistió
+        </span>
+        @for (t of tiposParaLeyenda; track t) {
+          <span class="calendario-empleado__leyenda-item">
+            <span class="calendario-empleado__punto" [style.background]="colorTipo[t]"></span>
+            {{ etiquetaTipo[t] }}
+          </span>
+        }
+      </div>
+    </section>
+
+    @if (calendario(); as c) {
+      <section class="tarjeta">
+        <h2 class="t3">Novedades del mes</h2>
+        @if (c.novedades.length) {
+          <ul class="pila">
+            @for (n of c.novedades; track n.id) {
+              <li class="calendario-empleado__fila">
+                <span class="peq-fuerte">{{ etiquetaTipo[n.tipo] }}</span>
+                <span class="peq secundario">
+                  {{ n.fechaInicio }} – {{ n.fechaFin }} · {{ etiquetaEstado[n.estado] }}
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="peq secundario">Sin novedades en este mes.</p>
+        }
+      </section>
+
+      <section class="tarjeta">
+        <h2 class="t3">Marcaciones del mes</h2>
+        @if (c.marcaciones.length) {
+          <ul class="pila">
+            @for (m of c.marcaciones; track m.ocurridaEn) {
+              <li class="calendario-empleado__fila">
+                <span class="peq-fuerte">{{ m.fechaLocal }} · {{ formatearHora(m.ocurridaEn) }}</span>
+                <span class="peq secundario">
+                  {{ m.tipo === 'ENTRADA' ? 'Entrada' : 'Salida' }} ·
+                  {{ m.origen === 'MANUAL' ? 'Manual' : 'Dispositivo' }}
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="peq secundario">Sin marcaciones en este mes.</p>
+        }
+      </section>
+    }
+
+    <!-- CU-054 · marcación manual, inline -->
+    <section class="tarjeta">
+      <h2 class="t3">Registrar marcación manual</h2>
+      @if (avisoMarcacion()) {
+        <p class="aviso aviso--info" role="status">{{ avisoMarcacion() }}</p>
+      }
+      @if (errorMarcacion()) {
+        <p class="aviso aviso--error" role="alert">{{ errorMarcacion() }}</p>
+      }
+      @if (avisoSincronizada()) {
+        <div class="aviso aviso--advertencia" role="alert">
+          <p>Ya existe una marcación de dispositivo ese día (CU-054 FE-01).</p>
+          <button class="boton boton--secundario boton--sm" type="button" (click)="registrarMarcacion(true)">
+            Registrar de todos modos
+          </button>
+        </div>
+      }
+      <div class="calendario-empleado__form">
+        <label class="campo" [class.campo--error]="camposInvalidos() && !fecha()">
+          <span class="campo__etiqueta">Fecha</span>
+          <input class="campo__caja" type="date" [value]="fecha()" (input)="fecha.set($any($event.target).value)" />
+        </label>
+        <label class="campo" [class.campo--error]="camposInvalidos() && !horaEntrada()">
+          <span class="campo__etiqueta">Hora de entrada</span>
+          <input
+            class="campo__caja"
+            type="time"
+            [value]="horaEntrada()"
+            (input)="horaEntrada.set($any($event.target).value)"
+          />
+        </label>
+        <label class="campo" [class.campo--error]="camposInvalidos() && !horaSalida()">
+          <span class="campo__etiqueta">Hora de salida</span>
+          <input
+            class="campo__caja"
+            type="time"
+            [value]="horaSalida()"
+            (input)="horaSalida.set($any($event.target).value)"
+          />
+        </label>
+        <button class="boton boton--primario" type="button" [disabled]="enviandoMarcacion()" (click)="registrarMarcacion()">
+          {{ enviandoMarcacion() ? 'Registrando…' : 'Registrar marcación' }}
+        </button>
+      </div>
+    </section>
+  }
+</main>

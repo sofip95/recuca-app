@@ -275,3 +275,27 @@ notificación de M14, un reporte de M13—.
 
 **Riesgo asumido.** Ninguno nuevo en CU-014. En las otras seis, el que ya
 existía, ahora documentado.
+
+**Cierre de la deuda (21 de septiembre de 2026).** Un `grep` mostró que ya solo
+quedaba una pantalla con el defecto, `editar-empleado` (las otras cinco leen
+`paramMap` desde `cab1de1`). Se corrigió con el mismo patrón que `ficha-empleado`:
+se suscribe a `paramMap` y, al cambiar de empleado, reinicia lo que sobrevivía de
+la edición anterior (la ficha cargada, los errores del servidor y el «tocado» del
+formulario).
+
+*Cómo se comprobó, y hasta dónde.* En Edge, con una **API simulada** y dos
+empleados **ficticios** (101 «Alfa» y 102 «Beta», clonados de la forma de la ficha
+del empleado de prueba 3), navegando dentro de la SPA de `/empleados/101/editar` a
+`/empleados/102/editar` sin recargar. Con el arreglo: el formulario pasa a «Beta» y
+«Guardar cambios» envía el `PUT` al 102. **Con el código anterior, la misma prueba
+falla de la peor manera posible: la URL dice 102, el formulario sigue mostrando a
+«Alfa» y el `PUT` va al 101**, es decir, habría guardado los datos de una persona
+sobre otra. Además `/empleados/999/editar` sigue mostrando «no encontrado». Pasan
+las 92 pruebas y `ng build` no da errores.
+
+*Lo que no se comprobó.* Contra el backend real (la simulación reemplaza la API);
+con un enlace real entre dos ediciones (hoy no existe ninguno: el cambio se provocó
+con `history.pushState`); y el comportamiento de las otras cinco pantallas, de las
+que solo se comprobó por lectura que se suscriben a `paramMap`. No hay una prueba
+automatizada de este componente: el proyecto no usa `TestBed` (Vitest puro), y la
+verificación es el guion de navegador descrito arriba, que no está versionado.

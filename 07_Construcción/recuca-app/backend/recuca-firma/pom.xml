@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>co.recuca</groupId>
+    <artifactId>recuca</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>recuca-firma</artifactId>
+  <name>Recuca · M15 Firma Digital</name>
+  <description>
+    Contexto de firma digital (RF-FIR-01 a 03): poner un documento en
+    circulación para que sus firmantes lo suscriban (CU-122), registrar el
+    resultado que entrega el proveedor externo (CU-123) y consultar la
+    evidencia de trazabilidad de una firma (CU-124).
+
+    El proveedor de firma se integra como un adaptador detrás del puerto
+    ProveedorDeFirmaDigital: el dominio conoce el concepto de solicitud de
+    firma y de evidencia, no a OpenSign ni a ningún otro proveedor concreto
+    (Arquitectura.md §3, nota de arquitectura de M15).
+
+    No depende de recuca-seguridad, recuca-empleados, recuca-documental ni
+    recuca-contratos: el documento a firmar se referencia de forma
+    polimórfica (documento_tipo + documento_id, sin clave foránea), y la
+    validación de "firmante activo" llega por un puerto pequeño
+    (EstadoDelFirmante) que recuca-arranque implementa, mismo precedente
+    DEC-066 que el resto de los módulos de contexto.
+  </description>
+  <dependencies>
+    <dependency>
+      <groupId>co.recuca</groupId>
+      <artifactId>recuca-compartido</artifactId>
+    </dependency>
+  </dependencies>
+</project>

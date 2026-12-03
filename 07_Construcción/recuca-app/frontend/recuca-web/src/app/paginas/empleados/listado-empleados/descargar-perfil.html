@@ -1,0 +1,46 @@
+<recuca-dialogo-confirmacion
+  [abierto]="abierto()"
+  titulo="Descargar el perfil sociodemográfico"
+  textoConfirmar="Descargar"
+  [deshabilitado]="descargando()"
+  [confirmarDeshabilitado]="!puedeDescargar()"
+  (cancelado)="cerrar()"
+  (confirmado)="descargar()"
+>
+  <p>
+    Se generará un archivo de Excel con los empleados que cumplen los filtros aplicados en el
+    listado.
+  </p>
+
+  <label class="campo">
+    <span class="campo__etiqueta">Alcance del archivo</span>
+    <select
+      class="campo__caja"
+      [value]="alcance()"
+      [disabled]="calculando() || descargando() || conteo() === null"
+      (change)="elegir($event)"
+    >
+      <option value="activos">{{ etiquetaActivos() }}</option>
+      <option value="conRetirados">{{ etiquetaConRetirados() }}</option>
+    </select>
+  </label>
+
+  @if (calculando()) {
+    <p class="peq secundario" role="status">Calculando el alcance…</p>
+  }
+
+  @if (alcanceVacio()) {
+    <p class="aviso aviso--info" role="status">
+      Ningún empleado cumple los filtros en este alcance, así que no hay archivo que generar.
+    </p>
+  }
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  <p class="aviso aviso--advertencia">
+    El archivo contiene datos personales y de salud protegidos por la Ley 1581 de 2012. La
+    descarga queda registrada en la bitácora a su nombre.
+  </p>
+</recuca-dialogo-confirmacion>

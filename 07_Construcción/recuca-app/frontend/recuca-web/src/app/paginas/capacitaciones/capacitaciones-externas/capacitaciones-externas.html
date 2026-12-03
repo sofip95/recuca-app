@@ -1,0 +1,135 @@
+<main class="cap">
+  <header class="cap__cab">
+    <div>
+      <p class="etiqueta secundario">Capacitaciones</p>
+      <h1 class="t1">Capacitaciones certificadas por terceros</h1>
+    </div>
+    <recuca-pestanas-de-capacitaciones activa="EXTERNAS" />
+  </header>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (!registrando()) {
+    <div class="cap__acciones">
+      <button class="boton boton--primario boton--sm" type="button" (click)="registrando.set(true)">
+        Registrar capacitación externa
+      </button>
+    </div>
+  } @else {
+    <form class="tarjeta cap__seccion" (submit)="$event.preventDefault(); registrar()">
+      <h2 class="t3">Registrar capacitación externa</h2>
+      <div class="cap__rejilla">
+        <label class="campo">
+          <span class="campo__etiqueta">Nombre de la capacitación</span>
+          <input class="campo__caja" type="text" maxlength="200" [value]="nombre()" (input)="nombre.set($any($event.target).value)" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Entidad certificadora</span>
+          <input class="campo__caja" type="text" maxlength="200" placeholder="Por ejemplo, ARL Sura" [value]="entidad()"
+                 (input)="entidad.set($any($event.target).value)" />
+        </label>
+        <label class="campo">
+          <span class="campo__etiqueta">Fecha</span>
+          <input class="campo__caja" type="date" [value]="fecha()" (change)="fecha.set($any($event.target).value)" />
+        </label>
+      </div>
+
+      <label class="campo">
+        <span class="campo__etiqueta">Certificado general (PDF, JPG o PNG)</span>
+        <input #general class="campo__caja" type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="elegirGeneral(general)" />
+      </label>
+
+      <h3 class="peq-fuerte">Participantes</h3>
+      <recuca-buscador-de-empleados etiqueta="Agregar participante" [yaElegidos]="ids(participantes())"
+                                    (elegido)="agregar($event)" />
+      <ul class="cap__lista">
+        @for (p of participantes(); track p.id) {
+          <li>
+            <span class="peq">{{ p.nombre }} · {{ p.identificacion }}</span>
+            <span class="cap__acciones">
+              <label class="micro">
+                Certificado propio (opcional)
+                <input #propio type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="elegirIndividual(p.id, propio)" />
+              </label>
+              <button class="boton boton--sutil boton--sm" type="button" (click)="quitar(p.id)">Quitar</button>
+            </span>
+          </li>
+        } @empty {
+          <li class="peq secundario">Agregue al menos un participante.</li>
+        }
+      </ul>
+      <p class="micro secundario">
+        Cada participante queda con su certificado propio si lo adjunta, o con el general. Solo empleados activos.
+      </p>
+
+      @if (errorRegistro()) {
+        <p class="aviso aviso--error" role="alert">{{ errorRegistro() }}</p>
+      }
+      <div class="cap__acciones">
+        <button class="boton boton--primario boton--sm" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Registrando…' : 'Registrar' }}
+        </button>
+        <button class="boton boton--secundario boton--sm" type="button" (click)="registrando.set(false)">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  @if (abierta(); as c) {
+    <section class="tarjeta cap__seccion">
+      <div class="cap__seccion-cab">
+        <h2 class="t3">{{ c.nombre }} · {{ c.entidadCertificadora }} · {{ c.fecha | date: 'dd/MM/yyyy' }}</h2>
+        <button class="boton boton--sutil boton--sm" type="button" (click)="abierta.set(null)">Cerrar</button>
+      </div>
+      @if (c.certificadoGeneral) {
+        <p class="peq">
+          Certificado general: {{ c.certificadoGeneral }}
+          <button class="boton boton--sutil boton--sm" type="button" (click)="descargar(c, null)">Descargar</button>
+        </p>
+      }
+      <ul class="cap__lista">
+        @for (p of c.detalle ?? []; track p.empleadoId) {
+          <li>
+            <div class="cap__fila-texto">
+              <span class="peq">{{ p.empleado.nombre }} · {{ p.empleado.identificacion }}</span>
+              <span class="micro secundario">{{ p.certificadoPropio ? 'Certificado propio: ' + p.nombreCertificado : 'Usa el certificado general' }}</span>
+            </div>
+            <span class="cap__acciones">
+              <button class="boton boton--sutil boton--sm" type="button" (click)="descargar(c, p.empleadoId)">
+                Descargar certificado
+              </button>
+              <a class="boton boton--sutil boton--sm" [routerLink]="['/empleados', p.empleadoId, 'documentos', 'nuevo']"
+                 title="Si el certificado vence, cárguelo también como documento del empleado para que entre al control de vencimientos (CU-081 FA-02)">
+                Cargar como documento
+              </a>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="tarjeta">
+    @if (lista().length) {
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr><th>Capacitación</th><th>Entidad</th><th>Fecha</th><th>Participantes</th><th></th></tr></thead>
+          <tbody>
+            @for (c of lista(); track c.id) {
+              <tr>
+                <td>{{ c.nombre }}</td>
+                <td>{{ c.entidadCertificadora }}</td>
+                <td>{{ c.fecha | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ c.participantes }}</td>
+                <td><button class="boton boton--sutil boton--sm" type="button" (click)="abrir(c.id)">Ver</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="estado-vacio">Aún no hay capacitaciones externas registradas.</p>
+    }
+  </section>
+</main>

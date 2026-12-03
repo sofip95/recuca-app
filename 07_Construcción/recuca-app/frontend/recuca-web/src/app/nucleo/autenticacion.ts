@@ -83,6 +83,14 @@ export class Autenticacion {
     return this.http.post<{ mensaje: string }>(`${this.base}/recuperacion`, { correo });
   }
 
+  /**
+   * CU-128 pasos 5 a 10 · elegir la contraseña nueva con el token del enlace
+   * que llegó por correo (DEC-205). Sin sesión: el token es la credencial.
+   */
+  restablecerContrasena(token: string, contrasenaNueva: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/recuperacion/confirmacion`, { token, contrasenaNueva });
+  }
+
   /** Identidad de la sesión, por si hace falta refrescarla. */
   yo(): Observable<Yo> {
     return this.http.get<Yo>(`${this.base}/yo`);

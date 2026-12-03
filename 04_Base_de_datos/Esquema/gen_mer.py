@@ -115,7 +115,6 @@ PLAN = [
  ('MER_10_SST_Salud',            'MER - M10 SST: salud ocupacional',          [('sst', SST_SALUD)]),
  ('MER_11_SST_Gestion',          'MER - M10 SST: gestion del sistema',        [('sst', SST_GESTION)]),
  ('MER_12_Biblioteca',           'MER - M11 Biblioteca documental',           [('biblioteca', TABLAS['biblioteca'])]),
- ('MER_13_Matrices',             'MER - M12 Matrices tipo hoja de calculo',   [('matrices', TABLAS['matrices'])]),
  ('MER_14_Notificaciones',       'MER - M14 Notificaciones',                  [('notificaciones', TABLAS['notificaciones'])]),
  ('MER_15_Firma',                'MER - M15 Firma digital',                   [('firma', TABLAS['firma'])]),
 ]

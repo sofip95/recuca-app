@@ -30,7 +30,7 @@
           [class.boton--primario]="variante() === 'normal'"
           [class.boton--peligro]="variante() === 'peligro'"
           type="button"
-          [disabled]="deshabilitado()"
+          [disabled]="deshabilitado() || confirmarDeshabilitado()"
           (click)="onConfirmar()"
         >
           {{ textoConfirmar() }}

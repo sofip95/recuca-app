@@ -23,11 +23,10 @@ CREATE SCHEMA asistencia;       COMMENT ON SCHEMA asistencia IS 'Marcaciones e i
 CREATE SCHEMA seguridad_social; COMMENT ON SCHEMA seguridad_social IS 'Planillas PILA y su cobertura por empleado (MER §11).';
 CREATE SCHEMA notificaciones;   COMMENT ON SCHEMA notificaciones IS 'Bandeja interna y configuración de anticipación de alertas (MER §12).';
 CREATE SCHEMA biblioteca;       COMMENT ON SCHEMA biblioteca IS 'Bibliotecas documentales genéricas: carpetas, archivos y versionado (MER §14).';
-CREATE SCHEMA matrices;         COMMENT ON SCHEMA matrices IS 'Motor genérico de matrices dirigido por metadatos (MER §15, DEC-020, DEC-036).';
-CREATE SCHEMA firma;            COMMENT ON SCHEMA firma IS 'Solicitudes de firma digital y evidencia de trazabilidad (MER §16).';
-CREATE SCHEMA capacitaciones;   COMMENT ON SCHEMA capacitaciones IS 'Actividades, sesiones, cuestionarios, asistencias, capacitaciones externas e inducciones (MER §17).';
-CREATE SCHEMA sst;              COMMENT ON SCHEMA sst IS 'Sistema de Gestión de SST: evaluaciones médicas, profesiograma, salud, reuniones, investigaciones, cambios, indicadores y documentos controlados (MER §18).';
-CREATE SCHEMA reportes;         COMMENT ON SCHEMA reportes IS 'Sin tablas. Publica únicamente vistas de solo lectura para lo derivable (MER §21.1, criterio C11).';
+CREATE SCHEMA firma;            COMMENT ON SCHEMA firma IS 'Solicitudes de firma digital y evidencia de trazabilidad (MER §15).';
+CREATE SCHEMA capacitaciones;   COMMENT ON SCHEMA capacitaciones IS 'Actividades, sesiones, cuestionarios, asistencias, capacitaciones externas e inducciones (MER §16).';
+CREATE SCHEMA sst;              COMMENT ON SCHEMA sst IS 'Sistema de Gestión de SST: evaluaciones médicas, profesiograma, salud, reuniones, investigaciones, cambios, indicadores y documentos controlados (MER §17).';
+CREATE SCHEMA reportes;         COMMENT ON SCHEMA reportes IS 'Sin tablas. Publica únicamente vistas de solo lectura para lo derivable (MER §20.1, criterio C11).';
 
 -- ---------------------------------------------------------------------------
 -- empleados.cargo
@@ -79,7 +78,7 @@ CREATE TABLE empleados.elemento_catalogo (
     CONSTRAINT ck_elemento_estado CHECK (estado IN ('ACTIVO','DESACTIVADO')),
     CONSTRAINT ck_elemento_orden  CHECK (orden >= 0)
 );
-COMMENT ON TABLE  empleados.elemento_catalogo IS 'Valores de cada catálogo paramétrico. Con texto libre, «Afro», «afrodescendiente» y «Negro» serían tres etnias distintas y ningún gráfico podría construirse (RF-HOJ-02, DEC-027). INV-CAT-01.';
+COMMENT ON TABLE  empleados.elemento_catalogo IS 'Valores de cada catálogo paramétrico. Con texto libre, «Afro», «afrodescendiente» y «Negro» serían tres etnias distintas y ningún gráfico del perfil sociodemográfico podría construirse (DEC-027). INV-CAT-01.';
 COMMENT ON COLUMN empleados.elemento_catalogo.id IS 'Clave primaria técnica.';
 COMMENT ON COLUMN empleados.elemento_catalogo.catalogo_parametrico_id IS 'Catálogo al que pertenece el valor.';
 COMMENT ON COLUMN empleados.elemento_catalogo.nombre IS 'Denominación del valor, única dentro de su catálogo e insensible a mayúsculas (INV-CAT-01).';
@@ -192,7 +191,7 @@ CREATE INDEX ix_empleado_estado ON empleados.empleado (estado);
 CREATE INDEX ix_empleado_cargo  ON empleados.empleado (cargo_id);
 CREATE INDEX ix_empleado_turno  ON empleados.empleado (turno_elemento_id);
 CREATE INDEX ix_empleado_nombre ON empleados.empleado USING gin ((apellidos || ' ' || nombres) gin_trgm_ops);
-COMMENT ON INDEX empleados.ix_empleado_estado IS 'Filtro por defecto de RN-04. El MER §19 la señala como la consulta más frecuente del sistema.';
+COMMENT ON INDEX empleados.ix_empleado_estado IS 'Filtro por defecto de RN-04. El MER §18 la señala como la consulta más frecuente del sistema.';
 COMMENT ON INDEX empleados.ix_empleado_cargo  IS 'Filtros por cargo y, a través de él, por área (CU-016).';
 COMMENT ON INDEX empleados.ix_empleado_turno  IS 'Filtro por turno de CU-016.';
 COMMENT ON INDEX empleados.ix_empleado_nombre IS 'Búsqueda por nombre parcial en CU-016, tolerante a coincidencias no exactas.';
@@ -229,7 +228,7 @@ COMMENT ON COLUMN empleados.periodo_laboral.observaciones_retiro IS 'Detalle lib
 CREATE UNIQUE INDEX uq_periodo_uno_vigente ON empleados.periodo_laboral (empleado_id) WHERE estado = 'VIGENTE';
 CREATE INDEX ix_periodo_empleado_estado    ON empleados.periodo_laboral (empleado_id, estado);
 COMMENT ON INDEX empleados.uq_periodo_uno_vigente IS 'INV-PER-01: a lo sumo un periodo vigente por empleado. Es la invariante que sostiene todo el archivado y sí es expresable en la base de datos.';
-COMMENT ON INDEX empleados.ix_periodo_empleado_estado IS 'MER §19: la segunda consulta más frecuente, resolver el periodo vigente en cada consulta activa.';
+COMMENT ON INDEX empleados.ix_periodo_empleado_estado IS 'MER §18: la segunda consulta más frecuente, resolver el periodo vigente en cada consulta activa.';
 
 -- ---------------------------------------------------------------------------
 -- empleados.campo_empleado — tabla de metadatos

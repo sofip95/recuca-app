@@ -116,7 +116,7 @@ COMMENT ON CONSTRAINT ex_contrato_sin_traslape ON contratos.contrato IS 'INV-CON
 CREATE INDEX ix_contrato_periodo_estado ON contratos.contrato (periodo_laboral_id, estado);
 CREATE INDEX ix_contrato_vencimiento    ON contratos.contrato (fecha_terminacion) WHERE estado = 'VIGENTE' AND tiene_vencimiento;
 CREATE INDEX ix_contrato_empleado       ON contratos.contrato (empleado_id, fecha_inicio DESC);
-COMMENT ON INDEX contratos.ix_contrato_periodo_estado IS 'Contrato vigente e historial (MER §19).';
+COMMENT ON INDEX contratos.ix_contrato_periodo_estado IS 'Contrato vigente e historial (MER §18).';
 COMMENT ON INDEX contratos.ix_contrato_vencimiento IS 'Recorrido diario del motor de vencimientos (CU-037). Parcial: indefinidos y terminados no participan.';
 COMMENT ON INDEX contratos.ix_contrato_empleado IS 'Historial contractual en orden cronológico (CU-033).';
 
@@ -209,7 +209,7 @@ COMMENT ON CONSTRAINT ck_novedad_dias_aprobada ON novedades.novedad_ausentismo I
 CREATE INDEX ix_novedad_periodo_fechas ON novedades.novedad_ausentismo (periodo_laboral_id, fecha_inicio, fecha_fin);
 CREATE INDEX ix_novedad_tipo_fecha     ON novedades.novedad_ausentismo (tipo, fecha_inicio);
 CREATE INDEX ix_novedad_rango_gist     ON novedades.novedad_ausentismo USING gist (periodo);
-COMMENT ON INDEX novedades.ix_novedad_periodo_fechas IS 'Calendario, consolidado y ausentes del día (MER §19).';
+COMMENT ON INDEX novedades.ix_novedad_periodo_fechas IS 'Calendario, consolidado y ausentes del día (MER §18).';
 COMMENT ON INDEX novedades.ix_novedad_tipo_fecha IS 'Panel de indicadores y reporte de ausentismo, con aislamiento de las causas médicas (CU-117 FA-01).';
 COMMENT ON INDEX novedades.ix_novedad_rango_gist IS 'Consulta por solapamiento de rangos, que un B-tree sobre dos fechas no resuelve eficientemente (CU-048, CU-040 FE-03).';
 

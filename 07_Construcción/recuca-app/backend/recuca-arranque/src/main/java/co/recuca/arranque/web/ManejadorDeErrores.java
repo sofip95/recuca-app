@@ -8,8 +8,10 @@ import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
 import co.recuca.compartido.dominio.ErrorDeDominio;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
+import co.recuca.documental.aplicacion.casodeuso.SolicitudDeCargaEnCurso;
 import co.recuca.empleados.aplicacion.casodeuso.EmpleadoEnElHistorico;
 import co.recuca.empleados.aplicacion.casodeuso.SolicitudEnCurso;
+import co.recuca.firma.aplicacion.puerto.ProveedorDeFirmaDigital;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import co.recuca.seguridad.dominio.error.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -145,6 +147,17 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
     }
 
     /**
+     * CU-077 FE-01 y CU-082 · el quiz o el examen tienen preguntas sin
+     * responder: 409 con la lista, para que la pantalla las señale.
+     */
+    @ExceptionHandler(co.recuca.capacitaciones.dominio.Cuestionario.PreguntasSinResponder.class)
+    public ProblemDetail preguntasSinResponder(co.recuca.capacitaciones.dominio.Cuestionario.PreguntasSinResponder e) {
+        ProblemDetail p = detalle(HttpStatus.CONFLICT, e);
+        p.setProperty("preguntas", e.preguntas());
+        return p;
+    }
+
+    /**
      * CU-007 FA-02 · la cédula corresponde a alguien que ya estuvo vinculado.
      *
      * <p>Es 409 como cualquier otro conflicto, pero <b>lleva el identificador del
@@ -189,6 +202,17 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
         return p;
     }
 
+    /** CU-022 FE-01, CU-024 FE-01 · el equivalente de {@link SolicitudEnCurso} en M03. */
+    @ExceptionHandler(SolicitudDeCargaEnCurso.class)
+    public ProblemDetail solicitudDeCargaEnCurso(SolicitudDeCargaEnCurso e) {
+        ProblemDetail p = detalle(HttpStatus.CONFLICT, e);
+        p.setProperty("solicitudId", e.solicitudId().valor());
+        p.setProperty("estadoDeLaSolicitud", e.estado().name());
+        p.setProperty("tipoDocumentoId", e.tipoDocumentoId().valor());
+        p.setProperty("accionSugerida", "CONSULTAR_SOLICITUD");
+        return p;
+    }
+
     /**
      * Una restricción de la base rechazó la escritura.
      *
@@ -229,6 +253,53 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
         if (mensajeTraducido) {
             p.setProperty("restriccion", restriccion);
         }
+        return p;
+    }
+
+    /**
+     * CU-122 FE-03 · el proveedor de firma (OpenSign) no recibió el
+     * documento: no se pudo contactar, o respondió con error.
+     *
+     * <p>No es «Error no controlado»: {@code EnviarDocumentoAFirma} ya
+     * previó este caso, persistió una solicitud {@code FALLIDA} con el
+     * detalle completo para la bitácora, y relanzó la excepción solo para
+     * que la petición HTTP no responda 201 sobre algo que no se envió. Sin
+     * este manejador caía en el genérico de abajo, que registra el mismo
+     * «Error no controlado» que un fallo real del sistema y le devuelve al
+     * administrador un mensaje que no dice nada sobre qué pasó ni qué
+     * intentar — contradice la misma regla que motiva el manejador de
+     * {@link DataIntegrityViolationException} dos métodos más abajo.</p>
+     *
+     * <p>502, no 500: Recuca actuó correctamente; quien falló fue el
+     * servicio del que depende. El mensaje de la excepción (que incluye la
+     * URL interna del proveedor) se queda en la traza del servidor, nunca en
+     * la respuesta — mismo criterio que el resto de este archivo.</p>
+     */
+    @ExceptionHandler(ProveedorDeFirmaDigital.FalloDelProveedor.class)
+    public ProblemDetail proveedorDeFirmaCaido(ProveedorDeFirmaDigital.FalloDelProveedor e) {
+        log.warn("El proveedor de firma (OpenSign) no recibió el documento (CU-122 FE-03)", e);
+        ProblemDetail p = ProblemDetail.forStatus(HttpStatus.BAD_GATEWAY);
+        p.setTitle(HttpStatus.BAD_GATEWAY.getReasonPhrase());
+        p.setDetail("No se pudo enviar el documento al proveedor de firma. Puede deberse a que el "
+                + "servicio está caído o no responde; intente de nuevo en unos minutos. Si persiste, "
+                + "comuníquese con el administrador del sistema.");
+        p.setProperty("codigo", "PROVEEDOR_DE_FIRMA_NO_DISPONIBLE");
+        return p;
+    }
+
+    /**
+     * CU-034 FE-03 · Gotenberg no convirtió el contrato a PDF (DEC-202). Nada
+     * se guardó; se puede reintentar. 502 por lo mismo que el proveedor de
+     * firma: el fallo es de un servicio del que dependemos, no del pedido.
+     */
+    @ExceptionHandler(co.recuca.contratos.aplicacion.puerto.ConversorAPdf.FalloDeConversion.class)
+    public ProblemDetail conversorAPdfCaido(co.recuca.contratos.aplicacion.puerto.ConversorAPdf.FalloDeConversion e) {
+        log.warn("No se pudo convertir el contrato a PDF (CU-034 FE-03)", e);
+        ProblemDetail p = ProblemDetail.forStatus(HttpStatus.BAD_GATEWAY);
+        p.setTitle(HttpStatus.BAD_GATEWAY.getReasonPhrase());
+        p.setDetail("No se pudo convertir el contrato a PDF: el servicio de conversión está caído o no "
+                + "responde. No se guardó nada; intente de nuevo en unos minutos.");
+        p.setProperty("codigo", "CONVERSION_A_PDF_NO_DISPONIBLE");
         return p;
     }
 

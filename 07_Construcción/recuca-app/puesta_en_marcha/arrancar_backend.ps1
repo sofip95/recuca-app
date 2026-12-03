@@ -46,9 +46,15 @@ foreach ($linea in Get-Content $archivo) {
 
 Write-Host "$cargadas variables cargadas desde .env" -ForegroundColor Green
 
-# Comprobacion temprana: sin estas cuatro, el arranque falla mas adelante con
-# un mensaje mucho menos claro que este.
-$obligatorias = @("RECUCA_BD_URL", "RECUCA_BD_USUARIO", "RECUCA_BD_CLAVE", "RECUCA_CLAVE_DATOS_SENSIBLES")
+# Comprobacion temprana: sin estas, el arranque falla mas adelante con un
+# mensaje mucho menos claro que este. Las de Hik-Connect (M07), OpenSign (M15)
+# y Gotenberg (M04, DEC-202) no tienen valor por omision en application.yml:
+# sin ellas Spring no arranca, aunque no se vaya a sincronizar, firmar ni
+# generar contratos. Las del correo (RECUCA_SMTP_*) son opcionales.
+$obligatorias = @("RECUCA_BD_URL", "RECUCA_BD_USUARIO", "RECUCA_BD_CLAVE", "RECUCA_CLAVE_DATOS_SENSIBLES",
+                  "RECUCA_HIKCONNECT_URL", "RECUCA_HIKCONNECT_APP_KEY", "RECUCA_HIKCONNECT_APP_SECRET",
+                  "RECUCA_OPENSIGN_URL", "RECUCA_OPENSIGN_APP_ID", "RECUCA_OPENSIGN_CORREO", "RECUCA_OPENSIGN_CLAVE",
+                  "RECUCA_GOTENBERG_URL")
 $faltan = $obligatorias | Where-Object { [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_, "Process")) }
 
 if ($faltan) {
@@ -64,6 +70,15 @@ if ([string]::IsNullOrWhiteSpace($env:JAVA_HOME)) {
 
 Push-Location $raiz
 try {
+    # Sin este paso, spring-boot:run -pl backend/recuca-arranque toma los
+    # modulos hermanos (compartido, seguridad, empleados) de los jar que haya en
+    # ~/.m2, que pueden ser de dias atras, y NO del codigo que se acaba de
+    # editar. El backend arranca "bien" corriendo codigo viejo (DEC-141).
+    & .\mvnw.cmd -q -pl backend/recuca-arranque -am install -DskipTests
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Fallo la compilacion: no se arranca." -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
     & .\mvnw.cmd -pl backend/recuca-arranque spring-boot:run
 }
 finally {

@@ -16,6 +16,21 @@ spring:
 recuca:
   cifrado:
     clave-datos-sensibles: clave-solo-para-pruebas-no-es-un-secreto
+  # DEC-155: cada corrida escribe en su propia carpeta temporal del sistema,
+  # no en el repositorio ni en la carpeta de desarrollo compartida.
+  almacenamiento:
+    raiz: ${java.io.tmpdir}/recuca-pruebas-almacenamiento
+  # DEC-202: las pruebas sustituyen el conversor por uno falso (@MockitoBean);
+  # esta URL solo existe para que el contexto arranque sin la variable.
+  gotenberg:
+    url: http://localhost:9
+  # DEC-205 · las pruebas NUNCA envían correo real, aunque el .env cargado tenga
+  # un servidor SMTP: sin host no se crea el remitente. La prueba de M09 levanta
+  # su propio servidor en memoria (GreenMail) y lo sobrescribe.
+  correo:
+    smtp-host: ""
+    usuario: ""
+    clave: ""
 
 logging:
   level:

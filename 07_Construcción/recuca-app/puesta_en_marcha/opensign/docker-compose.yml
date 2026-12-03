@@ -1,0 +1,100 @@
+# OpenSign autoalojado para desarrollo y pruebas de M15 (DEC-185).
+#
+# Reconstruido el 12 nov 2026 a partir de los contenedores opensign-test-*
+# que se montaron en agosto (docker inspect): mismas imágenes, puertos,
+# variables, red y volúmenes. El nombre de proyecto y los nombres de volumen
+# son los originales, así que en la máquina de Sofía este archivo reutiliza
+# los datos ya creados (usuario de OpenSign, documentos de prueba).
+#
+# Uso (desde esta carpeta):  docker compose up -d
+# URL que usa Recuca:        http://localhost:3011/api/app
+# Correos de OpenSign:       http://localhost:8026  (MailHog)
+# Ver LEEME.md en esta carpeta.
+#
+# restart: unless-stopped, igual que recuca-postgres: sin eso los contenedores
+# no vuelven solos cuando Docker se reinicia (visto el 13 nov 2026, DEC-199).
+
+name: opensign-test
+
+x-opensign-env: &opensign-env
+  APP_ID: opensign
+  appName: recuca_opensign_prueba
+  MONGODB_URI: mongodb://mongo:27017/opensign
+  PARSE_MOUNT: /app
+  SERVER_URL: http://localhost:3011/api/app
+  PUBLIC_URL: http://localhost:3011
+  REACT_APP_SERVERURL: http://localhost:3011/api/app
+  REACT_APP_APPID: opensign
+  REACT_APP_GTM: ""
+  GENERATE_SOURCEMAP: "false"
+  NODE_ENV: production
+  USE_LOCAL: "TRUE"
+  MASTER_KEY: ${OPENSIGN_MASTER_KEY:?falta OPENSIGN_MASTER_KEY en .env}
+  SMTP_ENABLE: "true"
+  SMTP_HOST: mailhog
+  SMTP_PORT: "1025"
+  SMTP_USER_EMAIL: pruebas@recuca.local
+  SMTP_PASS: ${OPENSIGN_SMTP_PASS:?falta OPENSIGN_SMTP_PASS en .env}
+
+services:
+  mongo:
+    image: mongo:latest
+    container_name: opensign-test-mongo
+    restart: unless-stopped
+    ports: ["27019:27017"]
+    volumes: [opensign-test-data:/data/db]
+    networks: [app-network]
+
+  server:
+    image: opensign/opensignserver:main
+    container_name: opensign-test-server
+    restart: unless-stopped
+    depends_on: [mongo]
+    ports: ["8090:8080"]
+    environment:
+      <<: *opensign-env
+      PFX_BASE64: ${OPENSIGN_PFX_BASE64:?falta OPENSIGN_PFX_BASE64 en .env}
+      PASS_PHRASE: ${OPENSIGN_PASS_PHRASE:?falta OPENSIGN_PASS_PHRASE en .env}
+    volumes: [opensign-files:/usr/src/app/files]
+    networks: [app-network]
+
+  client:
+    image: opensign/opensign:main
+    container_name: opensign-test-client
+    restart: unless-stopped
+    depends_on: [server]
+    ports: ["3010:3000"]
+    environment:
+      <<: *opensign-env
+      PFX_BASE64: ""
+      PASS_PHRASE: ""
+    networks: [app-network]
+
+  caddy:
+    image: caddy:latest
+    container_name: opensign-test-caddy
+    restart: unless-stopped
+    ports: ["3011:3011"]
+    environment:
+      HOST_URL: http://localhost:3011
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - opensign-test-caddy-data:/data
+      - opensign-test-caddy-config:/config
+    networks: [app-network]
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: opensign-test-mailhog
+    restart: unless-stopped
+    ports: ["1026:1025", "8026:8025"]
+    networks: [app-network]
+
+networks:
+  app-network:
+
+volumes:
+  opensign-test-data:
+  opensign-files:
+  opensign-test-caddy-data:
+  opensign-test-caddy-config:

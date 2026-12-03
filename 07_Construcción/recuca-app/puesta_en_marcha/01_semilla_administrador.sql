@@ -63,12 +63,12 @@
 -- al negarse a precargar turnos. **Corregirlos por CU-008 es el primer acto que
 -- el administrador debería hacer al entrar**, antes que cualquier otra cosa.
 -- ---------------------------------------------------------------------------
-\set cedula              '\'1010101010\''
-\set fecha_expedicion    '\'2010-05-14\''
-\set nombres             '\'NOMBRES DEL RESPONSABLE\''
-\set apellidos           '\'APELLIDOS DEL RESPONSABLE\''
+\set cedula              '\'0000000000\''
+\set fecha_expedicion    '\'2015-06-22\''
+\set nombres             '\'Administrador\''
+\set apellidos           '\'Demo\''
 \set fecha_nacimiento    '\'1990-01-01\''
-\set correo              '\'admin.rrhh@recuca.com\''
+\set correo              '\'admin.demo@example.com\''
 \set celular             '\'3000000000\''
 \set nombre_cargo        '\'Responsable de RRHH y SST\''
 \set area_cargo          '\'Administración\''

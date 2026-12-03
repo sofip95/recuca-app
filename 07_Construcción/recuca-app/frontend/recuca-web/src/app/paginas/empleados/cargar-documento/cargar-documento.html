@@ -1,0 +1,181 @@
+<main class="cargar-documento">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (id() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', id()]">Ficha</a>
+    }
+    · Cargar documento
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    @if (!f.editable && vinculo() === null) {
+      <!-- CU-021 FE-03: no se admiten cargas para un empleado retirado (RN-11),
+           salvo en el vínculo que cerró su retiro (CU-017 FA-01, ?vinculo=) -->
+      <div class="tarjeta estado-vacio">
+        <p class="t3">No se puede cargar un documento a este empleado</p>
+        <p class="secundario">
+          El empleado está retirado. El sistema no admite cargas de documentos para un empleado
+          retirado (CU-021 FE-03, RN-11). La carta y la liquidación se cargan desde la consulta del
+          vínculo que cerró el retiro, en la tarjeta «Vínculos laborales cerrados» de la ficha.
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
+      </div>
+    } @else if (resultado(); as r) {
+      @let v = r.versionActual!;
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Documento cargado: «{{ r.nombre }}», versión {{ v.numero }}
+          @if (v.numero > 1) {
+            (reemplaza la anterior; se conserva como versión histórica, RF-DOC-06)
+          }
+          .
+        </p>
+        <dl class="datos-grid">
+          <div class="dato">
+            <dt class="dato__k">Archivo</dt>
+            <dd class="dato__v">
+              {{ v.nombreOriginal }} · {{ v.formato }}
+            </dd>
+          </div>
+          @if (r.tieneVencimiento) {
+            <div class="dato">
+              <dt class="dato__k">Vencimiento</dt>
+              <dd class="dato__v">{{ r.fechaVencimiento | date: 'dd/MM/yyyy' }}</dd>
+            </div>
+          }
+        </dl>
+        <div class="cargar-documento__acciones">
+          @if (vinculo() !== null) {
+            <a class="boton boton--primario" [routerLink]="['/empleados', f.id, 'vinculos', vinculo()]">Volver al vínculo</a>
+          } @else {
+            <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Volver a la ficha</a>
+          }
+          <button class="boton boton--secundario" type="button" (click)="resultado.set(null)">
+            Cargar otro documento
+          </button>
+        </div>
+      </section>
+    } @else {
+      <header class="cargar-documento__cab">
+        <span class="celda-persona__avatar celda-persona__avatar--lg">
+          {{ f.ficha.identidad.nombres.charAt(0) }}{{ f.ficha.identidad.apellidos.charAt(0) }}
+        </span>
+        <div class="cargar-documento__cab-datos">
+          <h1 class="t1">Cargar documento</h1>
+          @if (vinculo() !== null) {
+            <p class="peq">En el vínculo que cerró el retiro (CU-017 FA-01): la carta, la liquidación y lo demás.</p>
+          }
+          <p class="peq secundario">
+            {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} ·
+            {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }}
+          </p>
+        </div>
+      </header>
+
+      @if (errorEnvio()) {
+        <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+      }
+
+      <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+          <section class="tarjeta">
+            <div class="cargar-documento__modos" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="modo() === 'CATALOGO'"
+                [class.boton--primario]="modo() === 'CATALOGO'"
+                [class.boton--secundario]="modo() !== 'CATALOGO'"
+                class="boton boton--sm"
+                (click)="cambiarModo('CATALOGO')"
+              >
+                Del catálogo
+              </button>
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="modo() === 'OTRO'"
+                [class.boton--primario]="modo() === 'OTRO'"
+                [class.boton--secundario]="modo() !== 'OTRO'"
+                class="boton boton--sm"
+                (click)="cambiarModo('OTRO')"
+              >
+                Otro
+              </button>
+            </div>
+
+            @if (modo() === 'CATALOGO') {
+              @if (tipos().length === 0) {
+                <p class="aviso aviso--advertencia" role="alert">
+                  No hay ningún tipo de documento activo en el catálogo. Cree uno primero en
+                  <a class="enlace" routerLink="/documental/tipos-documento">Tipos de documento</a>
+                  (CU-020), o cargue este documento como «Otro».
+                </p>
+              } @else {
+                <label class="campo">
+                  <span class="campo__etiqueta">Tipo de documento</span>
+                  <select class="campo__caja" formControlName="tipoDocumentoId">
+                    <option [value]="0" disabled>Seleccione un tipo</option>
+                    @for (t of tipos(); track t.id) {
+                      <option [value]="t.id">{{ t.nombre }}</option>
+                    }
+                  </select>
+                </label>
+              }
+            }
+
+            <label class="campo">
+              <span class="campo__etiqueta">Nombre del documento</span>
+              <input class="campo__caja" type="text" formControlName="nombre" maxlength="255" autocomplete="off" />
+              @if (modo() === 'OTRO') {
+                <span class="campo__ayuda">
+                  Sin tipo del catálogo: no cuenta para la obligatoriedad de documentos de ese tipo
+                  (CU-021 FA-04).
+                </span>
+              }
+            </label>
+
+            <label class="interruptor">
+              <input type="checkbox" formControlName="tieneVencimiento" />
+              Tiene fecha de vencimiento
+            </label>
+
+            @if (form.controls.tieneVencimiento.value) {
+              <label class="campo">
+                <span class="campo__etiqueta">Fecha de vencimiento</span>
+                <input class="campo__caja" type="date" formControlName="fechaVencimiento" />
+              </label>
+            }
+
+            <label class="campo">
+              <span class="campo__etiqueta">Archivo</span>
+              <input class="campo__caja" type="file" (change)="seleccionarArchivo($event)" />
+              <span class="campo__ayuda">
+                PDF, JPG, PNG, DOCX o XLSX (RF-DOC-05). El formato se comprueba por el contenido real
+                del archivo, no por su nombre.
+              </span>
+            </label>
+          </section>
+
+          <div class="cargar-documento__barra">
+            <a class="boton boton--sutil"
+               [routerLink]="vinculo() !== null ? ['/empleados', f.id, 'vinculos', vinculo()] : ['/empleados', f.id]">Cancelar</a>
+            <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+              {{ enviando() ? 'Cargando…' : 'Cargar documento' }}
+            </button>
+          </div>
+        </form>
+    }
+  }
+</main>

@@ -1,0 +1,93 @@
+@if (avisoAccion()) {
+  <p class="aviso aviso--info" role="status">{{ avisoAccion() }}</p>
+}
+
+@if (cargando()) {
+  <p class="peq secundario">Cargando…</p>
+} @else if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+} @else if (documentos().length) {
+  <ul class="pila">
+    @for (d of documentos(); track d.id) {
+      <li class="documentos-empleado__fila">
+        <div class="documentos-empleado__cab">
+          <span class="peq-fuerte">{{ nombreDeTipo(d.tipoDocumentoId) }}</span>
+          <span
+            class="marca"
+            [class.marca--exito]="d.estado === 'VIGENTE'"
+            [class.marca--neutro]="d.estado === 'RETIRADO_DE_VISTA'"
+          >
+            {{ d.estado === 'VIGENTE' ? 'Vigente' : 'Retirado de la vista' }}
+          </span>
+          @if (estaVencido(d.fechaVencimiento)) {
+            <span class="marca marca--error">Vencido</span>
+          }
+          @if (d.estadoFirma) {
+            <span class="marca" [class]="marcaFirma[d.estadoFirma]">{{ etiquetaFirma[d.estadoFirma] }}</span>
+          }
+        </div>
+        <p class="peq secundario">{{ d.nombre }}</p>
+        @if (d.estadoFirma === 'RECHAZADO' && d.motivoRechazoFirma) {
+          <p class="peq secundario">Motivo del rechazo: {{ d.motivoRechazoFirma }}</p>
+        }
+        <p class="peq secundario">
+          @if (d.tieneVencimiento) {
+            Vence: {{ d.fechaVencimiento | date: 'dd/MM/yyyy' }}
+          } @else {
+            Sin fecha de vencimiento
+          }
+        </p>
+        <div class="documentos-empleado__acciones">
+          <a class="boton boton--sutil boton--sm" [routerLink]="['/empleados', empleadoId(), 'documentos', d.id, 'versiones']">
+            Ver versiones
+          </a>
+          @if (d.estado === 'VIGENTE') {
+            <a class="boton boton--sutil boton--sm" [routerLink]="['/empleados', empleadoId(), 'documentos', d.id, 'vencimiento']">
+              Corregir vencimiento
+            </a>
+            <button class="boton boton--sutil boton--sm" type="button" (click)="abrirRetiro(d)">
+              Retirar
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="peq secundario">Este empleado no tiene documentos cargados.</p>
+}
+
+<recuca-dialogo-confirmacion
+  [abierto]="retirando() !== null"
+  titulo="Retirar de la vista activa"
+  textoConfirmar="Retirar"
+  variante="peligro"
+  [deshabilitado]="enviando()"
+  (cancelado)="cerrarRetiro()"
+  (confirmado)="confirmarRetiro()"
+>
+  @if (retirando(); as d) {
+    <p>
+      El documento saldrá de la ficha activa, pero el archivo, sus versiones y su auditoría se
+      conservan y siguen siendo consulta del administrador (RN-19).
+    </p>
+    @if (esObligatorio(d.tipoDocumentoId)) {
+      <p class="aviso aviso--advertencia" role="alert">
+        «{{ nombreDeTipo(d.tipoDocumentoId) }}» es un tipo de documento obligatorio.
+      </p>
+    }
+  }
+  <label class="campo" [class.campo--error]="motivoInvalido()">
+    <span class="campo__etiqueta">Motivo del retiro</span>
+    <textarea
+      class="campo__caja campo__caja--area"
+      rows="3"
+      maxlength="500"
+      [value]="motivo()"
+      (input)="escribirMotivo($event)"
+    ></textarea>
+    <span class="campo__ayuda">
+      {{ motivoInvalido() ? 'El motivo es obligatorio.' : 'Queda en la auditoría. Hasta 500 caracteres.' }}
+    </span>
+  </label>
+</recuca-dialogo-confirmacion>

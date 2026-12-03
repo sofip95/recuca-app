@@ -12,19 +12,38 @@ la forma de este repositorio.
 | Base de datos | PostgreSQL 18 |
 | Migraciones | Flyway |
 | Pruebas | JUnit 5 · AssertJ · Testcontainers · ArchUnit |
-| Frontend | Angular 22 · 7 pantallas construidas (ver `frontend/LEEME.md`) |
+| Frontend | Angular 22 · todas las pantallas de los módulos construidos, M09 incluido (ver `frontend/LEEME.md`) |
 
 > **El alcance de este ciclo está recortado (DEC-097).** Se construyen ocho módulos y 67
-> casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M08, M09, M10, M12,
-> M15 y el resto de M13 quedan aplazados con su análisis intacto. El esquema, en cambio,
-> sigue creando las 83 tablas de los quince esquemas: **que una tabla exista no significa
-> que su módulo esté construido**.
+> casos de uso: M01, M02, M03, M04 simplificado, M05, M07, M11 y M14. M08 y M10 quedan
+> cubiertos con la biblioteca (DEC-203), de M13 se construyeron los reportes CU-116 y
+> CU-117, sin exportar (DEC-204), y M09, que estaba aplazado, se construyó completo
+> (DEC-205). El esquema, en cambio, crea las 83 tablas de los catorce esquemas
+> (78 hasta V27; V28 añadió cinco de M09): **que una tabla exista no significa que
+> su módulo esté construido** (las de M08 y M10 siguen vacías).
+>
+> **M15 (Firma Digital) no estaba en el recorte de DEC-097** (dependía de contratar
+> Viafirma, sin resolver — DEC-183) **pero ya está construido**: CU-122/123/124
+> completos, con OpenSign autoalojado (Docker) en vez de Viafirma (DEC-185 a
+> DEC-187). Se adelantó porque M04 (DEC-162) y M10 (DEC-183) ya habían quedado
+> con huecos esperándolo.
 
-> **Estado a 14 sep 2026.** M02 cerrado: 16 de 16 casos de uso, 282 pruebas en
-> verde (última corrida, 10 sep). El frontend Angular existe desde el 4 de
-> septiembre y consume 7 de los 16. Fotografía completa en
-> `Estado_M02_cerrado_y_estado_del_frontend`; índice de decisiones en
-> `Indice_de_Decisiones`.
+> **Estado al 1 de diciembre de 2026: los ocho módulos comprometidos están
+> construidos, más M15, M04 completo, los reportes de M13 y M09 completo
+> (DEC-205), y CU-018 completo con la consulta de cada vínculo cerrado
+> (DEC-207).** M01, M02, M03, M04, M05, M07, M11 y M14
+> completos, revisados a mano por Sofía en el navegador contra su backend real (las
+> plantillas de M04, del 13 nov, verificadas en vivo por Claude y sin revisión de Sofía;
+> los reportes de M13, del 17 nov, sin revisión de Sofía).
+> Esquema en **V29** (copia del PDF firmado, DEC-206). Suite del backend: **615
+> pruebas, 0 fallos** (1 dic); frontend: 146 pruebas. Desde DEC-205 hay **correo real por SMTP, opcional**
+> (sección «Correo real»). Lo que queda fuera, a propósito, está en «Lo que no se
+> construyó» al final de la sección de endpoints.
+>
+> Las secciones «Estado de M01» y «Estado de M02» de más abajo son la
+> fotografía del 14 de septiembre y se conservan como registro; donde algo de
+> ellas dejó de ser cierto, lo dice una nota. Para el detalle por tanda,
+> `06_Decisiones/Indice_de_Decisiones.md`; por pantalla, `frontend/LEEME.md`.
 
 ## Estructura
 
@@ -35,8 +54,17 @@ recuca/
 │   ├── recuca-compartido/       Núcleo compartido. Java puro, CERO dependencias
 │   ├── recuca-seguridad/        M01. Dominio y aplicación. Java puro, sin Spring
 │   ├── recuca-empleados/        M02. Ídem. NO depende de recuca-seguridad ni al revés
-│   └── recuca-arranque/         Adaptadores, migraciones, configuración y arranque
-├── frontend/recuca-web/         Angular 22. Acceso, listado, ficha, crear y editar
+│   ├── recuca-documental/       M03. Gestión documental del empleado
+│   ├── recuca-contratos/        M04 simplificado. Contratos y periodo de prueba
+│   ├── recuca-novedades/        M05. Novedades, ausentismo y tiempos
+│   ├── recuca-asistencia/       M07. Hik-Connect y mapeo de identidad
+│   ├── recuca-biblioteca/       M11. Biblioteca documental genérica
+│   ├── recuca-notificaciones/   M14. Bandeja y anticipación de alertas
+│   ├── recuca-firma/            M15. Firma digital (OpenSign)
+│   ├── recuca-reportes/         M13. Reportes de solo lectura (CU-116, CU-117)
+│   ├── recuca-capacitaciones/   M09. Planes, sesiones con QR, quiz, inducciones (DEC-205)
+│   └── recuca-arranque/         Adaptadores, controladores, migraciones, tareas programadas
+├── frontend/recuca-web/         Angular 22. Todas las pantallas (ver frontend/LEEME.md)
 ├── puesta_en_marcha/            Guiones de instalación inicial. NO son migraciones
 └── .env.ejemplo                 Plantilla de variables; el .env real no se versiona
 ```
@@ -120,8 +148,15 @@ mvn clean install
 mvn -pl backend/recuca-arranque spring-boot:run
 ```
 
-Flyway aplica las doce migraciones al arrancar. La base queda con 15 esquemas y
-83 tablas, exactamente las del `Diccionario_Datos_Recuca_v2.0`.
+> **Cuidado (DEC-141).** `-pl backend/recuca-arranque` **no** recompila los
+> módulos hermanos: los toma de los jar de `~/.m2`. Si editó código en
+> `compartido`, `seguridad` o `empleados` y arranca sin haber hecho `install`,
+> corre la versión vieja sin avisar. `puesta_en_marcha\arrancar_backend.ps1`
+> ya instala antes de arrancar; úselo.
+
+Flyway aplica las veintisiete migraciones (V1 a V27) al arrancar. La base queda
+con 14 esquemas y 78 tablas, las del `Diccionario_Datos_Recuca_v2.0`
+(regenerado contra V27 el 17 nov).
 
 ### 4. Sembrar el administrador (DEC-078)
 
@@ -180,7 +215,19 @@ respalda a nivel de motor aunque alguien modificara el código.
 mvn test
 ```
 
-280 pruebas en tres niveles:
+> **Recuento medido el 17 nov 2026: 565 pruebas, 0 fallos** (arranque 446 ·
+> M02 67 · M01 26 · M15 12 · M13 10 · núcleo compartido 4). Se corrió con
+> `.\mvnw.cmd test` desde PowerShell, con las variables del `.env` cargadas
+> en el proceso y Docker activo para Testcontainers: **las pruebas de
+> integración no arrancan sin `RECUCA_HIKCONNECT_*` y `RECUCA_OPENSIGN_*`
+> definidas**, aunque no llamen a esos servicios, porque levantan el contexto
+> completo de Spring. Los módulos `recuca-documental`, `-contratos`,
+> `-novedades`, `-asistencia`, `-biblioteca` y `-notificaciones` no tienen
+> pruebas propias: se prueban por HTTP, como `recuca_app`, desde
+> `recuca-arranque/src/test/.../integracion`. Lo que dice el resto de esta
+> sección es la fotografía de septiembre.
+
+En septiembre eran 280 pruebas, en tres niveles:
 
 > **Recuento medido el 21 sep 2026: 293 pruebas, 0 fallos** (núcleo compartido 4 ·
 > M01 26 · M02 67 · arranque 196). La tabla de niveles que sigue es anterior y no
@@ -224,10 +271,29 @@ mvn test
 
 ## Migraciones
 
-Están en `backend/recuca-arranque/src/main/resources/db/migration`. Ocho van por
-contexto delimitado; las otras cuatro son transversales: V1 crea extensiones y
-esquemas, V10 las vistas de lo derivable, V11 la carga inicial de catálogos y V12 los
-roles y privilegios. **Nunca se edita una migración ya aplicada**: Flyway guarda la suma de
+Están en `backend/recuca-arranque/src/main/resources/db/migration`. De V1 a V12
+reproducen el diseño original: ocho van por contexto delimitado y cuatro son
+transversales (V1 extensiones y esquemas, V10 vistas de lo derivable, V11 carga
+inicial de catálogos, V12 roles y privilegios). De V13 a V27 son los cambios
+posteriores, cada uno con su decisión:
+
+| Migración | Qué cambia | Decisión |
+|---|---|---|
+| V13–V15 | Privilegios puntuales y semilla de anticipación | CU-020, CU-121, CU-054 |
+| V16 | `AD_HOC` en `firma.solicitud_firma`, índice del sondeo | DEC-185 |
+| V17 | Copia propia del documento enviado a firma | DEC-188 |
+| V18 | Documento real del contrato | DEC-189 |
+| V19 | Novedad `SANCION_DISCIPLINARIA` | DEC-191 |
+| V20 | Documento «Otro» en CU-021 | DEC-191 |
+| V21 | Comentarios faltantes de V17 | DEC-192 |
+| V22 | Un solo dispositivo activo por empleado | DEC-192 |
+| V23 | Solicitud de carga «Otro» | DEC-193 |
+| V24 | Aviso de solicitud vigente atrasada | DEC-194 |
+| V25 | Periodo de prueba del contrato | DEC-195 |
+| V26 | Estado de la firma en el contrato y en el documento de la ficha | DEC-200 |
+| V27 | Retira un esquema de cinco tablas que ningún caso de uso usaba; actualiza diecisiete comentarios | DEC-203 |
+
+ **Nunca se edita una migración ya aplicada**: Flyway guarda la suma de
 verificación de cada archivo y el arranque falla si un archivo aplicado cambió.
 Un cambio de esquema es siempre una migración nueva.
 
@@ -474,6 +540,305 @@ advertencia de protección de datos, la fecha y el alcance —dentro del archivo
 pantalla de descarga—: el archivo se va del sistema y tiene que poder explicarse solo
 cuando ya lleve meses circulando por correo.
 
+## Endpoints de M03 a M15
+
+Todos exigen token. «Admin» significa `hasRole('ADMINISTRADOR')` en el
+servidor; «Titular» significa que el recurso sale de la sesión, nunca de un
+id en la ruta (DEC-089). Las rutas de «verificación» son escotillas
+operativas: ejecutan a mano la misma tarea que corre sola cada día a las
+6 a. m. (`VerificacionDeVencimientosProgramada`), para forzarla o probarla.
+
+**Lo que se añadió a M01 después de septiembre:** `GET
+/api/seguridad/cuentas/empleado/{empleadoId}` (admin, 404 si no tiene cuenta),
+que traduce `empleado.id` a `cuenta_acceso.id` para M15 (DEC-186).
+
+### M03 · Gestión documental
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| GET · POST | `/api/documental/tipos-documento` | CU-020 · catálogo de tipos | Admin |
+| GET | `/api/documental/tipos-documento/seleccionables` | CU-020 · tipos activos | Token |
+| PUT | `/api/documental/tipos-documento/{id}` | CU-020 · editar | Admin |
+| POST | `/api/documental/tipos-documento/{id}/desactivacion` · `/reactivacion` | CU-020 | Admin |
+| POST | `/api/documental/empleados/{empleadoId}/documentos` | CU-021 · cargar (multipart; tipo del catálogo u «Otro»). Con `periodoLaboralId`, CU-017 FA-01: solo el vínculo que cerró el retiro de un retirado; si no, 409 `VINCULO_NO_ADMITE_CARGA` (DEC-207) | Admin |
+| GET | `/api/documental/empleados/{empleadoId}/documentos[?periodoLaboralId]` | Documentos del vínculo vigente (tarjeta de la ficha); con `periodoLaboralId`, los de ese vínculo (CU-018, DEC-207) | Admin |
+| GET | `/api/documental/documentos/{id}` | Detalle (pantallas de CU-028 y CU-029) | Admin |
+| POST | `/api/documental/documentos/{id}/retiro` | CU-026 · retirar con motivo | Admin |
+| POST | `/api/documental/documentos/{id}/vencimiento` | CU-029 · corregir vencimiento | Admin |
+| GET | `/api/documental/documentos/{id}/versiones` | CU-028 · versiones históricas | Admin |
+| GET | `/api/documental/documentos/{id}/versiones/{numero}/descargar` | CU-028 | Admin |
+| GET | `/api/documental/documentos/propios` | CU-027 · mis documentos | Titular |
+| GET | `/api/documental/documentos/{id}/descargar` | Descargar | Admin o titular |
+| POST | `/api/documental/solicitudes-de-carga` | CU-022 · habilitar una carga (tipo u «Otro») | Admin |
+| POST · GET | `/api/documental/solicitudes-de-carga/propias` | CU-024 · pedir y ver las propias | Titular |
+| GET | `/api/documental/solicitudes-de-carga/pendientes` | CU-025 · bandeja | Admin |
+| GET | `/api/documental/solicitudes-de-carga/{id}` | Detalle | Admin o titular |
+| POST | `/api/documental/solicitudes-de-carga/{id}/aprobacion` · `/rechazo` | CU-025 · resolver | Admin |
+| POST | `/api/documental/solicitudes-de-carga/{id}/carga` | CU-023 · atender (multipart) | Titular |
+| POST | `/api/documental/verificaciones-de-vencimiento` | CU-030 · escotilla | Admin |
+| POST | `/api/documental/verificaciones-de-solicitudes-de-carga` | Solicitudes atrasadas (DEC-194) · escotilla | Admin |
+
+### M02, añadido después de septiembre
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| POST | `/api/solicitudes/verificaciones-de-atraso` | Solicitudes de actualización atrasadas (DEC-194) · escotilla | Admin |
+
+### M04 · Contratos (simplificado)
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| POST | `/api/empleados/{empleadoId}/contratos` | CU-031 · registrar (multipart: archivo y periodo de prueba opcionales; FA-02 histórico) | Admin |
+| GET | `/api/empleados/{empleadoId}/contratos[?periodoLaboralId]` | CU-033 · historial; con `periodoLaboralId`, solo ese vínculo (CU-018, DEC-207) | Admin |
+| POST | `/api/contratos/{id}/renovacion` | CU-032 · renovar (multipart) | Admin |
+| POST | `/api/contratos/{id}/terminacion` | CU-038 · terminar | Admin |
+| POST | `/api/contratos/{id}/periodo-de-prueba` | Corregir o quitar el periodo de prueba (DEC-195) | Admin |
+| GET | `/api/contratos/{id}/descargar` | Documento del contrato: el generado desde plantilla si lo hay (DEC-202), si no el subido a mano (DEC-189) | Admin |
+| GET | `/api/contratos/plantillas` | CU-036 · plantillas con su versión vigente | Admin |
+| GET | `/api/contratos/plantillas/campos` | CU-036 · campos `{{codigo}}` que una plantilla puede usar | Admin |
+| POST | `/api/contratos/plantillas` | CU-036 · plantilla nueva (multipart: nombre, tipoContrato, archivo .docx) | Admin |
+| POST | `/api/contratos/plantillas/{id}/versiones` | CU-036 FA-02 · versión nueva (multipart) | Admin |
+| POST | `/api/contratos/plantillas/{id}/desactivacion` | CU-036 FA-01 · desactivar | Admin |
+| GET | `/api/contratos/plantillas/{id}/versiones` | CU-036 · versiones de una plantilla | Admin |
+| GET | `/api/contratos/plantillas/versiones/{versionId}/descargar` | CU-036 · el Word de una versión | Admin |
+| GET | `/api/contratos/{id}/plantillas-disponibles` | CU-034 paso 2 · plantillas activas del tipo del contrato | Admin |
+| POST | `/api/contratos/{id}/documentos-generados` | CU-034 · generar desde `{plantillaId}` (409 FE-02, 502 FE-03) | Admin |
+| GET | `/api/contratos/{id}/documentos-generados` | CU-034 · documentos generados, el vigente primero | Admin |
+| POST | `/api/contratos/verificaciones-de-vencimiento` | CU-037 · escotilla | Admin |
+| POST | `/api/contratos/verificaciones-de-periodo-de-prueba` | CU-037 ampliado (DEC-195) · escotilla | Admin |
+
+### M05 · Novedades y tiempos
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| POST | `/api/ausentismo/mi-ausentismo/solicitudes` | CU-039 · radicar | Titular |
+| GET | `/api/ausentismo/solicitudes/pendientes` | CU-041 · bandeja | Admin |
+| GET | `/api/ausentismo/solicitudes/{id}` | Detalle | Admin |
+| POST | `/api/ausentismo/solicitudes/{id}/aprobacion` · `/rechazo` | CU-041 · resolver | Admin |
+| POST | `/api/ausentismo/empleados/{empleadoId}/novedades` | CU-040 · registrar novedad | Admin |
+| POST | `/api/ausentismo/empleados/{empleadoId}/incapacidades` | CU-044 · registrar incapacidad | Admin |
+| POST | `/api/ausentismo/empleados/novedades/{novedadId}/soporte` | CU-043 · soporte (multipart) | Admin |
+| GET | `/api/ausentismo/empleados/{empleadoId}/historial[?periodoLaboralId]` | CU-049 · historial; con `periodoLaboralId`, solo ese vínculo (CU-018, DEC-207) | Admin |
+| GET | `/api/ausentismo/empleados/{empleadoId}/calendario` | CU-051, CU-052 · calendario del empleado | Admin |
+| GET · PUT | `/api/ausentismo/empleados/{empleadoId}/saldo-vacaciones` | CU-045 · saldo | Admin |
+| POST | `/api/ausentismo/empleados/{empleadoId}/marcaciones-manuales` | CU-054 · marcación manual | Admin |
+| GET | `/api/ausentismo/empleados` | CU-042 · buscar empleado | Admin |
+| GET | `/api/ausentismo/panel-de-indicadores` | CU-047 · indicadores | Admin |
+| GET | `/api/ausentismo/ausentes-del-dia` | CU-048 · ausentes del día | Admin |
+| GET | `/api/ausentismo/marcaciones-del-dia` | Marcaciones del día (panel) | Admin |
+| GET | `/api/ausentismo/consolidado-general` | CU-053 · consolidado | Admin |
+| GET | `/api/ausentismo/calendario-general` | Panel general (DEC-167) | Admin |
+| GET | `/api/ausentismo/caracterizacion` | RGH-008 en Excel, auditado (DEC-196) | Admin |
+| GET | `/api/ausentismo/empleados/novedades/{novedadId}/soporte/descargar` | Soporte de la novedad (vigente, o `?numero=`), auditado (DEC-204) | Admin |
+
+### M07 · Asistencia
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| POST | `/api/asistencia/sincronizacion` | CU-057 · sincronizar desde Hik-Connect | Admin |
+| GET | `/api/asistencia/mapeo-de-identidad` | CU-058 · empleados y su identificador | Admin |
+| GET | `/api/asistencia/mapeo-de-identidad/pendientes` | CU-058 paso 3 · identificadores sin mapear | Admin |
+| POST | `/api/asistencia/mapeo-de-identidad` | CU-058 · asignar (un dispositivo por empleado, DEC-192) | Admin |
+| POST | `/api/asistencia/mapeo-de-identidad/reasignar` | CU-058 FA-02 | Admin |
+
+### M11 · Biblioteca documental
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| GET · POST | `/api/biblioteca/bibliotecas` | CU-107 · listar y crear (con su carpeta raíz) | Admin |
+| POST | `/api/biblioteca/bibliotecas/{id}/renombrar` · `/desactivacion` · `/reactivacion` | CU-107 | Admin |
+| GET | `/api/biblioteca/bibliotecas/{id}/raiz` · `/carpetas` | CU-108 | Admin |
+| GET | `/api/biblioteca/carpetas/{id}` | CU-108 · contenido | Admin |
+| POST | `/api/biblioteca/carpetas/{padreId}/subcarpetas` | CU-108 · crear | Admin |
+| POST | `/api/biblioteca/carpetas/{id}/renombrar` · `/movimiento` | CU-108 | Admin |
+| GET | `/api/biblioteca/carpetas/{id}/conteo-de-archivos` | CU-108 · antes de retirar | Admin |
+| POST | `/api/biblioteca/carpetas/{id}/retiro` · `/restauracion` | CU-108 · retirar y restaurar (FA-03) | Admin |
+| POST | `/api/biblioteca/carpetas/{carpetaId}/archivos` | CU-109 · subir o versionar (multipart) | Admin |
+| GET | `/api/biblioteca/archivos/{id}/descargar` | CU-109 FA-02 | Admin |
+| GET | `/api/biblioteca/archivos/{id}/versiones` | CU-110 · historial | Admin |
+| GET | `/api/biblioteca/archivos/{id}/versiones/{numero}/descargar` | CU-110 | Admin |
+| POST | `/api/biblioteca/archivos/{id}/versiones/{numero}/restauracion` | CU-110 FA-02 · restaurar como vigente | Admin |
+
+### M09 · Capacitaciones
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| POST | `/api/capacitaciones/actividades/vista-previa-destinatarios` | CU-071 paso 6, FE-01 · a quiénes alcanza el público (solo activos) | Admin |
+| POST | `/api/capacitaciones/actividades` | CU-071 · programar (FA-01 una sesión por mes, FE-02 ventana, FE-03 meses pasados) | Admin |
+| GET | `/api/capacitaciones/actividades?plan&anio` | CU-072 · calendario de un plan | Admin |
+| GET | `/api/capacitaciones/actividades/{id}` | CU-072 paso 3 · detalle con sesiones, destinatarios y cuestionario | Admin |
+| POST | `/api/capacitaciones/actividades/{id}/reprogramacion` | CU-071 FA-02 · cambiar los meses (409 `SESION_CON_REGISTROS`) | Admin |
+| GET · PUT | `/api/capacitaciones/actividades/{id}/cuestionario` | CU-076 · ver o guardar (versión nueva) | Admin |
+| POST | `/api/capacitaciones/actividades/{id}/cuestionario/retiro` | CU-076 FA-01 · dejar sin cuestionario | Admin |
+| GET | `/api/capacitaciones/sesiones/{id}` | La sesión, con su enlace si tiene QR | Admin |
+| PUT | `/api/capacitaciones/sesiones/{id}/fecha` | Fecha y ventana; genera el QR (CU-073) | Admin |
+| GET | `/api/capacitaciones/sesiones/{id}/qr` | CU-073 · imagen PNG del QR vigente | Admin |
+| POST | `/api/capacitaciones/sesiones/{id}/qr/regeneracion` | CU-073 FA-01 | Admin |
+| POST | `/api/capacitaciones/sesiones/{id}/convocatoria` | CU-074 · convocar (bandeja + correo con QR) | Admin |
+| POST | `/api/capacitaciones/sesiones/{id}/convocatoria/{empleadoId}/reenvio` | CU-074 FA-01 · mismo QR | Admin |
+| GET | `/api/capacitaciones/sesiones/{id}/convocatorias` | CU-074 criterio 3 · cada envío con su resultado | Admin |
+| GET | `/api/capacitaciones/sesiones/{id}/asistencias` | CU-078 · asistentes, origen, quiz y convocados ausentes | Admin |
+| GET | `/api/capacitaciones/asistencias/{id}/respuestas` | CU-078 paso 4 · contra la versión respondida | Admin |
+| POST | `/api/capacitaciones/sesiones/{id}/asistencias-manuales` | CU-079 · varios a la vez, resultado por empleado | Admin |
+| GET · POST | `/api/capacitaciones/sesiones/{id}/evidencias` | CU-080 · listar (`?incluirRetiradas`) y cargar (multipart: PDF, JPG o PNG) | Admin |
+| POST | `/api/capacitaciones/evidencias/{id}/retiro` | CU-080 FA-02 | Admin |
+| GET | `/api/capacitaciones/evidencias/{id}/descargar` | Descarga auditada | Admin |
+| PUT | `/api/capacitaciones/sesiones/{id}/observaciones` | CU-080 · observaciones, aparte de los archivos (FE-02) | Admin |
+| GET | `/api/capacitaciones/ejecucion?plan&anio[&mes][&trimestre]` | CU-083 · porcentaje por sesiones (FE-01 sin porcentaje) | Admin |
+| POST | `/api/capacitaciones/verificaciones` | Escotilla de la tarea de las 6 a. m. | Admin |
+| GET · POST | `/api/capacitaciones/externas` | CU-081 · listar y registrar (multipart: `participantes`, `certificado`, `certificado_<empleadoId>`) | Admin |
+| GET | `/api/capacitaciones/externas/{id}` · `/certificado[?empleadoId]` | CU-081 · detalle y certificado (auditado) | Admin |
+| GET · POST | `/api/capacitaciones/inducciones` | CU-082 · listar con pendientes y crear | Admin |
+| GET · PUT | `/api/capacitaciones/inducciones/{id}` | CU-082 · detalle (resultados y pendientes) y modificar o desactivar | Admin |
+| PUT | `/api/capacitaciones/inducciones/{id}/examen` | Examen nativo, versionado como CU-076 | Admin |
+| POST | `/api/capacitaciones/inducciones/{id}/resultados-manuales` | CU-082 FA-02 · inducción presencial | Admin |
+| GET | `/api/capacitaciones/empleados/{id}/historial[?incluirPeriodosAnteriores][?periodoLaboralId]` | CU-078 FA-01 · tarjeta de la ficha; con `periodoLaboralId`, solo ese vínculo, y manda sobre la casilla (CU-018, DEC-207) | Admin |
+| GET | `/api/capacitaciones/asistencia/{codigo}` | CU-075 · lo que muestra el QR (409 `QR_INVALIDADO`, 404 si no existe) | Titular |
+| POST | `/api/capacitaciones/asistencia/{codigo}/confirmacion` | CU-075 · confirmar (fuera de ventana 409) | Titular |
+| GET | `/api/capacitaciones/mis-capacitaciones` | Sesiones convocadas, quiz pendiente e inducciones | Titular |
+| GET · POST | `/api/capacitaciones/mis-asistencias/{id}/quiz` | CU-077 · sin la respuesta correcta; 409 `PREGUNTAS_SIN_RESPONDER` con la lista | Titular |
+| GET | `/api/capacitaciones/mis-inducciones/{id}` | CU-082 · contenido y examen, o el resultado | Titular |
+| POST | `/api/capacitaciones/mis-inducciones/{id}/examen` | CU-082 · presentar; avisa al administrador | Titular |
+
+Módulo `recuca-capacitaciones` (DEC-205), con `dominio` y `aplicacion`. Lee de
+M02 por `EmpleadosParaCapacitaciones` y avisa por `AvisosDeCapacitacion`
+(bandeja de M14 y correo SMTP); el QR lo genera ZXing (`CodigosQrZxing`). Los
+adaptadores JDBC son `ActividadJdbc`, `SesionJdbc`, `ConvocatoriaJdbc`,
+`AsistenciaJdbc`, `CuestionarioJdbc`, `EvidenciaJdbc`, `CapacitacionExternaJdbc`
+e `InduccionJdbc`. La tarea `CapacitacionesProgramada` corre a las 6 a. m.:
+convoca las sesiones de mañana que nadie convocó, manda el recordatorio del día
+a quien no ha confirmado, actualiza el estado de las actividades y avisa las
+inducciones pendientes. El esquema lo complementa **V28** (cinco tablas, de 78
+a 83). Las exportaciones de CU-072, CU-078 y CU-083 no se construyen
+(CU-118-A, DEC-204).
+
+### Correo real (DEC-205)
+
+`ServidorDeCorreo` envía por SMTP si hay `RECUCA_SMTP_HOST`; si no, el backend
+arranca igual y nada se finge: la convocatoria queda «sin servidor de correo» y
+el enlace de CU-128 como fallo de envío (FE-04). Variables opcionales:
+`RECUCA_SMTP_HOST`, `RECUCA_SMTP_PUERTO` (587), `RECUCA_SMTP_USUARIO`,
+`RECUCA_SMTP_CLAVE`, `RECUCA_SMTP_STARTTLS` (false), `RECUCA_CORREO_REMITENTE` y
+`RECUCA_URL_PUBLICA_WEB` (`http://localhost:4200`, base del enlace del QR y del
+de recuperación). En local: `RECUCA_SMTP_HOST=localhost`, `RECUCA_SMTP_PUERTO=1026`
+(el MailHog de OpenSign; el buzón en http://localhost:8026). Salen por ahí:
+- la convocatoria de M09 con el QR;
+- el enlace de CU-128, que se abre en `/acceso/restablecer`;
+- el aviso de contraseña modificada;
+- el aviso de cuenta deshabilitada por retiro;
+- los avisos de seguridad de RF-USR-15.
+
+**Para producción falta elegir proveedor SMTP y sus credenciales.**
+
+### M13 · Reportes
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| GET | `/api/reportes/ausentismos?desde&hasta` | CU-117 · novedades del periodo, totales por tipo (FA-02) y totales. Filtros: `tipo`, `causaMedica` (FA-01), `estado`, `cargoId`, `area`, `empleadoId`, `incluirPeriodosAnteriores` (RN-13) | Admin |
+| GET | `/api/reportes/ausentismos/{novedadId}` | CU-117 paso 5 · detalle con código de enfermedad y versiones del soporte | Admin |
+| GET | `/api/reportes/asistencia?desde&hasta[&cargoId][&area]` | CU-116 · por empleado activo y totales por cargo (FA-01) | Admin |
+
+Módulo `recuca-reportes` (DEC-204): solo lee, por dos puertos que implementa
+`recuca-arranque` (`LecturaDeAusentismosJdbc`, `LecturaDeAsistenciaJdbc`, este
+sobre `reportes.v_calendario_empleado`). Un rango invertido responde 409
+`RANGO_INCOHERENTE`, y uno de más de 366 días, 409 `RANGO_DEMASIADO_AMPLIO`. En
+CU-117 los totales suman solo las novedades aprobadas, con sus días digitados
+completos; en CU-116 se cuentan días calendario distintos. **No hay
+exportación**: CU-118-A no se construye, porque la exportación la da la
+caracterización RGH-008 (`/api/ausentismo/caracterizacion`).
+
+### M14 · Notificaciones
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| GET | `/api/notificaciones` | CU-120 · bandeja | Titular |
+| GET | `/api/notificaciones/no-leidas/contador` | CU-120 FA-03 | Titular |
+| POST | `/api/notificaciones/{id}/leida` · `/api/notificaciones/leidas` | CU-120 · marcar leída(s) | Titular |
+| GET · PUT | `/api/notificaciones/configuracion-de-anticipacion` | CU-121 | Admin |
+| POST | `/api/notificaciones/configuracion-de-anticipacion/restablecer` | CU-121 | Admin |
+
+CU-119 (generar la notificación) no tiene endpoint: lo invocan los demás
+módulos por puerto.
+
+### M15 · Firma digital
+
+| Método | Ruta | Caso de uso | Quién |
+|---|---|---|---|
+| POST | `/api/firma/solicitudes` | CU-122 · enviar (multipart; catálogo, contrato u «Otro»; orden secuencial opcional) | Admin |
+| GET | `/api/firma/solicitudes` | Panel: solo `PENDIENTE_DE_FIRMA` (DEC-187) | Admin |
+| GET | `/api/firma/solicitudes/todas` | Todas, cualquier estado | Admin |
+| GET | `/api/firma/solicitudes/firmante/{cuentaId}` | Lo que firmó o debe firmar una cuenta | Admin |
+| GET | `/api/firma/solicitudes/{id}` | CU-124 · evidencia (identidad, fecha y huella SHA-256 del documento firmado, DEC-199) | Admin |
+| GET | `/api/firma/solicitudes/{id}/descargar` | Copia propia: `?copia=firmada` (el PDF firmado, DEC-206), `?copia=original` (lo enviado, DEC-188); sin parámetro, la firmada si existe | Admin |
+| GET | `/api/firma/mis-firmas` | CU-124 FA-03 | Titular |
+
+CU-123 no tiene endpoint: OpenSign autoalojado no tiene webhooks y el estado lo
+trae un sondeo programado cada 5 minutos
+(`ActualizarEstadoDeSolicitudesDeFirmaProgramada`). Si OpenSign no responde,
+el envío queda guardado como `FALLIDA` y la API responde **502
+`PROVEEDOR_DE_FIRMA_NO_DISPONIBLE`**.
+
+**Copia del PDF firmado (DEC-206).** En cada vuelta, el mismo sondeo descarga de
+OpenSign el PDF de toda solicitud `FIRMADO` que todavía no tenga copia propia
+(`archivo_firmado_*`, V29) y lo guarda en la carpeta `firma` del almacén. Si
+OpenSign no lo entrega, lo reintenta en la vuelta siguiente; el log dice
+cuántas quedan pendientes. Si el documento es del catálogo, la copia queda
+además como versión nueva en la ficha (origen `FIRMA_DIGITAL`).
+
+### M15 · OpenSign local, para desarrollo
+
+La receta está en `puesta_en_marcha/opensign/` (`docker-compose.yml`,
+`Caddyfile`, `.env.ejemplo` y su `LEEME.md`). Son cinco servicios en la red
+`opensign-test_app-network`:
+
+| Contenedor | Puerto | Para qué |
+|---|---|---|
+| `opensign-test-mongo` | 27019 | Base de OpenSign |
+| `opensign-test-server` | 8090→8080 | Servidor (parse-server) |
+| `opensign-test-client` | 3010→3000 | Interfaz web de OpenSign |
+| `opensign-test-caddy` | 3011 | Proxy inverso: **es la URL que va en `RECUCA_OPENSIGN_URL`** |
+| `opensign-test-mailhog` | 1026, 8026 | Captura los correos de invitación a firmar |
+
+```powershell
+cd puesta_en_marcha\opensign
+docker compose up -d        # copiar antes .env.ejemplo a .env y llenarlo
+```
+
+**Se detienen solos** (por ejemplo, al reiniciar Docker Desktop). Si «Enviar a
+firma» responde 502 `PROVEEDOR_DE_FIRMA_NO_DISPONIBLE` o la traza muestra
+`ConnectException` hacia `localhost:3011`, no es un defecto del código: vuelva a
+correr `docker compose up -d` en esa carpeta. Nunca `docker compose down -v`,
+que borra la cuenta y los documentos de OpenSign.
+
+La receta se reconstruyó el 12 de noviembre de 2026 desde los contenedores de
+agosto, cuyo `docker-compose.yml` original se había perdido; cómo, y qué se
+comprobó, está en `puesta_en_marcha/opensign/LEEME.md`, junto con los pasos
+para una máquina nueva. Para producción hace falta una instancia propia
+(certificado y correo reales, imágenes con versión fija) y cambiar las cuatro
+variables `RECUCA_OPENSIGN_*`.
+
+### Lo que no se construyó, a propósito
+
+- ~~M09~~: estaba aquí hasta el 23 nov 2026. DEC-205 lo construyó completo
+  (CU-071 a CU-083), sin las exportaciones que invocaban CU-118-A.
+- **M13 · CU-118-A** (exportar un reporte a Excel o PDF): no se construye. La
+  exportación que la empresa necesita ya la da la caracterización RGH-008
+  (DEC-196, DEC-204). **CU-115** (reporte de vencimientos) sigue opcional.
+- **M08 y M10**: cubiertos con la biblioteca (DEC-203): sus planillas, matrices,
+  planes y PHVA se organizan como archivos en carpetas. Sus tablas existen y
+  están vacías.
+- ~~M04 · CU-034, CU-035 y CU-036~~: estaban aquí hasta el 13 nov 2026.
+  DEC-201 los reabrió y DEC-200 y DEC-202 los construyeron: plantillas en Word,
+  conversión a PDF con Gotenberg (`puesta_en_marcha/gotenberg/`) y estado de la
+  firma en el contrato.
+- **M11 · CU-109 FA-03 y FA-04** (exportar e importar una carpeta completa):
+  son la migración desde Google Drive, no el uso diario (DEC-190).
+- **M07 · CU-059 en el backend**: las horas trabajadas se calculan en el
+  frontend sobre lo que el backend ya entrega (DEC-179, DEC-180).
+- ~~Correo real~~: desde DEC-205 hay SMTP opcional (ver «Correo real» arriba).
+  Sin `RECUCA_SMTP_HOST` sigue sin salir ningún correo, y queda dicho en la
+  traza y en cada envío.
+
 ## Estado de M01
 
 **Los diez casos de uso están implementados**: CU-001, CU-002, CU-003 (con sus dos
@@ -571,8 +936,8 @@ alcance acotado por los filtros de CU-016, descarga auditada y el aviso de prote
 datos dentro del propio archivo (DEC-101).
 
 **Una nota que el recorte de alcance vuelve importante.** RF-EMP-09 justifica esta descarga
-como insumo «del PVL y de la matriz de riesgos SST». Esa matriz no se construye en este
-ciclo (DEC-097), de modo que RRHH tendrá que armarla por fuera. Lejos de dejar el caso de
+como insumo «del PVL y de la matriz de riesgos SST». Esa matriz es un archivo que SST
+mantiene en la biblioteca (DEC-203), fuera de los datos del sistema. Lejos de dejar el caso de
 uso sin sentido, eso lo convierte en el **único puente** entre los datos del sistema y el
 trabajo de SST que se hará aparte: más necesario, y por lo mismo más delicado.
 
@@ -674,6 +1039,10 @@ guarda cifrado, y anularía ese cifrado: bastaría leer la bitácora.
 
 ### Lo que las consultas todavía no muestran
 
+> **Nota del 12 nov.** Desde M03, M04 y M05, `bloquesPendientesDeConstruir`
+> trae una sola entrada: capacitaciones (M09, aplazado). Lo que sigue es el
+> texto de septiembre.
+
 CU-009 paso 3 enumera los bloques del periodo vigente: documentos, contratos,
 novedades, capacitaciones y estado de la cuenta de acceso. **El último existe; los
 otros cuatro son M03, M04, M05 y M09.** La respuesta los nombra en
@@ -698,7 +1067,9 @@ resuelve desde `contratos.contrato`, y esa tabla está vacía hasta M04.
   puerto `Auditor` y M02 la aplica; corregir las más de treinta llamadas de M01 es
   una revisión pendiente, no un cambio para hacer de paso.
 
-- **Las solicitudes no notifican a nadie.** CU-011 paso 5 dice «registra en la
+- **[Resuelto el 23 sep por DEC-163 y DEC-164: las solicitudes notifican por la
+  bandeja de M14; lo que sigue sin existir es el correo.] Las solicitudes no
+  notifican a nadie.** CU-011 paso 5 dice «registra en la
   auditoría y notifica al empleado», y CU-012 paso 5 lo mismo hacia el
   administrador. Lo primero se hace; lo segundo es M14, del bloque 2. No se
   simula: una notificación fingida haría creer al administrador que el empleado ya
@@ -739,5 +1110,5 @@ CU-007 FE-04 describe.
   no lo necesitó porque su única restricción de ese tipo la comprueba antes el caso
   de uso; M02 tiene siete.
 
-**Nada de esto exigió tocar el esquema.** Las doce migraciones existentes ya crean
+**Nada de esto exigió tocar el esquema.** Las doce migraciones que existían entonces ya crean
 todo lo que M02 necesita.

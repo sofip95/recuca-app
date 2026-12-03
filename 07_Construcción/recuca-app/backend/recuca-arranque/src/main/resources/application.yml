@@ -20,6 +20,20 @@ spring:
       # media consulta.
       max-lifetime: 900000
 
+  # ---------------------------------------------------------------------------
+  # Tamaño máximo de archivo cargado (CU-021, CU-023, CU-043)
+  #
+  # El valor por omisión de Spring Boot es 1 MB por archivo, demasiado poco
+  # para un PDF escaneado o una foto de soporte. Ningún requisito fija un
+  # tope; 10 MB es un límite razonable para documentos y evidencias
+  # fotográficas sin abrir la puerta a cargas que agoten el almacenamiento
+  # local de un solo golpe (OWASP A04, consumo de recursos sin control).
+  # ---------------------------------------------------------------------------
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
   jpa:
     open-in-view: false          # Evita consultas perezosas disparadas al serializar la respuesta
     hibernate:
@@ -62,6 +76,88 @@ spring:
 recuca:
   cifrado:
     clave-datos-sensibles: ${RECUCA_CLAVE_DATOS_SENSIBLES}
+
+  # ---------------------------------------------------------------------------
+  # Almacenamiento de archivos (criterio C9, DEC-042, DEC-155)
+  #
+  # DEC-155: en desarrollo, un adaptador de filesystem local en vez de S3/MinIO.
+  # El valor por omisión SÍ es aceptable aquí —a diferencia de la clave de
+  # cifrado— porque una carpeta local sin configurar no expone ningún dato: en
+  # el peor caso, el despliegue escribe archivos donde no debía y el error se
+  # nota de inmediato. El adaptador de S3 de Railway, cuando se construya, no
+  # deja valor por omisión (mismo criterio que la clave de cifrado).
+  # ---------------------------------------------------------------------------
+  almacenamiento:
+    raiz: ${RECUCA_ALMACENAMIENTO_RAIZ:./almacenamiento-local}
+
+  # ---------------------------------------------------------------------------
+  # M07 · Sincronización con Hikvision (CU-057, DEC-175, DEC-176, DEC-177)
+  #
+  # Hik-Connect for Teams / HikCentral Connect: la plataforma que administra
+  # el terminal, no el dispositivo directo (el terminal no está en la red
+  # donde corre el backend, y no hay nadie en el sitio que pueda habilitar
+  # acceso directo). Sin valor por omisión, mismo criterio que la clave de
+  # cifrado: un despliegue sin configurar debe fallar en el arranque, no
+  # sincronizar silenciosamente contra nada.
+  # ---------------------------------------------------------------------------
+  hikconnect:
+    url: ${RECUCA_HIKCONNECT_URL}
+    app-key: ${RECUCA_HIKCONNECT_APP_KEY}
+    app-secret: ${RECUCA_HIKCONNECT_APP_SECRET}
+
+  # ---------------------------------------------------------------------------
+  # M15 · Firma Digital (CU-122/123/124) — OpenSign autoalojado
+  #
+  # La instancia propia de OpenSign (Parse Server + Mongo + dashboard), no la
+  # nube de opensignlabs.com. Sin valor por omisión, mismo criterio que
+  # Hik-Connect: un despliegue sin configurar debe fallar en el arranque. El
+  # correo/clave son de una cuenta de servicio dentro de esa instancia: las
+  # funciones de nube que este módulo invoca exigen un token de sesión
+  # (verificado contra el código fuente del contenedor), la Master Key sola
+  # no basta.
+  # ---------------------------------------------------------------------------
+  opensign:
+    url: ${RECUCA_OPENSIGN_URL}
+    app-id: ${RECUCA_OPENSIGN_APP_ID}
+    correo: ${RECUCA_OPENSIGN_CORREO}
+    clave: ${RECUCA_OPENSIGN_CLAVE}
+
+  # ---------------------------------------------------------------------------
+  # M04 · CU-034 — conversión del contrato generado (Word) a PDF (DEC-202)
+  #
+  # Gotenberg: LibreOffice en un contenedor. Receta local en
+  # puesta_en_marcha/gotenberg/. Sin valor por omisión, mismo criterio que
+  # OpenSign.
+  # ---------------------------------------------------------------------------
+  gotenberg:
+    url: ${RECUCA_GOTENBERG_URL}
+
+  # ---------------------------------------------------------------------------
+  # Correo real por SMTP (DEC-205): convocatorias de M09 con el QR, enlace de
+  # recuperación de CU-128 y avisos de seguridad. OPCIONAL, a diferencia de
+  # OpenSign o Gotenberg: sin RECUCA_SMTP_HOST el backend arranca igual y cada
+  # envío queda registrado como "no configurado" (nunca se finge). En local,
+  # el MailHog de OpenSign: RECUCA_SMTP_HOST=localhost, RECUCA_SMTP_PUERTO=1026.
+  # ---------------------------------------------------------------------------
+  correo:
+    smtp-host: ${RECUCA_SMTP_HOST:}
+    smtp-puerto: ${RECUCA_SMTP_PUERTO:587}
+    usuario: ${RECUCA_SMTP_USUARIO:}
+    clave: ${RECUCA_SMTP_CLAVE:}
+    starttls: ${RECUCA_SMTP_STARTTLS:false}
+    remitente: ${RECUCA_CORREO_REMITENTE:no-responder@recuca.local}
+
+  # La URL con que el usuario abre el frontend: base de los enlaces que salen
+  # del sistema (QR de las sesiones de M09, enlace de recuperación de CU-128).
+  # Para probar el QR con un teléfono en la misma red, la IP del equipo.
+  web:
+    url-publica: ${RECUCA_URL_PUBLICA_WEB:http://localhost:4200}
+
+  # M09 · convocatoria del día anterior, recordatorio del mismo día, estado de
+  # ejecución de las actividades e inducciones pendientes (DEC-205).
+  tareas-programadas:
+    capacitaciones:
+      cron: "0 0 6 * * *"
 
 server:
   port: ${PORT:8080}

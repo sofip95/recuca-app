@@ -132,6 +132,12 @@ public class SolicitudAdaptador implements SolicitudRepositorio {
         return jpa.pendientesDeAprobacion().stream().map(this::aDominio).toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<SolicitudDeActualizacion> vigentes() {
+        return jpa.vigentes().stream().map(this::aDominio).toList();
+    }
+
     /** Códigos → identificadores del catálogo, exigiendo que todos existan. */
     private Set<Long> identificadoresDe(Collection<String> codigos) {
         Map<String, Long> porCodigo = new LinkedHashMap<>();

@@ -22,6 +22,15 @@
     <module>backend/recuca-compartido</module>
     <module>backend/recuca-seguridad</module>
     <module>backend/recuca-empleados</module>
+    <module>backend/recuca-documental</module>
+    <module>backend/recuca-contratos</module>
+    <module>backend/recuca-notificaciones</module>
+    <module>backend/recuca-novedades</module>
+    <module>backend/recuca-asistencia</module>
+    <module>backend/recuca-biblioteca</module>
+    <module>backend/recuca-firma</module>
+    <module>backend/recuca-reportes</module>
+    <module>backend/recuca-capacitaciones</module>
     <module>backend/recuca-arranque</module>
   </modules>
 
@@ -36,6 +45,10 @@
     <testcontainers.version>1.21.3</testcontainers.version>
     <!-- CU-019 · generación del .xlsx del perfil sociodemográfico (RF-EMP-09). -->
     <poi.version>5.4.1</poi.version>
+    <!-- M09 · CU-073: imagen del QR de cada sesión (DEC-205). Apache 2.0. -->
+    <zxing.version>3.5.3</zxing.version>
+    <!-- M09 · prueba del correo real con un servidor SMTP en memoria (DEC-205). -->
+    <greenmail.version>2.1.3</greenmail.version>
   </properties>
 
   <dependencyManagement>
@@ -67,6 +80,51 @@
       <dependency>
         <groupId>co.recuca</groupId>
         <artifactId>recuca-empleados</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-documental</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-contratos</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-notificaciones</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-novedades</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-asistencia</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-biblioteca</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-firma</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-reportes</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>co.recuca</groupId>
+        <artifactId>recuca-capacitaciones</artifactId>
         <version>${project.version}</version>
       </dependency>
     </dependencies>

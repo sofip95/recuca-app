@@ -67,7 +67,7 @@ CREATE UNIQUE INDEX uq_documento_tipo_vigente ON documental.documento_empleado (
 CREATE INDEX ix_documento_periodo_tipo ON documental.documento_empleado (periodo_laboral_id, tipo_documento_id);
 CREATE INDEX ix_documento_vencimiento  ON documental.documento_empleado (fecha_vencimiento) WHERE tiene_vencimiento AND estado = 'VIGENTE';
 COMMENT ON INDEX documental.uq_documento_tipo_vigente IS 'Un solo documento vigente por tipo y periodo: cargar otro del mismo tipo genera una versión, no un documento nuevo (CU-021 FA-01).';
-COMMENT ON INDEX documental.ix_documento_periodo_tipo IS 'Ficha del empleado y verificación de obligatoriedad (MER §19).';
+COMMENT ON INDEX documental.ix_documento_periodo_tipo IS 'Ficha del empleado y verificación de obligatoriedad (MER §18).';
 COMMENT ON INDEX documental.ix_documento_vencimiento IS 'Recorrido diario del motor de vencimientos (CU-030). Parcial: los permanentes y los retirados no participan.';
 
 CREATE TABLE documental.version_documento (

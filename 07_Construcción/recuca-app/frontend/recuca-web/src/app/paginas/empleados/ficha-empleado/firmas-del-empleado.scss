@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.firmas-empleado__fila {
+  padding: var(--e-sm) 0;
+  border-bottom: 1px solid var(--borde-sutil);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.firmas-empleado__cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-sm);
+  margin-bottom: var(--e-2xs);
+}

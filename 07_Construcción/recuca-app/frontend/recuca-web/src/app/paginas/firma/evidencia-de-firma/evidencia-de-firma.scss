@@ -1,0 +1,35 @@
+@use '../../../../estilos/tokens' as t;
+
+:host {
+  display: block;
+}
+
+.evidencia-de-firma {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--e-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-lg);
+
+  @include t.en-movil {
+    padding: var(--e-md);
+    gap: var(--e-md);
+  }
+}
+
+.evidencia-de-firma__cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-md);
+
+  @include t.en-movil {
+    flex-wrap: wrap;
+  }
+}
+
+// DEC-199 · huella SHA-256 del documento firmado: se muestra truncada, completa en el title.
+.huella {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8125rem;
+}

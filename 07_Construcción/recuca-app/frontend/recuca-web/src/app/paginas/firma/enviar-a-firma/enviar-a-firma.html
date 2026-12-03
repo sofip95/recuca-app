@@ -1,0 +1,362 @@
+<main class="enviar-a-firma">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/firma/solicitudes">Firma digital</a>
+    · Enviar documento
+  </p>
+  <h1 class="t1">Enviar documento a firma</h1>
+
+  @if (resultado(); as r) {
+    <section class="tarjeta">
+      <p class="aviso aviso--marca" role="status">
+        @if (r.nombreDocumento) {
+          «{{ r.nombreDocumento }}» enviado a firma. Solicitud #{{ r.id }}, estado «{{ r.estado }}».
+        } @else {
+          Documento enviado a firma. Solicitud #{{ r.id }}, estado «{{ r.estado }}».
+        }
+      </p>
+      <p class="secundario peq">
+        El estado se actualiza solo cuando alguien firma de verdad en OpenSign: el sondeo
+        programado lo revisa cada 5 minutos, no al instante.
+      </p>
+      <div class="enviar-a-firma__acciones">
+        <a class="boton boton--primario" [routerLink]="['/firma/solicitudes', r.id]">Ver evidencia</a>
+        <button class="boton boton--secundario" type="button" (click)="enviarOtro()">
+          Enviar otro documento
+        </button>
+        <a class="boton boton--sutil" routerLink="/firma/solicitudes">Volver al panel</a>
+      </div>
+    </section>
+  } @else {
+    @if (errorEnvio()) {
+      <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+    }
+
+    <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+      <section class="tarjeta">
+        <h2 class="t3">¿Qué tipo de documento es?</h2>
+
+        <div class="enviar-a-firma__modos" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="form.controls.modo.value === 'CATALOGO'"
+            [class.boton--primario]="form.controls.modo.value === 'CATALOGO'"
+            [class.boton--secundario]="form.controls.modo.value !== 'CATALOGO'"
+            class="boton boton--sm"
+            (click)="cambiarModo('CATALOGO')"
+          >
+            Documento del catálogo
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="form.controls.modo.value === 'CONTRATO'"
+            [class.boton--primario]="form.controls.modo.value === 'CONTRATO'"
+            [class.boton--secundario]="form.controls.modo.value !== 'CONTRATO'"
+            class="boton boton--sm"
+            (click)="cambiarModo('CONTRATO')"
+          >
+            Contrato
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="form.controls.modo.value === 'OTRO'"
+            [class.boton--primario]="form.controls.modo.value === 'OTRO'"
+            [class.boton--secundario]="form.controls.modo.value !== 'OTRO'"
+            class="boton boton--sm"
+            (click)="cambiarModo('OTRO')"
+          >
+            Otro
+          </button>
+        </div>
+
+        @if (form.controls.modo.value === 'CATALOGO') {
+          <p class="peq secundario">
+            Se guarda como un documento real del empleado (igual que «Cargar documento»): después
+            aparece en su ficha, en la tarjeta «Documentos».
+          </p>
+        } @else if (form.controls.modo.value === 'CONTRATO') {
+          <p class="peq secundario">
+            Se vincula a uno de los contratos ya registrados del empleado. Si el contrato ya tiene
+            documento —subido a mano o generado desde una plantilla— se ofrece enviar ese; el
+            estado de la firma queda marcado en el contrato, en la ficha.
+          </p>
+        } @else {
+          <p class="peq secundario">
+            Sin tipo de catálogo ni contrato asociado: solo una etiqueta para identificarlo en
+            pantalla. No aparecerá en «Documentos» de ninguna ficha.
+          </p>
+        }
+
+        @if (form.controls.modo.value === 'CATALOGO' || form.controls.modo.value === 'CONTRATO') {
+          <div class="enviar-a-firma__dueno">
+            <p class="peq-fuerte">¿De qué empleado es este documento?</p>
+            @if (empleadoDueno(); as d) {
+              <div class="enviar-a-firma__dueno-elegido">
+                <span>{{ d.nombres }} {{ d.apellidos }} · {{ d.numeroDocumento }}</span>
+                <button class="boton boton--sutil boton--sm" type="button" (click)="quitarDueno()">Cambiar</button>
+              </div>
+            } @else {
+              <div class="formulario-en-linea">
+                <input
+                  class="campo__caja"
+                  type="text"
+                  [formControl]="textoDeBusquedaDueno"
+                  placeholder="Cédula o nombre"
+                  (keydown.enter)="$event.preventDefault(); buscarDueno()"
+                />
+                <button
+                  class="boton boton--secundario boton--sm"
+                  type="button"
+                  [disabled]="buscandoDueno()"
+                  (click)="buscarDueno()"
+                >
+                  {{ buscandoDueno() ? 'Buscando…' : 'Buscar' }}
+                </button>
+              </div>
+              @if (errorDeBusquedaDueno()) {
+                <p class="aviso aviso--error" role="alert">{{ errorDeBusquedaDueno() }}</p>
+              }
+              @if (buscoDuenoAlMenosUnaVez()) {
+                @if (resultadosDeBusquedaDueno().length === 0) {
+                  <p class="estado-vacio">Sin resultados para esa búsqueda.</p>
+                } @else {
+                  <div class="tabla-scroll">
+                    <table class="tabla">
+                      <thead>
+                        <tr>
+                          <th>Nombre</th>
+                          <th>Documento</th>
+                          <th class="tabla__numero"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (e of resultadosDeBusquedaDueno(); track e.id) {
+                          <tr>
+                            <td>{{ e.nombres }} {{ e.apellidos }}</td>
+                            <td>{{ e.numeroDocumento }}</td>
+                            <td class="tabla__numero">
+                              <button class="boton boton--sutil boton--sm" type="button" (click)="elegirDueno(e)">
+                                Elegir
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              }
+            }
+          </div>
+        }
+
+        @if (form.controls.modo.value === 'CATALOGO' && empleadoDueno()) {
+          <label class="campo">
+            <span class="campo__etiqueta">Tipo de documento (catálogo)</span>
+            <select
+              class="campo__caja"
+              [value]="form.controls.tipoDocumentoId.value ?? ''"
+              (change)="elegirTipoDocumentoPorId($any($event.target).value)"
+            >
+              <option value="" disabled>Seleccione un tipo</option>
+              @for (t of tiposDeDocumento(); track t.id) {
+                <option [value]="t.id">{{ t.nombre }}</option>
+              }
+            </select>
+          </label>
+          <label class="campo">
+            <span class="campo__etiqueta">Nombre del documento</span>
+            <input class="campo__caja" type="text" formControlName="nombreDocumento" />
+          </label>
+        }
+
+        @if (form.controls.modo.value === 'CONTRATO' && empleadoDueno()) {
+          @if (cargandoContratos()) {
+            <p class="peq secundario">Cargando contratos…</p>
+          } @else if (errorDeContratos()) {
+            <p class="aviso aviso--error" role="alert">{{ errorDeContratos() }}</p>
+          } @else if (contratosDelDueno().length === 0) {
+            <p class="estado-vacio">Este empleado no tiene contratos registrados.</p>
+          } @else {
+            <label class="campo">
+              <span class="campo__etiqueta">Contrato</span>
+              <select class="campo__caja" formControlName="contratoId" (change)="alCambiarContrato()">
+                <!-- [ngValue], no [value]: con [value] el control recibe el id como
+                     texto («3») y contratoElegido() —que compara con el número— nunca
+                     encontraba el contrato, así que no se ofrecía su documento guardado. -->
+                <option [ngValue]="null" disabled>Seleccione un contrato</option>
+                @for (c of contratosDelDueno(); track c.id) {
+                  <option [ngValue]="c.id">
+                    {{ etiquetaTipoContrato[c.tipo] }} · {{ c.fechaInicio | date: 'dd/MM/yyyy' }} · {{ c.estado }}
+                    @if (c.tieneArchivoPropio) { · con documento guardado }
+                  </option>
+                }
+              </select>
+            </label>
+          }
+        }
+
+        @if (form.controls.modo.value === 'OTRO') {
+          <label class="campo">
+            <span class="campo__etiqueta">Nombre del tipo de documento</span>
+            <input
+              class="campo__caja"
+              type="text"
+              formControlName="nombreDocumento"
+              placeholder="p. ej. Carta de recomendación"
+            />
+            <span class="campo__ayuda">
+              Solo una etiqueta para esta solicitud: no crea un tipo nuevo en el catálogo.
+            </span>
+          </label>
+        }
+
+        @if (mostrarPreguntaDeArchivo()) {
+          <div class="enviar-a-firma__archivo-contrato">
+            <p class="peq-fuerte">Este contrato ya tiene un documento guardado. ¿Qué desea hacer?</p>
+            <div class="formulario-en-linea">
+              <button
+                class="boton boton--secundario boton--sm"
+                type="button"
+                [disabled]="cargandoArchivoGuardado()"
+                (click)="usarArchivoGuardadoDelContrato(contratoElegido()!)"
+              >
+                {{ cargandoArchivoGuardado() ? 'Cargando…' : 'Usar el archivo guardado' }}
+              </button>
+              <button class="boton boton--sutil boton--sm" type="button" (click)="usarArchivoGuardado.set(false)">
+                Subir otro archivo
+              </button>
+            </div>
+          </div>
+        } @else if (usarArchivoGuardado() === true) {
+          <p class="peq secundario">
+            Usando el documento ya guardado en el contrato
+            @if (archivo(); as a) { («{{ a.name }}») }.
+            <button
+              class="boton boton--sutil boton--sm"
+              type="button"
+              (click)="usarArchivoGuardado.set(false); archivo.set(null)"
+            >
+              Subir otro archivo en su lugar
+            </button>
+          </p>
+        } @else {
+          <label class="campo">
+            <span class="campo__etiqueta">Archivo</span>
+            <input class="campo__caja" type="file" accept="application/pdf" (change)="seleccionarArchivo($event)" />
+          </label>
+        }
+
+        <label class="interruptor">
+          <input type="checkbox" formControlName="ordenSecuencial" />
+          Orden secuencial (cada firmante firma después del anterior, no todos a la vez)
+        </label>
+      </section>
+
+      <section class="tarjeta">
+        <h2 class="t3">Firmantes</h2>
+        <p class="peq secundario">
+          Busque por cédula o nombre y agregue a quienes deben firmar. Solo empleados con cuenta de
+          acceso habilitada pueden ser firmantes (CU-003).
+        </p>
+        <p class="peq secundario">
+          Cada firmante pone su firma donde quiera: en OpenSign la arrastra a la página y el lugar que
+          elija. Si alguno termina sin poner la firma, la solicitud queda «Rechazada» con ese motivo y
+          se vuelve a enviar (DEC-209).
+        </p>
+
+        <div class="formulario-en-linea">
+          <input
+            class="campo__caja"
+            type="text"
+            [formControl]="textoDeBusqueda"
+            placeholder="Cédula o nombre"
+            (keydown.enter)="$event.preventDefault(); buscarEmpleados()"
+          />
+          <button class="boton boton--secundario boton--sm" type="button" [disabled]="buscando()" (click)="buscarEmpleados()">
+            {{ buscando() ? 'Buscando…' : 'Buscar' }}
+          </button>
+        </div>
+        @if (errorDeBusqueda()) {
+          <p class="aviso aviso--error" role="alert">{{ errorDeBusqueda() }}</p>
+        }
+        @if (errorDeFirmante()) {
+          <p class="aviso aviso--error" role="alert">{{ errorDeFirmante() }}</p>
+        }
+
+        @if (buscoAlMenosUnaVez()) {
+          @if (resultadosDeBusqueda().length === 0) {
+            <p class="estado-vacio">Sin resultados para esa búsqueda.</p>
+          } @else {
+            <div class="tabla-scroll">
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Documento</th>
+                    <th class="tabla__numero"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (e of resultadosDeBusqueda(); track e.id) {
+                    <tr>
+                      <td>{{ e.nombres }} {{ e.apellidos }}</td>
+                      <td>{{ e.numeroDocumento }}</td>
+                      <td class="tabla__numero">
+                        @if (yaElegido(e.id)) {
+                          <span class="peq secundario">Ya agregado</span>
+                        } @else {
+                          <button
+                            class="boton boton--sutil boton--sm"
+                            type="button"
+                            [disabled]="resolviendoEmpleadoId() === e.id"
+                            (click)="agregarFirmante(e)"
+                          >
+                            {{ resolviendoEmpleadoId() === e.id ? 'Agregando…' : 'Agregar como firmante' }}
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+
+        <h3 class="t3">Firmantes elegidos</h3>
+        @if (firmantes().length === 0) {
+          <p class="estado-vacio">Todavía no ha agregado ningún firmante.</p>
+        } @else {
+          <ol class="enviar-a-firma__firmantes">
+            @for (f of firmantes(); track f.empleadoId) {
+              <li>
+                {{ f.nombreCompleto }}
+                <button class="boton boton--sutil boton--sm" type="button" (click)="quitarFirmante(f.empleadoId)">
+                  Quitar
+                </button>
+              </li>
+            }
+          </ol>
+          @if (form.controls.ordenSecuencial.value) {
+            <p class="peq secundario">
+              Con orden secuencial, firman en este orden:
+              @for (f of firmantes(); track f.empleadoId; let i = $index, ultimo = $last) {
+                {{ i + 1 }}. {{ f.nombreCompleto }}{{ ultimo ? '.' : ',' }}
+              }
+              Todos reciben la invitación al enviar, pero nadie puede firmar antes que el anterior.
+            </p>
+          }
+        }
+      </section>
+
+      <div class="enviar-a-firma__barra">
+        <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar a firma' }}
+        </button>
+      </div>
+    </form>
+  }
+</main>

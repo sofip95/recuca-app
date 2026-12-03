@@ -195,7 +195,7 @@ class CatalogosDeM02Test extends BaseDeDatosDePruebas {
     @DisplayName("CU-132 FE-01 · el nombre duplicado dentro del catálogo se rechaza (citext)")
     void duplicadoDentroDelCatalogo() {
         // «Afro» y «afro» serían dos etnias distintas y ningún gráfico del perfil
-        // sociodemográfico podría construirse (INV-CAT-01, RF-HOJ-02).
+        // sociodemográfico podría construirse (INV-CAT-01).
         assertThatThrownBy(() -> catalogos.crearValor("TURNO", "turno diurno", 2, SIN_ACTOR))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }

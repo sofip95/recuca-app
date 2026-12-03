@@ -1,0 +1,86 @@
+<main class="pagina-bibliotecas">
+  <header class="encabezado">
+    <div class="encabezado__texto">
+      <p class="etiqueta secundario">Inicio · Biblioteca</p>
+      <h1 class="t1">Bibliotecas</h1>
+      <p class="peq secundario">
+        CU-107 · Espacios documentales de solo almacenamiento, el mecanismo de escalabilidad del
+        sistema: habilite uno nuevo para cualquier proceso que necesite guardar archivos, sin
+        desarrollo adicional.
+      </p>
+    </div>
+    <button class="boton boton--primario" type="button" (click)="abrirCreacion()">Nueva biblioteca</button>
+  </header>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando bibliotecas…</p>
+  } @else if (bibliotecas().length === 0) {
+    <p class="estado-vacio">Todavía no hay ninguna biblioteca. Cree la primera.</p>
+  } @else {
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th class="tabla__numero">Archivos</th>
+            <th class="tabla__numero">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of bibliotecas(); track b.id) {
+            <tr>
+              <td>{{ b.nombre }}</td>
+              <td>{{ b.descripcion || '—' }}</td>
+              <td>
+                <span class="marca" [class.marca--exito]="b.estado === 'ACTIVO'" [class.marca--neutro]="b.estado !== 'ACTIVO'">
+                  {{ b.estado === 'ACTIVO' ? 'Activa' : 'Desactivada' }}
+                </span>
+              </td>
+              <td class="tabla__numero">{{ b.cantidadDeArchivos }}</td>
+              <td class="tabla__numero">
+                <div class="acciones-fila">
+                  <button class="boton boton--sutil" type="button" (click)="abrir(b)">Abrir</button>
+                  <button class="boton boton--sutil" type="button" (click)="abrirEdicion(b)">Renombrar</button>
+                  <button class="boton boton--sutil" type="button" (click)="cambiarEstado(b)">
+                    {{ b.estado === 'ACTIVO' ? 'Desactivar' : 'Reactivar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <recuca-dialogo-confirmacion
+    [abierto]="dialogoAbierto()"
+    [titulo]="esCreacion() ? 'Nueva biblioteca' : 'Renombrar biblioteca'"
+    [textoConfirmar]="esCreacion() ? 'Crear' : 'Guardar'"
+    [deshabilitado]="enviando()"
+    (cancelado)="cerrarDialogo()"
+    (confirmado)="guardar()"
+  >
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <label class="campo">
+        <span class="campo__etiqueta">Nombre</span>
+        <input class="campo__caja" type="text" formControlName="nombre" maxlength="160" autocomplete="off" />
+      </label>
+      @if (esCreacion()) {
+        <label class="campo">
+          <span class="campo__etiqueta">Descripción (opcional)</span>
+          <input class="campo__caja" type="text" formControlName="descripcion" maxlength="500" autocomplete="off" />
+        </label>
+      }
+    </form>
+    @if (errorDelDialogo()) {
+      <p class="aviso aviso--error" role="alert">{{ errorDelDialogo() }}</p>
+    }
+  </recuca-dialogo-confirmacion>
+</main>

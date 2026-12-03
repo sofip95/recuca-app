@@ -98,9 +98,10 @@ public class RestablecerAccesoDeEmpleado {
                 OrigenDelCambio.ADMINISTRADOR, null));
 
         // FE-03: el restablecimiento se mantiene aunque el aviso no llegue.
-        boolean avisoEnviado = true;
+        boolean avisoEnviado;
         try {
-            notificador.credencialInicialEmitida(persistida);
+            // DEC-205 · verdadero solo si el correo le llegó al titular.
+            avisoEnviado = notificador.credencialInicialEmitida(persistida);
         } catch (RuntimeException e) {
             avisoEnviado = false;
             auditor.registrar(new AsientoAuditoria(

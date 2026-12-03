@@ -1,6 +1,10 @@
 # Índice de diagramas — Recuca
 
-**Última actualización:** 20 ago 2026 · **43 imágenes, 24 fuentes**
+**Última actualización:** 17 nov 2026 · **41 imágenes, 26 fuentes**
+
+> **12 nov 2026.** Se regeneraron desde su fuente, con `@mermaid-js/mermaid-cli` y el tema `neutral`: `MER_04_Documental` (V20 deja `tipo_documento_id` opcional: «Otro»), `CicloDeVidaSolicitudFirma` (sondeo y orden secuencial; la nota de nomenclatura ya no dice «arreglarlo al empezar M15») y `CicloDeVidaContrato` (periodo de prueba, DEC-195). Los demás MER se compararon contra la base con V25 y no cambian. **Los quince diagramas dibujados a mano no se revisaron en esta pasada**: siguen describiendo el diseño de agosto.
+
+> **17 nov 2026.** Tres mapas de contexto (`MapaContextosDelimitados`, `MapaContextosBloque3`, `MapaContextosBloque4`) se reescribieron como fuente Mermaid y se regeneraron, y `MER_00_MapaDeEsquemas` se regeneró con los 14 esquemas actuales.
 
 Este índice existe porque los diagramas exportados desde Mermaid Live llegan con el nombre
 `Untitled diagram-<fecha>.png`. Un PNG sin nombre es un diagrama perdido: nadie sabe si sigue
@@ -16,11 +20,11 @@ vigente ni qué documento lo referencia. Todo diagrama nuevo se renombra **antes
 | `CicloDeVida*` | Ciclo de vida de un agregado | Máquina de estados UML 2.5 |
 | `DESP_NN_*` | Despliegue e infraestructura | Diagrama de despliegue |
 
-## Modelo entidad-relación (16)
+## Modelo entidad-relación (15)
 
 | Archivo | Contenido |
 |---|---|
-| `MER_00_MapaDeEsquemas.png` | Los 15 esquemas PostgreSQL y sus dependencias |
+| `MER_00_MapaDeEsquemas.png` | Los 14 esquemas PostgreSQL y sus dependencias |
 | `MER_01_RelacionesNucleo.png` | Empleado → periodo laboral → todo lo demás; vista transversal del núcleo |
 | `MER_02_Empleados.png` | Esquema `empleados` |
 | `MER_03_Seguridad_Compartido.png` | Esquemas `seguridad` y `compartido` |
@@ -33,24 +37,23 @@ vigente ni qué documento lo referencia. Todo diagrama nuevo se renombra **antes
 | `MER_10_SST_Salud.png` | Esquema `sst`, vertiente de salud ocupacional |
 | `MER_11_SST_Gestion.png` | Esquema `sst`, vertiente de gestión del SG-SST |
 | `MER_12_Biblioteca.png` | Esquema `biblioteca` |
-| `MER_13_Matrices.png` | Esquema `matrices` |
 | `MER_14_Notificaciones.png` | Esquema `notificaciones` |
 | `MER_15_Firma.png` | Esquema `firma` |
 
-Los fuentes `.mmd` están en `fuente/`. **Estos dieciséis se generan desde el catálogo de la base**
+Los fuentes `.mmd` están en `fuente/`. **Estos quince se generan desde el catálogo de la base**
 con `Esquema\gen_mer.py`, no se dibujan a mano: si el esquema cambia y el diagrama no, el diagrama
 está mal y se regenera (ver `MER_Recuca_Parte3_Diagramas`).
 
-**Otros ocho diagramas también se generan** y tienen su fuente en `fuente/`: las cinco máquinas de
+**Otros once diagramas también se generan** y tienen su fuente en `fuente/`: las cinco máquinas de
 estado derivadas de las restricciones `CHECK` del esquema, los dos diagramas de clases de M09 y M10,
-y el de despliegue. En total, `fuente/` contiene 24 archivos `.mmd`.
+el de despliegue y tres mapas de contexto. En total, `fuente/` contiene 26 archivos `.mmd`.
 
-Los diecinueve restantes —contexto, mapas de contexto y los dos ciclos de vida más antiguos— **se
+Los quince restantes —contexto, el mapa del bloque 2 y los dos ciclos de vida más antiguos— **se
 dibujaron a mano** y no tienen fuente: describen el dominio y las fronteras entre módulos, que no son
 derivables de la base. Hay que actualizarlos a mano cuando el diseño cambie, y son los únicos que
 pueden quedar desactualizados sin que nada lo delate.
 
-## Modelo de dominio por contexto (15)
+## Modelo de dominio por contexto (14)
 
 | Archivo | Módulo | Agregados raíz que contiene |
 |---|---|---|
@@ -64,7 +67,6 @@ pueden quedar desactualizados sin que nada lo delate.
 | `ContextoCapacitaciones.png` | M09 | `Actividad`, `AsistenciaActividad` |
 | `ContextoSaludOcupacional.png` | M10 | `EvaluacionMedica`, `RegistroSalud`, `InvestigacionEvento`, `Profesiograma` |
 | `ContextoBiblioteca.png` | M11 | `BibliotecaDocumental`, `CarpetaBiblioteca`, `ArchivoBiblioteca` |
-| `ContextoMatrices.png` | M12 | `DefinicionMatriz`, `FilaMatriz`, `ImportacionMatriz` |
 | `ContextoNotificaciones.png` | M14 | `Notificacion`, `ConfiguracionAnticipacion` |
 | `ContextoFirma.png` | M15 | `SolicitudFirma` |
 | `ContextoCapacitacionExternaEInduccion.png` | M09 | `CapacitacionExterna`, `Induccion` |
@@ -82,9 +84,9 @@ una sola entidad.
 
 | Archivo | Alcance |
 |---|---|
-| `MapaContextosDelimitados.png` | Los 14 módulos y sus fronteras |
+| `MapaContextosDelimitados.png` | Los 13 módulos y sus fronteras |
 | `MapaContextosBloque2.png` | M05, M07, M08 y M14, y su dependencia del bloque de empleados |
-| `MapaContextosBloque3.png` | M11, M12, M13 y M15, y su acoplamiento con los módulos de negocio |
+| `MapaContextosBloque3.png` | M11, M13 y M15, y su acoplamiento con los módulos de negocio |
 | `MapaContextosBloque4.png` | M09 y M10, y sus dependencias con los bloques 1, 2 y 3 |
 
 Los bloques son los del orden de desarrollo del `Catalogo_Casos_de_Uso`, sección 7.

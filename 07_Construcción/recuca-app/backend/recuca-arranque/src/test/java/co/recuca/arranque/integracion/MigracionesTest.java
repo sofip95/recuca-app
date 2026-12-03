@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MigracionesTest extends BaseDeDatosDePruebas {
 
     /**
-     * Los quince esquemas de negocio. Las consultas se acotan a esta lista y NO
+     * Los catorce esquemas de negocio. Las consultas se acotan a esta lista y NO
      * a «todo lo que no sea catálogo del sistema», porque en {@code public} vive
      * además {@code flyway_schema_history}, que es contabilidad de la herramienta
      * de migración y no forma parte del modelo: contarla haría que el número de
@@ -27,7 +27,7 @@ class MigracionesTest extends BaseDeDatosDePruebas {
      */
     private static final String ESQUEMAS = """
             ('compartido','seguridad','empleados','documental','contratos','novedades',
-             'asistencia','seguridad_social','notificaciones','biblioteca','matrices',
+             'asistencia','seguridad_social','notificaciones','biblioteca',
              'firma','capacitaciones','sst','reportes')
             """;
 
@@ -35,19 +35,19 @@ class MigracionesTest extends BaseDeDatosDePruebas {
     private JdbcTemplate jdbc;
 
     @Test
-    @DisplayName("crea los quince esquemas del modelo")
-    void creaLosQuinceEsquemas() {
+    @DisplayName("crea los catorce esquemas del modelo")
+    void creaLosCatorceEsquemas() {
         Integer esquemas = jdbc.queryForObject("""
                 SELECT count(*) FROM information_schema.schemata
                 WHERE schema_name IN ('compartido','seguridad','empleados','documental','contratos',
                                       'novedades','asistencia','seguridad_social','notificaciones',
-                                      'biblioteca','matrices','firma','capacitaciones','sst','reportes')
+                                      'biblioteca','firma','capacitaciones','sst','reportes')
                 """, Integer.class);
-        assertThat(esquemas).isEqualTo(15);
+        assertThat(esquemas).isEqualTo(14);
     }
 
     @Test
-    @DisplayName("crea las 83 tablas lógicas, sin contar particiones")
+    @DisplayName("crea las 83 tablas lógicas, sin contar particiones (78 hasta V27; V28 añade cinco de M09)")
     void creaLasOchentaYTresTablas() {
         Integer tablas = jdbc.queryForObject("""
                 SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace

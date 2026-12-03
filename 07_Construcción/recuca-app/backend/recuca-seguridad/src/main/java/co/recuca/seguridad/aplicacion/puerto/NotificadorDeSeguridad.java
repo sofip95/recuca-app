@@ -23,8 +23,16 @@ public interface NotificadorDeSeguridad {
      * credencial válida en un buzón fuera del control del sistema. La firma de
      * este método no admite la contraseña justamente para que nadie pueda
      * incluirla por descuido.</p>
+     *
+     * <p><b>Devuelve si el titular recibió el aviso por correo</b> (DEC-205):
+     * su usuario, que la contraseña inicial es su número de documento y que debe
+     * cambiarla al primer ingreso. Falso si el sistema no tiene servidor de
+     * correo o el envío falló; entonces el administrador debe comunicárselo por
+     * otro medio. Nunca lanza por un fallo del correo: crear la cuenta o
+     * restablecerla no depende de que el aviso llegue (CU-003 FE-05, CU-130
+     * FE-03).</p>
      */
-    void credencialInicialEmitida(CuentaAcceso cuenta);
+    boolean credencialInicialEmitida(CuentaAcceso cuenta);
 
     /**
      * Enlace de recuperación (CU-128 paso 4). Recibe el token EN CLARO porque es

@@ -96,14 +96,110 @@ public abstract class BaseDeDatosDePruebasComoAplicacion {
         try (Connection comoSuperusuario = contenedor.createConnection("");
              Statement sentencia = comoSuperusuario.createStatement()) {
             sentencia.execute("DELETE FROM compartido.registro_auditoria");
+            sentencia.execute("DELETE FROM firma.firmante");
+            sentencia.execute("DELETE FROM firma.solicitud_firma");
+            sentencia.execute("DELETE FROM capacitaciones.respuesta_quiz");
+            sentencia.execute("DELETE FROM capacitaciones.respuesta_induccion");
+            sentencia.execute("DELETE FROM capacitaciones.asistencia_actividad");
+            sentencia.execute("DELETE FROM capacitaciones.resultado_induccion");
+            sentencia.execute("DELETE FROM capacitaciones.aviso_induccion");
+            sentencia.execute("DELETE FROM capacitaciones.opcion_pregunta");
+            sentencia.execute("DELETE FROM capacitaciones.pregunta_quiz");
+            sentencia.execute("DELETE FROM capacitaciones.cuestionario");
+            sentencia.execute("DELETE FROM capacitaciones.induccion");
+            sentencia.execute("DELETE FROM capacitaciones.evidencia_sesion");
+            sentencia.execute("DELETE FROM capacitaciones.convocatoria_sesion");
+            sentencia.execute("DELETE FROM capacitaciones.codigo_qr_anterior");
+            sentencia.execute("DELETE FROM capacitaciones.sesion_actividad");
+            sentencia.execute("DELETE FROM capacitaciones.destinatario_actividad");
+            sentencia.execute("DELETE FROM capacitaciones.actividad_cargo");
+            sentencia.execute("DELETE FROM capacitaciones.actividad_area");
+            sentencia.execute("DELETE FROM capacitaciones.actividad");
+            sentencia.execute("DELETE FROM capacitaciones.participante_capacitacion_externa");
+            sentencia.execute("DELETE FROM capacitaciones.capacitacion_externa");
+            // CU-030/CU-037: sin FK (referencia polimórfica, DEC-045), se limpia sola.
+            sentencia.execute("DELETE FROM compartido.aviso_vencimiento_emitido");
+            // M04: contratos.contrato referencia empleado, periodo_laboral y
+            // cargo; se limpia antes de esas tres tablas, mismo motivo que
+            // documento_empleado (DEC-157). Antes, lo que cuelga del contrato y
+            // de las plantillas (CU-034/036, DEC-202), todo ON DELETE RESTRICT.
+            sentencia.execute("DELETE FROM contratos.documento_contrato");
+            sentencia.execute("DELETE FROM contratos.campo_variable_plantilla");
+            sentencia.execute("DELETE FROM contratos.version_plantilla");
+            sentencia.execute("DELETE FROM contratos.plantilla_contrato");
+            sentencia.execute("DELETE FROM contratos.contrato");
             sentencia.execute("DELETE FROM seguridad.sesion");
             sentencia.execute("DELETE FROM seguridad.token_recuperacion");
             sentencia.execute("DELETE FROM seguridad.contrasena_anterior");
+            // M03 (DEC-157): version_documento referencia cuenta_acceso
+            // (cargado_por) y documento_empleado; documento_empleado referencia
+            // empleado, periodo_laboral y tipo_documento. Las dos se limpian
+            // antes de esas cuatro tablas, o el DELETE correspondiente falla
+            // con la misma clase de fallo que ya cubre esta limpieza en general.
+            sentencia.execute("DELETE FROM documental.version_documento");
+            sentencia.execute("DELETE FROM documental.documento_empleado");
+            // M14: notificaciones.notificacion referencia cuenta_acceso; se
+            // limpia antes, mismo motivo que version_documento arriba.
+            sentencia.execute("DELETE FROM notificaciones.notificacion");
+            // M05: soporte_novedad referencia novedad_ausentismo; novedad_ausentismo
+            // y saldo_vacaciones referencian empleado y periodo_laboral; asistencia.marcacion
+            // referencia empleado y cuenta_acceso (registrada_por). Las cuatro se
+            // limpian antes de esas tablas.
+            sentencia.execute("DELETE FROM novedades.soporte_novedad");
+            sentencia.execute("DELETE FROM novedades.novedad_ausentismo");
+            sentencia.execute("DELETE FROM novedades.saldo_vacaciones");
+            // M07 (CU-058): evento_acceso_no_resuelto.marcacion_id referencia
+            // asistencia.marcacion ON DELETE RESTRICT (un evento reprocesado
+            // queda ligado a la marcación que creó); se limpia antes, mismo
+            // motivo que version_documento/documento_empleado arriba.
+            // mapeo_identidad referencia empleado, se limpia antes de esa tabla.
+            sentencia.execute("DELETE FROM asistencia.evento_acceso_no_resuelto");
+            sentencia.execute("DELETE FROM asistencia.mapeo_identidad");
+            sentencia.execute("DELETE FROM asistencia.marcacion");
+            // M11: version_archivo.cargado_por referencia cuenta_acceso; se limpia
+            // antes, mismo motivo que version_documento arriba. carpeta_biblioteca es
+            // jerárquica y autorreferenciada (carpeta_padre_id, RESTRICT) y además
+            // forma un ciclo con biblioteca_documental.carpeta_raiz_id (también
+            // RESTRICT): un solo DELETE sin orden puede intentar borrar un padre antes
+            // que su hijo dentro del mismo statement y fallar, así que primero se
+            // rompe el ciclo con la raíz y luego se borra por niveles, de hoja hacia
+            // la raíz, hasta que no quede ninguna.
+            sentencia.execute("DELETE FROM biblioteca.version_archivo");
+            sentencia.execute("DELETE FROM biblioteca.archivo_biblioteca");
+            sentencia.execute("UPDATE biblioteca.biblioteca_documental SET carpeta_raiz_id = NULL");
+            int carpetasBorradas;
+            do {
+                carpetasBorradas = sentencia.executeUpdate(
+                        "DELETE FROM biblioteca.carpeta_biblioteca c WHERE NOT EXISTS "
+                      + "(SELECT 1 FROM biblioteca.carpeta_biblioteca h WHERE h.carpeta_padre_id = c.id)");
+            } while (carpetasBorradas > 0);
+            sentencia.execute("DELETE FROM biblioteca.biblioteca_documental");
             sentencia.execute("DELETE FROM seguridad.cuenta_acceso");
+            // CU-121 puede dejar la configuración de anticipación en cualquier
+            // estado; se restablece a los tres hitos por defecto (RF-NOT-07)
+            // para que los demás módulos (CU-030, CU-037) sigan encontrando la
+            // configuración con la que fueron escritos.
+            sentencia.execute("DELETE FROM notificaciones.hito_anticipacion");
+            sentencia.execute("INSERT INTO notificaciones.hito_anticipacion (configuracion_id, cantidad, unidad) "
+                  + "VALUES (1, 1, 'MESES'), (1, 15, 'DIAS_CALENDARIO'), (1, 8, 'DIAS_CALENDARIO')");
             sentencia.execute("DELETE FROM empleados.solicitud_campo");
             sentencia.execute("DELETE FROM empleados.solicitud_habilitacion");
             sentencia.execute("DELETE FROM empleados.periodo_laboral");
             sentencia.execute("DELETE FROM empleados.empleado");
+            // tipo_documento_cargo referencia empleados.cargo: se limpia antes,
+            // no después, de "DELETE FROM empleados.cargo". Solo los tipos que
+            // crean las pruebas HTTP (todos terminan en «HTTP»): los catorce
+            // del catálogo inicial (V11) se conservan, porque
+            // TiposDeDocumentoComoAplicacionTest depende de que sigan ahí para
+            // reproducir el defecto que corrigió DEC-157 (los tres
+            // CONDICIONADO_AL_CARGO sin cargos de la carga inicial).
+            sentencia.execute(
+                    "DELETE FROM documental.tipo_documento_formato WHERE tipo_documento_id IN "
+                  + "(SELECT id FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext)");
+            sentencia.execute(
+                    "DELETE FROM documental.tipo_documento_cargo WHERE tipo_documento_id IN "
+                  + "(SELECT id FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext)");
+            sentencia.execute("DELETE FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext");
             sentencia.execute("DELETE FROM empleados.cargo");
             sentencia.execute(
                     "DELETE FROM empleados.elemento_catalogo e USING empleados.catalogo_parametrico p "

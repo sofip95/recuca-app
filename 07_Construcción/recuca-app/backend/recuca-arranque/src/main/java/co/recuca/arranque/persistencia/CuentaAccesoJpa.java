@@ -24,4 +24,6 @@ public interface CuentaAccesoJpa extends JpaRepository<CuentaAccesoEntidad, Long
     long contarPorRol(@org.springframework.data.repository.query.Param("rol") String rol);
 
     Optional<CuentaAccesoEntidad> findByTipoCuenta(String tipoCuenta);
+
+    Optional<CuentaAccesoEntidad> findByRolAndTipoCuenta(String rol, String tipoCuenta);
 }

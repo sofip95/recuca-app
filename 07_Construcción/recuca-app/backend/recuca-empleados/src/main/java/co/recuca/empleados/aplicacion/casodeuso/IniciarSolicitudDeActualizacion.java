@@ -13,6 +13,7 @@ import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.compartido.dominio.Reloj;
 import co.recuca.empleados.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.empleados.aplicacion.puerto.EmpleadoRepositorio;
+import co.recuca.empleados.aplicacion.puerto.NotificadorDeSolicitudes;
 import co.recuca.empleados.aplicacion.puerto.PeriodoLaboralRepositorio;
 import co.recuca.empleados.aplicacion.puerto.SolicitudRepositorio;
 import co.recuca.empleados.dominio.CampoDelEmpleado;
@@ -60,6 +61,7 @@ public class IniciarSolicitudDeActualizacion {
     private final PeriodoLaboralRepositorio periodos;
     private final SolicitudRepositorio solicitudes;
     private final CamposHabilitables campos;
+    private final NotificadorDeSolicitudes notificador;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
     private final Reloj reloj;
@@ -68,6 +70,7 @@ public class IniciarSolicitudDeActualizacion {
                                            PeriodoLaboralRepositorio periodos,
                                            SolicitudRepositorio solicitudes,
                                            CamposHabilitables campos,
+                                           NotificadorDeSolicitudes notificador,
                                            Auditor auditor,
                                            GestorDeTransacciones transacciones,
                                            Reloj reloj) {
@@ -75,6 +78,7 @@ public class IniciarSolicitudDeActualizacion {
         this.periodos = periodos;
         this.solicitudes = solicitudes;
         this.campos = campos;
+        this.notificador = notificador;
         this.auditor = auditor;
         this.transacciones = transacciones;
         this.reloj = reloj;
@@ -116,6 +120,7 @@ public class IniciarSolicitudDeActualizacion {
                             empleadoDeLaSesion, periodo, pedidos, motivo, reloj.ahora()));
 
             auditar(creada, actor);
+            notificador.pendienteDeAprobacion(creada, actor);
             return creada;
         });
     }

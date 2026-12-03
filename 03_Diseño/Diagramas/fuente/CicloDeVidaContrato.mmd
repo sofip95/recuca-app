@@ -24,3 +24,10 @@ stateDiagram-v2
         La renovacion crea un registro nuevo enlazado al anterior
         por contrato_anterior_id.
     end note
+
+    note left of VIGENTE
+        El periodo de prueba tampoco es un estado (DEC-195):
+        es una duracion opcional desde la fecha de inicio, con
+        fecha_fin_periodo_de_prueba generada por la base y
+        alertas a 1 mes, 15 dias, 8 dias y el dia exacto.
+    end note

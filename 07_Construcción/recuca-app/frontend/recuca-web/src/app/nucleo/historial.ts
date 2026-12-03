@@ -189,6 +189,21 @@ export const ETIQUETAS_ACCION: Record<string, string> = {
   AUTENTICACION_FALLIDA: 'Intento de acceso fallido',
   CUENTA_BLOQUEADA: 'Cuenta bloqueada',
   ACCESO_NO_AUTORIZADO_RECHAZADO: 'Acceso no autorizado rechazado',
+  // Las que el historial de una persona nunca muestra (se escriben sin `empleado_id`)
+  // pero la bitácora general sí (CU-005): las 37 de `AccionAuditable` quedan cubiertas.
+  ACCESO_CON_CUENTA_DE_RESPALDO: 'Acceso con la cuenta de respaldo',
+  BITACORA_CONSULTADA: 'Consulta de la bitácora',
+  CUENTAS_ADMINISTRADORAS_APROVISIONADAS: 'Cuentas administradoras aprovisionadas',
+  PERFIL_SOCIODEMOGRAFICO_DESCARGADO: 'Perfil sociodemográfico descargado',
+  CARGO_CREADO: 'Cargo creado',
+  CARGO_MODIFICADO: 'Cargo modificado',
+  CARGO_DESACTIVADO: 'Cargo desactivado',
+  TURNO_CREADO: 'Turno creado',
+  TURNO_MODIFICADO: 'Turno modificado',
+  TURNO_DESACTIVADO: 'Turno desactivado',
+  ELEMENTO_CATALOGO_CREADO: 'Valor de catálogo creado',
+  ELEMENTO_CATALOGO_MODIFICADO: 'Valor de catálogo modificado',
+  ELEMENTO_CATALOGO_DESACTIVADO: 'Valor de catálogo desactivado',
 };
 
 export function etiquetaDeAccion(accion: string): string {

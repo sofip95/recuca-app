@@ -96,7 +96,8 @@ empleado).
 
 **Riesgo asumido.** `accionSugerida` se conserva pero el cliente no la
 interpreta: se desconocen sus valores posibles sin leer el backend (ver
-«Preguntas abiertas»).
+«Preguntas respondidas», al final: el valor es uno solo,
+`CONSULTAR_SOLICITUD`).
 
 ---
 
@@ -243,12 +244,33 @@ de `ficha-form.spec.ts` + 17 nuevas).
   `window.scrollTo` y fijar el armazón cambia quién se desplaza; merece su
   propia decisión.
 
-## Preguntas abiertas
+## Preguntas que estaban abiertas — respondidas el 21 de septiembre de 2026
 
-1. **¿`campos-habilitables` ofrece el correo?** CU-011 paso 2 excluye «el correo
-   electrónico tras el primer inicio de sesión», pero el endpoint no recibe
-   empleado, así que no puede saber si ya inició sesión. Hay que leer
-   `CamposHabilitables.disponibles()` y `GenerarSolicitudDeActualizacion` para
-   saber si el correo se ofrece y, si se ofrece, si el servidor lo rechaza para
-   quien ya entró.
-2. **Valores posibles de `accionSugerida`** en el 409 `SOLICITUD_EN_CURSO`.
+Las dos se respondieron leyendo el backend, no suponiendo; la primera además se
+comprobó en vivo contra el backend local (cuenta de respaldo; la petición se rechazó y no creó ninguna solicitud).
+
+1. **¿`campos-habilitables` ofrece el correo? No, a nadie, nunca.**
+   `CamposHabilitables.disponibles()` devuelve `catalogo.habilitables()`, y ese
+   catálogo sale de `empleados.campo_empleado.habilitable_por_solicitud`. La carga
+   inicial (`V11`) declara `correo` con `habilitable_por_solicitud = false`, y el
+   comentario de la columna en `V2` lo llama «falso de forma permanente» (RF-USR-01).
+   En vivo, `GET /api/solicitudes/campos-habilitables` devolvió 24 campos, sin
+   `correo` ni `identidad_numero`. Y el servidor **no confía en lo que la
+   interfaz ofrece**: `exigirHabilitables` rechaza un `POST /api/solicitudes` que
+   pida el correo a mano con **409 `CAMPO_NO_HABILITABLE`** («Estos campos no pueden
+   habilitarse por solicitud: correo…»). La pregunta suponía una regla condicionada
+   a «haber iniciado sesión»; el código es **más estricto que esa lectura literal
+   de CU-011 paso 2**: el correo queda excluido siempre, con o sin primer ingreso.
+   No es un hueco: antes del primer ingreso el administrador lo corrige por CU-008
+   (FA-01, que propaga el cambio a la cuenta de acceso), y después de él es
+   inmutable (DEC-017). Si algún día se quisiera que el empleado pudiera pedir
+   corregir su correo antes de entrar, sería un cambio de backend y una decisión
+   nueva, no algo que la pantalla pueda resolver.
+2. **Valores posibles de `accionSugerida` en el 409 `SOLICITUD_EN_CURSO`: uno solo,
+   `CONSULTAR_SOLICITUD`** (`ManejadorDeErrores.solicitudEnCurso`, línea 188). El
+   otro 409 con esa propiedad, `EMPLEADO_EN_EL_HISTORICO`, usa
+   `REGISTRAR_REINGRESO` (línea 165); es un error distinto y `SOLICITUD_EN_CURSO` no
+   lo emite. Esto se leyó del código; **no se provocó el 409 en vivo** porque
+   habría dejado una solicitud vigente sobre el empleado de prueba. Con un único
+   valor, la decisión de DEC-123 de conservarla sin interpretarla se sostiene: no
+   hay nada que interpretar todavía.

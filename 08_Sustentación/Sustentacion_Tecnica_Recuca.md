@@ -6,10 +6,10 @@
 |---|---|
 | Proyecto | SG de SST y RRHH — Recuca |
 | Documento | Sustentación técnica y mapa de artefactos |
-| Versión | 2.1 |
-| Fecha | 21 de agosto de 2026 |
+| Versión | 3.3 |
+| Fecha | 2 de diciembre de 2026 (versión 3.2: 1 de diciembre; versión 3.1: 30 de noviembre; versión 3.0: 12 de noviembre; versión 2.1: 21 de agosto de 2026) |
 | Autora | Sofía Pérez Vanegas |
-| Estado del proyecto | Fase 1 (análisis y diseño) cerrada · **M01 completo** · **M02 iniciado** (CU-131 y CU-132) |
+| Estado del proyecto | Análisis y diseño cerrados · **los ocho módulos del ciclo construidos** (M01, M02, M03, M04, M05, M07, M11, M14), **y además M15, los reportes de M13 y M09** · M08 y M10 cubiertos con la biblioteca · verificados en vivo |
 | Para qué sirve este documento | Explicar qué se ha hecho, dónde está cada cosa y por qué se decidió así |
 
 ---
@@ -22,7 +22,15 @@ Este documento responde tres preguntas, en este orden:
 2. **¿Por qué cada elección técnica es la que es?** — secciones 4 a 8, cada una con las alternativas que se evaluaron y por qué se descartaron.
 3. **¿Dónde está cada cosa?** — sección 9, con el nombre exacto de cada archivo y lo que contiene.
 
-No sustituye a ningún documento del proyecto: los remite. Cuando aquí se resume una decisión, la versión completa —con contexto, alternativas y consecuencias— está en `Decisiones.md`, identificada por su código `DEC-nnn`.
+No sustituye a ningún documento del proyecto: los remite. Cuando aquí se resume una decisión, la versión completa —con contexto, alternativas y consecuencias— está en `06_Decisiones`, identificada por su código `DEC-nnn`: hasta DEC-081 en `Decisiones.md`, y a partir de ahí en el extracto que señala `Indice_de_Decisiones.md`.
+
+> **Versión 3.0 (12 nov 2026).** Las secciones 2, 3, 9, 11 y 12 se actualizaron al cierre de la construcción del ciclo. Las secciones 4 a 8 y 10 explican decisiones que siguen vigentes y se conservan; donde una cifra cambió, se corrigió. El anexo conserva las revisiones anteriores y añade la sexta.
+
+> **Versión 3.3 (2 dic 2026).** La ficha muestra en sus tarjetas solo el vínculo vigente y los días de una novedad tienen que caber en sus fechas (DEC-208). El firmante pone su firma donde quiera y Recuca rechaza la que termina sin firma; los correos del sistema quedan con el texto y el diseño de producción (DEC-209). Se actualizaron las cifras de decisiones y de pruebas y el anexo añade la novena revisión.
+
+> **Versión 3.2 (1 dic 2026).** CU-018 se completó: cada vínculo laboral cerrado se consulta aparte, y la carta y la liquidación se pueden cargar después del retiro (DEC-207). Se actualizaron las cifras de decisiones y de pruebas y el anexo añade la octava revisión.
+
+> **Versión 3.1 (30 nov 2026).** M09 se construyó completo (DEC-205), con correo real por SMTP, y Recuca guarda su propia copia del PDF firmado (DEC-206). Se actualizaron las cifras de las secciones 2, 8 y 9, las secciones 11 y 12 y el anexo, que añade la séptima revisión.
 
 **Un criterio recorre todo el proyecto y conviene enunciarlo de entrada:** el riesgo principal de Recuca no es técnico, es de capacidad. Lo desarrolla **una sola persona** (§13 del documento de requisitos). Entre dos opciones válidas, siempre gana la que exige menos trabajo de operación y menos mantenimiento, aunque sea la menos sofisticada. Varias decisiones que a primera vista parecen conservadoras se explican solo con este criterio.
 
@@ -34,56 +42,66 @@ No sustituye a ningún documento del proyecto: los remite. Cuando aquí se resum
 
 | Indicador | Valor |
 |---|---:|
-| Requisitos funcionales | 124 |
+| Requisitos funcionales | 120 |
 | Reglas de negocio | 21 |
-| Casos de uso especificados | 120 |
-| Casos de uso anulados durante el análisis | 13 |
-| Módulos funcionales | 14 |
-| Decisiones de diseño registradas | 81 (DEC-001 a DEC-081, una anulada) |
-| Diagramas | 43 imágenes y 24 fuentes |
+| Casos de uso especificados | 117 |
+| Casos de uso anulados durante el análisis | 11 |
+| Módulos funcionales | 13 |
+| Decisiones registradas (diseño y construcción) | 205 (DEC-001 a DEC-209; 3 sustituidas o anuladas y 5 sustituidas parcialmente) |
+| Diagramas | 41 imágenes y 26 fuentes |
 
-Los casos de uso anulados no son un descarte: son casos que el análisis demostró innecesarios o duplicados. Están registrados con su motivo en `Catalogo_Casos_de_Uso`, sección 6, y esa lista es tan parte del análisis como los 120 que quedaron.
+Los casos de uso anulados no son un descarte: son casos que el análisis demostró innecesarios o duplicados. Están registrados con su motivo en `Catalogo_Casos_de_Uso`, sección 6, y esa lista es tan parte del análisis como los 117 que quedaron.
 
-> **Discrepancia detectada y corregida.** El resumen del catálogo decía «8 casos anulados» mientras su sección 6 listaba **13** (CU-046, 055, 056, 060 a 065, 094, 112, 114 y 125). Se corrigió el resumen a 13, que es la cifra de la sección que tiene el detalle. La fila CU-126 no cuenta entre ellos: es un identificador que nunca llegó a asignarse, no un caso anulado. Trece anulados más un identificador libre explican la diferencia entre los 133 identificadores emitidos y los 120 casos activos.
+> **Discrepancia detectada y corregida.** El resumen del catálogo decía «8 casos anulados» mientras su sección 6 listaba **11** (CU-046, 055, 056, 060 a 065, 094 y 125). Se corrigió el resumen a 11, que es la cifra de la sección que tiene el detalle. La fila CU-126 no cuenta entre ellos: es un identificador que nunca llegó a asignarse, no un caso anulado.
 
 ### 2.2 Modelo de datos — cerrado y verificado
 
 | Indicador | Valor |
 |---|---:|
-| Esquemas PostgreSQL | 15 |
+| Esquemas PostgreSQL | 14 |
 | Tablas lógicas | 83 |
-| Columnas documentadas | 690 (100 % con comentario) |
-| Restricciones CHECK | 180 |
-| Claves foráneas | 132 |
-| Restricciones UNIQUE | 46 |
+| Columnas documentadas | 705 (100 % con comentario) |
+| Restricciones CHECK | 191 |
+| Claves foráneas | 136 |
+| Restricciones UNIQUE | 44 |
 | Restricción de exclusión (traslape de contratos) | 1 |
-| Índices | 191, de los cuales 27 son parciales y, dentro de esos, 17 son además únicos |
+| Índices | 191, de los cuales 27 son parciales y, dentro de esos, 19 son además únicos |
 | Vistas de datos derivados | 5 |
 | Columnas cifradas (datos de salud) | 8 |
 | Puntos de diseño abiertos | **0** |
 
-Todas las cifras de esta tabla excluyen las particiones de la bitácora de auditoría, con el mismo criterio con que se cuentan las 83 tablas lógicas. Coinciden con las que publica el `Diccionario_Datos_Recuca_v2.0`; si en algún momento no coincidieran, la fuente de verdad es el diccionario, porque se genera desde la base.
+Todas las cifras de esta tabla excluyen las particiones de la bitácora de auditoría, con el mismo criterio con que se cuentan las 83 tablas lógicas. Son las del esquema con las 29 migraciones aplicadas (V1 a V29) y coinciden con las que publica el `Diccionario_Datos_Recuca_v2.0`, regenerado el 30 de noviembre; si en algún momento no coincidieran, la fuente de verdad es el diccionario, porque se genera desde la base.
 
-### 2.3 Construcción — M01 entregado, M02 iniciado
+### 2.3 Construcción — los ocho módulos del ciclo, M15, los reportes de M13 y M09, terminados; M08 y M10 cubiertos con la biblioteca
 
 | Indicador | Valor |
 |---|---:|
-| Módulos Maven | 4 |
-| Clases Java | 120 de producción y 13 de prueba y soporte |
-| Líneas de código Java | ≈ 9.950 |
-| Migraciones Flyway | 12 (2.713 líneas SQL) |
-| Casos de uso implementados | **los 10 de M01** y **2 de los 16 de M02** (CU-131 y CU-132) |
-| Pruebas automatizadas | 138, todas en verde |
+| Módulos Maven | 13 (núcleo compartido, arranque y once de negocio) |
+| Clases Java | 541 de producción y 54 de prueba y soporte |
+| Líneas de código Java | ≈ 64.000 |
+| Migraciones Flyway | 29 (≈ 3.400 líneas SQL) |
+| Frontend Angular | 66 pantallas y componentes con plantilla, ≈ 29.500 líneas sin contar las pruebas |
+| Casos de uso implementados | Los 67 del alcance de DEC-097 (salvo las partes que la tabla de abajo declara), más los 3 de M15, CU-116 y CU-117 de M13 y los 13 de M09 |
+| Pruebas automatizadas | **619 del backend, todas en verde** (3 dic) y 146 del frontend |
 
-Las 138 pruebas se reparten en tres niveles, y la distinción importa porque cada uno protege de un error distinto:
+| Módulo | Casos de uso | Decisiones |
+|---|---|---|
+| M01 · Seguridad | CU-001 a CU-006, CU-128 a CU-130, CU-133 | DEC-057 a DEC-081, DEC-145 a DEC-150 |
+| M02 · Empleados | CU-007 a CU-019, CU-127, CU-131, CU-132; CU-018 con la consulta de cada vínculo cerrado desde el 1 dic; tarjetas de la ficha solo con el vínculo vigente | DEC-082 a DEC-102, DEC-151 a DEC-153, DEC-207, DEC-208 |
+| M03 · Gestión documental | CU-020 a CU-030 | DEC-155 a DEC-161, DEC-165, DEC-191, DEC-193, DEC-194 |
+| M04 · Contratos | CU-031 a CU-038, con plantillas en Word (CU-034 a CU-036 reabiertos el 13 nov) | DEC-162, DEC-182, DEC-189, DEC-195, DEC-200 a DEC-202 |
+| M05 · Novedades y tiempos | CU-039 a CU-054 | DEC-166 a DEC-170, DEC-191, DEC-196, DEC-208 |
+| M07 · Asistencia | CU-057, CU-058; CU-059 solo en pantalla | DEC-171 a DEC-181, DEC-184, DEC-192 |
+| M11 · Biblioteca | CU-107 a CU-110 (sin CU-109 FA-03/FA-04) | DEC-190 |
+| M09 · Capacitaciones | CU-071 a CU-083: plan anual, sesiones con QR, convocatoria por bandeja y correo, cuestionarios, evidencias, externas e inducción | DEC-205 |
+| M14 · Notificaciones | CU-119 a CU-121 | DEC-163, DEC-164 |
+| M13 · Reportes | CU-116 y CU-117, en pantalla y sin exportar (CU-118-A no se construye; CU-115 opcional) | DEC-204 |
+| M15 · Firma digital | CU-122 a CU-124, con copia propia del PDF firmado y la firma ubicada por el firmante | DEC-185 a DEC-188, DEC-190, DEC-206, DEC-209 |
+| M08 · PILA y M10 · SG-SST | Cubiertos con la biblioteca: planillas, matrices, planes y PHVA como archivos en carpetas; las gráficas de SST son el perfil sociodemográfico (CU-019) y la caracterización del ausentismo (RGH-008) | DEC-196, DEC-203 |
 
-| Nivel | Cuántas | De qué protege |
-|---|---:|---|
-| Dominio | 53 | De que una regla de negocio se implemente mal |
-| Arquitectura | 11 | De que la arquitectura se degrade sin que nadie lo note |
-| Integración | 74 | De que el código y la base de datos dejen de coincidir |
+Las pruebas siguen los mismos tres niveles de siempre —dominio, arquitectura (las once reglas de ArchUnit) e integración contra PostgreSQL real—; desde M03, además, cada módulo se prueba **por HTTP conectado como `recuca_app`**, el rol real de la aplicación, porque en septiembre apareció un defecto que solo se veía con sus privilegios (DEC-132 a DEC-135).
 
-A ellas se añaden **39 comprobaciones sobre el esquema** (`04_Base_de_datos\Esquema\pruebas\01_invariantes.sh`), que no usan la aplicación sino que atacan la base directamente: 27 son negativas —intentan violar una restricción y comprueban que el motor las rechaza— y 12 son controles positivos, que verifican que lo legítimo sí se acepta. Las segundas importan tanto como las primeras: una base que lo rechaza todo también pasaría las pruebas negativas.
+A ellas se añaden **38 comprobaciones sobre el esquema original** (`04_Base_de_datos\Esquema\pruebas\01_invariantes.sh`), que no usan la aplicación sino que atacan la base directamente: 26 son negativas —intentan violar una restricción y comprueban que el motor las rechaza— y 12 son controles positivos, que verifican que lo legítimo sí se acepta. Las restricciones añadidas después de agosto (V13 a V27) las cubren las pruebas de integración del backend.
 
 ---
 
@@ -103,10 +121,10 @@ El proyecto sigue el proceso completo de ingeniería de software. No se saltó n
 | 8 | Despliegue y respaldos | `Despliegue_y_Respaldos_Recuca` | ✅ |
 | 9 | Esquema físico | `Esquema\recuca_esquema_fisico_v2.sql` | ✅ |
 | 10 | Diccionario de datos | `Diccionario_Datos_Recuca_v2.0` | ✅ |
-| 11 | **Construcción del backend** | `07_Construcción\recuca-app` | 🔨 M01 completo · M02 en curso |
-| 12 | Frontend | — | ⬜ |
-| 13 | Pruebas de aceptación | — | ⬜ |
-| 14 | Despliegue | — | ⬜ |
+| 11 | **Construcción del backend** | `07_Construcción\recuca-app\backend` | ✅ Ocho módulos del ciclo y M15 |
+| 12 | Frontend | `07_Construcción\recuca-app\frontend` | ✅ Todas las pantallas de esos módulos |
+| 13 | Pruebas de aceptación | Revisión a mano de Sofía en el navegador, módulo por módulo | ✅ Confirmada el 12 nov 2026 |
+| 14 | Despliegue | `05_Infraestructura` | ⬜ Pendiente (ver §11) |
 
 **Por qué el modelo de dominio va antes que el MER.** El modelo de dominio pregunta *qué existe en el negocio*; el MER pregunta *cómo se guarda*. Hacerlo al revés lleva a que la estructura de tablas determine el vocabulario del negocio, que es como se acaba con un sistema donde nadie entiende por qué un campo se llama como se llama. El modelo de dominio de Recuca dejó al descubierto doce preguntas que nadie había hecho —resueltas en DEC-021 a DEC-031— y ninguna habría aparecido dibujando tablas.
 
@@ -144,21 +162,15 @@ No se eligió por costumbre. El esquema de Recuca necesita cinco capacidades con
 
 **El criterio decisivo fue la experiencia previa.** Con un solo desarrollador, el marco que ya se conoce ahorra más tiempo que cualquier ventaja técnica marginal de otro. Angular encaja además con formularios extensos —el Anexo D tiene más de cuarenta campos— y con un backend en Clean Architecture.
 
-**Alternativa evaluada y descartada: Thymeleaf con renderizado en servidor.** Habría eliminado la API REST y el despliegue separado, lo que es una reducción de trabajo real y no menor. Se descartó porque la grilla tipo hoja de cálculo de RF-HOJ-01 exige interactividad de cliente que Thymeleaf no da sin recurrir igualmente a JavaScript.
+**Alternativa evaluada y descartada: Thymeleaf con renderizado en servidor.** Habría eliminado la API REST y el despliegue separado, lo que es una reducción de trabajo real y no menor. Se descartó porque el conocimiento previo de Angular inclina el balance.
 
-### 4.4 Grilla — AG Grid Community · DEC-041
-
-**Aquí hubo un hallazgo que conviene destacar ante la dirección.** La sección 13 del documento de requisitos sugería evaluar Handsontable. **Handsontable dejó de ser software libre en 2018** y su uso comercial cuesta del orden de 999 USD por desarrollador y año. Recuca es una empresa hotelera y de restauración y el sistema es una herramienta comercial interna: encaja de lleno en el supuesto de uso comercial.
-
-Detectarlo en la fase de diseño evitó un costo recurrente que ningún documento del proyecto había presupuestado. **AG Grid Community es MIT**, sin límite de puestos ni restricciones de uso, y cubre lo que RF-HOJ-01 exige. Es el mismo tipo de problema que DEC-019 detectó con la licencia AGPL de ONLYOFFICE.
-
-### 4.5 Alojamiento — Railway, plan Hobby · DEC-042
+### 4.4 Alojamiento — Railway, plan Hobby · DEC-042
 
 Entre 12 y 20 USD al mes. El factor determinante en la comparación fue la **recuperación a un punto en el tiempo**: poder restaurar la base al estado que tenía en un instante concreto, no solo al último respaldo. Para un sistema con datos de veinte años de retención legal, esa diferencia es la que separa perder una hora de trabajo de perder un día.
 
 El análisis completo está en `Despliegue_y_Respaldos_Recuca`.
 
-### 4.6 Respaldos — esquema abuelo-padre-hijo local · DEC-043
+### 4.5 Respaldos — esquema abuelo-padre-hijo local · DEC-043
 
 Cifrado AES-256 y credenciales protegidas con DPAPI. Los tres scripts de PowerShell están en `Scripts_Respaldo\`, e incluyen uno de **verificación de restauración**: un respaldo que nadie ha probado restaurar no es un respaldo, es una suposición.
 
@@ -170,7 +182,7 @@ Cifrado AES-256 y credenciales protegidas con DPAPI. Los tres scripts de PowerSh
 
 **Decisión.** Una sola aplicación desplegable, dividida internamente en módulos que corresponden uno a uno con los contextos delimitados del negocio.
 
-**Por qué no microservicios.** Los catorce módulos serían catorce despliegues, catorce conjuntos de registros y catorce puntos de fallo de red que hoy son llamadas a métodos. Con un solo desarrollador, eso no es escalabilidad: es carga operativa sin contrapartida. Recuca tiene decenas de usuarios, no millones.
+**Por qué no microservicios.** Los trece módulos serían trece despliegues, trece conjuntos de registros y trece puntos de fallo de red que hoy son llamadas a métodos. Con un solo desarrollador, eso no es escalabilidad: es carga operativa sin contrapartida. Recuca tiene decenas de usuarios, no millones.
 
 **Por qué modular de todos modos.** Un monolito sin fronteras internas se convierte en una maraña en la que cambiar el módulo de contratos rompe el de asistencia. Las fronteras están declaradas en `Arquitectura.md` §3 y —esto es lo importante— **se verifican automáticamente** (sección 5.3).
 
@@ -216,7 +228,7 @@ Es, en la práctica, la respuesta a «¿cómo sabemos que la arquitectura docume
 
 ### 5.4 Un esquema PostgreSQL por contexto
 
-Los quince esquemas de la base reflejan los contextos del dominio. No es cosmético: hace que la frontera entre módulos sea visible también en la base, y que una consulta que cruza contextos sea evidente al leerla en vez de pasar desapercibida entre ochenta y tres tablas planas.
+Los catorce esquemas de la base reflejan los contextos del dominio. No es cosmético: hace que la frontera entre módulos sea visible también en la base, y que una consulta que cruza contextos sea evidente al leerla en vez de pasar desapercibida entre ochenta y tres tablas planas.
 
 ---
 
@@ -263,7 +275,7 @@ Las seis reglas anteriores se verificaron con pruebas negativas —intentar viol
 
 **Por qué.** Un diccionario escrito a mano empieza a mentir en la primera modificación del esquema que alguien olvide reflejar, y a partir de ahí nadie sabe qué parte es cierta. Generado desde la base, **no puede divergir**: si el esquema cambia y el documento no, es que nadie lo regeneró, y eso se ve. Las 690 columnas tienen comentario, y una prueba automatizada verifica que sigan teniéndolo.
 
-Lo mismo aplica a los dieciséis diagramas entidad-relación: se generan desde el catálogo con `gen_mer.py`. Sus fuentes están en `Diagramas\fuente\`.
+Lo mismo aplica a los quince diagramas entidad-relación: se generan desde el catálogo con `gen_mer.py`. Sus fuentes están en `Diagramas\fuente\`.
 
 ---
 
@@ -323,11 +335,11 @@ Cuando el correo no existe y cuando la contraseña es incorrecta, el sistema res
 
 **Es una decisión, no una comodidad.** El esquema depende de `citext`, `EXCLUDE USING gist`, índices únicos parciales, particionado y `daterange`. Una prueba contra H2 pasaría en verde **sin haber ejercitado ninguna de las restricciones que sostienen las reglas de negocio**.
 
-Eso es peor que no probar: da confianza sin fundamento. Testcontainers levanta un PostgreSQL real, aplica las doce migraciones y ejecuta las pruebas contra él.
+Eso es peor que no probar: da confianza sin fundamento. Testcontainers levanta un PostgreSQL real, aplica las veintinueve migraciones y ejecuta las pruebas contra él.
 
 ### 8.2 Las migraciones se verifican contra el diccionario
 
-Una prueba comprueba que la base creada tenga los 15 esquemas, las 83 tablas y las 4 extensiones, y que **ninguna columna quede sin comentario**. Es la prueba que evita la avería más silenciosa de todas: que el documento de diseño diga una cosa y la base creada diga otra.
+Una prueba comprueba que la base creada tenga los 14 esquemas, las 83 tablas y las 4 extensiones, y que **ninguna columna quede sin comentario**. Es la prueba que evita la avería más silenciosa de todas: que el documento de diseño diga una cosa y la base creada diga otra.
 
 ### 8.3 Defectos encontrados y corregidos
 
@@ -355,11 +367,11 @@ leerlas en orden es recorrer el proyecto desde la primera pregunta hasta el cód
 RECUCA\
 ├── 01_Análisis\           Qué debe hacer el sistema
 ├── 02_Casos_de_uso\       Cómo lo hace, caso por caso — un archivo por módulo
-├── 03_Diseño\             Modelo de dominio, arquitectura, MER y los 43 diagramas
-├── 04_Base_de_datos\      Diccionario de datos y el esquema físico ejecutable
+├── 03_Diseño\             Modelo de dominio, arquitectura, MER y los 41 diagramas
+├── 04_Base_de_datos\      Diccionario de datos y el esquema físico original
 ├── 05_Infraestructura\    Stack, despliegue, respaldos y sus guiones
-├── 06_Decisiones\         Las 81 decisiones, con sus alternativas descartadas
-├── 07_Construcción\       El código del backend y el arranque del módulo en curso
+├── 06_Decisiones\         Las 205 decisiones; se empieza por Indice_de_Decisiones.md
+├── 07_Construcción\       El código: backend y frontend en recuca-app
 └── 08_Sustentación\       Este documento
 ```
 
@@ -372,10 +384,10 @@ el orden en que conviene leerlas.
 
 | Archivo | Qué contiene | Cuándo se consulta |
 |---|---|---|
-| `Analisis_Requisitos_Recuca_v3.1.docx` | **Documento maestro.** 124 requisitos funcionales, requisitos no funcionales, alcance y anexos A a H | Ante cualquier duda sobre qué debe hacer el sistema |
+| `Analisis_Requisitos_Recuca_v3.1.docx` | **Documento maestro.** 120 requisitos funcionales, requisitos no funcionales, alcance y anexos A a H | Ante cualquier duda sobre qué debe hacer el sistema |
 | `ReglasNegocio.md.docx` | Las 21 reglas, con su tipo, requisitos y casos de uso afectados | Al implementar una validación |
 | `Glosario.md.docx` | Vocabulario del negocio | Al nombrar cualquier cosa |
-| `Catalogo_Casos_de_Uso.md.docx` | Índice de los 120 casos de uso, distribución por módulo y **orden de desarrollo** | Al planificar qué sigue |
+| `Catalogo_Casos_de_Uso.md.docx` | Índice de los 117 casos de uso, distribución por módulo y **orden de desarrollo** | Al planificar qué sigue |
 | `PreguntasPendientes.md.docx` | Preguntas abiertas hacia el cliente | En cada reunión con Recuca |
 
 **Y los demás documentos, en la carpeta de su etapa:**
@@ -406,8 +418,7 @@ Un archivo por módulo, cada caso de uso con nombre, objetivo, actores, disparad
 | `M09_Capacitaciones.md.docx` | Capacitaciones | 13 | Could |
 | `M10_Sistema_Gestion_SST.md.docx` | Sistema de gestión SST | 22 | Could |
 | `M11_Biblioteca_Documental.md.docx` | Biblioteca documental | 4 | Must |
-| `M12_Hoja_de_Calculo.md.docx` | Hoja de cálculo / matrices | 2 | Should |
-| `M13_Reportes.md.docx` | Reportes | 5 | Should |
+| `M13_Reportes.md.docx` | Reportes | 4 | Should |
 | `M14_Notificaciones.md.docx` | Notificaciones | 3 | Must |
 | `M15_Firma_Digital.md.docx` | Firma digital | 3 | Should |
 
@@ -420,8 +431,8 @@ Un archivo por módulo, cada caso de uso con nombre, objetivo, actores, disparad
 | `ModeloDominio_Recuca_Bloque1..4.docx` | Modelo de dominio: agregados, entidades, objetos de valor e invariantes |
 | `MER_Recuca_Parte1.docx` | **Criterios de traducción C1 a C11**, convenciones de nombres y primera parte del modelo |
 | `MER_Recuca_Parte2.docx` | Entidades por contexto, aplicando los criterios de la Parte 1 |
-| `MER_Recuca_Parte3_Diagramas.docx` | Los 16 diagramas MER y cómo se generan |
-| `Diccionario_Datos_Recuca_v2.0.docx` | **Diccionario completo**: 83 tablas, 690 columnas, tipos, restricciones e índices |
+| `MER_Recuca_Parte3_Diagramas.docx` | Los 15 diagramas MER y cómo se generan |
+| `Diccionario_Datos_Recuca_v2.0.docx` | **Diccionario completo**: 83 tablas, 705 columnas, tipos, restricciones e índices |
 | `Diccionario_Datos_Recuca_v2.0.md` | Lo mismo en Markdown, para búsquedas y control de versiones |
 
 ### 9.4 Carpeta `04_Base_de_datos\Esquema\` — el esquema físico
@@ -432,44 +443,54 @@ Un archivo por módulo, cada caso de uso con nombre, objetivo, actores, disparad
 | `01_base_empleados.sql` … `09_vistas_carga_privilegios.sql` | El mismo esquema troceado por contexto, para lectura y revisión |
 | `gen_dicc_v2.py` | Extrae del catálogo de PostgreSQL la estructura y los comentarios |
 | `gen_md_v2.py` | Genera el diccionario en Markdown a partir de lo anterior |
-| `gen_mer.py` | Genera los dieciséis diagramas entidad-relación desde el catálogo |
+| `gen_mer.py` | Genera los quince diagramas entidad-relación desde el catálogo |
 | `pruebas\00_semilla_pruebas.sql` | Datos mínimos para las pruebas del esquema |
-| `pruebas\01_invariantes.sh` | **39 comprobaciones de invariantes**: 27 negativas —intentan violar una regla y comprueban que la base las rechaza— y 12 positivas, que comprueban que lo legítimo sí se acepta |
+| `pruebas\01_invariantes.sh` | **38 comprobaciones de invariantes**: 26 negativas —intentan violar una regla y comprueban que la base las rechaza— y 12 positivas, que comprueban que lo legítimo sí se acepta |
 
-### 9.5 Carpeta `03_Diseño\Diagramas\` — 43 diagramas
+### 9.5 Carpeta `03_Diseño\Diagramas\` — 41 diagramas
 
 `INDICE.md` describe cada uno. Las familias:
 
 | Familia | Cuántos | Qué muestran |
 |---|---:|---|
-| `MER_00..15` | 16 | Modelo entidad-relación por módulo |
-| `Contexto*` | 15 | Modelo de dominio de cada contexto: agregados, entidades y objetos de valor |
+| `MER_00..15` | 15 | Modelo entidad-relación por módulo |
+| `Contexto*` | 14 | Modelo de dominio de cada contexto: agregados, entidades y objetos de valor |
 | `MapaContextos*` | 4 | Dependencias entre contextos y con sistemas externos |
 | `CicloDeVida*` | 7 | Máquinas de estados de los agregados con transiciones restringidas |
 | `DESP_01` | 1 | Piezas del despliegue |
 
-**Los dieciséis diagramas MER se generan, no se dibujan**, con `04_Base_de_datos\Esquema\gen_mer.py` a partir del catálogo de la base; sus fuentes `.mmd` están en `fuente\`. Si el esquema cambia y el diagrama no, el diagrama está mal y se regenera.
+**Los quince diagramas MER se generan, no se dibujan**, con `04_Base_de_datos\Esquema\gen_mer.py` a partir del catálogo de la base; sus fuentes `.mmd` están en `fuente\`. Si el esquema cambia y el diagrama no, el diagrama está mal y se regenera.
 
-De los veintisiete restantes, **ocho también se generan** desde fuente `.mmd`: las cinco máquinas de estado derivadas de las restricciones `CHECK` del esquema —contrato, cuenta de acceso, documento del empleado, solicitud de firma y solicitud de habilitación—, los dos diagramas de clases de M09 y M10, y el de despliegue. Los otros diecinueve **se dibujaron a mano** y no tienen fuente: describen el dominio y las fronteras entre módulos, que no son derivables de la base.
+De los veintiséis restantes, **once también se generan** desde fuente `.mmd`: las cinco máquinas de estado derivadas de las restricciones `CHECK` del esquema —contrato, cuenta de acceso, documento del empleado, solicitud de firma y solicitud de habilitación—, los dos diagramas de clases de M09 y M10, el de despliegue y tres mapas de contexto. Los otros quince **se dibujaron a mano** y no tienen fuente: describen el dominio y las fronteras entre módulos, que no son derivables de la base.
 
 Es la diferencia práctica que conviene tener presente: los diagramas generados no pueden quedar desactualizados sin que se note, los dibujados sí, y por eso hay que revisarlos cada vez que el diseño cambia.
 
-### 9.6 Carpeta `07_Construcción\recuca-app\` — el backend
+### 9.6 Carpeta `07_Construcción\recuca-app\` — el código
 
 ```
 recuca-app/
 ├── pom.xml                       Padre. Importa el BOM de Spring, no hereda de él
-├── LEEME.md                      Cómo compilar, arrancar y aprovisionar
+├── LEEME.md                      Cómo compilar y arrancar, endpoints de todos los módulos, estado
 ├── .env.ejemplo                  Plantilla de variables; el .env real no se versiona
 ├── backend/
-│   ├── recuca-compartido/        Núcleo compartido. 18 clases, CERO dependencias
-│   ├── recuca-seguridad/         M01. 45 clases de dominio y aplicación (+3 de prueba), sin Spring
-│   ├── recuca-empleados/         M02. 10 clases de dominio y aplicación (+2 de prueba), sin Spring
-│   └── recuca-arranque/          43 clases de producción (+6 de prueba): adaptadores, web, configuración
-│       └── src/main/resources/db/migration/    Las 12 migraciones Flyway
-├── puesta_en_marcha/             Guion de instalación inicial (DEC-078). NO son migraciones
-└── frontend/                     Angular 22 (pendiente)
+│   ├── recuca-compartido/        Núcleo compartido. CERO dependencias
+│   ├── recuca-seguridad/         M01 · dominio y aplicación, sin Spring
+│   ├── recuca-empleados/         M02 · ídem
+│   ├── recuca-documental/        M03 · ídem
+│   ├── recuca-contratos/         M04 · ídem
+│   ├── recuca-novedades/         M05 · ídem
+│   ├── recuca-asistencia/        M07 · ídem
+│   ├── recuca-biblioteca/        M11 · ídem
+│   ├── recuca-notificaciones/    M14 · ídem
+│   ├── recuca-firma/             M15 · ídem
+│   ├── recuca-reportes/          M13 · solo lectura: dos puertos y ninguna entidad
+│   └── recuca-arranque/          Adaptadores, controladores, persistencia, tareas programadas
+│       └── src/main/resources/db/migration/    Las 27 migraciones Flyway
+├── puesta_en_marcha/             Semilla del administrador y arrancar_backend.ps1. NO son migraciones
+└── frontend/recuca-web/          Angular 22: nucleo/ (un servicio por módulo) y paginas/
 ```
+
+La tabla que sigue usa `recuca-seguridad` como ejemplo; vale igual para cualquier módulo de negocio.
 
 **Dónde va cada tipo de cosa** — esta es la tabla que conviene tener a mano al escribir código nuevo:
 
@@ -490,11 +511,12 @@ recuca-app/
 
 | Archivo | Qué contiene |
 |---|---|
-| `Decisiones.md.docx` | **El registro completo**: las 81 decisiones, cada una con contexto, alternativas evaluadas, decisión y consecuencias. Es el documento que responde a «¿por qué?» sobre cualquier parte del sistema |
-| `Extractos_por_tanda\` | Las mismas decisiones agrupadas por el momento en que se tomaron (DEC-057 a 064, 065 a 072, 073 a 078, 079 a 080). Sirven para revisar solo lo nuevo desde la última vez, sin releer el registro entero |
+| `Indice_de_Decisiones.md` | **La puerta de entrada.** Las 205 decisiones, una fila cada una, agrupadas por bloque; dice dónde está el texto completo de cada una, cuáles ya no están vigentes y qué queda pendiente (hoy, nada). El número de una decisión nueva se toma de aquí |
+| `Decisiones.md` y su `.docx` | El registro consolidado: el texto completo de las 205 decisiones, con contexto, alternativas, decisión y consecuencias. DEC-001 a DEC-081 se escribieron ahí directamente; desde DEC-082 reúne, copiados sin redactar de nuevo, los extractos de cada tanda (completado el 12 nov) |
+| `Extractos_por_tanda\` | DEC-057 a DEC-102, en `.docx`, agrupadas por el momento en que se tomaron |
+| `Decisiones_DEC-nnn….md` | DEC-103 en adelante, un extracto en Markdown por tanda |
 
-**Los extractos no son otra fuente de verdad.** Se generan del registro completo y existen
-para que una revisión pueda acotarse. Si alguno discrepara, manda `Decisiones.md.docx`.
+**Si dos fuentes discrepan, manda el extracto de la tanda** sobre qué dice una decisión, y el índice sobre cuáles existen y si siguen vigentes.
 
 ### 9.8 Carpeta `05_Infraestructura\Scripts_Respaldo\`
 
@@ -531,74 +553,69 @@ Es la pregunta que suele aparecer en una revisión: *«¿cómo sé que el requis
 
 ## 11. Lo que falta, y en qué orden
 
-### 11.1 Orden de desarrollo
+### 11.1 Lo que se construyó, y en qué orden
 
-Está fijado en `Catalogo_Casos_de_Uso` §7 y responde a dependencias reales, no a preferencias:
+El orden de `Catalogo_Casos_de_Uso` §7 se ajustó dos veces, cada una con su decisión: DEC-097 recortó el alcance del ciclo a ocho módulos, y DEC-147 y DEC-171 reordenaron el bloque 2. M15 no estaba en el recorte y se adelantó porque M04 y M10 lo esperaban (DEC-185).
 
-| Bloque | Módulos | Por qué en ese orden | Estado |
-|---|---|---|---|
-| **1** | M01 → M02 → M03 → M04 | Todos dependen de la autenticación. Documento y contrato no existen sin empleado | ✅ M01 · ⬜ M02 |
-| **2** | M14 → M05 → M11 | M14 se adelanta porque M03 y M04 ya invocan notificaciones | ⬜ |
-| **3** | M13 → M12 → M08 → M15 → M07 | M13 antes que M12 porque M12 reutiliza sus subprocesos. M15 y M07 al final por depender de terceros | ⬜ |
-| **4** | M09 → M10 | Las inducciones de SST dependen de la mecánica de capacitaciones | ⬜ |
-
-### 11.2 Lo inmediato
-
-**M01 está terminado.** Los diez casos de uso del módulo funcionan:
-
-| Caso de uso | Qué hace |
-|---|---|
-| CU-133 | Aprovisionar las cuentas administradoras |
-| CU-001 | Autenticar usuario en el sistema |
-| CU-002 | Cerrar sesión |
-| CU-003 | Crear cuenta de acceso individual, con corrección de correo y rehabilitación por reingreso |
-| CU-004 | Deshabilitar cuenta por retiro |
-| CU-005 | Consultar la bitácora de auditoría |
-| CU-006 | Consultar roles y su matriz de permisos |
-| CU-128 | Recuperar contraseña olvidada |
-| CU-129 | Cambiar la contraseña propia |
-| CU-130 | Restablecer la contraseña de un empleado |
-
-**Lo que sigue es M02, gestión de empleados**, que son dieciséis casos de uso y el agregado raíz del sistema: documentos, contratos, novedades y capacitaciones cuelgan de él. Dos piezas de M01 quedan a la espera de M02 para completarse: CU-004 solo deshabilita la cuenta y cierra las sesiones, y la cancelación en cascada de los procesos en curso llegará con los módulos que los poseen.
-
-**Cuatro carencias señaladas dentro del código**, cada una con el requisito que la exige, para que la deuda sea visible y no una sorpresa:
-
-1. Los avisos de seguridad **no se envían**: se escriben en la traza. RF-USR-15 exige correo y eso es M14. Tiene una consecuencia práctica que conviene decir en voz alta: **CU-128 emite el enlace de recuperación pero no llega a nadie** hasta que M14 exista.
-2. El contraste contra contraseñas filtradas usa una lista local corta. La versión definitiva debe consultar Have I Been Pwned por k-anonimato.
-3. El aseo de sesiones expiradas existe pero nadie lo invoca aún.
-4. CU-004 deshabilita la cuenta y cierra las sesiones, que es lo prioritario, pero no cancela las solicitudes ni los ausentismos en curso: pertenecen a módulos que aún no existen.
-
-### 11.3 Dependencias externas — lo único que no depende del equipo
-
-| Pendiente | Bloquea | Qué hace falta |
+| Orden real | Módulo | Cerrado |
 |---|---|---|
-| Proveedor y costos de firma digital | M15 | Decisión comercial de Recuca |
-| Modelo de API de Hikvision, autenticación y mapeo de identidad | M07 | Confirmación técnica del proveedor |
-| Firma formal de aceptación del alcance del módulo SST | M10 | Firma del cliente |
+| 1 | M01 · Seguridad | Agosto |
+| 2 | M02 · Empleados | 26 ago (backend) · 22 sep (frontend) |
+| 3 | M03 · Gestión documental | 23 sep |
+| 4 | M04 · Contratos (simplificado) | 23 sep |
+| 5 | M14 · Notificaciones | 23 sep |
+| 6 | M05 · Novedades y tiempos | 24 sep |
+| 7 | M07 · Asistencia | 1 oct |
+| 8 | M15 · Firma digital | 19 oct |
+| 9 | M11 · Biblioteca documental | 19 oct |
+| — | Ampliaciones a pedido de Sofía (periodo de prueba, «Otro», alertas de atraso, RGH-008) | 9 nov |
+| 10 | M13 · Reportes de asistencia y de ausentismos, sin exportar | 17 nov |
+| 11 | M09 · Capacitaciones, con QR y correo real (DEC-205) | 23 nov (verificado en vivo el 30 nov) |
+| — | Copia propia del PDF firmado (DEC-206) | 27 nov |
+| — | CU-018 completo: consulta de cada vínculo cerrado y carga después del retiro (DEC-207) | 1 dic |
+| — | Ficha solo con el vínculo vigente y días dentro del rango (DEC-208) | 2 dic |
+| — | Firma ubicada por el firmante y correos de producción (DEC-209) | 2 dic |
 
-**Ninguna de las tres bloquea nada de lo que sigue.** El adaptador de Hikvision está declarado como puerto en `Arquitectura.md` §3, de modo que el resto del sistema no lo conoce y el día que se confirme la API solo hay que escribir el adaptador. Para el proveedor de firma la §3 nombra la integración pero **no declara el puerto de forma explícita**: conviene hacerlo antes de empezar M15, para que la elección de proveedor no se filtre al resto del código. Ambos módulos están ubicados al final del orden de desarrollo precisamente por depender de terceros.
+### 11.2 Lo que queda fuera de este ciclo, a propósito
 
-### 11.4 Huecos menores
+- **La exportación de reportes (CU-118-A)**, por decisión de Sofía (DEC-204): la exportación que la empresa necesita ya la da la caracterización de ausentismo RGH-008. Los reportes de asistencia y de ausentismos (CU-116, CU-117) sí están construidos, en pantalla. CU-115 (vencimientos) sigue opcional.
+- **M08 y M10**, cubiertos con la biblioteca por decisión de Sofía (DEC-203): no se construyen como módulos. Sus tablas existen y están vacías.
+- **CU-109 FA-03 y FA-04 de M11** (exportar e importar carpetas completas, la migración desde Google Drive).
+- **CU-059 en el backend**: las horas trabajadas se calculan en pantalla.
 
-Los cuatro huecos de diagramas que este documento señalaba en su versión 1.0 **quedaron cerrados**: los dos diagramas de clases que faltaban (gestión de M10, capacitación externa e inducción de M09), las cuatro máquinas de estado pendientes y la imagen del diagrama de despliegue. El detalle está en `03_Diseño\Diagramas\INDICE.md`.
+### 11.3 Dependencias externas — resueltas las tres
 
-**No queda ninguno.** El único pendiente de limpieza que señalaba la versión 1.0 —un directorio `.github\modernize\` ajeno al proyecto y los directorios `target\` de compilación— se retiró de la carpeta de entrega el 21 de agosto de 2026.
+| Pendiente | Cómo se resolvió |
+|---|---|
+| Proveedor y costos de firma digital (M15) | OpenSign autoalojado en vez de Viafirma, **por el costo de Viafirma**: volumen mensual mínimo sin verificar y un redondeo que multiplicaba el costo (DEC-183, DEC-185) |
+| API de Hikvision (M07) | Hik-Connect for Teams OpenAPI, por la nube de Hikvision, porque el terminal no es alcanzable desde donde corre el backend (DEC-172 a DEC-178) |
+| Aceptación del alcance de SST (M10) | Firmada, antes del 12 de noviembre de 2026; M10 quedó cubierto con la biblioteca (DEC-203) |
+
+El puerto de firma digital que esta sección pedía declarar antes de empezar M15 se declaró (`ProveedorDeFirmaDigital`): cambiar de OpenSign a otro proveedor es escribir un adaptador nuevo, sin tocar el dominio.
+
+### 11.4 Lo que falta para producción
+
+1. **Despliegue**: gestor de secretos, base gestionada y almacenamiento de archivos (`05_Infraestructura`).
+2. **Gotenberg y su variable `RECUCA_GOTENBERG_URL`**: sin ella el backend no arranca (DEC-202).
+3. **Una instancia propia de OpenSign**: la de desarrollo está versionada en `puesta_en_marcha/opensign/`, pero usa certificado de prueba, MailHog e imágenes sin versión fija.
+4. **La fusión de `develop` a `main`**, que DEC-154 retiene hasta que Sofía la autorice.
+5. **Una cuenta de correo propia para el SMTP** (`RECUCA_SMTP_*`). En desarrollo se usa una cuenta de Gmail con contraseña de aplicación, que Google puede revocar.
 
 ---
 
 ## 12. Resumen para la dirección
 
-**Qué se ha hecho.** El análisis y el diseño están cerrados y verificados: 124 requisitos, 21 reglas de negocio, 120 casos de uso especificados, 81 decisiones documentadas y un modelo de datos de 83 tablas sin ningún punto de diseño abierto. **El módulo de seguridad está terminado** —sus diez casos de uso funcionan— y **M02 está empezado**: sus dos primeros casos de uso, los catálogos de cargos y paramétricos, de los que depende todo lo demás del módulo, con 138 pruebas automatizadas en verde más 39 comprobaciones de invariantes sobre el esquema —27 negativas, que verifican que la base rechaza lo que debe rechazar, y 12 positivas, que verifican que acepta lo que debe aceptar—.
+**Qué se ha hecho.** El análisis y el diseño están cerrados: 120 requisitos, 21 reglas de negocio, 117 casos de uso especificados y un modelo de datos de 78 tablas (83 en la base actual). **Los ocho módulos comprometidos para este ciclo están construidos** —seguridad, empleados, gestión documental, contratos, novedades y tiempos, asistencia con Hikvision, biblioteca documental y notificaciones— **y además la firma digital, los reportes de asistencia y de ausentismos y las capacitaciones**, con backend, pantallas y 619 pruebas automatizadas en verde. El sistema envía correo real (convocatorias con QR, credenciales, recuperación de contraseña e invitaciones a firmar). M04 quedó completo, con plantillas en Word, y SST y PILA quedaron cubiertos con la biblioteca. Sofía revisó a mano cada módulo contra el sistema real, incluida una firma de punta a punta; los reportes, del 17 de noviembre, están pendientes de su revisión. Las capacitaciones se verificaron en vivo con ella entre el 23 y el 30 de noviembre.
 
 **Qué distingue este trabajo de una implementación al uso.**
 
-- **Cada decisión está registrada con sus alternativas.** No hay elecciones sin justificar; hay 81 decisiones numeradas que se pueden auditar una por una.
+- **Cada decisión está registrada con sus alternativas**: 205 decisiones numeradas que se pueden auditar una por una, con un índice que dice cuáles siguen vigentes.
 - **Las reglas de negocio las hace cumplir la base de datos**, no el código. Un dato inconsistente no puede entrar, venga por donde venga.
 - **La arquitectura documentada es verificable**: once reglas se comprueban solas en cada compilación, incluida la frontera entre módulos.
-- **La documentación no puede mentir**: el diccionario de datos y los diagramas se generan desde la base.
-- **Se detectó un problema de licencias** en la fase de diseño que habría costado cerca de 1.000 USD anuales recurrentes.
+- **La documentación no puede mentir**: el diccionario de datos y los diagramas MER se generan desde la base.
+- **Se evitó un costo recurrente**: el modelo de cobro de Viafirma, sustituido por OpenSign autoalojado.
 
-**Qué falta.** Avanzar por el orden ya establecido dentro de M02, gestión de empleados, que es el agregado raíz del que cuelgan documentos, contratos, novedades y capacitaciones: quedan catorce de sus dieciséis casos de uso, empezando por el registro del empleado (CU-007). Tres dependencias externas —proveedor de firma digital, API de Hikvision y firma de aceptación del alcance de SST— siguen abiertas; afectan a M15, M07 y M10, todos posteriores, y ninguna bloquea el trabajo en curso.
+**Qué falta.** Desplegar en producción (secretos, Gotenberg, instancia propia de OpenSign, cuenta de correo propia) y fusionar `develop` a `main` cuando Sofía lo autorice. No queda ningún módulo por construir ni ninguna dependencia externa abierta.
 
 ---
 
@@ -617,7 +634,7 @@ Ninguna cifra de este documento se escribió de memoria. Todas se comprobaron co
 
 La revisión encontró **once errores y once imprecisiones** en el borrador, todos corregidos. Vale la pena nombrar los tres de más peso, porque tres de ellos no nacieron aquí sino en documentos anteriores, y quedaron corregidos también en su origen:
 
-1. **El número de requisitos funcionales era 124, no 121.** Tres requisitos de SST viven en una tabla con formato distinto y se escapaban al contarlos.
+1. **El número de requisitos funcionales era 120, no 117.** Tres requisitos de SST viven en una tabla con formato distinto y se escapaban al contarlos.
 2. **Tres invariantes del modelo estaban citadas como reglas de negocio que tratan de otra cosa.** El no traslape de contratos se atribuía a RN-09, que habla del acceso del empleado a su historial de asistencia. El error venía de `DEC-050` y del script de pruebas del esquema; se corrigió en los tres sitios.
 3. **El recuento de pruebas omitía las de migraciones.** Son 53, no 47.
 
@@ -792,3 +809,29 @@ precisión añadida: los errores no están donde se pone atención, sino en las 
 la costura más traicionera es la que hay entre lo que un comentario afirma y lo que el
 código hace. Un comentario equivocado no es un defecto menor de documentación: es una
 prueba falsa que nadie ejecuta.
+
+### Sexta revisión · versión 3.0, al cierre de la construcción (12 nov 2026)
+
+Las cifras de las secciones 2.2 y 2.3 se tomaron del catálogo de una base con las 25 migraciones aplicadas, de un conteo sobre el repositorio y de los informes de Surefire de una ejecución completa de la suite el mismo día (520 pruebas, 0 fallos). Al preparar esta versión se encontraron, y se corrigieron en su origen, estos vacíos de documentación:
+
+1. **Seis tandas de código sin decisión registrada** (19 oct a 9 nov). Se reconstruyeron como DEC-190 a DEC-196 a partir de los mensajes de commit, las migraciones y el javadoc.
+2. **El motivo de elegir OpenSign no constaba** (DEC-185 lo advertía). Confirmado por Sofía: el costo de Viafirma.
+3. **El README raíz, el LEEME del backend y esta sustentación describían el proyecto de agosto o septiembre.** El LEEME del backend solo documentaba los endpoints de M01 y M02.
+4. **Faltaba `.env.ejemplo`**, que tres documentos mandaban copiar, y ni la guía ni `arrancar_backend.ps1` contemplaban las siete variables de Hik-Connect y OpenSign sin las cuales el backend no arranca.
+5. **El diccionario de datos no incluía V13 a V25.** Se regeneró con sus propios guiones contra la base real.
+
+### Séptima revisión · versión 3.1, con M09 y la copia del PDF firmado (30 nov 2026)
+
+Las cifras de la sección 2.2 se tomaron del catálogo de la base local con las 29 migraciones aplicadas, con los mismos guiones que regeneraron el diccionario ese día. Las de la sección 2.3 salen de un conteo sobre el repositorio y de la ejecución completa de la suite del 27 de noviembre (609 pruebas, 0 fallos); la prueba de migraciones exige las 83 tablas. Al prepararla:
+
+1. **Este documento seguía dando a M09 por aplazado y al correo por inexistente.** DEC-205 construyó los dos; las secciones 11 y 12 se reescribieron en esa parte.
+2. **El registro consolidado no tenía DEC-205 ni DEC-206.** Se copiaron completos al final de la Parte II y se regeneró su `.docx`.
+3. **El diccionario de datos no incluía V28 ni V29.** Se regeneró contra la base real.
+
+### Octava revisión · versión 3.2, con CU-018 completo (1 dic 2026)
+
+En la revisión en vivo del 1 de diciembre, la ficha de un empleado que reingresó decía que la consulta de sus vínculos cerrados era «CU-018, pendiente de construcción», mientras este documento daba M02 por completo. Era cierto solo a medias: el listado de retirados existía, pero no la consulta de cada vínculo cerrado con sus documentos, contratos, novedades y capacitaciones. Al mismo tiempo apareció que CU-017 FA-01 no se podía cumplir: después del retiro, la carta y la liquidación ya no se podían cargar. Las dos cosas se construyeron (DEC-207) y la suite completa quedó en 615 pruebas, 0 fallos. La lección: un «completo» en un resumen se contrasta contra todos los flujos del caso de uso, no solo contra el principal.
+
+### Novena revisión · versión 3.3, ficha, firma y correos (2 dic 2026)
+
+La revisión en vivo del 1 y 2 de diciembre dejó tres hallazgos. Las tarjetas de contratos y novedades de la ficha mezclaban vínculos cerrados con el vigente, y una novedad podía registrar más días de los que caben entre sus fechas; las dos cosas se corrigieron (DEC-208). El recuadro de firma que Recuca mandaba a OpenSign quedaba fijo en una esquina; ahora el firmante pone la firma donde quiera, y como OpenSign deja finalizar sin firmar, Recuca revisa el resultado y rechaza la solicitud que llega sin firma para reenviarla (DEC-209). Al probarlo, dos invitaciones llegaron con correos idénticos y con el nombre de la cuenta de prueba de OpenSign: todos los correos del sistema se reescribieron con el texto y el diseño de producción. La lección: los correos son parte de la interfaz y se revisan con el mismo cuidado que una pantalla.

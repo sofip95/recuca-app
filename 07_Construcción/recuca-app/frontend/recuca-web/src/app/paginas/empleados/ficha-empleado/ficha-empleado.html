@@ -78,6 +78,20 @@
         <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'historial']">
           Historial de cambios
         </a>
+        <!-- CU-021 (M03) · solo con empleado activo (RN-11, CU-021 FE-03). -->
+        <a
+          class="boton boton--secundario boton--sm"
+          [routerLink]="['/empleados', f.id, 'documentos', 'nuevo']"
+        >
+          Cargar documento
+        </a>
+        <!-- CU-022 (M03) · pedirle al empleado que cargue uno él mismo, bajo solicitud. -->
+        <a
+          class="boton boton--secundario boton--sm"
+          [routerLink]="['/empleados', f.id, 'solicitudes-de-carga', 'nueva']"
+        >
+          Solicitar documento
+        </a>
         <a class="boton boton--secundario boton--sm" [routerLink]="['/empleados', f.id, 'retiro']">
           Registrar retiro
         </a>
@@ -161,7 +175,7 @@
               {{ etiquetaTipoContrato[tc] }}
             } @else {
               <span class="dato__v--pendiente"
-                >Pendiente · el módulo de contratos (M04) no existe</span
+                >Sin contrato vigente registrado</span
               >
             }
           </dd>
@@ -382,6 +396,55 @@
           Este empleado no tiene cuenta de acceso. La cuenta se crea aparte, con CU-003 (DEC-017).
         </p>
       }
+
+      <!-- CU-003 y CU-130 (DEC-146). Vive dentro de la tarjeta, no en una pantalla aparte:
+           no hay endpoint que liste cuentas, y la ficha ya sabe si el empleado tiene una. -->
+      <recuca-acciones-de-cuenta
+        [empleadoId]="f.id"
+        [nombre]="f.ficha.identidad.nombres + ' ' + f.ficha.identidad.apellidos"
+        [correo]="f.ficha.identidad.correo"
+        [estado]="f.estado"
+        [cuenta]="f.cuentaDeAcceso"
+        (cambio)="refrescarCuenta()"
+      />
+    </section>
+
+    <!-- Contratos (CU-031 a CU-033, CU-038) -------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Contratos</h2>
+      @if (f.periodoVigente; as pv) {
+        <recuca-contratos-del-empleado [empleadoId]="f.id" [periodoLaboralId]="pv.id" />
+      } @else {
+        <p class="peq secundario">Sin vínculo vigente: los contratos se consultan en «Vínculos laborales cerrados».</p>
+      }
+    </section>
+
+    <!-- Documentos (CU-021, CU-026 a CU-029) ------------------------------ -->
+    <section class="tarjeta">
+      <h2 class="t3">Documentos</h2>
+      <recuca-documentos-del-empleado [empleadoId]="f.id" />
+    </section>
+
+    <!-- Novedades y tiempos (CU-040, CU-044, CU-045, CU-049, DEC-166) ----- -->
+    <section class="tarjeta">
+      <h2 class="t3">Novedades y tiempos</h2>
+      @if (f.periodoVigente; as pv) {
+        <recuca-ausentismo-del-empleado [empleadoId]="f.id" [periodoLaboralId]="pv.id" />
+      } @else {
+        <p class="peq secundario">Sin vínculo vigente: las novedades se consultan en «Vínculos laborales cerrados».</p>
+      }
+    </section>
+
+    <!-- Firmas (CU-122/CU-123/CU-124, M15) --------------------------------- -->
+    <section class="tarjeta">
+      <h2 class="t3">Firmas</h2>
+      <recuca-firmas-del-empleado [empleadoId]="f.id" />
+    </section>
+
+    <!-- Capacitaciones (CU-078 FA-01, M09, DEC-205) ------------------------ -->
+    <section class="tarjeta">
+      <h2 class="t3">Capacitaciones</h2>
+      <recuca-capacitaciones-del-empleado [empleadoId]="f.id" />
     </section>
 
     <!-- Bloques de otros módulos, aún no construidos ---------------- -->
@@ -400,16 +463,32 @@
       </section>
     }
 
-    <!-- FA-02 · periodos laborales anteriores (CU-018, pendiente) --- -->
-    @if (tieneVinculosAnteriores()) {
-      <section class="tarjeta tarjeta--pendiente">
-        <h2 class="t3">Periodos laborales anteriores</h2>
-        <p class="secundario">
-          Este empleado reingresó: tiene {{ f.periodosCerrados.length }}
-          {{ f.periodosCerrados.length === 1 ? 'vínculo cerrado' : 'vínculos cerrados' }}. Arriba se
-          muestra solo el vínculo vigente (RN-13); la consulta de los periodos cerrados y sus
-          bloques es CU-018, pendiente de construcción.
+    <!-- CU-018 paso 5 y FA-01 · vínculos cerrados, uno por pantalla (DEC-207) --- -->
+    @if (vinculosCerrados().length) {
+      <section class="tarjeta">
+        <h2 class="t3">Vínculos laborales cerrados</h2>
+        <p class="peq secundario">
+          @if (tieneVinculosAnteriores()) {
+            Este empleado reingresó. Arriba —contratos, documentos, novedades y capacitaciones— solo se muestra el vínculo vigente (RN-13); los cerrados se
+            consultan aparte, cada uno con sus contratos, documentos, novedades y capacitaciones.
+          } @else {
+            Cada vínculo se consulta aparte, con sus contratos, documentos, novedades y capacitaciones.
+            En el que cerró el retiro se pueden cargar la carta y la liquidación (CU-017 FA-01).
+          }
         </p>
+        <ul class="pila">
+          @for (v of vinculosCerrados(); track v.id) {
+            <li>
+              <a class="enlace" [routerLink]="['/empleados', f.id, 'vinculos', v.id]">Vínculo {{ v.numeroVinculo }}</a>
+              <span class="peq secundario">
+                · del {{ v.fechaInicio | date: 'dd/MM/yyyy' }} al {{ v.fechaRetiro | date: 'dd/MM/yyyy' }}
+                @if (v.motivoRetiro) {
+                  · {{ etiquetaMotivo[v.motivoRetiro] }}
+                }
+              </span>
+            </li>
+          }
+        </ul>
       </section>
     }
   }

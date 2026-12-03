@@ -165,6 +165,13 @@ class ConsultasDeM02Test extends BaseDeDatosDePruebas {
         assertThat(buscar.ejecutar(criterios("bruno", null, null, null, false)).total()).isEqualTo(1);
     }
 
+    @Test @Order(4)
+    @DisplayName("DEC-199 · el nombre completo se encuentra escrito en cualquier orden (nombres apellidos o apellidos nombres)")
+    void busquedaPorNombreCompletoEnAmbosOrdenes() {
+        assertThat(buscar.ejecutar(criterios("Bruno Zapata", null, null, null, false)).total()).isEqualTo(1);
+        assertThat(buscar.ejecutar(criterios("zapata bruno", null, null, null, false)).total()).isEqualTo(1);
+    }
+
     @Test @Order(5)
     @DisplayName("los comodines que escriba el usuario se escapan y no devuelven a todo el mundo")
     void losComodinesSeEscapan() {
@@ -286,7 +293,8 @@ class ConsultasDeM02Test extends BaseDeDatosDePruebas {
         assertThat(ficha.periodosCerrados()).isEmpty();
         // Sin cuenta de acceso, que es un estado válido y frecuente (DEC-017).
         assertThat(ficha.cuenta()).isNull();
-        assertThat(ficha.bloquesPendientesDeConstruir()).isNotEmpty();
+        // Vacía desde DEC-205: M09, el último bloque pendiente, ya está construido.
+        assertThat(ficha.bloquesPendientesDeConstruir()).isEmpty();
     }
 
     @Test @Order(21)

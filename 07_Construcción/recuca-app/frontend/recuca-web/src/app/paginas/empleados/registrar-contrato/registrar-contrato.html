@@ -1,0 +1,223 @@
+<main class="registrar-contrato">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/empleados">Empleados</a>
+    @if (id() !== null) {
+      · <a class="enlace" [routerLink]="['/empleados', id()]">Ficha</a>
+    }
+    · Registrar contrato
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Empleado no encontrado</p>
+      <a class="boton boton--primario" routerLink="/empleados">Volver al listado</a>
+    </div>
+  } @else if (errorCarga()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ errorCarga() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (ficha(); as f) {
+    @if (!f.editable) {
+      <!-- CU-031 FE-03: no se admiten contratos para un empleado retirado (RN-11) -->
+      <div class="tarjeta estado-vacio">
+        <p class="t3">No se puede registrar un contrato para este empleado</p>
+        <p class="secundario">
+          El empleado está retirado. El sistema no admite registrar contratos para un empleado
+          retirado (CU-031 FE-03, RN-11).
+        </p>
+        <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
+      </div>
+    } @else if (resultado(); as r) {
+      <section class="tarjeta">
+        <p class="aviso aviso--marca" role="status">
+          Contrato registrado: {{ etiquetaTipoContrato[r.tipo] }}
+          @if (r.estado !== 'VIGENTE') {
+            (histórico, ya terminado)
+          }.
+        </p>
+        <dl class="datos-grid">
+          <div class="dato">
+            <dt class="dato__k">Cargo y área</dt>
+            <dd class="dato__v">{{ r.areaDependencia }}</dd>
+          </div>
+          <div class="dato">
+            <dt class="dato__k">Fecha de inicio</dt>
+            <dd class="dato__v">{{ r.fechaInicio }}</dd>
+          </div>
+          @if (r.tieneVencimiento) {
+            <div class="dato">
+              <dt class="dato__k">Fecha de terminación</dt>
+              <dd class="dato__v">{{ r.fechaTerminacion }}</dd>
+            </div>
+          }
+          @if (r.tienePeriodoDePrueba) {
+            <div class="dato">
+              <dt class="dato__k">Periodo de prueba</dt>
+              <dd class="dato__v">
+                {{ r.duracionPeriodoDePrueba }} {{ r.unidadPeriodoDePrueba ? etiquetaUnidadPeriodoDePrueba[r.unidadPeriodoDePrueba] : '' }}
+                (hasta {{ r.fechaFinPeriodoDePrueba }})
+              </dd>
+            </div>
+          }
+          @if (r.estado !== 'VIGENTE') {
+            <div class="dato">
+              <dt class="dato__k">Motivo de terminación</dt>
+              <dd class="dato__v">{{ r.motivoTerminacion ? etiquetaMotivo[r.motivoTerminacion] : '' }}</dd>
+            </div>
+            <div class="dato">
+              <dt class="dato__k">Fecha de terminación efectiva</dt>
+              <dd class="dato__v">{{ r.fechaTerminacionEfectiva }}</dd>
+            </div>
+          }
+        </dl>
+        <div class="registrar-contrato__acciones">
+          <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Volver a la ficha</a>
+          <button class="boton boton--secundario" type="button" (click)="registrarOtro()">
+            Registrar otro contrato
+          </button>
+        </div>
+      </section>
+    } @else {
+      <header class="registrar-contrato__cab">
+        <span class="celda-persona__avatar celda-persona__avatar--lg">
+          {{ f.ficha.identidad.nombres.charAt(0) }}{{ f.ficha.identidad.apellidos.charAt(0) }}
+        </span>
+        <div class="registrar-contrato__cab-datos">
+          <h1 class="t1">Registrar contrato</h1>
+          <p class="peq secundario">
+            {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} ·
+            {{ etiquetaTipoDoc[f.documento.tipo] }} {{ f.documento.numero }}
+          </p>
+        </div>
+      </header>
+
+      @if (cargos().length === 0) {
+        <p class="aviso aviso--advertencia" role="alert">
+          No hay ningún cargo en el catálogo. Cree uno primero en
+          <a class="enlace" routerLink="/cargos">Cargos</a> (CU-131).
+        </p>
+      } @else {
+        @if (errorEnvio()) {
+          <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
+        }
+
+        <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
+          <section class="tarjeta">
+            <label class="campo">
+              <span class="campo__etiqueta">Tipo de contrato</span>
+              <select class="campo__caja" formControlName="tipo">
+                <option value="" disabled>Seleccione un tipo</option>
+                @for (t of tipos; track t) {
+                  <option [value]="t">{{ etiquetaTipoContrato[t] }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="campo">
+              <span class="campo__etiqueta">Cargo</span>
+              <select class="campo__caja" formControlName="cargoId">
+                <option [value]="0" disabled>Seleccione un cargo</option>
+                @for (c of cargos(); track c.id) {
+                  <option [value]="c.id">{{ c.nombre }} — {{ c.areaDependencia }}</option>
+                }
+              </select>
+              <span class="campo__ayuda">El área o dependencia se toma del cargo (RF-CON-05).</span>
+            </label>
+
+            <label class="campo">
+              <span class="campo__etiqueta">Fecha de inicio</span>
+              <input class="campo__caja" type="date" formControlName="fechaInicio" />
+            </label>
+
+            @if (!esIndefinidoSeleccionado()) {
+              <label class="campo">
+                <span class="campo__etiqueta">Fecha de terminación</span>
+                <input class="campo__caja" type="date" formControlName="fechaTerminacion" />
+                <span class="campo__ayuda">
+                  Este tipo de contrato exige fecha de terminación (CU-031 FE-04).
+                </span>
+              </label>
+            } @else {
+              <p class="peq secundario">
+                Un contrato a término indefinido no lleva fecha de terminación ni entra al control
+                de vencimientos (CU-031 FA-01).
+              </p>
+            }
+
+            <label class="interruptor">
+              <input type="checkbox" formControlName="tienePeriodoDePrueba" />
+              Tiene periodo de prueba
+            </label>
+
+            @if (form.controls.tienePeriodoDePrueba.value) {
+              <div class="registrar-contrato__periodo-prueba">
+                <label class="campo">
+                  <span class="campo__etiqueta">Duración</span>
+                  <input class="campo__caja" type="number" min="1" formControlName="duracionPeriodoDePrueba" />
+                </label>
+                <label class="campo">
+                  <span class="campo__etiqueta">Unidad</span>
+                  <select class="campo__caja" formControlName="unidadPeriodoDePrueba">
+                    <option value="MESES">{{ etiquetaUnidadPeriodoDePrueba['MESES'] }}</option>
+                    <option value="DIAS_CALENDARIO">{{ etiquetaUnidadPeriodoDePrueba['DIAS_CALENDARIO'] }}</option>
+                  </select>
+                </label>
+              </div>
+              <p class="peq secundario">
+                Se cuenta desde la fecha de inicio de arriba. El sistema avisará al administrador 1
+                mes, 15 días y 8 días antes de que se cumpla, y también el día exacto.
+              </p>
+            }
+
+            <label class="campo">
+              <span class="campo__etiqueta">Documento del contrato (opcional)</span>
+              <input class="campo__caja" type="file" accept="application/pdf" (change)="seleccionarArchivo($event)" />
+              <span class="campo__ayuda">
+                Si ya lo tiene a la mano, puede adjuntarlo ahora. Si no, puede dejarlo para más
+                adelante, al renovar.
+              </span>
+            </label>
+          </section>
+
+          <section class="tarjeta">
+            <label class="interruptor">
+              <input type="checkbox" formControlName="esHistorico" />
+              Es un contrato histórico, ya terminado
+            </label>
+            <p class="peq secundario">
+              Márquelo para cargar un contrato de antes de Recuca: queda registrado directamente
+              como terminado, en vez de vigente (CU-031 FA-02, migración de datos).
+            </p>
+
+            @if (form.controls.esHistorico.value) {
+              <label class="campo">
+                <span class="campo__etiqueta">Motivo de terminación</span>
+                <select class="campo__caja" formControlName="motivoTerminacion">
+                  <option value="" disabled>Seleccione un motivo</option>
+                  @for (m of motivosSeleccionables; track m) {
+                    <option [value]="m">{{ etiquetaMotivo[m] }}</option>
+                  }
+                </select>
+              </label>
+
+              <label class="campo">
+                <span class="campo__etiqueta">Fecha de terminación efectiva</span>
+                <input class="campo__caja" type="date" formControlName="fechaTerminacionEfectiva" />
+              </label>
+            }
+          </section>
+
+          <div class="registrar-contrato__barra">
+            <a class="boton boton--sutil" [routerLink]="['/empleados', f.id]">Cancelar</a>
+            <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+              {{ enviando() ? 'Registrando…' : 'Registrar contrato' }}
+            </button>
+          </div>
+        </form>
+      }
+    }
+  }
+</main>

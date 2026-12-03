@@ -1,0 +1,120 @@
+<main class="evidencia-de-firma">
+  <p class="etiqueta secundario">
+    <a class="enlace" routerLink="/firma/solicitudes">Solicitudes de firma</a>
+    ·
+    <a class="enlace" routerLink="/firma/nueva">Enviar a firma</a>
+    · Evidencia
+  </p>
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (noEncontrada()) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">Solicitud no encontrada</p>
+      <a class="boton boton--primario" routerLink="/firma/solicitudes">Volver al panel de solicitudes</a>
+    </div>
+  } @else if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (solicitud(); as s) {
+    <header class="evidencia-de-firma__cab">
+      <div>
+        <h1 class="t1">{{ s.nombreDocumento || ('Solicitud #' + s.id) }}</h1>
+        <p class="peq secundario">
+          {{ etiquetaTipo[s.documentoTipo] }} · documento #{{ s.documentoId }}
+          @if (s.nombreDocumento) {
+            · solicitud #{{ s.id }}
+          }
+        </p>
+      </div>
+      <span
+        class="marca"
+        [class.marca--exito]="s.estado === 'FIRMADO'"
+        [class.marca--advertencia]="s.estado === 'PENDIENTE_DE_FIRMA'"
+        [class.marca--error]="s.estado === 'RECHAZADO' || s.estado === 'FALLIDA'"
+        [class.marca--neutro]="s.estado === 'CANCELADA_POR_RETIRO'"
+      >
+        {{ etiquetaEstadoSolicitud[s.estado] }}
+      </span>
+      <button class="boton boton--secundario boton--sm" type="button" (click)="cargar()">Actualizar</button>
+      @if (s.tieneArchivoFirmado) {
+        <button class="boton boton--primario boton--sm" type="button" [disabled]="descargando()" (click)="descargar('firmada')">
+          {{ descargando() ? 'Descargando…' : 'Descargar firmado' }}
+        </button>
+      }
+      @if (s.tieneArchivoPropio) {
+        <button class="boton boton--secundario boton--sm" type="button" [disabled]="descargando()" (click)="descargar('original')">
+          {{ s.tieneArchivoFirmado ? 'Descargar original (sin firma)' : descargando() ? 'Descargando…' : 'Descargar documento' }}
+        </button>
+      }
+    </header>
+
+    @if (errorDescarga()) {
+      <p class="aviso aviso--error" role="alert">{{ errorDescarga() }}</p>
+    }
+    @if (s.estado === 'FIRMADO' && !s.tieneArchivoFirmado) {
+      <p class="peq secundario">
+        La copia del documento firmado todavía no está guardada en Recuca: el sondeo programado la trae
+        de OpenSign en su próxima vuelta (cada 5 minutos).
+      </p>
+    }
+    @if (!s.tieneArchivoPropio) {
+      <p class="peq secundario">
+        Esta solicitud es anterior a V17 y nunca guardó una copia propia del documento.
+      </p>
+    }
+
+    <p class="peq secundario">
+      El estado se actualiza con el sondeo programado cada 5 minutos, no al instante en que alguien
+      firma en OpenSign.
+    </p>
+
+    <section class="tarjeta">
+      <h2 class="t3">Firmantes</h2>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Cuenta</th>
+              <th>Estado</th>
+              <th>Identidad (del proveedor)</th>
+              <th>Fecha de firma</th>
+              <th>Huella SHA-256 del documento</th>
+              <th>Motivo de rechazo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of s.firmantes; track f.cuentaId) {
+              <tr>
+                <td>#{{ f.cuentaId }}</td>
+                <td>
+                  <span
+                    class="marca"
+                    [class.marca--exito]="f.estado === 'FIRMADO'"
+                    [class.marca--advertencia]="f.estado === 'PENDIENTE'"
+                    [class.marca--error]="f.estado === 'RECHAZADO'"
+                    [class.marca--neutro]="f.estado === 'CANCELADO'"
+                  >
+                    {{ etiquetaEstadoFirmante[f.estado] }}
+                  </span>
+                </td>
+                <td>{{ f.identidad || '—' }}</td>
+                <td>{{ f.fechaFirma ? (f.fechaFirma | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                <td>
+                  @if (f.huellaDocumento) {
+                    <code class="huella" [attr.title]="f.huellaDocumento">{{ f.huellaDocumento | slice: 0 : 16 }}…</code>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>{{ f.motivoRechazo || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</main>

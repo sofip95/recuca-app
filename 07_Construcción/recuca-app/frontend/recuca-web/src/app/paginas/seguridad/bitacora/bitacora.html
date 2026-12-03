@@ -1,0 +1,284 @@
+<main class="bitacora">
+  <header class="bitacora__cab">
+    <h1 class="t1">Bitácora de auditoría</h1>
+    <p class="peq secundario">Quién hizo qué y cuándo en el sistema.</p>
+  </header>
+
+  <p class="aviso aviso--info" role="note">
+    Registro de solo lectura: no se puede editar ni eliminar (RN-19). Cada consulta —también cada
+    cambio de página— queda a su vez registrada como «Consulta de la bitácora»; ese asiento aparece
+    en la consulta siguiente, no en la que lo genera.
+  </p>
+
+  <div class="panel">
+    <form class="panel__barra" [formGroup]="filtros" (ngSubmit)="aplicar()">
+      <label class="campo">
+        <span class="campo__etiqueta">Desde</span>
+        <input class="campo__caja" type="date" formControlName="desde" [max]="hoy" />
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Hasta</span>
+        <input class="campo__caja" type="date" formControlName="hasta" [max]="hoy" />
+      </label>
+      <label class="campo campo--ancho">
+        <span class="campo__etiqueta">Tipo de acción</span>
+        <select class="campo__caja" formControlName="accion">
+          <option value="">Todas</option>
+          @for (g of gruposDeAcciones; track g.grupo) {
+            <optgroup [label]="g.grupo">
+              @for (a of g.acciones; track a) {
+                <option [value]="a">{{ etiquetaDeAccion(a) }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        <span class="campo__etiqueta">Entidad afectada</span>
+        <select class="campo__caja" formControlName="entidadTipo">
+          <option value="">Todas</option>
+          @for (e of entidades; track e[0]) {
+            <option [value]="e[0]">{{ e[1] }}</option>
+          }
+        </select>
+      </label>
+      <button class="boton boton--primario boton--sm" type="submit" [disabled]="consultando()">
+        Aplicar
+      </button>
+      <button
+        class="boton boton--sutil boton--sm"
+        type="button"
+        (click)="restablecer()"
+        [disabled]="consultando()"
+      >
+        Últimos 7 días
+      </button>
+    </form>
+
+    @if (usuario(); as u) {
+      <p class="bitacora__usuario">
+        <span class="marca marca--info">
+          Usuario: {{ u.rotulo }}
+          <button
+            class="bitacora__quitar"
+            type="button"
+            (click)="quitarUsuario()"
+            [disabled]="consultando()"
+            aria-label="Quitar el filtro de usuario"
+          >
+            ×
+          </button>
+        </span>
+      </p>
+    }
+
+    @if (errorFiltro()) {
+      <p class="aviso aviso--error bitacora__aviso" role="alert">{{ errorFiltro() }}</p>
+    }
+
+    @if (cargando() && !errorFiltro()) {
+      <p class="estado-vacio">Consultando la bitácora…</p>
+    } @else if (error()) {
+      <div class="estado-vacio">
+        <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+        <button class="boton boton--secundario" type="button" (click)="actualizar()">
+          Reintentar
+        </button>
+      </div>
+    } @else if (resultado(); as r) {
+      @if (entradas().length) {
+        <ol class="asientos" [class.asientos--consultando]="consultando()">
+          @for (e of entradas(); track e.asiento.id) {
+            <li class="asiento">
+              <div class="asiento__cab">
+                <span class="asiento__accion">{{ e.accion }}</span>
+                <span class="marca" [class.marca--error]="e.fallido" [class.marca--exito]="!e.fallido">
+                  {{ e.fallido ? 'Fallido' : 'Exitoso' }}
+                </span>
+                <span class="marca marca--neutro">{{ e.entidad }}</span>
+              </div>
+              <p class="peq secundario asiento__meta">
+                <time [attr.datetime]="e.asiento.ocurridoEn">{{
+                  e.asiento.ocurridoEn | date: 'dd/MM/yyyy HH:mm:ss'
+                }}</time>
+                · {{ e.usuario }}
+              </p>
+
+              <div class="asiento__acciones">
+                <button
+                  class="boton boton--sutil boton--sm"
+                  type="button"
+                  (click)="alternarDetalle(e.asiento.id)"
+                  [attr.aria-expanded]="abiertos().has(e.asiento.id)"
+                  [attr.aria-controls]="'detalle-' + e.asiento.id"
+                >
+                  {{ abiertos().has(e.asiento.id) ? 'Ocultar detalle' : 'Ver detalle' }}
+                </button>
+                @if (e.asiento.cuentaAccesoId !== null && usuario()?.id !== e.asiento.cuentaAccesoId) {
+                  <button
+                    class="boton boton--sutil boton--sm"
+                    type="button"
+                    (click)="verSoloEsteUsuario(e)"
+                    [disabled]="consultando()"
+                  >
+                    Ver solo este usuario
+                  </button>
+                }
+              </div>
+
+              @if (abiertos().has(e.asiento.id)) {
+                <div class="detalle" [id]="'detalle-' + e.asiento.id">
+                  <dl class="detalle__lista">
+                    <div class="detalle__fila">
+                      <dt>Fecha y hora</dt>
+                      <dd>{{ e.asiento.ocurridoEn | date: 'dd/MM/yyyy HH:mm:ss.SSS' }}</dd>
+                    </div>
+                    <div class="detalle__fila">
+                      <dt>Usuario</dt>
+                      <dd>{{ e.usuario }}</dd>
+                    </div>
+                    <div class="detalle__fila">
+                      <dt>Origen del cambio</dt>
+                      <dd>{{ e.origen }}</dd>
+                    </div>
+                    <div class="detalle__fila">
+                      <dt>Acción</dt>
+                      <dd>
+                        {{ e.accion }} <span class="micro secundario">({{ e.asiento.accion }})</span>
+                      </dd>
+                    </div>
+                    <div class="detalle__fila">
+                      <dt>Resultado</dt>
+                      <dd>{{ e.fallido ? 'Fallido' : 'Exitoso' }}</dd>
+                    </div>
+                    <div class="detalle__fila">
+                      <dt>Entidad afectada</dt>
+                      <dd>{{ e.entidadConId ?? e.entidad }}</dd>
+                    </div>
+                    @if (e.asiento.empleadoId !== null) {
+                      <div class="detalle__fila">
+                        <dt>Empleado</dt>
+                        <dd>
+                          <a class="enlace" [routerLink]="['/empleados', e.asiento.empleadoId]"
+                            >Ficha del empleado n.º {{ e.asiento.empleadoId }}</a
+                          >
+                        </dd>
+                      </div>
+                    }
+                    @if (e.asiento.periodoLaboralId !== null) {
+                      <div class="detalle__fila">
+                        <dt>Vínculo laboral</dt>
+                        <dd>Periodo n.º {{ e.asiento.periodoLaboralId }}</dd>
+                      </div>
+                    }
+                    @if (e.asiento.motivo) {
+                      <div class="detalle__fila">
+                        <dt>Motivo</dt>
+                        <dd>{{ e.asiento.motivo }}</dd>
+                      </div>
+                    }
+                    @if (e.asiento.direccionOrigen) {
+                      <div class="detalle__fila">
+                        <dt>Dirección de origen</dt>
+                        <dd>{{ e.asiento.direccionOrigen }}</dd>
+                      </div>
+                    }
+                  </dl>
+                  @if (e.cambios.length) {
+                    <p class="etiqueta detalle__titulo">Qué cambió</p>
+                    <ul class="cambios">
+                      @for (c of e.cambios; track c.clave) {
+                        <li class="cambios__fila">
+                          <span class="cambios__campo">{{ c.etiqueta }}</span>
+                          <span class="cambios__valores">
+                            @if (c.sinAntes) {
+                              <span class="cambios__despues">{{ c.despues }}</span>
+                            } @else {
+                              <span class="cambios__antes">{{ c.antes }}</span>
+                              <span aria-hidden="true">→</span>
+                              <span class="cambios__despues">{{ c.despues }}</span>
+                            }
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ol>
+
+        @if (muestraNombresActuales()) {
+          <p class="micro secundario bitacora__nota">
+            Los cargos y los valores de catálogo se muestran con su nombre actual. Si alguno se
+            renombró después del cambio, el nombre no es el que tenía entonces; el registro guarda
+            su identificador, que no cambia.
+          </p>
+        }
+
+        <div class="panel__pie">
+          <span class="paginacion__info">
+            @if (rango(); as g) {
+              Mostrando {{ g.desde }}–{{ g.hasta }} de {{ g.total }}
+            }
+            @if (consultadoA(); as c) {
+              · consultado a las {{ c | date: 'HH:mm:ss' }}
+            }
+            <button
+              class="boton boton--sutil boton--sm"
+              type="button"
+              (click)="actualizar()"
+              [disabled]="consultando()"
+            >
+              Actualizar
+            </button>
+          </span>
+          @if (paginasVisibles().length) {
+            <span class="paginacion__paginas">
+              <button
+                class="pagina"
+                type="button"
+                (click)="irAPagina(r.pagina - 1)"
+                [disabled]="r.pagina === 0 || consultando()"
+                aria-label="Página anterior"
+              >
+                ‹
+              </button>
+              @for (p of paginasVisibles(); track p) {
+                <button
+                  class="pagina"
+                  type="button"
+                  (click)="irAPagina(p)"
+                  [disabled]="consultando()"
+                  [attr.aria-current]="p === r.pagina ? 'page' : null"
+                >
+                  {{ p + 1 }}
+                </button>
+              }
+              <button
+                class="pagina"
+                type="button"
+                (click)="irAPagina(r.pagina + 1)"
+                [disabled]="r.pagina >= paginas() - 1 || consultando()"
+                aria-label="Página siguiente"
+              >
+                ›
+              </button>
+            </span>
+          }
+        </div>
+      } @else {
+        <!-- CU-005 FE-01 · sin resultados: se informa y se ofrece ampliar. -->
+        <p class="estado-vacio">
+          @if (hayFiltrosAdicionales()) {
+            Ningún registro cumple los criterios. Amplíe el rango de fechas o quite el usuario, la
+            acción o la entidad.
+          } @else {
+            Ningún registro en el rango elegido. Amplíe el rango de fechas.
+          }
+        </p>
+      }
+    }
+  </div>
+</main>

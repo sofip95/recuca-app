@@ -1,0 +1,95 @@
+@let a = acciones();
+
+@if (a.crear || a.restablecer || a.corregirCorreo) {
+  <div class="acciones-cuenta">
+    @if (a.crear) {
+      <button class="boton boton--secundario" type="button" (click)="abrir('crear')">
+        Crear cuenta de acceso
+      </button>
+    }
+    @if (a.restablecer) {
+      <button class="boton boton--secundario" type="button" (click)="abrir('restablecer')">
+        Restablecer contraseña
+      </button>
+    }
+    @if (a.corregirCorreo) {
+      <a class="boton boton--sutil" [routerLink]="['/empleados', empleadoId(), 'editar']">
+        Corregir el correo
+      </a>
+    }
+  </div>
+  @if (a.corregirCorreo) {
+    <p class="micro secundario">
+      El correo se puede corregir solo mientras el empleado no haya iniciado sesión (CU-003
+      FA-01). La corrección se hace editando la ficha y se propaga a la cuenta.
+    </p>
+  }
+} @else if (a.motivoSinAcciones) {
+  <p class="micro secundario">{{ a.motivoSinAcciones }}</p>
+}
+
+@if (resultado(); as r) {
+  <div #zonaDelResultado class="resultado-cuenta">
+  @if (r.tipo === 'creada') {
+    <p class="aviso aviso--info" role="status">
+      Cuenta creada. Usuario: <strong>{{ r.datos.identificador }}</strong>. La credencial inicial es
+      el número de documento del empleado y en su primer ingreso el sistema le exigirá cambiarla.
+      @if (r.datos.credencialCaducaEl) {
+        Caduca el {{ r.datos.credencialCaducaEl | date: 'dd/MM/yyyy' }}.
+      }
+    </p>
+  } @else {
+    <p class="aviso aviso--info" role="status">
+      Contraseña restablecida: vuelve a ser el número de documento del empleado.
+      @if (r.datos.credencialCaducaEl) {
+        Caduca el {{ r.datos.credencialCaducaEl | date: 'dd/MM/yyyy' }}.
+      }
+      {{ r.datos.sesionesCerradas === 1 ? 'Se cerró 1 sesión abierta.' : 'Se cerraron ' + r.datos.sesionesCerradas + ' sesiones abiertas.' }}
+    </p>
+  }
+  @if (r.datos.avisoEnviado) {
+    <p class="aviso aviso--marca" role="status">
+      Se le envió un correo a <strong>{{ correo() }}</strong> con su usuario y las instrucciones de ingreso. La
+      contraseña no va en el correo: es su número de documento. Si no le llega, que revise el correo no deseado.
+    </p>
+  } @else {
+    <p class="aviso aviso--advertencia" role="status">{{ avisoSinCorreo }}</p>
+  }
+  </div>
+}
+
+<recuca-dialogo-confirmacion
+  [abierto]="abierta() !== null"
+  [titulo]="abierta() === 'crear' ? 'Crear cuenta de acceso' : 'Restablecer la contraseña'"
+  [textoConfirmar]="abierta() === 'crear' ? 'Crear cuenta' : 'Restablecer'"
+  [deshabilitado]="enviando()"
+  (cancelado)="cerrar()"
+  (confirmado)="confirmar()"
+>
+  @if (abierta() === 'crear') {
+    <p>
+      Se creará la cuenta de acceso de <strong>{{ nombre() }}</strong> con rol de empleado.
+    </p>
+    <p>
+      Su usuario será <strong>{{ correo() }}</strong>. Después de su primer ingreso ese correo no
+      podrá modificarse (RF-USR-01).
+    </p>
+    <p>
+      Su contraseña inicial será su número de documento y caduca a los 30 días. En el primer
+      ingreso el sistema le exigirá cambiarla.
+    </p>
+  } @else {
+    <p>
+      La contraseña de <strong>{{ nombre() }}</strong> volverá a ser su número de documento (caduca
+      a los 30 días) y tendrá que cambiarla en el primer ingreso.
+    </p>
+    <p>
+      Se levantará el bloqueo temporal si lo hay y <strong>se cerrarán todas sus sesiones
+      abiertas</strong>.
+    </p>
+  }
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+</recuca-dialogo-confirmacion>

@@ -79,15 +79,60 @@ public abstract class BaseDeDatosDePruebas {
     @BeforeAll
     void limpiarDatosDePruebasAnteriores() {
         jdbcDeLimpieza.execute("DELETE FROM compartido.registro_auditoria");
+        jdbcDeLimpieza.execute("DELETE FROM firma.firmante");
+        jdbcDeLimpieza.execute("DELETE FROM firma.solicitud_firma");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.respuesta_quiz");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.respuesta_induccion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.asistencia_actividad");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.resultado_induccion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.aviso_induccion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.opcion_pregunta");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.pregunta_quiz");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.cuestionario");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.induccion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.evidencia_sesion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.convocatoria_sesion");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.codigo_qr_anterior");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.sesion_actividad");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.destinatario_actividad");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.actividad_cargo");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.actividad_area");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.actividad");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.participante_capacitacion_externa");
+        jdbcDeLimpieza.execute("DELETE FROM capacitaciones.capacitacion_externa");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.sesion");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.token_recuperacion");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.contrasena_anterior");
+        // M03 (DEC-157): version_documento referencia cuenta_acceso y
+        // documento_empleado; documento_empleado referencia empleado,
+        // periodo_laboral y tipo_documento. Mismo motivo que la nota de abajo
+        // sobre periodo_laboral: hay que limpiarlas antes de lo que referencian.
+        jdbcDeLimpieza.execute("DELETE FROM documental.version_documento");
+        jdbcDeLimpieza.execute("DELETE FROM documental.documento_empleado");
+        // M14: notificaciones.notificacion referencia cuenta_acceso; se limpia
+        // antes, mismo motivo que version_documento arriba.
+        jdbcDeLimpieza.execute("DELETE FROM notificaciones.notificacion");
+        // M05: mismo motivo, ver BaseDeDatosDePruebasComoAplicacion.
+        jdbcDeLimpieza.execute("DELETE FROM novedades.soporte_novedad");
+        jdbcDeLimpieza.execute("DELETE FROM novedades.novedad_ausentismo");
+        jdbcDeLimpieza.execute("DELETE FROM novedades.saldo_vacaciones");
+        jdbcDeLimpieza.execute("DELETE FROM asistencia.marcacion");
         jdbcDeLimpieza.execute("DELETE FROM seguridad.cuenta_acceso");
         // Antes que el empleado: la clave foránea es ON DELETE RESTRICT, de modo
         // que en cuanto CU-007 abra periodos laborales, borrar el empleado sin
         // borrar antes su periodo haría fallar la limpieza de toda la suite.
         jdbcDeLimpieza.execute("DELETE FROM empleados.periodo_laboral");
         jdbcDeLimpieza.execute("DELETE FROM empleados.empleado");
+        // tipo_documento_cargo referencia empleados.cargo: antes de borrarlo.
+        // Solo los tipos que crean las pruebas (terminan en «HTTP»); los del
+        // catálogo inicial (V11) se conservan (DEC-157).
+        jdbcDeLimpieza.execute(
+                "DELETE FROM documental.tipo_documento_formato WHERE tipo_documento_id IN "
+              + "(SELECT id FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext)");
+        jdbcDeLimpieza.execute(
+                "DELETE FROM documental.tipo_documento_cargo WHERE tipo_documento_id IN "
+              + "(SELECT id FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext)");
+        jdbcDeLimpieza.execute("DELETE FROM documental.tipo_documento WHERE nombre LIKE '%HTTP'::citext");
         jdbcDeLimpieza.execute("DELETE FROM empleados.cargo");
         jdbcDeLimpieza.execute(
                 "DELETE FROM empleados.elemento_catalogo e USING empleados.catalogo_parametrico p "

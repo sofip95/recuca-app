@@ -1,0 +1,103 @@
+<main class="pagina-roles">
+  <header class="encabezado">
+    <p class="etiqueta secundario">Inicio · Seguridad</p>
+    <h1 class="t1">Roles y permisos</h1>
+    <p class="peq secundario">
+      Consulta de los dos roles del sistema. No se pueden crear roles ni cambiar sus permisos.
+    </p>
+  </header>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">
+      {{ error() }}
+      <button class="boton boton--sutil" type="button" (click)="cargar()">Reintentar</button>
+    </p>
+  }
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando roles…</p>
+  } @else if (datos(); as d) {
+    <section class="tarjeta" aria-labelledby="titulo-roles">
+      <h2 class="t3" id="titulo-roles">Roles</h2>
+      <dl class="datos-grid">
+        @for (r of d.roles; track r.rol) {
+          <div class="dato">
+            <dt class="dato__k">{{ etiquetaDeRol(r.rol) }}</dt>
+            <dd class="dato__v">
+              {{ r.cuentas }} {{ r.cuentas === 1 ? 'cuenta' : 'cuentas' }}
+            </dd>
+          </div>
+        }
+      </dl>
+      <p class="micro secundario">
+        Una cuenta por empleado, un administrador principal y una cuenta de respaldo (RN-06).
+      </p>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-respaldo">
+      <h2 class="t3" id="titulo-respaldo">Cuenta de respaldo</h2>
+      @if (d.respaldo.existe) {
+        <dl class="datos-grid">
+          <div class="dato">
+            <dt class="dato__k">Correo</dt>
+            <dd class="dato__v">{{ d.respaldo.identificador }}</dd>
+          </div>
+          <div class="dato">
+            <dt class="dato__k">Último uso</dt>
+            <dd class="dato__v">
+              @if (d.respaldo.ultimoUso) {
+                {{ d.respaldo.ultimoUso | date: 'dd/MM/yyyy HH:mm' }}
+              } @else {
+                Nunca se ha usado
+              }
+            </dd>
+          </div>
+        </dl>
+      } @else {
+        <p class="dato__v--pendiente">No existe una cuenta de respaldo.</p>
+      }
+      <p class="micro secundario">
+        Sus credenciales no se muestran en ninguna pantalla (RF-USR-14). Cada uso de esta cuenta
+        se notifica.
+      </p>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-matriz">
+      <h2 class="t3" id="titulo-matriz">Matriz de permisos</h2>
+      <p class="micro secundario">
+        Es la regla aprobada para todo el sistema, incluidas áreas de módulos que todavía no están
+        construidos.
+      </p>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Área</th>
+              <th>Administrador</th>
+              <th>Empleado</th>
+              <th>Nota</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of d.permisos; track p.area) {
+              <tr>
+                <td>{{ p.area }}</td>
+                <td>
+                  <span class="marca" [class.marca--exito]="p.administrador" [class.marca--neutro]="!p.administrador">
+                    {{ p.administrador ? 'Sí' : 'No' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="marca" [class.marca--exito]="p.empleado" [class.marca--neutro]="!p.empleado">
+                    {{ p.empleado ? 'Sí' : 'No' }}
+                  </span>
+                </td>
+                <td>{{ p.matiz ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</main>

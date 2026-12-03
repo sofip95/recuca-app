@@ -15,6 +15,7 @@ import co.recuca.compartido.dominio.Reloj;
 import co.recuca.empleados.aplicacion.puerto.AccesoDelEmpleado;
 import co.recuca.empleados.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.empleados.aplicacion.puerto.EmpleadoRepositorio;
+import co.recuca.empleados.aplicacion.puerto.NotificadorDeSolicitudes;
 import co.recuca.empleados.aplicacion.puerto.PeriodoLaboralRepositorio;
 import co.recuca.empleados.aplicacion.puerto.SolicitudRepositorio;
 import co.recuca.empleados.dominio.CampoDelEmpleado;
@@ -54,13 +55,13 @@ import java.util.Set;
  *       llega por el puerto diminuto de DEC-066.</li>
  * </ul>
  *
- * <h2>Lo que este caso de uso todavía no hace</h2>
+ * <h2>Paso 5, completo desde DEC-164</h2>
  *
- * <p>El paso 5 dice «registra en la auditoría <b>y notifica al empleado</b>». Lo
- * primero se hace; lo segundo es M14, que va en el bloque 2 del cronograma. No se
- * simula: una notificación fingida haría creer al administrador que el empleado
- * ya sabe que puede corregir sus datos. Hasta entonces, avisarle queda fuera del
- * sistema.</p>
+ * <p>«Registra en la auditoría y notifica al empleado». Hasta M14 lo segundo
+ * quedaba fuera del sistema —una notificación fingida habría hecho creer al
+ * administrador que el empleado ya sabía que podía corregir sus datos—; con
+ * M14 construido, {@link NotificadorDeSolicitudes#habilitacionConcedida}
+ * encamina el aviso de verdad.</p>
  */
 public class GenerarSolicitudDeActualizacion {
 
@@ -69,6 +70,7 @@ public class GenerarSolicitudDeActualizacion {
     private final SolicitudRepositorio solicitudes;
     private final AccesoDelEmpleado acceso;
     private final CamposHabilitables campos;
+    private final NotificadorDeSolicitudes notificador;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
     private final Reloj reloj;
@@ -78,6 +80,7 @@ public class GenerarSolicitudDeActualizacion {
                                            SolicitudRepositorio solicitudes,
                                            AccesoDelEmpleado acceso,
                                            CamposHabilitables campos,
+                                           NotificadorDeSolicitudes notificador,
                                            Auditor auditor,
                                            GestorDeTransacciones transacciones,
                                            Reloj reloj) {
@@ -86,6 +89,7 @@ public class GenerarSolicitudDeActualizacion {
         this.solicitudes = solicitudes;
         this.acceso = acceso;
         this.campos = campos;
+        this.notificador = notificador;
         this.auditor = auditor;
         this.transacciones = transacciones;
         this.reloj = reloj;
@@ -129,6 +133,7 @@ public class GenerarSolicitudDeActualizacion {
                             empleadoId, periodo, pedidos, observacion, reloj.ahora()));
 
             auditar(creada, actor);
+            notificador.habilitacionConcedida(creada, actor);
             return creada;
         });
     }

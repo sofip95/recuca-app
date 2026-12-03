@@ -1,0 +1,90 @@
+<main class="anticipacion">
+  <header class="anticipacion__cab">
+    <p class="etiqueta secundario">Configuración</p>
+    <h1 class="t1">Anticipación de las alertas de vencimiento</h1>
+    <p class="peq secundario">
+      Con cuánta antelación se avisa de un documento o un contrato próximo a vencer (RF-NOT-07). Un
+      único valor para todo el sistema: aplica por igual a documentos y contratos.
+    </p>
+  </header>
+
+  @if (error()) {
+    <div class="tarjeta estado-vacio">
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      <button class="boton boton--secundario" type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!cargando()) {
+    <div class="panel anticipacion__panel">
+      @if (errorGuardado()) {
+        <p class="aviso aviso--error" role="alert">{{ errorGuardado() }}</p>
+      }
+      @if (guardadoConExito()) {
+        <p class="aviso aviso--marca" role="status">Configuración guardada.</p>
+      }
+
+      <div class="anticipacion__filas">
+        @for (h of hitos(); track $index) {
+          <div class="anticipacion__fila">
+            <label class="campo">
+              <span class="campo__etiqueta">Cantidad</span>
+              <input
+                class="campo__caja"
+                type="number"
+                min="1"
+                [value]="h.cantidad"
+                (change)="cambiarCantidad($index, $any($event.target).value)"
+              />
+            </label>
+            <label class="campo">
+              <span class="campo__etiqueta">Unidad</span>
+              <select
+                class="campo__caja"
+                [value]="h.unidad"
+                (change)="cambiarUnidad($index, $any($event.target).value)"
+              >
+                @for (u of unidades; track u) {
+                  <option [value]="u">{{ etiquetaUnidad[u] }}</option>
+                }
+              </select>
+            </label>
+            <button
+              class="boton boton--secundario boton--sm"
+              type="button"
+              (click)="quitarFila($index)"
+            >
+              Quitar
+            </button>
+          </div>
+        }
+        @if (sinFilas) {
+          <p class="estado-vacio">
+            Sin ningún hito la configuración no se puede guardar: desactivaría en silencio todas
+            las alertas de vencimiento.
+          </p>
+        }
+      </div>
+
+      <div class="anticipacion__acciones">
+        <button class="boton boton--secundario" type="button" (click)="agregarFila()">
+          Agregar hito
+        </button>
+        <button
+          class="boton boton--primario"
+          type="button"
+          [disabled]="guardando() || sinFilas"
+          (click)="guardar()"
+        >
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+        <button
+          class="boton boton--secundario"
+          type="button"
+          [disabled]="guardando()"
+          (click)="restablecerPorDefecto()"
+        >
+          Restablecer por defecto
+        </button>
+      </div>
+    </div>
+  }
+</main>

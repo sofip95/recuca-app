@@ -1,0 +1,75 @@
+<main class="mis-firmas">
+  <header class="mis-firmas__cab">
+    <div>
+      <p class="etiqueta secundario">Firma digital</p>
+      <h1 class="t1">Mis firmas</h1>
+    </div>
+    <button class="boton boton--secundario boton--sm" type="button" (click)="cargar()">Actualizar</button>
+  </header>
+
+  @if (error()) {
+    <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="estado-vacio">Cargando…</p>
+  } @else if (solicitudes().length === 0) {
+    <div class="tarjeta estado-vacio">
+      <p class="t3">No tiene ningún documento en circulación para firmar</p>
+    </div>
+  } @else {
+    @for (s of solicitudes(); track s.id) {
+      <section class="tarjeta">
+        <header class="mis-firmas__solicitud-cab">
+          <div>
+            <p class="peq secundario">
+              {{ s.nombreDocumento || (etiquetaTipo[s.documentoTipo] + ' · documento #' + s.documentoId) }}
+            </p>
+          </div>
+          <span
+            class="marca"
+            [class.marca--exito]="s.estado === 'FIRMADO'"
+            [class.marca--advertencia]="s.estado === 'PENDIENTE_DE_FIRMA'"
+            [class.marca--error]="s.estado === 'RECHAZADO' || s.estado === 'FALLIDA'"
+            [class.marca--neutro]="s.estado === 'CANCELADA_POR_RETIRO'"
+          >
+            {{ etiquetaEstadoSolicitud[s.estado] }}
+          </span>
+        </header>
+
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Orden</th>
+                <th>Estado</th>
+                <th>Fecha de firma</th>
+                <th>Motivo de rechazo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of s.firmantes; track $index) {
+                <tr>
+                  <td>{{ $index + 1 }}</td>
+                  <td>
+                    <span
+                      class="marca"
+                      [class.marca--exito]="f.estado === 'FIRMADO'"
+                      [class.marca--advertencia]="f.estado === 'PENDIENTE'"
+                      [class.marca--error]="f.estado === 'RECHAZADO'"
+                      [class.marca--neutro]="f.estado === 'CANCELADO'"
+                    >
+                      {{ etiquetaEstadoFirmante[f.estado] }}
+                    </span>
+                  </td>
+                  <td>{{ f.fechaFirma ? (f.fechaFirma | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                  <td>{{ f.motivoRechazo || '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</main>

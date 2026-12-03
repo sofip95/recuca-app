@@ -1,0 +1,34 @@
+.atender {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-md);
+  padding: var(--e-md);
+  max-width: 900px;
+  margin: 0 auto;
+
+  &__acciones,
+  &__barra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-xs);
+  }
+
+  &__barra {
+    justify-content: flex-end;
+    padding-bottom: var(--e-md);
+  }
+}
+
+@media (max-width: 767px) {
+  .atender {
+    padding: var(--e-sm);
+
+    &__barra {
+      justify-content: stretch;
+
+      .boton {
+        flex: 1;
+      }
+    }
+  }
+}
