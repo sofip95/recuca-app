@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 2 de diciembre de 2026
-· **Total: 204 decisiones**, de las cuales 196 vigentes, 3 sustituidas o anuladas
+· **Total: 205 decisiones**, de las cuales 197 vigentes, 3 sustituidas o anuladas
 y 5 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-206** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-209** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -100,6 +100,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-206 | `06_Decisiones/Decisiones_DEC-206.md` | Extracto |
 | DEC-207 | `06_Decisiones/Decisiones_DEC-207.md` | Extracto |
 | DEC-208 | `06_Decisiones/Decisiones_DEC-208.md` | Extracto |
+| DEC-209 | `06_Decisiones/Decisiones_DEC-209.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -769,6 +770,15 @@ Hallazgos de la revisión en vivo del 1 dic, después de DEC-207. Detalle en `De
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 208 | Las tarjetas «Contratos» y «Novedades y tiempos» de la ficha consultan solo el vínculo vigente; en un retirado remiten a «Vínculos laborales cerrados». Al registrar o aprobar una novedad, los días totales no superan los días calendario del rango y los hábiles no superan los totales (409 `DIAS_FUERA_DEL_RANGO`); RN-12 sigue: no se recalculan, y lo ya guardado no se revalida. Se corrige `.campo--linea` (casillas de M13 y de la biblioteca). El orden de las novedades en la ficha queda por fecha de registro | 1 y 2 dic | Aceptada · decisiones de Sofía · 1 prueba nueva por HTTP · suite completa 616 pruebas, 0 fallos; frontend 146 · sin migración · verificado en vivo en Edge el 2 dic (rechazo de 4 días en un rango de 3 para el #3; casillas de los dos reportes) |
+
+## Bloque 51 · M15: el firmante ubica su firma y correos de producción (DEC-209)
+
+Sofía pidió el 2 dic que el firmante pudiera mover el recuadro de firma. Detalle en `Decisiones_DEC-209`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 209 | El documento va a OpenSign con `AllowModifications` y sin recuadro fijo: cada firmante arrastra su firma a la página y el lugar que quiera. Si finaliza sin firmar (`Signature` vacío en el `AuditTrail`), el adaptador lo convierte en rechazo con motivo y la solicitud queda `RECHAZADO` para reenviarla. El correo y OpenSign usan el nombre del documento en Recuca. Todos los correos del sistema salen con un diseño común (encabezado, pie de correo automático) y textos de producción, sin códigos internos | 2 dic | Aceptada · decisión de Sofía («Firmante libre + revisión») · 3 pruebas nuevas en el backend · verificado en vivo con el #47 (#23 firmada en la página 2 → `FIRMADO`; #24 sin firma → `RECHAZADO`) |
+
 ---
 
 ## Decisiones no vigentes, en un solo sitio

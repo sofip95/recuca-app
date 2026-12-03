@@ -41,9 +41,7 @@ public class CorreoDeNotificacionPorRegistro implements CorreoDeNotificacion {
         }
         try {
             String para = cuentas.porId(destinatarioCuentaId).map(c -> c.identificador().valor()).orElseThrow();
-            correo.enviar(para, asunto + " · Recuca", cuerpo,
-                    "<div style=\"font-family:Arial,Helvetica,sans-serif\"><p>" + ServidorDeCorreo.html(cuerpo)
-                    + "</p></div>", null);
+            correo.enviar(para, asunto + " · Recuca", cuerpo, ServidorDeCorreo.parrafos(cuerpo), null);
         } catch (RuntimeException e) {
             log.warn("CU-119 FE-02 · correo de seguridad no enviado a la cuenta {}: {}", destinatarioCuentaId,
                     e.getMessage());

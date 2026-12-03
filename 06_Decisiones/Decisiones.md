@@ -1,6 +1,6 @@
 # Registro de Decisiones — SG de SST y RRHH "Recuca"
 
-**Última actualización:** 1 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 203 decisiones (DEC-001 a DEC-207).
+**Última actualización:** 2 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 205 decisiones (DEC-001 a DEC-209).
 
 Este archivo registra las decisiones de negocio y de arquitectura tomadas durante el proyecto, con su justificación y sus consecuencias. Cada decisión es inmutable: si se revierte, no se borra — se marca como *Sustituida* y se crea una nueva entrada.
 
@@ -21,7 +21,7 @@ Este archivo registra las decisiones de negocio y de arquitectura tomadas durant
 Hasta el 21 de agosto de 2026 este registro se escribía a mano y llegaba a DEC-081. Desde entonces cada tanda de trabajo escribió su propio extracto (`Decisiones_DEC-NNN_a_DEC-MMM`) y el registro dejó de crecer. El 12 de noviembre de 2026 se completó así:
 
 - **Parte I (DEC-001 a DEC-081):** el texto que este registro ya tenía, sin cambios. Solo se movió al final la sección «Decisiones pendientes de tomar», que se actualizó.
-- **Parte II (DEC-082 a DEC-207):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
+- **Parte II (DEC-082 a DEC-209):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
 - **DEC-174 a DEC-181** nunca tuvieron extracto: su texto completo es la fila del índice, y así se copia.
 
 Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro los reúne. **El número de una decisión nueva se sigue tomando de `Indice_de_Decisiones.md`**, y una decisión nueva entra aquí en el mismo acto en que se escribe su extracto.
@@ -87,6 +87,8 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 | Decisión DEC-205 (23 nov 2026) | `Decisiones_DEC-205.md` |
 | Decisión DEC-206 (26 y 27 nov 2026) | `Decisiones_DEC-206.md` |
 | Decisión DEC-207 (1 dic 2026) | `Decisiones_DEC-207.md` |
+| Decisión DEC-208 (1 dic 2026) | `Decisiones_DEC-208.md` |
+| Decisión DEC-209 (2 dic 2026) | `Decisiones_DEC-209.md` |
 
 # Parte I · Análisis, diseño y seguridad (DEC-001 a DEC-081)
 
@@ -1545,7 +1547,7 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
 
 *Nota del 12 nov 2026: las dependencias externas que este párrafo da por pendientes quedaron resueltas (DEC-175 a DEC-178 para Hikvision, DEC-185 para la firma digital). El estado actual está en «Decisiones pendientes de tomar», al final de este registro.*
 
-# Parte II · Construcción (DEC-082 a DEC-207)
+# Parte II · Construcción (DEC-082 a DEC-209)
 
 ## Decisiones de diseño — DEC-082 a DEC-087
 
@@ -9619,7 +9621,159 @@ este código:
   empleado) y el rechazo `VINCULO_NO_ADMITE_CARGA`, que cubre la prueba de
   integración.
 
-# Estado al 1 de diciembre de 2026
+------------------------------------------------------------------------
+
+## Decisión DEC-208 (1 dic 2026)
+
+*Texto copiado de `Decisiones_DEC-208.md`.*
+
+M02 y M05 · Las tarjetas de contratos y novedades de la ficha muestran solo el
+vínculo vigente. Y los días de una novedad tienen que caber en sus fechas.
+
+El número se tomó de `Indice_de_Decisiones`, que llegaba hasta DEC-207.
+
+---
+
+### DEC-208 — Tarjetas de la ficha solo con el vínculo vigente, y días de la novedad dentro de su rango
+
+**Contexto.** En la revisión en vivo del 1 de diciembre, después de DEC-207,
+quedaron tres hallazgos:
+
+1. Las tarjetas «Contratos» y «Novedades y tiempos» de la ficha mostraban el
+   historial de todos los vínculos juntos. Documentos y capacitaciones ya
+   mostraban solo el vigente.
+2. El permiso del #3 del 28 al 30 de septiembre de 2026 tiene 4 días hábiles y
+   4 totales en un rango de 3 días calendario. RN-12 guarda los días tal como
+   se digitan, sin recalcularlos, y nada impedía que se digitaran más días de
+   los que caben en las fechas.
+3. En los dos reportes de M13 las casillas («Mostrar también los totales por
+   cargo», «Incluir periodos laborales anteriores») salían centradas encima de
+   su texto.
+
+**Decisiones de Sofía (1 dic).**
+
+- Las tarjetas de contratos y novedades tienen solo el vínculo vigente.
+- Se agrega la validación de los días.
+- Se corrige la casilla.
+- El orden de las novedades en la ficha se deja como está: por fecha de
+  registro, la más reciente primero.
+
+**Decisión.**
+
+1. **Tarjetas de la ficha.** `ContratosDelEmpleado` y `AusentismoDelEmpleado`
+   reciben el `periodoLaboralId` del vínculo vigente y lo pasan a las
+   consultas que DEC-207 ya admitía, sin endpoints nuevos. En un retirado, que
+   no tiene vínculo vigente, las dos tarjetas remiten a «Vínculos laborales
+   cerrados», donde cada vínculo tiene su pantalla (CU-018).
+2. **Días dentro del rango.** Al registrar una novedad (CU-040, CU-044) o al
+   aprobar una solicitud (CU-041), los días totales no pueden superar los días
+   calendario entre la fecha de inicio y la de fin, ambas incluidas. Los días
+   hábiles no pueden superar los totales. Si no se cumple, la respuesta es
+   409 `DIAS_FUERA_DEL_RANGO`, con un mensaje que dice cuántos días caben.
+   RN-12 sigue igual: los días no se recalculan, solo se rechaza lo
+   imposible. La regla está en `NovedadDeAusentismo` y no se aplica al
+   rehidratar: las novedades ya guardadas, como el permiso del #3, se leen tal
+   cual.
+3. **Casilla.** `.campo--linea` agrega `flex-direction: row`, porque el estilo
+   global `.campo` la ponía en columna. El mismo arreglo se aplica a la
+   biblioteca, que tenía la misma clase.
+
+**Pruebas.** Una prueba nueva por HTTP en `AusentismoComoAplicacionTest`:
+4 días totales en un rango de 3 responde 409, y 3 hábiles con 2 totales,
+también.
+
+Suite completa: 616 pruebas, 0 fallos. Frontend: 146.
+
+**Sin migración.**
+
+**Verificado en vivo (Edge, 2 dic).** Un permiso del #3 del 14 al 16 de
+diciembre con 4 días totales se rechazó con el mensaje «Los días totales (4)
+no pueden superar los 3 días calendario…» y no quedó guardado (siguen 6
+novedades). Las casillas de los dos reportes quedan al lado de su texto. Las
+tarjetas de la ficha se verificaron el 1 dic con el #3 (vigente) y el #48
+(retirado).
+
+------------------------------------------------------------------------
+
+## Decisión DEC-209 (2 dic 2026)
+
+*Texto copiado de `Decisiones_DEC-209.md`.*
+
+M15 · El firmante pone su firma donde quiera, y Recuca rechaza la que termina
+sin firma. Los correos del sistema quedan con el texto y el diseño de
+producción.
+
+El número se tomó de `Indice_de_Decisiones`, que llegaba hasta DEC-208.
+
+---
+
+### DEC-209 — Firma ubicada por el firmante, revisión de la firma vacía y correos de producción
+
+**Contexto.** Recuca mandaba a OpenSign un recuadro de firma fijo: página 1,
+abajo a la izquierda. El firmante no podía moverlo. Sofía pidió el 2 de
+diciembre que el firmante pudiera deslizar el recuadro hasta donde quiere
+firmar.
+
+**Lo que se probó en vivo (2 dic, con el #47).**
+
+1. **`AllowModifications` sin recuadro fijo** (solicitud #21). OpenSign muestra
+   al firmante un panel de campos para arrastrar la firma a cualquier página.
+   Pero deja finalizar sin poner ninguna firma, y aun así anuncia «¡El
+   documento ha sido firmado con éxito!».
+2. **Recuadro obligatorio ubicado por el administrador al enviar** (solicitud
+   #22). Se construyó una vista del PDF en «Enviar a firma» para arrastrar el
+   recuadro de cada firmante. OpenSign lo respetó (página 2, en el sitio
+   elegido) y no dejó finalizar sin firmar. Pero el firmante sigue sin poder
+   moverlo: OpenSign bloquea los campos que asigna el remitente
+   (`Placeholder.jsx`, `assignedWidgetId`). Sofía no lo eligió; el borrador
+   quedó en un `git stash` («DEC-209 borrador: el admin ubica la firma al
+   enviar»).
+3. La tercera opción, modificar el código de OpenSign para que el firmante
+   mueva su recuadro obligatorio, no se eligió. Exigía una imagen propia de
+   OpenSign, mantener el cambio en cada actualización y publicarlo por su
+   licencia AGPL.
+
+**Decisión de Sofía (2 dic).** El firmante pone la firma donde quiera, y Recuca
+revisa después.
+
+1. **Envío.** El documento va a OpenSign con `AllowModifications: true` y sin
+   recuadro fijo. Cada firmante arrastra el campo «Firma» desde el panel a la
+   página y el lugar que elija.
+2. **Revisión.** Cuando el firmante finaliza sin firmar, la entrada `Signed`
+   de su `AuditTrail` queda con `Signature` vacío; cuando firma, trae la imagen
+   de la firma (verificado en vivo con las dos). El adaptador de OpenSign
+   convierte la entrada vacía en un rechazo, con el motivo «Finalizó en
+   OpenSign sin poner su firma en el documento. Hay que enviárselo de nuevo.».
+   Así la solicitud queda `RECHAZADO` por el camino que ya existía: no se
+   guarda como firmada en la ficha, el administrador recibe el aviso y la puede
+   volver a enviar. No hace falta un estado nuevo ni una migración.
+3. **Nombre del documento.** El correo y OpenSign muestran el nombre que el
+   documento tiene en Recuca, no el del archivo. Antes, dos solicitudes con el
+   mismo PDF llegaban con correos idénticos. `DocumentoAFirmar` lleva ahora
+   `nombreParaMostrar`.
+4. **Correos de producción.** Todos los correos del sistema salen con el mismo
+   diseño (`ServidorDeCorreo`): encabezado «Recuca», el contenido y un pie de
+   correo automático («Recuca · Recorrido de la Cultura Cafetera. Este es un
+   correo automático: por favor no lo responda. Si tiene dudas, comuníquese
+   con el área de Talento Humano.»), también en el texto plano. Además:
+   - La invitación a firmar ya no dice «Prueba Recuca (RECUCA (prueba)) le
+     solicitó…», el nombre de la cuenta de servicio de OpenSign. Dice «Recuca
+     le envió el documento «…» para que lo revise y lo firme», explica cómo
+     firmar y enlaza «Mis firmas».
+   - Acceso, recuperación de contraseña y contraseña cambiada: saludo, botón
+     para la acción principal y «avise al área de Talento Humano».
+   - Se quitaron los códigos internos (RF-USR-15, CU-004…) de los textos que
+     llegan por correo o a la bandeja.
+
+**Pruebas.** `ServidorDeCorreoTest` (3 pruebas: párrafos, encabezado y pie,
+botón). La revisión de la firma vacía se verificó en vivo: la solicitud #24
+quedó `RECHAZADO` con el motivo, y la #23, firmada con firma escrita en la
+página 2, quedó `FIRMADO` con la copia guardada y la imagen de la firma en la
+página 2.
+
+**Sin migración.**
+
+# Estado al 2 de diciembre de 2026
 
 ## Decisiones no vigentes, en un solo sitio
 
@@ -9639,7 +9793,7 @@ conforme a la regla de inmutabilidad declarada en la cabecera de este registro.
 
 ## Decisiones pendientes de tomar
 
-**Ninguna, al 1 de diciembre de 2026.** Las tres dependencias externas que
+**Ninguna, al 2 de diciembre de 2026.** Las tres dependencias externas que
 llegó a tener el proyecto quedaron resueltas:
 
 | Tema | Resuelta | Cómo |
