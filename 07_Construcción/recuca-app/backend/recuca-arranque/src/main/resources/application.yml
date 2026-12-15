@@ -84,11 +84,24 @@ recuca:
   # El valor por omisión SÍ es aceptable aquí —a diferencia de la clave de
   # cifrado— porque una carpeta local sin configurar no expone ningún dato: en
   # el peor caso, el despliegue escribe archivos donde no debía y el error se
-  # nota de inmediato. El adaptador de S3 de Railway, cuando se construya, no
-  # deja valor por omisión (mismo criterio que la clave de cifrado).
+  # nota de inmediato.
+  #
+  # DEC-210: en producción, el bucket S3 de Railway (RECUCA_ALMACENAMIENTO_TIPO=s3,
+  # que la imagen de Docker ya trae). Sus variables no tienen valor por omisión
+  # (mismo criterio que la clave de cifrado): si falta una, no arranca.
   # ---------------------------------------------------------------------------
   almacenamiento:
+    tipo: ${RECUCA_ALMACENAMIENTO_TIPO:local}
     raiz: ${RECUCA_ALMACENAMIENTO_RAIZ:./almacenamiento-local}
+    s3:
+      bucket: ${RECUCA_S3_BUCKET:}
+      punto-de-acceso: ${RECUCA_S3_PUNTO_DE_ACCESO:}
+      region: ${RECUCA_S3_REGION:}
+      clave-de-acceso: ${RECUCA_S3_CLAVE_DE_ACCESO:}
+      clave-secreta: ${RECUCA_S3_CLAVE_SECRETA:}
+      # Railway usa direcciones del tipo https://<bucket>.storage...; MinIO y los
+      # buckets antiguos de Railway, https://.../<bucket>.
+      estilo-de-ruta: ${RECUCA_S3_ESTILO_DE_RUTA:false}
 
   # ---------------------------------------------------------------------------
   # M07 · Sincronización con Hikvision (CU-057, DEC-175, DEC-176, DEC-177)
@@ -152,6 +165,9 @@ recuca:
   # Para probar el QR con un teléfono en la misma red, la IP del equipo.
   web:
     url-publica: ${RECUCA_URL_PUBLICA_WEB:http://localhost:4200}
+    # Producción (DEC-210): carpeta del Angular compilado que sirve este mismo
+    # servicio. Vacía en desarrollo, donde lo sirve ng serve.
+    estaticos: ${RECUCA_WEB_ESTATICOS:}
 
   # M09 · convocatoria del día anterior, recordatorio del mismo día, estado de
   # ejecución de las actividades e inducciones pendientes (DEC-205).

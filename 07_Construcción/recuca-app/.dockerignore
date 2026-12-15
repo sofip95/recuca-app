@@ -1,0 +1,15 @@
+# Contexto de la imagen de producción (DEC-210): solo el código.
+# Nunca secretos, datos locales, respaldos ni dependencias ya instaladas.
+.env
+.env.*
+**/.env
+**/node_modules
+**/dist
+**/.angular
+**/target
+almacenamiento-local
+Respaldos
+docs
+puesta_en_marcha
+*.log
+.git
