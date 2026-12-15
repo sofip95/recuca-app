@@ -54,12 +54,12 @@ public record Identidad(String nombres,
         correo = Textos.obligatorio(correo, "correo electrónico", 254).toLowerCase();
         if (!correo.matches(PATRON_CORREO)) {
             throw new ReglaDeNegocioViolada("CORREO_INVALIDO",
-                    "El correo electrónico no tiene un formato válido (CU-007 FE-02).");
+                    "El correo electrónico no tiene un formato válido.");
         }
         celular = Textos.obligatorio(celular, "celular", 25);
         if (fechaNacimiento == null) {
             throw new ReglaDeNegocioViolada("CAMPO_OBLIGATORIO_VACIO",
-                    "La fecha de nacimiento es obligatoria (CU-007 FE-02).");
+                    "La fecha de nacimiento es obligatoria.");
         }
     }
 
@@ -73,14 +73,14 @@ public record Identidad(String nombres,
     void exigirCoherenciaCon(LocalDate hoy) {
         if (!fechaNacimiento.isBefore(hoy)) {
             throw new ReglaDeNegocioViolada("FECHA_DE_NACIMIENTO_FUTURA",
-                    "La fecha de nacimiento no puede ser hoy ni una fecha futura (CU-007 FE-03).");
+                    "La fecha de nacimiento no puede ser hoy ni una fecha futura.");
         }
         int edad = edadEn(hoy);
         if (edad < EDAD_MINIMA || edad > EDAD_MAXIMA) {
             throw new ReglaDeNegocioViolada("EDAD_NO_PLAUSIBLE",
                     "La fecha de nacimiento implica una edad de " + edad + " años, fuera de la banda "
                     + "admisible para un vínculo laboral (" + EDAD_MINIMA + " a " + EDAD_MAXIMA
-                    + ", CU-007 FE-03).");
+                    + " años).");
         }
     }
 

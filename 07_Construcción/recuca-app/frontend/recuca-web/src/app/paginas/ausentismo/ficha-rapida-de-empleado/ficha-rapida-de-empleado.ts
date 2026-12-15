@@ -105,7 +105,7 @@ export class FichaRapidaDeEmpleado {
         this.buscando.set(false);
         this.errorBusqueda.set(
           e instanceof ErrorDeApi && e.estado === 404
-            ? 'Ninguna cédula activa ni retirada coincide (CU-042 FE-01).'
+            ? 'Ninguna cédula activa ni retirada coincide.'
             : e instanceof Error
               ? e.message
               : 'No se pudo realizar la búsqueda.',
@@ -195,7 +195,7 @@ export class FichaRapidaDeEmpleado {
         const codigo = codigoDeError(e);
         this.avisoAccion.set(
           codigo === 'FORMATO_NO_ADMITIDO'
-            ? 'Solo se admiten archivos PDF, JPG o PNG (CU-043).'
+            ? 'Solo se admiten archivos PDF, JPG o PNG.'
             : e instanceof Error
               ? e.message
               : 'No se pudo adjuntar el soporte.',

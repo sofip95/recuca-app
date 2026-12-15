@@ -43,7 +43,7 @@ public class ReaccionesDocumentales {
                     evento.empleadoId(), canceladas);
         } catch (RuntimeException e) {
             log.error("Retiro del empleado {}: fallo al cancelar sus solicitudes de carga de documento. "
-                    + "El retiro se mantiene; queda un residuo subsanable (RN-14, CU-017 paso 9).",
+                    + "El retiro se mantiene; queda un residuo subsanable.",
                     evento.empleadoId(), e);
         }
     }

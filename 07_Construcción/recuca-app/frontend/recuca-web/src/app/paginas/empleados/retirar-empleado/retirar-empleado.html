@@ -31,7 +31,7 @@
         <p class="secundario">
           Su vínculo ya está terminado; no se puede registrar otro retiro. La fecha y el motivo del
           retiro se consultan en la ficha, y el histórico completo está disponible activando
-          «Incluir retirados» en el listado (CU-018).
+          «Incluir retirados» en el listado.
         </p>
         <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
       </div>
@@ -40,7 +40,7 @@
       <section class="tarjeta">
         <p class="aviso aviso--marca" role="status">
           Retiro registrado. El vínculo laboral n.º {{ r.vinculoCerrado.numeroVinculo }} quedó
-          cerrado el {{ r.vinculoCerrado.fechaRetiro | date: 'dd/MM/yyyy' }} (RN-07).
+          cerrado el {{ r.vinculoCerrado.fechaRetiro | date: 'dd/MM/yyyy' }}.
         </p>
         <p class="cuerpo">{{ r.aviso }}</p>
 
@@ -94,7 +94,7 @@
         <section class="tarjeta">
           <h2 class="t3">Retiro</h2>
           <p class="micro secundario">
-            Sin precondiciones bloqueantes (RN-14): el retiro se registra existan o no solicitudes,
+            Sin precondiciones bloqueantes: el retiro se registra existan o no solicitudes,
             aprobaciones o firmas pendientes.
           </p>
           <div class="rejilla">
@@ -143,10 +143,9 @@
         <section class="tarjeta">
           <h2 class="t3">Documentos del retiro</h2>
           <p class="secundario">
-            No hace falta tenerlos para registrar el retiro (FA-01): la documentación pendiente no lo
+            No hace falta tenerlos para registrar el retiro: la documentación pendiente no lo
             bloquea. La carta y la liquidación se cargan después, en el vínculo que este retiro cierra:
-            ficha del empleado → «Vínculos laborales cerrados» → el vínculo → «Cargar documento»
-            (DEC-207).
+            ficha del empleado → «Vínculos laborales cerrados» → el vínculo → «Cargar documento».
           </p>
         </section>
 
@@ -174,7 +173,7 @@
         <p>
           Va a registrar el retiro de <strong>{{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }}</strong>
           por <strong>{{ etiquetaDelMotivoElegido() }}</strong>.
-          Su cuenta de acceso quedará deshabilitada de inmediato (RN-11).
+          Su cuenta de acceso quedará deshabilitada de inmediato.
         </p>
         @if (procesos(); as p) {
           @if (p.hayAlgoQueCancelar) {

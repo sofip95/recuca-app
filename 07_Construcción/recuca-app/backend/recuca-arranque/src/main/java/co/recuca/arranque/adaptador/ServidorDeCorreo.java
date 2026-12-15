@@ -86,7 +86,7 @@ public class ServidorDeCorreo {
      */
     public void enviar(String para, String asunto, String texto, String html, Incrustada imagen) {
         if (remitente == null) {
-            throw new FalloDeCorreo("El sistema no tiene servidor de correo configurado (RECUCA_SMTP_HOST).", null);
+            throw new FalloDeCorreo("El sistema no tiene servidor de correo configurado.", null);
         }
         try {
             MimeMessage mensaje = remitente.createMimeMessage();

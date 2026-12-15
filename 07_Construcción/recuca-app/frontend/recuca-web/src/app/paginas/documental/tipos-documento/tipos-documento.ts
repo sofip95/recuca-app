@@ -131,7 +131,7 @@ export class TiposDeDocumento implements OnInit {
     if (this.form.invalid || this.formatosSeleccionados().size === 0) {
       this.form.markAllAsTouched();
       if (this.formatosSeleccionados().size === 0) {
-        this.errorDelDialogo.set('Debe admitir al menos un formato de archivo (CU-020 paso 7).');
+        this.errorDelDialogo.set('Debe admitir al menos un formato de archivo.');
       }
       return;
     }

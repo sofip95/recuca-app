@@ -85,7 +85,7 @@ public final class SolicitudDeActualizacion {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "La solicitud necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
-                "La solicitud pertenece a un periodo laboral (criterio C7)");
+                "La solicitud pertenece a un periodo laboral");
         this.origen = Objects.requireNonNull(origen, "El origen es obligatorio");
         this.estado = Objects.requireNonNull(estado, "El estado es obligatorio");
         this.campos = normalizar(campos);
@@ -189,7 +189,7 @@ public final class SolicitudDeActualizacion {
         if (estado != EstadoDeSolicitud.VIGENTE) {
             throw new ReglaDeNegocioViolada("SOLICITUD_NO_VIGENTE",
                     "La solicitud no está vigente: está " + estado
-                    + ", y no habilita ninguna edición (CU-014 FE-01, RN-02).");
+                    + ", y no habilita ninguna edición.");
         }
         this.estado = EstadoDeSolicitud.ATENDIDA;
         this.atendidaEn = Objects.requireNonNull(ahora, "Falta el instante en que se atendió");
@@ -226,7 +226,7 @@ public final class SolicitudDeActualizacion {
             // necesita saber por qué no puede, no solo que no puede.
             throw new ReglaDeNegocioViolada("SOLICITUD_NO_PENDIENTE",
                     "No se puede " + operacion + " una solicitud en estado " + estado
-                    + " (CU-013 FE-01).");
+                    + ".");
         }
     }
 
@@ -245,7 +245,7 @@ public final class SolicitudDeActualizacion {
         }
         if (unicos.isEmpty()) {
             throw new ReglaDeNegocioViolada("SOLICITUD_SIN_CAMPOS",
-                    "Una solicitud de actualización debe habilitar al menos un campo (CU-011 paso 3).");
+                    "Una solicitud de actualización debe habilitar al menos un campo.");
         }
         // unmodifiableSet sobre LinkedHashSet y no Set.copyOf: el segundo no
         // conserva el orden, y el orden es el que el administrador eligió al

@@ -55,7 +55,7 @@ public class RadicarSolicitudDeAusentismo {
         NovedadDeAusentismo creada = transacciones.enTransaccion(() -> {
             PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoDeLaSesion).orElseThrow(
                     () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                            "El vínculo del empleado no está vigente (RN-14)."));
+                            "El vínculo del empleado no está vigente."));
 
             NovedadDeAusentismo radicada = NovedadDeAusentismo.radicarPorElEmpleado(empleadoDeLaSesion,
                     periodoLaboralId, tipo, fechaInicio, fechaFin, motivo, reloj.ahora());
@@ -91,7 +91,7 @@ public class RadicarSolicitudDeAusentismo {
                 solicitud.empleadoId(),
                 null,
                 detalle.json(),
-                "El empleado radicó una solicitud de ausentismo, pendiente de aprobación (CU-039)",
+                "El empleado radicó una solicitud de ausentismo, pendiente de aprobación",
                 null,
                 null,
                 solicitud.periodoLaboralId()));

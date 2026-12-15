@@ -154,7 +154,7 @@ class TiposDeDocumentoComoAplicacionTest extends BaseDeDatosDePruebasComoAplicac
         JsonNode n = JSON.readTree(r.cuerpo);
         assertThat(n.get("codigo").asString()).isEqualTo("REGLA_DE_INTEGRIDAD");
         assertThat(n.get("restriccion").asString()).isEqualTo("uq_tipo_documento_nombre");
-        assertThat(n.get("detail").asString()).contains("CU-020 FE-01");
+        assertThat(n.get("detail").asString()).contains("Ya existe un tipo de documento con ese nombre");
     }
 
     @Test @Order(4)

@@ -146,8 +146,8 @@ public class RegistrarEmpleado {
         // peticiones llegan a la vez, uq_empleado_identidad rechaza la segunda y
         // TraduccionDeRestricciones produce el mismo texto.
         throw new co.recuca.compartido.dominio.ReglaDeNegocioViolada("CEDULA_YA_REGISTRADA",
-                "Ya existe un empleado activo registrado con ese número de documento "
-                + "(CU-007 FE-01, RN-01).");
+                "Ya existe un empleado activo registrado con ese número de documento"
+                + ".");
     }
 
     /**
@@ -193,8 +193,7 @@ public class RegistrarEmpleado {
                 empleado.id().orElse(null),
                 null,                       // alta: no hay estado anterior
                 instantanea,
-                "Alta de empleado y apertura del vínculo n.º " + periodo.numeroVinculo()
-                        + " (CU-007, DEC-076)",
+                "Alta de empleado y apertura del vínculo n.º " + periodo.numeroVinculo(),
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 periodo.id().orElse(null)));

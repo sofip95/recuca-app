@@ -69,7 +69,7 @@ public final class SaldoDeVacaciones {
             throw new ReglaDeNegocioViolada("SALDO_OBLIGATORIO", "El saldo de vacaciones es obligatorio.");
         }
         if (valor.signum() < 0) {
-            throw new ReglaDeNegocioViolada("SALDO_NEGATIVO", "El saldo no puede ser negativo (CU-045 FE-01).");
+            throw new ReglaDeNegocioViolada("SALDO_NEGATIVO", "El saldo no puede ser negativo.");
         }
         return valor;
     }

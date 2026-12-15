@@ -64,7 +64,7 @@ public class RegistrarNovedadDeAusentismo {
         return transacciones.enTransaccion(() -> {
             PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoId).orElseThrow(
                     () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                            "El empleado está retirado; no procede registrar la novedad (RN-11, CU-040 FE-04)."));
+                            "El empleado está retirado; no procede registrar la novedad."));
 
             // Construir primero: valida la coherencia de las fechas (FE-02)
             // antes de que la comprobación de traslape las use en una
@@ -77,7 +77,7 @@ public class RegistrarNovedadDeAusentismo {
 
             if (!confirmarTraslape && novedades.seSolapaConOtra(empleadoId, fechaInicio, fechaFin)) {
                 throw new ReglaDeNegocioViolada("NOVEDAD_TRASLAPADA",
-                        "Ya existe una novedad de este empleado en ese periodo (CU-040 FE-03). "
+                        "Ya existe una novedad de este empleado en ese periodo. "
                         + "Confirme para registrarla de todos modos.");
             }
 
@@ -107,7 +107,7 @@ public class RegistrarNovedadDeAusentismo {
                 novedad.empleadoId(),
                 null,
                 detalle.json(),
-                "El administrador registró una novedad de ausentismo (CU-040)",
+                "El administrador registró una novedad de ausentismo",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 novedad.periodoLaboralId()));

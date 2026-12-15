@@ -68,7 +68,7 @@ public final class DocumentoEmpleado {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "El documento necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
-                "El documento pertenece a un periodo laboral (criterio C7)");
+                "El documento pertenece a un periodo laboral");
         // Nulo cuando el documento es «Otro»: una carga con nombre libre, sin
         // tipo del catálogo (hallazgo de producto, CU-021 FA-04).
         this.tipoDocumentoId = tipoDocumentoId;
@@ -188,8 +188,8 @@ public final class DocumentoEmpleado {
     private static void exigirCoherenciaDeVencimiento(boolean tieneVencimiento, LocalDate fechaVencimiento) {
         if (tieneVencimiento != (fechaVencimiento != null)) {
             throw new ReglaDeNegocioViolada("VENCIMIENTO_INCOHERENTE",
-                    "Un documento marcado con vencimiento debe tener fecha, y uno sin marcar no puede tenerla "
-                    + "(CU-021 FE-02, CU-029 FE-01).");
+                    "Un documento marcado con vencimiento debe tener fecha, y uno sin marcar no puede tenerla"
+                    + ".");
         }
     }
 

@@ -108,7 +108,7 @@ class AutenticacionTest extends BaseDeDatosDePruebas {
         assertThatThrownBy(() -> aprovisionar.ejecutar(new AprovisionarCuentasAdministradoras.Peticion(
                 EmpleadoId.de(empleadoAdmin()), "otro@recuca.com", c("12345678901"),
                 "otro.respaldo@recuca.com", c("otra-clave-larga"))))
-                .hasMessageContaining("CU-133 se ejecuta una sola vez");
+                .hasMessageContaining("Este paso se ejecuta una sola vez");
     }
 
     @Test

@@ -93,12 +93,12 @@ class RegistradorDeCargaDeDocumento {
         FormatoDeArchivo formato = FormatoDeArchivo.detectar(contenido).orElseThrow(
                 () -> new ReglaDeNegocioViolada("FORMATO_NO_RECONOCIDO",
                         "El archivo no corresponde a ninguno de los formatos admitidos por el sistema: PDF, "
-                        + "JPG, PNG, DOCX o XLSX (RF-DOC-05)."));
+                        + "JPG, PNG, DOCX o XLSX."));
 
         if (tipo != null && !tipo.admite(formato)) {
             throw new ReglaDeNegocioViolada("FORMATO_NO_ADMITIDO",
                     "El formato " + formato + " no está admitido para «" + tipo.nombre()
-                    + "»; admite: " + tipo.formatosAdmitidos() + " (RF-DOC-05).");
+                    + "»; admite: " + tipo.formatosAdmitidos() + ".");
         }
         return new ValidacionDeFormato(tipo, formato);
     }

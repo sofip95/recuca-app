@@ -71,8 +71,8 @@ public class IniciarSolicitudDeCargaDeDocumento {
         // razonamiento en GenerarSolicitudDeCargaDeDocumento (CU-022).
         if (tipoDocumentoId != null && nombreDocumento != null && !nombreDocumento.isBlank()) {
             throw new ReglaDeNegocioViolada("TIPO_DE_DOCUMENTO_INCOHERENTE",
-                    "La solicitud debe tener exactamente uno: un tipo del catálogo, o un nombre libre de «Otro» "
-                    + "(CU-024 FA-04, V23).");
+                    "La solicitud debe tener exactamente uno: un tipo del catálogo, o un nombre libre de «Otro»"
+                    + ".");
         }
         return transacciones.enTransaccion(() -> {
             // No debería llegar aquí retirado (el retiro cierra la sesión), pero
@@ -80,7 +80,7 @@ public class IniciarSolicitudDeCargaDeDocumento {
             // IniciarSolicitudDeActualizacion en M02.
             PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoDeLaSesion).orElseThrow(
                     () -> new ReglaDeNegocioViolada("EMPLEADO_RETIRADO",
-                            "El vínculo del empleado está terminado y no admite solicitudes (RN-14)."));
+                            "El vínculo del empleado está terminado y no admite solicitudes."));
 
             SolicitudDeCargaDeDocumento nueva;
             if (tipoDocumentoId != null) {
@@ -126,7 +126,7 @@ public class IniciarSolicitudDeCargaDeDocumento {
                 solicitud.empleadoId(),
                 null,
                 detalle.json(),
-                "El empleado pidió autorización para cargar un documento; queda pendiente de aprobación (CU-024)",
+                "El empleado pidió autorización para cargar un documento; queda pendiente de aprobación",
                 null,
                 null,
                 solicitud.periodoLaboralId()));

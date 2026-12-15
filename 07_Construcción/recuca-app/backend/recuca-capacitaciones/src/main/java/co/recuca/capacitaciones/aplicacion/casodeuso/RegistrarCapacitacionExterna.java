@@ -92,7 +92,7 @@ public class RegistrarCapacitacionExterna {
         Set<EmpleadoId> ids = participantes == null ? Set.of() : new LinkedHashSet<>(participantes);
         if (ids.isEmpty()) {
             throw new ReglaDeNegocioViolada("SIN_PARTICIPANTES",
-                    "Seleccione al menos un empleado participante (CU-081 FE-01).");
+                    "Seleccione al menos un empleado participante.");
         }
         Map<EmpleadoId, ArchivoRecibido> propios = individuales == null ? Map.of() : individuales;
         if (!ids.containsAll(propios.keySet())) {
@@ -101,7 +101,7 @@ public class RegistrarCapacitacionExterna {
         }
         if (general == null && !propios.keySet().containsAll(ids)) {
             throw new ReglaDeNegocioViolada("SIN_CERTIFICADO",
-                    "Adjunte el certificado general, o uno por cada participante (CU-081 paso 3, FA-01).");
+                    "Adjunte el certificado general, o uno por cada participante.");
         }
         // FE-02 · todo formato se valida antes de guardar nada.
         String formatoGeneral = general == null ? null : formato(general);
@@ -113,7 +113,7 @@ public class RegistrarCapacitacionExterna {
             Empleado e = empleados.porId(id).orElseThrow(() -> new RecursoNoEncontrado("Un participante no existe."));
             periodos.add(empleados.periodoVigente(id).filter(p -> e.activo()).orElseThrow(() ->
                     new ReglaDeNegocioViolada("PARTICIPANTE_RETIRADO",
-                            e.nombreCompleto() + " está retirado: solo se registran empleados activos (RN-11).")));
+                            e.nombreCompleto() + " está retirado: solo se registran empleados activos.")));
         }
 
         return transacciones.enTransaccion(() -> {
@@ -136,7 +136,7 @@ public class RegistrarCapacitacionExterna {
                             .con("fecha", guardada.fecha().toString())
                             .con("participantes", lista.size())
                             .con("certificadosIndividuales", propios.size()).json(),
-                    "Capacitación certificada por tercero (CU-081)");
+                    "Capacitación certificada por tercero");
             return guardada;
         });
     }
@@ -163,7 +163,7 @@ public class RegistrarCapacitacionExterna {
     private static String formato(ArchivoRecibido a) {
         return FormatoDeArchivo.detectar(a.contenido()).filter(ADMITIDOS::contains)
                 .orElseThrow(() -> new ReglaDeNegocioViolada("FORMATO_NO_ADMITIDO",
-                        "Formato de certificado no admitido (" + a.nombre() + "). Se aceptan PDF, JPG o PNG "
-                        + "(CU-081 FE-02).")).name();
+                        "Formato de certificado no admitido (" + a.nombre() + "). Se aceptan PDF, JPG o PNG"
+                        + ".")).name();
     }
 }

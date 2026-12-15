@@ -111,8 +111,8 @@ public class GestionarArchivos {
 
             auditar(AccionAuditable.ARCHIVO_CARGADO, archivo, versionGuardada, actor,
                     existente.isPresent()
-                            ? "Nueva versión de un archivo existente (CU-109 FA-01); la anterior se conserva"
-                            : "Carga de un archivo nuevo en la biblioteca (CU-109 paso 5)");
+                            ? "Nueva versión de un archivo existente; la anterior se conserva"
+                            : "Carga de un archivo nuevo en la biblioteca");
             return new Resultado(archivo, versionGuardada);
         });
     }
@@ -133,7 +133,7 @@ public class GestionarArchivos {
                 actor.rol(),
                 actor.conCuentaDeRespaldo(),
                 null, null, null,
-                "Descarga de la versión vigente de un archivo de biblioteca (CU-109 FA-02)",
+                "Descarga de la versión vigente de un archivo de biblioteca",
                 OrigenDelCambio.ADMINISTRADOR,
                 null));
 

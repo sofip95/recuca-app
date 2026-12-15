@@ -75,7 +75,7 @@ public class PanelDeAusentismoControlador {
     @GetMapping("/empleados")
     public RespuestaEmpleado buscarPorCedula(@RequestParam String cedula) {
         return buscarEmpleado.ejecutar(cedula).map(RespuestaEmpleado::de).orElseThrow(
-                () -> new RecursoNoEncontrado("Ninguna cédula activa ni retirada coincide (CU-042 FE-01)."));
+                () -> new RecursoNoEncontrado("Ninguna cédula activa ni retirada coincide."));
     }
 
     /** CU-047. */

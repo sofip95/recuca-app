@@ -85,7 +85,7 @@ public class SolicitudControlador {
         return cuenta.empleadoId().orElseThrow(() -> new ReglaDeNegocioViolada(
                 "CUENTA_SIN_EMPLEADO",
                 "La cuenta administradora de respaldo no está asociada a ningún empleado y no "
-                + "tiene ficha propia sobre la que solicitar cambios (RF-USR-16, DEC-025)."));
+                + "tiene ficha propia sobre la que solicitar cambios."));
     }
 
     // ==================================================================

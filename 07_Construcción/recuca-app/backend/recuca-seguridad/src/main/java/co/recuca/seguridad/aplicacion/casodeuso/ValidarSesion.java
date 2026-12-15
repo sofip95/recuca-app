@@ -59,7 +59,7 @@ public class ValidarSesion {
             // expiración. Sin el motivo, la bitácora mostraría una sesión que
             // se cierra sin que nadie la cerrara, y no habría forma de saber si
             // fue inactividad o un cierre que el usuario no recuerda.
-            auditor.registrar(asiento(sesion, "Cierre automático por inactividad (RF-USR-10)"));
+            auditor.registrar(asiento(sesion, "Cierre automático por inactividad"));
             throw new SesionInvalida();
         }
 

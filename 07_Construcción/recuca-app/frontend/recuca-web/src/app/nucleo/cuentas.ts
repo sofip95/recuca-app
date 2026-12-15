@@ -120,14 +120,14 @@ export function accionesDeCuenta(
   });
 
   if (estadoDelEmpleado === 'RETIRADO') {
-    return ninguna('Solo los empleados activos pueden tener cuenta de acceso habilitada (RN-11).');
+    return ninguna('Solo los empleados activos pueden tener cuenta de acceso habilitada.');
   }
   if (cuenta === null) {
     return { crear: true, restablecer: false, corregirCorreo: false, motivoSinAcciones: null };
   }
   if (cuenta.estado === 'DESHABILITADA') {
     return ninguna(
-      'La cuenta está deshabilitada. Se rehabilita sola cuando el empleado reingresa (CU-127).',
+      'La cuenta está deshabilitada. Se rehabilita sola cuando el empleado reingresa.',
     );
   }
   return {

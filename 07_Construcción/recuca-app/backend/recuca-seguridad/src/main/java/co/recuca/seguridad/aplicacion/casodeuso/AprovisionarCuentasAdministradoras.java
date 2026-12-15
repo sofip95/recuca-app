@@ -71,9 +71,9 @@ public class AprovisionarCuentasAdministradoras {
     public Respuesta ejecutar(Peticion peticion) {
         if (cuentas.existeAdministradorPrincipal() || cuentas.existeCuentaDeRespaldo()) {
             auditor.registrar(asiento(ResultadoDeLaAccion.FALLIDO,
-                    "El sistema ya fue aprovisionado; CU-133 no vuelve a ejecutarse."));
+                    "El sistema ya fue configurado; este paso no vuelve a ejecutarse."));
             throw new ReglaDeNegocioViolada("SISTEMA_YA_APROVISIONADO",
-                    "Las cuentas administradoras ya existen. CU-133 se ejecuta una sola vez (RN-06).");
+                    "Las cuentas administradoras ya existen. Este paso se ejecuta una sola vez.");
         }
 
         IdentificadorAcceso correoAdmin = IdentificadorAcceso.de(peticion.correoAdministrador());
@@ -86,7 +86,7 @@ public class AprovisionarCuentasAdministradoras {
         if (correoAdmin.equals(correoResp)) {
             throw new ReglaDeNegocioViolada("CORREO_RESPALDO_DUPLICADO",
                     "La cuenta de respaldo necesita un correo institucional propio, "
-                            + "distinto del de cualquier empleado (RF-USR-16).");
+                            + "distinto del de cualquier empleado.");
         }
 
         Instant ahora = reloj.ahora();
@@ -102,7 +102,7 @@ public class AprovisionarCuentasAdministradoras {
                 Rol.ADMINISTRADOR, TipoCuenta.RESPALDO, ahora));
 
         auditor.registrar(asiento(ResultadoDeLaAccion.EXITOSO,
-                "Aprovisionamiento inicial del sistema (CU-133)."));
+                "Aprovisionamiento inicial del sistema."));
         notificador.credencialInicialEmitida(principal);
 
         return new Respuesta(principal, respaldo);

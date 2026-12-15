@@ -116,7 +116,7 @@ public class MapearIdentificadorBiometrico {
                         : "empleado " + activo.get().empleadoId();
                 throw new ReglaDeNegocioViolada("IDENTIFICADOR_YA_ASOCIADO",
                         "El identificador '" + identificadorDispositivo + "' ya está asociado a " + deQuien
-                        + " (CU-058 FE-01). Use la reasignación si el dispositivo reutilizó el identificador.");
+                        + ". Use la reasignación si el dispositivo reutilizó el identificador.");
             }
             if (activo.isPresent()) {
                 // Mismo empleado: nada que cambiar, ni asiento nuevo que escribir, ni nada que reprocesar.
@@ -149,7 +149,7 @@ public class MapearIdentificadorBiometrico {
         if (empleado.retirado()) {
             // FE-02: no se admiten identificadores nuevos para un empleado retirado.
             throw new ReglaDeNegocioViolada("EMPLEADO_RETIRADO",
-                    "No se puede asignar un identificador a un empleado retirado (CU-058 FE-02): " + empleadoId);
+                    "No se puede asignar un identificador a un empleado retirado: " + empleadoId);
         }
         return empleado;
     }
@@ -173,7 +173,7 @@ public class MapearIdentificadorBiometrico {
                         .con("empleadoId", empleadoId.valor())
                         .con("cedula", empleado.cedula())
                         .json(),
-                "Correspondencia entre el identificador de dispositivo y el empleado (CU-058 paso 6, RF-ASI-03)",
+                "Correspondencia entre el identificador de dispositivo y el empleado",
                 OrigenDelCambio.ADMINISTRADOR,
                 null));
 

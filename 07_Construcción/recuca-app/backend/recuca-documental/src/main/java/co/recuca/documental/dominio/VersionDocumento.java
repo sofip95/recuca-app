@@ -58,7 +58,7 @@ public final class VersionDocumento {
         this.origen = Objects.requireNonNull(origen, "El origen es obligatorio");
         if (origen == OrigenDeLaVersion.EMPLEADO_BAJO_SOLICITUD && solicitudHabilitacionId == null) {
             throw new IllegalArgumentException(
-                    "Una versión cargada por el empleado debe indicar la solicitud que la habilitó (CU-023)");
+                    "Una versión cargada por el empleado debe indicar la solicitud que la habilitó");
         }
         if (origen != OrigenDeLaVersion.EMPLEADO_BAJO_SOLICITUD && solicitudHabilitacionId != null) {
             throw new IllegalArgumentException("Solo las versiones cargadas por el empleado llevan solicitud");

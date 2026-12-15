@@ -109,7 +109,7 @@ public class RegistrarAsistenciaManual {
                 actor, id, periodo.get(),
                 Instantanea.de().con("sesionId", sesion.id()).con("adicionalAlPublico", adicional)
                         .con("motivo", registrada.motivoRegistroManual()).json(),
-                "Asistencia registrada manualmente por el administrador (CU-079)");
+                "Asistencia registrada manualmente por el administrador");
         return new ResultadoPorEmpleado(id, nombre, Desenlace.REGISTRADA, registrada);
     }
 }

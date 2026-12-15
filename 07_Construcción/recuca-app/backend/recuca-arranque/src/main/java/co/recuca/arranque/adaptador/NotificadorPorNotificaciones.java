@@ -157,7 +157,7 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
         String texto = "Hola.\n\nLa contraseña de su cuenta de Recuca acaba de cambiar.\n\nSi no fue usted, avise de "
                 + "inmediato al área de Talento Humano.";
         enviarSinLanzar(cuenta.identificador().valor(), "Su contraseña cambió · Recuca", texto,
-                "RF-USR-15 · aviso de contraseña modificada de " + cuenta);
+                "aviso de contraseña modificada de " + cuenta);
     }
 
     /** CU-004 paso 5 · el resultado de la deshabilitación, al administrador principal. */
@@ -171,7 +171,7 @@ public class NotificadorPorNotificaciones implements NotificadorDeSeguridad {
         String texto = "La cuenta " + cuenta.identificador().valor() + " quedó deshabilitada por el retiro del "
                 + "empleado. Sesiones abiertas que se cerraron: " + sesionesCerradas + ".";
         enviarSinLanzar(admin.get(), "Cuenta deshabilitada por retiro · Recuca", texto,
-                "CU-004 paso 5 · aviso de deshabilitación de " + cuenta);
+                "aviso de deshabilitación de " + cuenta);
     }
 
     private void enviarSinLanzar(String para, String asunto, String texto, String paraLaTraza) {

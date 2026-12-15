@@ -11,7 +11,7 @@ proyecto desde la primera pregunta hasta el código que funciona.
 | **03_Diseño** | Modelo de dominio, arquitectura, modelo entidad-relación y los 41 diagramas (`Diagramas/INDICE.md`) | Para entender **la forma** del sistema antes de tocar código |
 | **04_Base_de_datos** | El diccionario de datos (83 tablas, 705 columnas, regenerado contra la base real el 30 nov) y el esquema físico original | Para trabajar con **los datos** |
 | **05_Infraestructura** | Stack tecnológico, despliegue, respaldos y los guiones que los ejecutan | Para **poner en marcha** y mantener |
-| **06_Decisiones** | Las 205 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
+| **06_Decisiones** | Las 207 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
 | **07_Construcción** | El código: backend (Java/Spring) y frontend (Angular) en `recuca-app` | Para **programar** |
 | **08_Sustentación** | El documento que explica el proyecto entero | Para **explicárselo a alguien** |
 
@@ -100,11 +100,11 @@ bandeja interna (M14) y la traza lo advierte. Cada envío queda registrado como
 contraseña de aplicación; si Google la revoca, los envíos fallan con
 `MailAuthenticationException` hasta poner una nueva.
 
-**Lo que falta para producción.** Gestor de secretos, cuenta de correo propia para el
-SMTP, instancia propia de OpenSign,
-Gotenberg con su variable `RECUCA_GOTENBERG_URL` (sin ella el backend no arranca),
-despliegue y la fusión de `develop` a `main`, que DEC-154 retiene hasta que Sofía lo
-autorice.
+**En producción desde el 15 de diciembre de 2026** en Railway, en la cuenta de la
+empresa: https://recuca-production.up.railway.app (DEC-211). Lo técnico está en
+`recuca-app/puesta_en_marcha/railway/LEEME.md`, y lo que necesita saber la empresa, en
+`05_Infraestructura/Entrega_a_la_empresa.md`. La fusión de `develop` a `main` sigue
+esperando la autorización de Sofía (DEC-154).
 
 ---
 
@@ -116,13 +116,13 @@ Cuando dos documentos discrepen, mandan estos, en este orden:
    estructura de la base: el diccionario y el MER se generan desde la base real, así que
    no pueden mentir.
 2. **`06_Decisiones\Indice_de_Decisiones.md` y los extractos que cita**, sobre cualquier
-   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 205.
+   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 207.
 3. **El Análisis de Requisitos v3.1**, sobre qué debe hacer el sistema. Sus anexos —en
    particular el **Anexo D** (campos del empleado) y el **Anexo H** (acciones
    auditables)— son la fuente autorizada y el código los copia, no al revés.
 
-*Última actualización: 2 de diciembre de 2026 (ficha solo con el vínculo vigente, firma
-ubicada por el firmante, correos con el texto de producción; decisiones hasta DEC-209).*
+*Última actualización: 15 de diciembre de 2026 (Recuca en producción en Railway con los
+datos reales, textos sin lenguaje técnico; decisiones hasta DEC-211).*
 
 ---
 

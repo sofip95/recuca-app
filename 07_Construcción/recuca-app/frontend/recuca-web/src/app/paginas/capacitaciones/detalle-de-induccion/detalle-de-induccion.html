@@ -30,7 +30,7 @@
         </label>
       </div>
       @if (!d.induccion.urlContenido) {
-        <p class="aviso aviso--advertencia">Sin enlace al contenido nadie puede presentar el examen (CU-082 FE-01).</p>
+        <p class="aviso aviso--advertencia">Sin enlace al contenido nadie puede presentar el examen.</p>
       }
       <div class="cap__acciones">
         <button class="boton boton--primario boton--sm" type="submit">Guardar</button>
@@ -94,7 +94,7 @@
 
     <section class="tarjeta cap__seccion">
       <h2 class="t3">Registrar una inducción presencial</h2>
-      <p class="micro secundario">Queda identificada como registro manual, a su nombre (CU-082 FA-02).</p>
+      <p class="micro secundario">Queda identificada como registro manual, a su nombre.</p>
       @if (elegido(); as e) {
         <p class="peq">Empleado: <strong>{{ e.nombre }}</strong>
           <button class="boton boton--sutil boton--sm" type="button" (click)="elegido.set(null)">Cambiar</button></p>

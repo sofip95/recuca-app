@@ -68,7 +68,7 @@ public class ResolverSolicitudDeCarga {
             solicitud.aprobar(reloj.ahora());
             SolicitudDeCargaDeDocumento guardada = solicitudes.guardar(solicitud);
             auditar(guardada, AccionAuditable.SOLICITUD_APROBADA, actor,
-                    "El administrador aprobó la solicitud; el empleado queda habilitado a cargar el documento (CU-025)");
+                    "El administrador aprobó la solicitud; el empleado queda habilitado a cargar el documento");
             notificador.resuelta(guardada, actor);
             return guardada;
         });
@@ -80,7 +80,7 @@ public class ResolverSolicitudDeCarga {
             SolicitudDeCargaDeDocumento solicitud = buscar(id);
             solicitud.rechazar(motivo, reloj.ahora());
             SolicitudDeCargaDeDocumento guardada = solicitudes.guardar(solicitud);
-            auditar(guardada, AccionAuditable.SOLICITUD_RECHAZADA, actor, "El administrador rechazó la solicitud (CU-025)");
+            auditar(guardada, AccionAuditable.SOLICITUD_RECHAZADA, actor, "El administrador rechazó la solicitud");
             notificador.resuelta(guardada, actor);
             return guardada;
         });

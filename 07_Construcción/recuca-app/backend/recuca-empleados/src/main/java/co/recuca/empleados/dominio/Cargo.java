@@ -112,7 +112,7 @@ public final class Cargo {
             // deriva de aquí. Un cargo sin área dejaría sin resolver ese campo
             // derivado en todos sus empleados.
             throw new ReglaDeNegocioViolada("CARGO_SIN_AREA",
-                    "El cargo debe indicar su área o dependencia (RN-21).");
+                    "El cargo debe indicar su área o dependencia.");
         }
         if (limpio.length() > 120) {
             throw new ReglaDeNegocioViolada("AREA_DEMASIADO_LARGA",

@@ -101,7 +101,7 @@ public class AdministrarPlantillasDeContrato {
             VersionDePlantilla version = plantillas.agregarVersion(new VersionDePlantilla(null,
                     guardada.id().orElseThrow(), 1, guardarArchivo(contenido, nombreArchivo), reloj.ahora(),
                     true, campos));
-            auditar(AccionAuditable.PLANTILLA_CREADA, guardada, version, actor, "Plantilla de contrato creada (CU-036)");
+            auditar(AccionAuditable.PLANTILLA_CREADA, guardada, version, actor, "Plantilla de contrato creada");
             return new PlantillaConVersion(guardada, version);
         });
     }
@@ -120,7 +120,7 @@ public class AdministrarPlantillasDeContrato {
             VersionDePlantilla version = plantillas.agregarVersion(new VersionDePlantilla(null, id, siguiente,
                     guardarArchivo(contenido, nombreArchivo), reloj.ahora(), true, campos));
             auditar(AccionAuditable.PLANTILLA_VERSIONADA, plantilla, version, actor,
-                    "Versión nueva de una plantilla de contrato (CU-036 FA-02)");
+                    "Versión nueva de una plantilla de contrato");
             return new PlantillaConVersion(plantilla, version);
         });
     }
@@ -133,7 +133,7 @@ public class AdministrarPlantillasDeContrato {
             PlantillaDeContrato guardada = plantillas.guardar(plantilla);
             VersionDePlantilla vigente = plantillas.versionVigenteDe(id).orElseThrow();
             auditar(AccionAuditable.PLANTILLA_DESACTIVADA, guardada, vigente, actor,
-                    "Plantilla de contrato desactivada (CU-036 FA-01)");
+                    "Plantilla de contrato desactivada");
             return new PlantillaConVersion(guardada, vigente);
         });
     }
@@ -154,7 +154,7 @@ public class AdministrarPlantillasDeContrato {
             throw new ReglaDeNegocioViolada("CAMPO_VARIABLE_INEXISTENTE",
                     "La plantilla usa campos que no existen: "
                     + String.join(", ", desconocidas.stream().map(m -> "{{" + m + "}}").toList())
-                    + ". Revise que estén escritos igual que en la lista de campos disponibles (CU-036 FE-01).");
+                    + ". Revise que estén escritos igual que en la lista de campos disponibles.");
         }
         return new TreeSet<>(marcas).stream().map(m -> CampoDePlantilla.porCodigo(m).orElseThrow()).toList();
     }

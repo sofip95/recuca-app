@@ -175,7 +175,7 @@ class PeriodosCerradosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicac
                 """, documentoId);
         assertThat(asiento.get("accion")).isEqualTo("DOCUMENTO_CARGADO");
         assertThat(asiento.get("periodo_laboral_id")).isEqualTo(vinculo1);
-        assertThat((String) asiento.get("motivo")).contains("CU-017 FA-01");
+        assertThat((String) asiento.get("motivo")).contains("vínculo cerrado por el retiro");
 
         assertThat(nombres(get("/api/documental/empleados/" + empleadoId + "/documentos?periodoLaboralId=" + vinculo1)))
                 .containsExactlyInAnyOrder("Hoja de vida del vínculo 1", "Carta de renuncia");

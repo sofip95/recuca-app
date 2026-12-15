@@ -19,7 +19,7 @@ public record DatosMedicosYDeEmergencia(GrupoSanguineo grupoSanguineo,
     public DatosMedicosYDeEmergencia {
         if (grupoSanguineo == null) {
             throw new ReglaDeNegocioViolada("CAMPO_OBLIGATORIO_VACIO",
-                    "El grupo sanguíneo es obligatorio (CU-007 FE-02).");
+                    "El grupo sanguíneo es obligatorio.");
         }
         contactoNombre = Textos.obligatorio(contactoNombre, "contacto de emergencia", 160);
         contactoTelefono = Textos.obligatorio(contactoTelefono, "teléfono de emergencia", 25);

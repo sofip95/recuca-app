@@ -67,8 +67,8 @@ public final class NovedadDeAusentismo {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "La novedad necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
-                "La novedad pertenece a un periodo laboral (criterio C7)");
-        this.tipo = Objects.requireNonNull(tipo, "El tipo de novedad es obligatorio (Anexo E)");
+                "La novedad pertenece a un periodo laboral");
+        this.tipo = Objects.requireNonNull(tipo, "El tipo de novedad es obligatorio");
         this.fechaInicio = Objects.requireNonNull(fechaInicio, "La fecha de inicio es obligatoria");
         this.fechaFin = Objects.requireNonNull(fechaFin, "La fecha de fin es obligatoria");
         exigirCoherenciaDeFechas(fechaInicio, fechaFin);
@@ -91,7 +91,7 @@ public final class NovedadDeAusentismo {
                                                             LocalDate fechaFin, String motivoEmpleado, Instant ahora) {
         if (!TipoDeNovedad.RADICABLES_POR_EL_EMPLEADO.contains(tipo)) {
             throw new ReglaDeNegocioViolada("TIPO_NO_RADICABLE",
-                    "El empleado solo puede solicitar vacaciones o permiso (CU-039 paso 2, RF-AUS-06).");
+                    "El empleado solo puede solicitar vacaciones o permiso.");
         }
         return new NovedadDeAusentismo(null, empleadoId, periodoLaboralId, tipo, fechaInicio, fechaFin, null, null,
                 motivoEmpleado, true, null, null, EstadoDeNovedad.PENDIENTE, OrigenDeNovedad.SOLICITUD_EMPLEADO,
@@ -130,7 +130,7 @@ public final class NovedadDeAusentismo {
 
     /** CU-041 paso 4 · aprueba una solicitud pendiente, con los días que el administrador completa. */
     public void aprobarConDias(BigDecimal diasHabiles, BigDecimal diasTotales) {
-        exigirPendiente("CU-041 FE-02");
+        exigirPendiente();
         exigirDiasParaRegistroDirecto(fechaInicio, fechaFin, diasHabiles, diasTotales);
         this.estado = EstadoDeNovedad.APROBADA;
         this.diasHabiles = diasHabiles;
@@ -139,9 +139,9 @@ public final class NovedadDeAusentismo {
 
     /** CU-041 paso 5 · rechaza una solicitud pendiente, con motivo conservado. */
     public void rechazar(String motivo) {
-        exigirPendiente("CU-041 FE-02");
+        exigirPendiente();
         if (motivo == null || motivo.isBlank()) {
-            throw new ReglaDeNegocioViolada("MOTIVO_OBLIGATORIO", "El rechazo exige un motivo conservado (RN-19).");
+            throw new ReglaDeNegocioViolada("MOTIVO_OBLIGATORIO", "El rechazo exige un motivo conservado.");
         }
         this.estado = EstadoDeNovedad.RECHAZADA;
         this.motivoResolucion = exigirLongitud(motivo.strip(), MAXIMO_MOTIVO_RESOLUCION, "El motivo de resolución");
@@ -151,22 +151,22 @@ public final class NovedadDeAusentismo {
     public void cancelarPorRetiro() {
         if (!estado.esCancelablePorRetiro()) {
             throw new ReglaDeNegocioViolada("NO_CANCELABLE",
-                    "Solo una solicitud pendiente se cancela por retiro (RN-14).");
+                    "Solo una solicitud pendiente se cancela por retiro.");
         }
         this.estado = EstadoDeNovedad.CANCELADA_POR_RETIRO;
     }
 
-    private void exigirPendiente(String criterio) {
+    private void exigirPendiente() {
         if (estado != EstadoDeNovedad.PENDIENTE) {
             throw new ReglaDeNegocioViolada("SOLICITUD_NO_PENDIENTE",
-                    "La solicitud ya no está pendiente de aprobación (" + criterio + ").");
+                    "La solicitud ya no está pendiente de aprobación.");
         }
     }
 
     private static void exigirCoherenciaDeFechas(LocalDate fechaInicio, LocalDate fechaFin) {
         if (fechaFin.isBefore(fechaInicio)) {
             throw new ReglaDeNegocioViolada("FECHAS_INCOHERENTES",
-                    "La fecha de fin no puede ser anterior a la de inicio (CU-040 FE-02).");
+                    "La fecha de fin no puede ser anterior a la de inicio.");
         }
     }
 
@@ -199,11 +199,11 @@ public final class NovedadDeAusentismo {
             throw new ReglaDeNegocioViolada("DIAS_FUERA_DEL_RANGO",
                     "Los días totales (" + diasTotales.stripTrailingZeros().toPlainString()
                     + ") no pueden superar los " + diasDelRango + " días calendario entre la fecha de inicio "
-                    + "y la de fin (DEC-208).");
+                    + "y la de fin.");
         }
         if (diasHabiles.compareTo(diasTotales) > 0) {
             throw new ReglaDeNegocioViolada("DIAS_FUERA_DEL_RANGO",
-                    "Los días hábiles no pueden superar los días totales (DEC-208).");
+                    "Los días hábiles no pueden superar los días totales.");
         }
     }
 

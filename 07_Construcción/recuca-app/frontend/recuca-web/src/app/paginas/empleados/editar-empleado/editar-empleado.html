@@ -29,8 +29,8 @@
       <div class="tarjeta estado-vacio">
         <p class="t3">Este empleado está retirado</p>
         <p class="secundario">
-          Su ficha es de consulta histórica y no admite edición (RN-04). Para reanudar el vínculo
-          corresponde el reingreso (CU-127), no la edición ordinaria.
+          Su ficha es de consulta histórica y no admite edición. Para reanudar el vínculo
+          corresponde el reingreso, no la edición ordinaria.
         </p>
         <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
       </div>
@@ -39,7 +39,7 @@
       <section class="tarjeta">
         <p class="aviso aviso--marca" role="status">
           Ficha actualizada. Cada cambio quedó registrado en la auditoría con su valor anterior, el
-          nuevo, su autor y la fecha (RF-EMP-05, RN-07).
+          nuevo, su autor y la fecha.
         </p>
         <h2 class="t3">
           {{ cambios.length }}
@@ -102,7 +102,7 @@
             </span>
           </p>
           <p class="micro secundario">
-            La cédula es el identificador único del empleado y no se modifica aquí (RN-01, FE-02).
+            La cédula es el identificador único del empleado y no se modifica aquí.
             Un error en ella se corrige revisando el registro con el administrador.
           </p>
         </section>
@@ -120,7 +120,7 @@
         <!-- Derivados · solo lectura (RN-21) --------------------------- -->
         <section class="tarjeta">
           <h2 class="t3">Datos derivados</h2>
-          <p class="micro secundario">No se editan aquí: se corrigen en su origen (RN-21).</p>
+          <p class="micro secundario">No se editan aquí: se corrigen en su origen.</p>
           <div class="rejilla">
             <div class="campo">
               <span class="campo__etiqueta">Tipo de contrato vigente</span>
@@ -132,7 +132,7 @@
                 }
               </p>
               <span class="campo__ayuda">
-                Se corrige en el contrato vigente (M04), no en la ficha.
+                Se corrige en el contrato vigente, no en la ficha.
               </span>
             </div>
 
@@ -142,7 +142,7 @@
                 {{ (f.derivados?.fechaIngreso | date: 'dd/MM/yyyy') ?? '—' }}
               </p>
               <span class="campo__ayuda">
-                Se corrige en el periodo laboral vigente (RN-21), no en la ficha.
+                Se corrige en el periodo laboral vigente, no en la ficha.
               </span>
             </div>
           </div>

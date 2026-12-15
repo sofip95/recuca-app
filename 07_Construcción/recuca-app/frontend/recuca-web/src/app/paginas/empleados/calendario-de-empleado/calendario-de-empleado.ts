@@ -210,7 +210,7 @@ export class CalendarioDeEmpleado implements OnInit {
     this.api.registrarMarcacionManual(id, fecha, horaEntrada, horaSalida, confirmarSincronizada).subscribe({
       next: () => {
         this.enviandoMarcacion.set(false);
-        this.avisoMarcacion.set('Marcación manual registrada (CU-054).');
+        this.avisoMarcacion.set('Marcación manual registrada.');
         this.cargarCalendario();
       },
       error: (e: unknown) => {

@@ -87,7 +87,7 @@ public final class Firmante {
         if (estado != EstadoIndividualDeFirma.PENDIENTE) {
             throw new ReglaDeNegocioViolada("FIRMANTE_YA_RESUELTO",
                     "El firmante " + cuentaId + " ya está en estado " + estado
-                    + "; su evidencia es inmutable (INV-FIR-11) y no puede resolverse de nuevo.");
+                    + "; su evidencia es inmutable y no puede resolverse de nuevo.");
         }
     }
 

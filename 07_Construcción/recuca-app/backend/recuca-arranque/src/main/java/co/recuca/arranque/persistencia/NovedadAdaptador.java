@@ -160,7 +160,7 @@ public class NovedadAdaptador implements NovedadRepositorio {
         List<Long> ids = jdbc.queryForList("""
                 UPDATE novedades.novedad_ausentismo
                    SET estado = 'CANCELADA_POR_RETIRO',
-                       motivo_resolucion = 'Cancelada automáticamente por el retiro del empleado (RN-14, CU-017)'
+                       motivo_resolucion = 'Cancelada automáticamente por el retiro del empleado'
                  WHERE empleado_id = ? AND estado = 'PENDIENTE'
              RETURNING id
                 """, Long.class, empleadoId.valor());

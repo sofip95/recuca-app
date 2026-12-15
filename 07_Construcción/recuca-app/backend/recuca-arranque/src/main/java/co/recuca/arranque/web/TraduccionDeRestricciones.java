@@ -46,15 +46,15 @@ final class TraduccionDeRestricciones {
     private static final Map<String, String> MENSAJES = Map.ofEntries(
             // --- empleados.empleado
             Map.entry("uq_empleado_identidad",
-                    "Ya existe un empleado registrado con ese número de documento (CU-007 FE-01, RN-01)."),
+                    "Ya existe un empleado registrado con ese número de documento."),
             Map.entry("uq_empleado_correo",
-                    "Ese correo electrónico ya está registrado en otro empleado y debe ser único (RF-USR-01)."),
+                    "Ese correo electrónico ya está registrado en otro empleado y debe ser único."),
             Map.entry("ck_empleado_correo_formato",
                     "El correo electrónico no tiene un formato válido."),
             Map.entry("ck_empleado_expedicion",
-                    "La fecha de expedición del documento no puede ser anterior a la de nacimiento (CU-007 FE-03)."),
+                    "La fecha de expedición del documento no puede ser anterior a la de nacimiento."),
             Map.entry("ck_empleado_nacimiento",
-                    "La fecha de nacimiento no es plausible para un vínculo laboral (CU-007 FE-03)."),
+                    "La fecha de nacimiento no es plausible para un vínculo laboral."),
             Map.entry("ck_empleado_salario",
                     "El salario base no puede ser negativo."),
             Map.entry("ck_empleado_personas",
@@ -62,54 +62,54 @@ final class TraduccionDeRestricciones {
 
             // --- empleados.cargo y catálogos
             Map.entry("uq_cargo_nombre",
-                    "Ya existe un cargo con ese nombre (CU-131 FE-01)."),
+                    "Ya existe un cargo con ese nombre."),
             Map.entry("uq_elemento_nombre",
-                    "Ya existe un valor con ese nombre dentro del mismo catálogo (CU-132 FE-01)."),
+                    "Ya existe un valor con ese nombre dentro del mismo catálogo."),
             Map.entry("uq_catalogo_codigo",
                     "Ya existe un catálogo con ese código."),
             Map.entry("uq_campo_codigo",
-                    "Ya existe un campo del empleado con ese código (RF-EMP-14)."),
+                    "Ya existe un campo del empleado con ese código."),
 
             // --- documental.tipo_documento (M03)
             Map.entry("uq_tipo_documento_nombre",
-                    "Ya existe un tipo de documento con ese nombre (CU-020 FE-01)."),
+                    "Ya existe un tipo de documento con ese nombre."),
 
             // --- empleados.periodo_laboral
             Map.entry("uq_periodo_uno_vigente",
-                    "El empleado ya tiene un periodo laboral vigente; hay que cerrarlo antes de abrir otro (INV-PER-01, RN-13)."),
+                    "El empleado ya tiene un periodo laboral vigente; hay que cerrarlo antes de abrir otro."),
             Map.entry("uq_periodo_vinculo",
                     "Ya existe un periodo laboral con ese número de vínculo para el empleado."),
             Map.entry("ck_periodo_fechas",
-                    "La fecha de retiro no puede ser anterior a la de ingreso (CU-017 FE-02)."),
+                    "La fecha de retiro no puede ser anterior a la de ingreso."),
             Map.entry("ck_periodo_cierre",
-                    "Un periodo cerrado debe tener fecha de retiro, y solo un periodo cerrado puede tenerla (INV-PER-05)."),
+                    "Un periodo cerrado debe tener fecha de retiro, y solo un periodo cerrado puede tenerla."),
 
             // --- seguridad
             Map.entry("uq_cuenta_admin_principal",
-                    "Ya existe la cuenta administradora principal del sistema (RN-06, RF-USR-14)."),
+                    "Ya existe la cuenta administradora principal del sistema."),
             Map.entry("uq_cuenta_empleado",
-                    "Ese empleado ya tiene una cuenta de acceso (CU-003 FE-03)."),
+                    "Ese empleado ya tiene una cuenta de acceso."),
             Map.entry("ck_cuenta_respaldo",
-                    "La cuenta de respaldo se aprovisiona sin empleado asociado, y toda cuenta que no sea la de respaldo pertenece a un empleado (RF-USR-16)."),
+                    "La cuenta de respaldo se aprovisiona sin empleado asociado, y toda cuenta que no sea la de respaldo pertenece a un empleado."),
 
             // --- contratos
             Map.entry("ex_contrato_sin_traslape",
-                    "El empleado ya tiene un contrato vigente que se traslapa con esas fechas (INV-CON-02, RN-03)."),
+                    "El empleado ya tiene un contrato vigente que se traslapa con esas fechas."),
             Map.entry("ck_contrato_indefinido",
-                    "Un contrato a término indefinido no lleva fecha de terminación (INV-CON-03)."),
+                    "Un contrato a término indefinido no lleva fecha de terminación."),
             Map.entry("ck_contrato_fijo",
-                    "Un contrato a término fijo exige fecha de terminación (INV-CON-03)."),
+                    "Un contrato a término fijo exige fecha de terminación."),
             Map.entry("uq_version_plantilla_vigente",
-                    "Esa plantilla ya tiene una versión vigente (INV-PLA-02)."),
+                    "Esa plantilla ya tiene una versión vigente."),
 
             // --- biblioteca (M11)
             Map.entry("uq_biblioteca_nombre",
-                    "Ya existe una biblioteca con ese nombre (CU-107 FE-01)."),
+                    "Ya existe una biblioteca con ese nombre."),
             Map.entry("uq_carpeta_nombre_en_padre",
-                    "Ya existe una carpeta con ese nombre dentro de la misma carpeta contenedora (CU-108 FE-01)."),
+                    "Ya existe una carpeta con ese nombre dentro de la misma carpeta contenedora."),
             Map.entry("uq_archivo_biblioteca_nombre",
                     "Ya existe un archivo con ese nombre en esta carpeta; súbalo de nuevo para crear una versión "
-                    + "en vez de un archivo aparte (RF-BIB-03)."));
+                    + "en vez de un archivo aparte."));
 
     /** Mensaje para la restricción, si la conocemos. */
     static Optional<String> mensajePara(String restriccion) {

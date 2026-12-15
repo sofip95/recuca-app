@@ -22,8 +22,8 @@ public class EmpleadoEnElHistorico extends ErrorDeDominio {
     public EmpleadoEnElHistorico(EmpleadoId empleadoId, String nombreCompleto) {
         super("EMPLEADO_EN_EL_HISTORICO",
                 "Esa cédula corresponde a " + nombreCompleto + ", que ya estuvo vinculado y hoy "
-                + "figura como retirado. Corresponde registrar su reingreso, no un empleado nuevo "
-                + "(CU-007 FA-02, CU-127).");
+                + "figura como retirado. Corresponde registrar su reingreso, no un empleado nuevo"
+                + ".");
         this.empleadoId = empleadoId;
     }
 

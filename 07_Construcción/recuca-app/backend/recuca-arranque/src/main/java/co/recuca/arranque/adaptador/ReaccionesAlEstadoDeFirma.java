@@ -61,7 +61,7 @@ public class ReaccionesAlEstadoDeFirma {
             }
         } catch (RuntimeException e) {
             log.error("Solicitud de firma {}: fallo al marcar el {} {} como pendiente de firma. La solicitud "
-                    + "se mantiene; el reflejo queda desactualizado (DEC-200).",
+                    + "se mantiene; el reflejo queda desactualizado.",
                     evento.solicitudFirmaId(), evento.documentoTipo(), evento.documentoId(), e);
         }
     }
@@ -90,7 +90,7 @@ public class ReaccionesAlEstadoDeFirma {
             }
         } catch (RuntimeException e) {
             log.error("Solicitud de firma {}: fallo al guardar la versión firmada del documento {}. La copia "
-                    + "sigue en la solicitud de firma (DEC-206).", evento.solicitudFirmaId(), evento.documentoId(), e);
+                    + "sigue en la solicitud de firma.", evento.solicitudFirmaId(), evento.documentoId(), e);
         }
     }
 
@@ -112,7 +112,7 @@ public class ReaccionesAlEstadoDeFirma {
             }
         } catch (RuntimeException e) {
             log.error("Solicitud de firma {}: fallo al registrar el resultado {} en el {} {}. La firma se "
-                    + "mantiene; el reflejo queda desactualizado (DEC-200).",
+                    + "mantiene; el reflejo queda desactualizado.",
                     evento.solicitudFirmaId(), evento.estadoFinal(), evento.documentoTipo(), evento.documentoId(), e);
         }
     }

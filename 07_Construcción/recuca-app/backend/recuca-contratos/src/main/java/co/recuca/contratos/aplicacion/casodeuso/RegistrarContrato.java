@@ -84,7 +84,7 @@ public class RegistrarContrato {
         // CU-031 FE-03: precondición, fuera de la transacción de escritura.
         PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoId).orElseThrow(
                 () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                        "No se admite registrar un contrato para un empleado retirado (CU-031 FE-03, RN-11)."));
+                        "No se admite registrar un contrato para un empleado retirado."));
 
         // RF-CON-05: el área se toma del cargo, antes de tocar el almacenamiento.
         String area = cargos.areaDependenciaDe(cargoId).orElseThrow(
@@ -93,7 +93,7 @@ public class RegistrarContrato {
         if ((motivoTerminacion == null) != (fechaTerminacionEfectiva == null)) {
             throw new ReglaDeNegocioViolada("TERMINACION_INCOMPLETA",
                     "Para registrar un contrato histórico se necesitan el motivo y la fecha de terminación "
-                    + "juntos (CU-031 FA-02).");
+                    + "juntos.");
         }
 
         return transacciones.enTransaccion(() -> {
@@ -145,7 +145,7 @@ public class RegistrarContrato {
                                 contrato.fechaTerminacionEfectiva().map(LocalDate::toString).orElse(null))
                         .con("tieneArchivo", contrato.archivo().isPresent())
                         .json(),
-                "Registro de un contrato laboral (CU-031)",
+                "Registro de un contrato laboral",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 contrato.periodoLaboralId()));

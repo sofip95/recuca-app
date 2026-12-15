@@ -40,7 +40,7 @@
         <p class="aviso aviso--marca" role="status">
           Reingreso registrado. Se abrió el vínculo laboral n.º {{ r.vinculoNuevo.numeroVinculo }}
           desde el {{ r.vinculoNuevo.fechaInicio | date: 'dd/MM/yyyy' }}. El periodo anterior quedó
-          archivado y solo se consulta en el histórico (RN-13, CU-018).
+          archivado y solo se consulta en el histórico.
         </p>
         <p class="cuerpo">{{ r.aviso }}</p>
 
@@ -100,9 +100,9 @@
       </header>
 
       <p class="secundario">
-        La cédula es única (RN-01): esto no crea un registro nuevo, reactiva a esta persona con un
-        vínculo laboral nuevo. Confirme y actualice los datos del Anexo D con lo que tenga vigente
-        hoy (paso 3) — casi siempre cambió el teléfono, la EPS o el cargo.
+        La cédula es única: esto no crea un registro nuevo, reactiva a esta persona con un
+        vínculo laboral nuevo. Confirme y actualice los datos personales con lo que tenga vigente
+        hoy; casi siempre cambia el teléfono, la EPS o el cargo.
       </p>
 
       @if (errorEnvio()) {
@@ -122,7 +122,7 @@
                 <span class="campo__ayuda">{{ m }}</span>
               } @else {
                 <span class="campo__ayuda">
-                  Vacío = hoy. No puede ser anterior a la fecha del retiro anterior (DEC-095).
+                  Vacío = hoy. No puede ser anterior a la fecha del retiro anterior.
                 </span>
               }
             </label>

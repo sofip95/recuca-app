@@ -31,10 +31,10 @@
         <p class="secundario">
           @if (!f.editable) {
             El empleado está retirado. Solo a un empleado activo se le puede habilitar la
-            actualización de sus datos (RN-11).
+            actualización de sus datos.
           } @else {
             El empleado no tiene cuenta de acceso: no podría entrar a corregir nada. Primero hay que
-            crearle la cuenta (CU-003).
+            crearle la cuenta.
           }
         </p>
         <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
@@ -96,8 +96,8 @@
         <section class="tarjeta">
           <h2 class="t3">Campos que se habilitan</h2>
           <p class="micro secundario">
-            El empleado podrá modificar solo los campos que marque (RN-02). Se ofrecen los que el
-            catálogo de campos declara habilitables (RF-EMP-14).
+            El empleado podrá modificar solo los campos que marque. Se ofrecen los que el
+            catálogo de campos declara habilitables.
           </p>
           <recuca-selector-de-campos
             [campos]="catalogo()"

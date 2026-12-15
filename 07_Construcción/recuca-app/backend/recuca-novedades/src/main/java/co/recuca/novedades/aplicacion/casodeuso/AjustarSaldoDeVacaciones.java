@@ -75,7 +75,7 @@ public class AjustarSaldoDeVacaciones {
     private PeriodoLaboralId periodoVigenteDe(EmpleadoId empleadoId) {
         return periodoVigente.de(empleadoId).orElseThrow(
                 () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                        "El empleado está retirado; no procede el ajuste (RN-11, CU-045 FE-02)."));
+                        "El empleado está retirado; no procede el ajuste."));
     }
 
     private void auditar(SaldoDeVacaciones saldo, BigDecimal anterior, ActorDeLaOperacion actor) {
@@ -91,7 +91,7 @@ public class AjustarSaldoDeVacaciones {
                 Instantanea.de().con("diasDisponibles", anterior).json(),
                 Instantanea.de().con("diasDisponibles", saldo.diasDisponibles())
                         .con("observacion", saldo.observacion().orElse(null)).json(),
-                "Ajuste del saldo de vacaciones (CU-045)",
+                "Ajuste del saldo de vacaciones",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 saldo.periodoLaboralId()));

@@ -79,7 +79,7 @@ public class AutenticarCuenta {
             if (cuenta.acabaDeQuedarBloqueada(ahora)) {
                 auditor.registrar(asiento(AccionAuditable.CUENTA_BLOQUEADA,
                         ResultadoDeLaAccion.EXITOSO, cuenta, peticion.direccionOrigen(),
-                        "Umbral de intentos fallidos alcanzado (RF-USR-09)"));
+                        "Umbral de intentos fallidos alcanzado"));
                 notificador.cuentaBloqueadaPorIntentos(cuenta);
             }
             throw new CredencialesInvalidas();
@@ -99,7 +99,7 @@ public class AutenticarCuenta {
             // puede devolver el acceso (CU-130).
             auditor.registrar(asiento(AccionAuditable.CREDENCIAL_INICIAL_CADUCADA,
                     ResultadoDeLaAccion.FALLIDO, cuenta, peticion.direccionOrigen(),
-                    "Credenciales correctas, pero el plazo de la credencial inicial venció (RF-USR-13)"));
+                    "Credenciales correctas, pero el plazo de la credencial inicial venció"));
             throw caducada;
         }
 

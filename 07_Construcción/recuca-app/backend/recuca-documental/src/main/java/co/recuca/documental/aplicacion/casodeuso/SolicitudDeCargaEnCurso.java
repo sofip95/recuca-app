@@ -23,7 +23,7 @@ public class SolicitudDeCargaEnCurso extends ErrorDeDominio {
                                    TipoDocumentoId tipoDocumentoId) {
         super("SOLICITUD_DE_CARGA_EN_CURSO",
                 "Ya existe una solicitud " + textoDe(estado) + " para ese tipo de documento. "
-                + "Corresponde consultarla, no duplicarla (CU-022 FE-01, CU-024 FE-01).");
+                + "Corresponde consultarla, no duplicarla.");
         this.solicitudId = solicitudId;
         this.estado = estado;
         this.tipoDocumentoId = tipoDocumentoId;

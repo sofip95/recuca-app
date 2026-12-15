@@ -120,7 +120,7 @@ public class RenovarContrato {
                         .con("unidadPeriodoDePrueba", nuevo.unidadPeriodoDePrueba().orElse(null))
                         .con("tieneArchivo", nuevo.archivo().isPresent())
                         .json(),
-                "Renovación de contrato (CU-032)",
+                "Renovación de contrato",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 nuevo.periodoLaboralId()));

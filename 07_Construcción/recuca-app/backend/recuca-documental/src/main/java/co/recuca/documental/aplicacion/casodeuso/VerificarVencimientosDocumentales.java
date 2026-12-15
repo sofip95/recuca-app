@@ -158,7 +158,7 @@ public class VerificarVencimientosDocumentales {
                         .con("hitoUnidad", hito.unidad())
                         .con("fechaVencimiento", documento.fechaVencimiento().map(LocalDate::toString).orElse(null))
                         .json(),
-                "Alerta de vencimiento próximo (CU-030, RF-NOT-07)",
+                "Alerta de vencimiento próximo",
                 OrigenDelCambio.SISTEMA,
                 null,
                 documento.periodoLaboralId()));
@@ -178,7 +178,7 @@ public class VerificarVencimientosDocumentales {
                 documento.empleadoId(),
                 null,
                 null,
-                "Fallo al verificar el vencimiento (CU-030 FE-02): " + detalle,
+                "Fallo al verificar el vencimiento: " + detalle,
                 OrigenDelCambio.SISTEMA,
                 null,
                 documento.periodoLaboralId()));
@@ -200,7 +200,7 @@ public class VerificarVencimientosDocumentales {
                         .con("alertasEmitidas", alertas)
                         .con("documentosConError", errores)
                         .json(),
-                "Ejecución del proceso de verificación de vencimientos documentales (CU-030 paso 6)",
+                "Ejecución del proceso de verificación de vencimientos documentales",
                 OrigenDelCambio.SISTEMA,
                 null));
     }

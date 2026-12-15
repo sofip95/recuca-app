@@ -26,14 +26,14 @@
   } @else if (contenido(); as c) {
     <label class="campo campo--linea">
       <input type="checkbox" [checked]="incluirRetiradas()" (change)="alternarIncluirRetiradas()" />
-      <span>Incluir carpetas y archivos retirados de la vista (CU-110 FA-01)</span>
+      <span>Incluir carpetas y archivos retirados de la vista</span>
     </label>
 
     @if (destinosParaMover().length > 0) {
       <section class="tarjeta">
         <h2 class="t3">Mover esta carpeta</h2>
         <p class="peq secundario">
-          CU-108 FA-01 · Se mueve con toda su descendencia; sus versiones y su auditoría quedan intactas.
+          Se mueve con toda su descendencia; sus versiones y su auditoría quedan intactas.
         </p>
         <form class="formulario-en-linea" [formGroup]="formMover" (ngSubmit)="moverCarpetaActual()">
           <select class="campo__caja" formControlName="destino">
@@ -227,9 +227,9 @@
       <p>Calculando cuántos archivos hay dentro…</p>
     } @else {
       <p>
-        Esta carpeta y su contenido —incluidas sus subcarpetas— se conservan, pero
+        Esta carpeta y su contenido, incluidas sus subcarpetas, se conservan, pero
         <strong>{{ conteoParaRetiro() }}</strong> archivo(s) visible(s) quedarán fuera de la vista
-        normal hasta que alguien la vuelva a consultar con «incluir retiradas» (RN-19).
+        normal hasta que alguien la vuelva a consultar con «incluir retiradas».
       </p>
     }
   </recuca-dialogo-confirmacion>

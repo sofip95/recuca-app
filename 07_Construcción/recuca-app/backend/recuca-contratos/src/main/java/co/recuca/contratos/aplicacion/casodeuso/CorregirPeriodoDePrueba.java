@@ -85,7 +85,7 @@ public class CorregirPeriodoDePrueba {
                         .con("duracionPeriodoDePrueba", contrato.duracionPeriodoDePrueba().orElse(null))
                         .con("unidadPeriodoDePrueba", contrato.unidadPeriodoDePrueba().orElse(null))
                         .json(),
-                "Corrección del periodo de prueba de un contrato (ampliación de CU-031/CU-032)",
+                "Corrección del periodo de prueba de un contrato",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 contrato.periodoLaboralId()));

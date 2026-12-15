@@ -87,12 +87,12 @@ public record SesionDeActividad(Long id, long actividadId, int anio, int mes, Lo
         exigirNoCancelada();
         if (ventana == null) {
             throw new ReglaDeNegocioViolada("SESION_SIN_FECHA",
-                    "Fije primero la fecha de la sesión: el QR necesita su ventana de validez (CU-073).");
+                    "Fije primero la fecha de la sesión: el QR necesita su ventana de validez.");
         }
         if (ventana.estadoEn(ahora) == EstadoDeVentana.CERRADA) {
             throw new ReglaDeNegocioViolada("VENTANA_CERRADA",
                     "La ventana de validez de la sesión ya cerró: un QR nuevo no serviría. Registre la asistencia "
-                    + "manualmente (CU-079).");
+                    + "manualmente.");
         }
         return new SesionDeActividad(id, actividadId, anio, mes, fecha, ventana, codigoNuevo, true, estado,
                 observaciones);
@@ -118,7 +118,7 @@ public record SesionDeActividad(Long id, long actividadId, int anio, int mes, Lo
     public SesionDeActividad cancelada() {
         if (estado == EstadoDeSesion.EJECUTADA) {
             throw new ReglaDeNegocioViolada("SESION_EJECUTADA",
-                    "La sesión de " + periodo() + " ya se ejecutó: conserva su fecha y sus asistencias (CU-071 FA-02).");
+                    "La sesión de " + periodo() + " ya se ejecutó: conserva su fecha y sus asistencias.");
         }
         return new SesionDeActividad(id, actividadId, anio, mes, fecha, ventana, codigoQr, false,
                 EstadoDeSesion.CANCELADA, observaciones);

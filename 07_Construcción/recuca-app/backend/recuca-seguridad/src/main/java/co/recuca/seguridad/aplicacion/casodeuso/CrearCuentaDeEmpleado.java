@@ -62,7 +62,7 @@ public class CrearCuentaDeEmpleado {
                 .orElseThrow(() -> new RecursoNoEncontrado("El empleado no existe."));
         if (!ficha.activo()) {
             throw new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                    "Solo los empleados activos pueden tener cuenta de acceso (RN-11).");
+                    "Solo los empleados activos pueden tener cuenta de acceso.");
         }
 
         // Paso 2 · FE-03: ¿ya tiene cuenta?
@@ -70,7 +70,7 @@ public class CrearCuentaDeEmpleado {
         if (existente.isPresent() && existente.get().estado() == EstadoCuenta.HABILITADA) {
             throw new ReglaDeNegocioViolada("EMPLEADO_YA_TIENE_CUENTA",
                     "El empleado ya tiene cuenta habilitada. Para devolverle el acceso use el "
-                            + "restablecimiento de contraseña (CU-130).");
+                            + "restablecimiento de contraseña.");
         }
 
         // Paso 3 · FE-04: sin correo no hay identificador posible.

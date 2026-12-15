@@ -62,7 +62,7 @@ public class CodigosQrZxing implements CodigosQr {
             MatrixToImageWriter.writeToStream(matriz, "PNG", salida);
             return salida.toByteArray();
         } catch (WriterException e) {
-            throw new IllegalStateException("No se pudo generar el QR (CU-073 FE-01)", e);
+            throw new IllegalStateException("No se pudo generar el QR", e);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

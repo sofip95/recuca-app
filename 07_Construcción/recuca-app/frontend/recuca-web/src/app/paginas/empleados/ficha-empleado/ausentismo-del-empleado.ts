@@ -130,7 +130,7 @@ export class AusentismoDelEmpleado implements OnInit {
 
   private mensajeDeErrorSoporte(e: unknown): string {
     const codigo = codigoDeError(e);
-    if (codigo === 'FORMATO_NO_ADMITIDO') return 'Solo se admiten archivos PDF, JPG o PNG (CU-043).';
+    if (codigo === 'FORMATO_NO_ADMITIDO') return 'Solo se admiten archivos PDF, JPG o PNG.';
     return e instanceof Error ? e.message : 'No se pudo adjuntar el soporte.';
   }
 }

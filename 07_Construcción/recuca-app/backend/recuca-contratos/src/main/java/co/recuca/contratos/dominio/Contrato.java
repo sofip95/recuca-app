@@ -86,9 +86,9 @@ public final class Contrato {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "El contrato necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
-                "El contrato pertenece a un periodo laboral (criterio C7)");
+                "El contrato pertenece a un periodo laboral");
         this.tipo = Objects.requireNonNull(tipo, "El tipo de contrato es obligatorio");
-        this.cargoId = Objects.requireNonNull(cargoId, "El cargo es obligatorio (RF-CON-05)");
+        this.cargoId = Objects.requireNonNull(cargoId, "El cargo es obligatorio");
         this.areaDependencia = exigirArea(areaDependencia);
         this.fechaInicio = Objects.requireNonNull(fechaInicio, "La fecha de inicio es obligatoria");
         exigirCoherenciaDeTipo(tipo, tieneVencimiento);
@@ -174,12 +174,12 @@ public final class Contrato {
                                      LocalDate fechaTerminacionAnterior, ArchivoAlmacenado archivoNuevo) {
         if (estado != EstadoDelContrato.VIGENTE) {
             throw new ReglaDeNegocioViolada("SIN_CONTRATO_VIGENTE",
-                    "Solo se renueva un contrato vigente (CU-032 FE-01).");
+                    "Solo se renueva un contrato vigente.");
         }
         if (fechaTerminacion != null && fechaInicioNueva.isBefore(fechaTerminacion)) {
             throw new ReglaDeNegocioViolada("FECHAS_TRASLAPADAS",
-                    "La fecha de inicio del contrato nuevo no puede ser anterior a la terminación del anterior "
-                    + "(CU-032 FE-02).");
+                    "La fecha de inicio del contrato nuevo no puede ser anterior a la terminación del anterior"
+                    + ".");
         }
 
         this.estado = EstadoDelContrato.TERMINADO_POR_RENOVACION;
@@ -197,16 +197,16 @@ public final class Contrato {
     public void terminar(LocalDate fechaEfectiva, MotivoTerminacion motivo) {
         if (estado != EstadoDelContrato.VIGENTE) {
             throw new ReglaDeNegocioViolada("SIN_CONTRATO_VIGENTE",
-                    "No hay contrato vigente que terminar (CU-038 FE-01).");
+                    "No hay contrato vigente que terminar.");
         }
-        Objects.requireNonNull(motivo, "El motivo de terminación es obligatorio (CU-038 paso 2)");
+        Objects.requireNonNull(motivo, "El motivo de terminación es obligatorio");
         if (motivo == MotivoTerminacion.RENOVACION || motivo == MotivoTerminacion.RETIRO_DEL_EMPLEADO) {
             throw new ReglaDeNegocioViolada("MOTIVO_NO_DISPONIBLE",
-                    "Ese motivo lo asigna el propio sistema, no se registra a mano (CU-038 paso 2).");
+                    "Ese motivo lo asigna el propio sistema, no se registra a mano.");
         }
         if (fechaEfectiva.isBefore(fechaInicio)) {
             throw new ReglaDeNegocioViolada("FECHA_ANTERIOR_AL_INICIO",
-                    "La fecha de terminación no puede ser anterior a la de inicio del contrato (CU-038 FE-02).");
+                    "La fecha de terminación no puede ser anterior a la de inicio del contrato.");
         }
         this.estado = EstadoDelContrato.TERMINADO;
         this.motivoTerminacion = motivo;
@@ -299,7 +299,7 @@ public final class Contrato {
 
     private static String exigirArea(String valor) {
         if (valor == null || valor.isBlank()) {
-            throw new IllegalArgumentException("El área o dependencia es obligatoria (RF-CON-05, se deriva del cargo)");
+            throw new IllegalArgumentException("El área o dependencia es obligatoria (se deriva del cargo)");
         }
         String recortada = valor.strip();
         if (recortada.length() > MAXIMO_AREA) {
@@ -311,19 +311,19 @@ public final class Contrato {
     private static void exigirCoherenciaDeTipo(TipoContrato tipo, boolean tieneVencimiento) {
         if (tipo.esIndefinido() && tieneVencimiento) {
             throw new ReglaDeNegocioViolada("INDEFINIDO_CON_VENCIMIENTO",
-                    "Un contrato a término indefinido no lleva fecha de terminación (CU-031 FA-01).");
+                    "Un contrato a término indefinido no lleva fecha de terminación.");
         }
         if (!tipo.esIndefinido() && !tieneVencimiento) {
             throw new ReglaDeNegocioViolada("VENCIMIENTO_EXIGIDO",
                     "Este tipo de contrato exige fecha de terminación: sin ella no podría alertar su "
-                    + "vencimiento (CU-031 FE-04).");
+                    + "vencimiento.");
         }
     }
 
     private static void exigirCoherenciaDeFechas(LocalDate fechaInicio, LocalDate fechaTerminacion) {
         if (fechaTerminacion != null && fechaTerminacion.isBefore(fechaInicio)) {
             throw new ReglaDeNegocioViolada("FECHA_TERMINACION_ANTERIOR_AL_INICIO",
-                    "La fecha de terminación no puede ser anterior a la de inicio (CU-031 FE-02).");
+                    "La fecha de terminación no puede ser anterior a la de inicio.");
         }
     }
 

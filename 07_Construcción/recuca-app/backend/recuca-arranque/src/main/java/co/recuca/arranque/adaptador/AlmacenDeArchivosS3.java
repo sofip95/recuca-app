@@ -112,7 +112,7 @@ public class AlmacenDeArchivosS3 implements AlmacenDeArchivos, DisposableBean {
 
     private static String exigir(String valor, String variable) {
         if (valor == null || valor.isBlank()) {
-            throw new IllegalStateException("Falta " + variable + " (almacenamiento en S3, DEC-210)");
+            throw new IllegalStateException("Falta " + variable + " (almacenamiento en S3)");
         }
         return valor.strip();
     }

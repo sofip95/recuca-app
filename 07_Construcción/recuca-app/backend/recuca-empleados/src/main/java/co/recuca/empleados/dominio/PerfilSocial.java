@@ -59,7 +59,7 @@ public record PerfilSocial(ElementoId genero,
     private static void exigirSeleccion(ElementoId valor, String campo) {
         if (valor == null) {
             throw new ReglaDeNegocioViolada("CAMPO_OBLIGATORIO_VACIO",
-                    "Hay que seleccionar un valor para «" + campo + "» (CU-007 FE-02, RF-EMP-15).");
+                    "Hay que seleccionar un valor para «" + campo + "».");
         }
     }
 }

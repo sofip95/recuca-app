@@ -69,7 +69,7 @@ public class SolicitudesDeActualizacionJdbc implements SolicitudesDeActualizacio
                 UPDATE empleados.solicitud_habilitacion
                    SET estado = 'CANCELADA_POR_RETIRO',
                        resuelta_en = now(),
-                       motivo_resolucion = 'Cancelada automáticamente por el retiro del empleado (RN-14, CU-017)'
+                       motivo_resolucion = 'Cancelada automáticamente por el retiro del empleado'
                 """ + EN_CURSO, empleadoId.valor());
     }
 }

@@ -13,7 +13,7 @@
     <div class="tarjeta estado-vacio">
       <p class="t3">Contrato no encontrado</p>
       <p class="secundario">
-        No existe, o ya no está vigente: solo se renueva un contrato vigente (CU-032 FE-01).
+        No existe, o ya no está vigente: solo se renueva un contrato vigente.
       </p>
       <a class="boton boton--primario" [routerLink]="['/empleados', empleadoId()]">Volver a la ficha</a>
     </div>
@@ -87,8 +87,7 @@
             }
           </select>
           <span class="campo__ayuda">
-            El área se toma del cargo. El contrato anterior conserva el suyo, aunque cambie aquí
-            (CU-032 FA-01).
+            El área se toma del cargo. El contrato anterior conserva el suyo, aunque cambie aquí.
           </span>
         </label>
 
@@ -109,7 +108,7 @@
           </label>
         } @else {
           <p class="peq secundario">
-            Un contrato a término indefinido no lleva fecha de terminación (CU-032 FA-02).
+            Un contrato a término indefinido no lleva fecha de terminación.
           </p>
         }
 
