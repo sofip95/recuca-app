@@ -47,7 +47,7 @@ public final class Notificacion {
                          EstadoDeNotificacion estado, CanalDeNotificacion canal, Instant emitidaEn, Instant leidaEn) {
         this.id = id;
         this.destinatarioCuentaId = Objects.requireNonNull(destinatarioCuentaId,
-                "Toda notificación tiene un destinatario (CU-119 paso 4)");
+                "Toda notificación tiene un destinatario");
         this.tipo = Objects.requireNonNull(tipo, "El tipo de notificación es obligatorio");
         this.titulo = exigirTitulo(titulo);
         this.descripcion = recortarDescripcion(descripcion);

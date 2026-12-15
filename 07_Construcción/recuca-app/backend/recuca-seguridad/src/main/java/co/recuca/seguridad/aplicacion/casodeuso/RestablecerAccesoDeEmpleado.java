@@ -61,17 +61,17 @@ public class RestablecerAccesoDeEmpleado {
                 .orElseThrow(() -> new RecursoNoEncontrado("El empleado no existe."));
         if (!ficha.activo()) {
             throw new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                    "Solo los empleados activos pueden tener cuenta habilitada (RN-11).");
+                    "Solo los empleados activos pueden tener cuenta habilitada.");
         }
 
         // FE-01: sin cuenta no hay nada que restablecer.
         CuentaAcceso cuenta = cuentas.porEmpleado(peticion.empleadoId())
                 .orElseThrow(() -> new ReglaDeNegocioViolada("EMPLEADO_SIN_CUENTA",
-                        "El empleado no tiene cuenta que restablecer. Créela primero (CU-003)."));
+                        "El empleado no tiene cuenta que restablecer. Créela primero."));
 
         if (cuenta.rol() == Rol.ADMINISTRADOR) {
             throw new ReglaDeNegocioViolada("ADMINISTRADOR_NO_SE_RESTABLECE",
-                    "Este caso de uso opera sobre cuentas de empleado. Si el administrador perdió "
+                    "Esta opción es solo para cuentas de empleado. Si el administrador perdió "
                             + "el acceso, la vía es la recuperación por correo o la cuenta de respaldo.");
         }
 

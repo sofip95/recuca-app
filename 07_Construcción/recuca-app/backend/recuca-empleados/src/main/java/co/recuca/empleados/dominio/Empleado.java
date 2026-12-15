@@ -105,7 +105,7 @@ public final class Empleado {
                                      LocalDate hoy) {
         Objects.requireNonNull(documento, "El documento de identidad es obligatorio");
         Objects.requireNonNull(identidad, "Los datos de identidad son obligatorios");
-        Objects.requireNonNull(hoy, "Hace falta la fecha de hoy para validar FE-03");
+        Objects.requireNonNull(hoy, "Hace falta la fecha de hoy para validar la fecha de nacimiento");
 
         identidad.exigirCoherenciaCon(hoy);
         exigirExpedicionPosteriorAlNacimiento(documento, identidad, hoy);
@@ -159,7 +159,7 @@ public final class Empleado {
                                         boolean correoBloqueado,
                                         LocalDate hoy) {
         Objects.requireNonNull(identidadNueva, "Los datos de identidad son obligatorios");
-        Objects.requireNonNull(hoy, "Hace falta la fecha de hoy para validar FE-03");
+        Objects.requireNonNull(hoy, "Hace falta la fecha de hoy para validar la fecha de nacimiento");
 
         if (correoBloqueado && !identidad.correo().equalsIgnoreCase(identidadNueva.correo())) {
             // No es un permiso que falte: el correo ES la identidad de acceso del
@@ -168,7 +168,7 @@ public final class Empleado {
             // de recuperación, porque el enlace se envía a ese mismo correo.
             throw new ReglaDeNegocioViolada("CORREO_INMUTABLE",
                     "El correo es la identidad de acceso del empleado y ya no puede cambiarse "
-                    + "porque él ya inició sesión (CU-008 FE-01, RF-USR-01).");
+                    + "porque él ya inició sesión.");
         }
 
         identidadNueva.exigirCoherenciaCon(hoy);
@@ -191,7 +191,7 @@ public final class Empleado {
     public void retirar() {
         if (estado == EstadoDelEmpleado.RETIRADO) {
             throw new ReglaDeNegocioViolada("EMPLEADO_YA_RETIRADO",
-                    "El vínculo del empleado ya está terminado (CU-017 FE-01).");
+                    "El vínculo del empleado ya está terminado.");
         }
         this.estado = EstadoDelEmpleado.RETIRADO;
     }
@@ -200,7 +200,7 @@ public final class Empleado {
     public void reintegrar() {
         if (estado == EstadoDelEmpleado.ACTIVO) {
             throw new ReglaDeNegocioViolada("EMPLEADO_YA_ACTIVO",
-                    "El empleado está activo; no procede el reingreso (CU-127 FE-01).");
+                    "El empleado está activo; no procede el reingreso.");
         }
         this.estado = EstadoDelEmpleado.ACTIVO;
     }
@@ -297,12 +297,12 @@ public final class Empleado {
                                                               LocalDate hoy) {
         if (!documento.fechaExpedicion().isAfter(identidad.fechaNacimiento())) {
             throw new ReglaDeNegocioViolada("EXPEDICION_ANTERIOR_AL_NACIMIENTO",
-                    "La fecha de expedición del documento debe ser posterior a la de nacimiento "
-                    + "(CU-007 FE-03).");
+                    "La fecha de expedición del documento debe ser posterior a la de nacimiento"
+                    + ".");
         }
         if (documento.fechaExpedicion().isAfter(hoy)) {
             throw new ReglaDeNegocioViolada("EXPEDICION_FUTURA",
-                    "La fecha de expedición del documento no puede ser futura (CU-007 FE-03).");
+                    "La fecha de expedición del documento no puede ser futura.");
         }
     }
 

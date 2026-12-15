@@ -36,8 +36,7 @@
         <div class="tarjeta estado-vacio">
           <p class="t3">Esta solicitud no admite carga</p>
           <p class="secundario">
-            Está «{{ etiquetaEstado[s.estado] }}». Solo una solicitud vigente habilita la carga
-            (CU-023 FE-01).
+            Está «{{ etiquetaEstado[s.estado] }}». Solo una solicitud vigente habilita la carga.
           </p>
           <a class="boton boton--primario" routerLink="/mi-ficha">Volver a mi ficha</a>
         </div>
@@ -56,7 +55,7 @@
             <span class="campo__etiqueta">Archivo</span>
             <input class="campo__caja" type="file" (change)="seleccionarArchivo($event)" />
             <span class="campo__ayuda">
-              PDF, JPG, PNG, DOCX o XLSX (RF-DOC-05). El formato se comprueba por el contenido real
+              PDF, JPG, PNG, DOCX o XLSX. El formato se comprueba por el contenido real
               del archivo.
             </span>
           </label>

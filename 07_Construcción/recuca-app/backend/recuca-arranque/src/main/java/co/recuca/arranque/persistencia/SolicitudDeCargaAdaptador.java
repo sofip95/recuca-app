@@ -96,7 +96,7 @@ public class SolicitudDeCargaAdaptador implements SolicitudDeCargaRepositorio {
                 UPDATE empleados.solicitud_habilitacion
                    SET estado = 'CANCELADA_POR_RETIRO',
                        resuelta_en = now(),
-                       motivo_resolucion = 'Cancelada automáticamente por el retiro del empleado (RN-14, CU-017)'
+                       motivo_resolucion = 'Cancelada automáticamente por el retiro del empleado'
                  WHERE empleado_id = ?
                    AND tipo = 'CARGA_DE_DOCUMENTO'
                    AND estado IN ('VIGENTE', 'PENDIENTE_DE_APROBACION')

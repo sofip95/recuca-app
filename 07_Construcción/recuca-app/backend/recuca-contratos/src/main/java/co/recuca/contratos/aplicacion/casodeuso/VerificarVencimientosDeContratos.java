@@ -139,7 +139,7 @@ public class VerificarVencimientosDeContratos {
                         .con("hitoUnidad", hito.unidad())
                         .con("fechaTerminacion", contrato.fechaTerminacion().map(LocalDate::toString).orElse(null))
                         .json(),
-                "Alerta de vencimiento próximo de un contrato (CU-037, RF-NOT-07)",
+                "Alerta de vencimiento próximo de un contrato",
                 OrigenDelCambio.SISTEMA,
                 null,
                 contrato.periodoLaboralId()));
@@ -159,7 +159,7 @@ public class VerificarVencimientosDeContratos {
                 contrato.empleadoId(),
                 null,
                 null,
-                "Fallo al verificar el vencimiento (CU-037 FE-02): " + detalle,
+                "Fallo al verificar el vencimiento: " + detalle,
                 OrigenDelCambio.SISTEMA,
                 null,
                 contrato.periodoLaboralId()));
@@ -181,7 +181,7 @@ public class VerificarVencimientosDeContratos {
                         .con("alertasEmitidas", alertas)
                         .con("contratosConError", errores)
                         .json(),
-                "Ejecución del proceso de verificación de vencimientos de contratos (CU-037 paso 6)",
+                "Ejecución del proceso de verificación de vencimientos de contratos",
                 OrigenDelCambio.SISTEMA,
                 null));
     }

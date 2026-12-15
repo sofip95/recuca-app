@@ -125,7 +125,7 @@ public class VerificarSolicitudesDeCargaAtrasadas {
                         .con("nombreDocumento", solicitud.nombreDocumento().orElse(null))
                         .con("umbralDias", (int) UMBRAL_DIAS)
                         .json(),
-                "Alerta de solicitud de carga atrasada (CU-025/CU-030 ampliados)",
+                "Alerta de solicitud de carga atrasada",
                 OrigenDelCambio.SISTEMA,
                 null,
                 solicitud.periodoLaboralId()));

@@ -495,7 +495,7 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
                 .put("IsEnableOTP", false)
                 .put("NotifyOnSignatures", true)
                 .put("AllowModifications", true)
-                .put("Note", "Firma solicitada desde Recuca (CU-122)");
+                .put("Note", "Firma solicitada desde Recuca");
         doc.set("ExtUserPtr", puntero("contracts_Users", extUserId));
         doc.set("CreatedBy", puntero("_User", userId));
         doc.set("Signers", signers);

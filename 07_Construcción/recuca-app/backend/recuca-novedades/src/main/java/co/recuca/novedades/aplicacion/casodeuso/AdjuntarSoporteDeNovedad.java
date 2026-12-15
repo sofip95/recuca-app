@@ -61,7 +61,7 @@ public class AdjuntarSoporteDeNovedad {
         if (!FORMATOS_ADMITIDOS.contains(formatoNormalizado)) {
             // FE-01, paso 3: se comprueba antes de tocar el almacenamiento.
             throw new ReglaDeNegocioViolada("FORMATO_NO_ADMITIDO",
-                    "El soporte admite PDF o imagen (JPG, PNG); recibido: " + formato + " (CU-043 FE-01).");
+                    "El soporte admite PDF o imagen (JPG, PNG); recibido: " + formato + ".");
         }
 
         return transacciones.enTransaccion(() -> {
@@ -98,7 +98,7 @@ public class AdjuntarSoporteDeNovedad {
                         .con("version", soporte.numero())
                         .con("nombreArchivo", soporte.archivo().nombreOriginal())
                         .json(),
-                "Carga del soporte documental de una novedad (CU-043)",
+                "Carga del soporte documental de una novedad",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 novedad.periodoLaboralId()));

@@ -35,11 +35,11 @@ public record DatosLaborales(CargoId cargo,
             // CU-007 FE-04: sin cargo asignable no hay registro posible, y el
             // catálogo se entrega vacío a propósito (DEC-074).
             throw new ReglaDeNegocioViolada("CAMPO_OBLIGATORIO_VACIO",
-                    "Hay que seleccionar un cargo del catálogo (CU-007 FE-04, RF-EMP-11).");
+                    "Hay que seleccionar un cargo del catálogo.");
         }
         if (turno == null) {
             throw new ReglaDeNegocioViolada("CAMPO_OBLIGATORIO_VACIO",
-                    "Hay que seleccionar un turno del catálogo (RF-EMP-13, CU-132 FE-03).");
+                    "Hay que seleccionar un turno del catálogo.");
         }
         salarioBase = Textos.importeObligatorio(salarioBase, "salario base");
         eps = Textos.obligatorio(eps, "EPS", 120);

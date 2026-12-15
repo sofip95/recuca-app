@@ -79,7 +79,7 @@ public class ConsultarEjecucionDelPlan {
         }
         bitacora.registrar(AccionAuditable.VERIFICACION_DE_EJECUCION_EJECUTADA, "actividad", null, actor, null, null,
                 Instantanea.de().con("evaluadas", pendientes.size()).con("cambiaronDeEstado", cambiaron).json(),
-                "Verificación del estado de ejecución de las actividades (CU-083 criterio 4)");
+                "Verificación del estado de ejecución de las actividades");
         return new ResultadoDeLaVerificacion(pendientes.size(), cambiaron);
     }
 }

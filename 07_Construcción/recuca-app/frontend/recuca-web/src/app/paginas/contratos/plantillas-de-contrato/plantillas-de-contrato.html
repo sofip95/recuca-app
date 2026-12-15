@@ -5,8 +5,8 @@
       <h1 class="t1">Plantillas de contrato</h1>
       <p class="peq secundario">
         Un documento de Word con los datos marcados como <code>{{ marca('nombres') }}</code>. Con ellas se
-        genera el contrato desde la ficha del empleado (CU-034). No se eliminan: se desactivan, y corregir
-        el texto es subir una versión nueva (CU-036, RN-19).
+        genera el contrato desde la ficha del empleado. No se eliminan: se desactivan, y corregir
+        el texto es subir una versión nueva.
       </p>
     </div>
     @if (!creando()) {
@@ -160,7 +160,7 @@
   @if (desactivando(); as p) {
     <p>
       «{{ p.nombre }}» dejará de ofrecerse al generar contratos. Los contratos ya generados con ella
-      no cambian, y la plantilla y sus versiones se conservan (CU-036 FA-01, RN-19).
+      no cambian, y la plantilla y sus versiones se conservan.
     </p>
   }
 </recuca-dialogo-confirmacion>

@@ -75,7 +75,7 @@ public class AdministrarTiposDeDocumento {
             TipoDocumento guardado = tipos.guardar(
                     TipoDocumento.nuevo(nombre, obligatoriedad, formatos, cargosQueExigen));
             auditar(AccionAuditable.TIPO_DOCUMENTO_CREADO, guardado, actor, null, instantanea(guardado),
-                    "Alta de tipo de documento (CU-020)");
+                    "Alta de tipo de documento");
             return guardado;
         });
     }
@@ -99,7 +99,7 @@ public class AdministrarTiposDeDocumento {
             TipoDocumento guardado = tipos.guardar(tipo);
 
             auditar(AccionAuditable.TIPO_DOCUMENTO_MODIFICADO, guardado, actor, antes, instantanea(guardado),
-                    "Modificación del tipo de documento (CU-020 FA-02)");
+                    "Modificación del tipo de documento");
             return guardado;
         });
     }
@@ -114,7 +114,7 @@ public class AdministrarTiposDeDocumento {
             TipoDocumento guardado = tipos.guardar(tipo);
 
             auditar(AccionAuditable.TIPO_DOCUMENTO_DESACTIVADO, guardado, actor, antes, instantanea(guardado),
-                    "Desactivación de tipo de documento (CU-020 FA-01)");
+                    "Desactivación de tipo de documento");
             return guardado;
         });
     }
@@ -134,7 +134,7 @@ public class AdministrarTiposDeDocumento {
             TipoDocumento guardado = tipos.guardar(tipo);
 
             auditar(AccionAuditable.TIPO_DOCUMENTO_MODIFICADO, guardado, actor, antes, instantanea(guardado),
-                    "Reactivación de un tipo desactivado (DEC-079)");
+                    "Reactivación de un tipo desactivado");
             return guardado;
         });
     }

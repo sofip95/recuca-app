@@ -116,13 +116,13 @@ public final class PeriodoLaboral {
     public void cerrar(LocalDate fechaRetiro, MotivoDeRetiro motivo, String observaciones) {
         if (estado == EstadoDelPeriodo.CERRADO) {
             throw new ReglaDeNegocioViolada("PERIODO_YA_CERRADO",
-                    "El periodo laboral ya está cerrado y no se reabre (RN-13, CU-017 FE-01).");
+                    "El periodo laboral ya está cerrado y no se reabre.");
         }
-        Objects.requireNonNull(fechaRetiro, "La fecha de retiro es obligatoria (CU-017 paso 2)");
-        Objects.requireNonNull(motivo, "El motivo del retiro es obligatorio (CU-017 paso 2)");
+        Objects.requireNonNull(fechaRetiro, "La fecha de retiro es obligatoria");
+        Objects.requireNonNull(motivo, "El motivo del retiro es obligatorio");
         if (fechaRetiro.isBefore(fechaInicio)) {
             throw new ReglaDeNegocioViolada("RETIRO_ANTERIOR_AL_INGRESO",
-                    "La fecha de retiro no puede ser anterior a la de ingreso (CU-017 FE-02).");
+                    "La fecha de retiro no puede ser anterior a la de ingreso.");
         }
         this.estado = EstadoDelPeriodo.CERRADO;
         this.fechaRetiro = fechaRetiro;

@@ -63,7 +63,7 @@ public class ResolverSolicitudDeAusentismo {
             NovedadDeAusentismo g = novedades.guardar(solicitud);
             auditar(g, AccionAuditable.NOVEDAD_REGISTRADA, actor,
                     "El administrador aprobó la solicitud de ausentismo, con " + diasHabiles + " días hábiles y "
-                    + diasTotales + " días totales (CU-041)");
+                    + diasTotales + " días totales");
             return g;
         });
         notificador.resuelta(guardada, actor);
@@ -77,7 +77,7 @@ public class ResolverSolicitudDeAusentismo {
             solicitud.rechazar(motivo);
             NovedadDeAusentismo g = novedades.guardar(solicitud);
             auditar(g, AccionAuditable.NOVEDAD_RECHAZADA, actor, "El administrador rechazó la solicitud de "
-                    + "ausentismo (CU-041)");
+                    + "ausentismo");
             return g;
         });
         notificador.resuelta(guardada, actor);

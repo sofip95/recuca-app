@@ -90,7 +90,7 @@ export class ErrorDeApi extends Error {
 function mensajeDe(respuesta: HttpErrorResponse, problema: ProblemDetail | null): string {
   if (problema?.detail) return problema.detail;
   if (problema?.title) return problema.title;
-  if (respuesta.status === 0) return 'No se pudo contactar al servidor. Compruebe que el backend esté en marcha.';
+  if (respuesta.status === 0) return 'No se pudo contactar al servidor. Intente de nuevo en unos minutos.';
   if (respuesta.status === 403) return 'Esta operación no corresponde a su rol.';
   return 'Ocurrió un error inesperado. Inténtelo de nuevo.';
 }

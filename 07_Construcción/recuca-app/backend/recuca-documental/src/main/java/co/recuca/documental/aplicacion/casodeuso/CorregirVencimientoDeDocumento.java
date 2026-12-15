@@ -99,7 +99,7 @@ public class CorregirVencimientoDeDocumento {
                         .con("tieneVencimiento", documento.tieneVencimiento())
                         .con("fechaVencimiento", documento.fechaVencimiento().map(LocalDate::toString).orElse(null))
                         .json(),
-                "Corrección del vencimiento de un documento (CU-029)",
+                "Corrección del vencimiento de un documento",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 documento.periodoLaboralId()));

@@ -98,7 +98,7 @@ public class ResponderQuiz {
                             .con("version", cuestionario.numeroVersion())
                             .con("puntaje", c.puntaje())
                             .con("apruebaMinimo", c.apruebaMinimo()).json(),
-                    "Quiz respondido (CU-077)");
+                    "Quiz respondido");
             return new Resultado(c.puntaje(), c.apruebaMinimo(), cuestionario.puntajeMinimo());
         });
     }

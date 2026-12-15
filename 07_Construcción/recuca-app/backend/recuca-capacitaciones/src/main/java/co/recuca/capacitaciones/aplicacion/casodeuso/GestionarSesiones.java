@@ -81,10 +81,10 @@ public class GestionarSesiones {
                     Instantanea.de().con("fecha", fecha.toString())
                             .con("ventanaInicio", nueva.ventana().inicio().toString())
                             .con("ventanaFin", nueva.ventana().fin().toString()).json(),
-                    "Fecha y ventana de validez de la sesión (CU-071 paso 3, RF-CAP-10)");
+                    "Fecha y ventana de validez de la sesión");
             if (!teniaQr && nueva.codigoQr() != null) {
                 bitacora.registrar(AccionAuditable.QR_GENERADO, "sesion_actividad", sesionId, actor, null, null,
-                        null, "QR único de la sesión (CU-073 pasos 1 a 4)");
+                        null, "QR único de la sesión");
             }
             return nueva;
         });
@@ -102,8 +102,8 @@ public class GestionarSesiones {
             sesiones.actualizar(nueva);
             bitacora.registrar(anterior == null ? AccionAuditable.QR_GENERADO : AccionAuditable.QR_REGENERADO,
                     "sesion_actividad", sesionId, actor, null, null, null,
-                    anterior == null ? "QR único de la sesión (CU-073)"
-                            : "QR regenerado: el anterior queda invalidado y las asistencias se conservan (CU-073 FA-01)");
+                    anterior == null ? "QR único de la sesión"
+                            : "QR regenerado: el anterior queda invalidado y las asistencias se conservan");
             return nueva;
         });
     }
@@ -125,7 +125,7 @@ public class GestionarSesiones {
             SesionDeActividad nueva = sesion(sesionId).conObservaciones(texto);
             sesiones.actualizar(nueva);
             bitacora.registrar(AccionAuditable.OBSERVACIONES_REGISTRADAS, "sesion_actividad", sesionId, actor, null,
-                    null, null, "Observaciones de la ejecución (CU-080, RF-CAP-07)");
+                    null, null, "Observaciones de la ejecución");
             return nueva;
         });
     }

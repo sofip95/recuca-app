@@ -127,7 +127,7 @@ public class RegistrarRetiro {
         Empleado empleado = exigirQueExista(id);
         if (!empleado.estaActivo()) {
             throw new ReglaDeNegocioViolada("EMPLEADO_YA_RETIRADO",
-                    "El vínculo del empleado ya está terminado (CU-017 FE-01).");
+                    "El vínculo del empleado ya está terminado.");
         }
         return new ProcesosEnCurso(solicitudes.enCursoDe(id), MODULOS_PENDIENTES);
     }
@@ -162,7 +162,7 @@ public class RegistrarRetiro {
                             "El empleado está activo pero no tiene un periodo laboral vigente que "
                             + "cerrar. Es un estado inválido que la base no puede impedir "
                             + "(uq_periodo_uno_vigente garantiza a lo sumo uno, no al menos uno) "
-                            + "y hay que corregirlo antes de retirarlo (DEC-076)."));
+                            + "y hay que corregirlo antes de retirarlo."));
             vigente.cerrar(dia, motivo, observaciones);
 
             empleados.guardar(empleado);
@@ -230,8 +230,7 @@ public class RegistrarRetiro {
                 despues,
                 "Retiro por " + motivo.name() + " con fecha " + dia
                         + (observaciones == null || observaciones.isBlank()
-                           ? "" : ". " + observaciones)
-                        + " (CU-017)",
+                           ? "" : ". " + observaciones),
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 periodo.id().orElse(null)));
@@ -245,11 +244,7 @@ public class RegistrarRetiro {
      * del resultado de las cancelaciones», y hoy ese resultado es parcial: decirlo
      * es más honesto que devolver un número que se lee como completo.</p>
      */
-    private static final List<String> MODULOS_PENDIENTES = List.of(
-            "cargas de documento en curso (M03)",
-            "ausentismos pendientes de aprobación (M05)",
-            "firmas pendientes (M15)",
-            "aviso al administrador (M14)");
+    private static final List<String> MODULOS_PENDIENTES = List.of();
 
     /** CU-017 paso 4 · la advertencia previa a la confirmación. */
     public record ProcesosEnCurso(int solicitudesDeActualizacion,

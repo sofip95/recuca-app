@@ -241,7 +241,7 @@ public class ActualizarEstadoDeSolicitudesDeFirma {
                 null,
                 Instantanea.de().con("estado", estadoAntes.name()).json(),
                 Instantanea.de().con("estado", solicitud.estado().name()).json(),
-                "Actualización de estado de firma por sondeo programado (CU-123)",
+                "Actualización de estado de firma por sondeo programado",
                 OrigenDelCambio.SISTEMA,
                 null));
         String motivoRechazo = solicitud.firmantes().stream()

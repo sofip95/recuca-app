@@ -181,7 +181,7 @@ public class RegistrarReingreso {
                     if (inicio.isBefore(ultimoRetiro)) {
                         throw new ReglaDeNegocioViolada("REINGRESO_ANTERIOR_AL_RETIRO",
                                 "El reingreso no puede ser anterior al retiro del vínculo previo, "
-                                + "que terminó el " + ultimoRetiro + " (RN-13).");
+                                + "que terminó el " + ultimoRetiro + ".");
                     }
                 });
     }
@@ -227,7 +227,7 @@ public class RegistrarReingreso {
                 antes.json(),
                 despues.json(),
                 "Reingreso con apertura del vínculo n.º " + nuevo.numeroVinculo()
-                        + " el " + inicio + " (CU-127)",
+                        + " el " + inicio,
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 // El vínculo NUEVO, no el archivado: este asiento pertenece a la
@@ -237,7 +237,7 @@ public class RegistrarReingreso {
 
     /** Lo que el paso 6 exige y todavía no existe. */
     private static final List<String> OBLIGACIONES_PENDIENTES = List.of(
-            "obligaciones documentales del cargo, desde cero (M03, RF-EMP-10)");
+            "obligaciones documentales del cargo, desde cero (según el cargo)");
 
     /** CU-127 paso 9 · qué quedó abierto y qué documentación debe cargarse. */
     public record Resultado(Empleado empleado,

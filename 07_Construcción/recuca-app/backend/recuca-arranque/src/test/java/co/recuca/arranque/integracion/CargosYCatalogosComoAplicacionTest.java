@@ -159,7 +159,7 @@ class CargosYCatalogosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicac
         JsonNode n = JSON.readTree(r.cuerpo);
         assertThat(n.get("codigo").asString()).isEqualTo("REGLA_DE_INTEGRIDAD");
         assertThat(n.get("restriccion").asString()).isEqualTo("uq_cargo_nombre");
-        assertThat(n.get("detail").asString()).contains("CU-131 FE-01");
+        assertThat(n.get("detail").asString()).contains("Ya existe un cargo con ese nombre");
     }
 
     @Test @Order(4)

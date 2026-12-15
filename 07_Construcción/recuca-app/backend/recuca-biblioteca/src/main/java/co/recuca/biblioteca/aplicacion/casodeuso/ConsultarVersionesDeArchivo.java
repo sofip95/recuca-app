@@ -71,7 +71,7 @@ public class ConsultarVersionesDeArchivo {
                 actor.rol(),
                 actor.conCuentaDeRespaldo(),
                 null, null, null,
-                "Consulta de una versión histórica de un archivo de biblioteca (CU-110 paso 4)",
+                "Consulta de una versión histórica de un archivo de biblioteca",
                 OrigenDelCambio.ADMINISTRADOR,
                 null));
 
@@ -106,7 +106,7 @@ public class ConsultarVersionesDeArchivo {
                     Instantanea.de().con("numeroRestaurado", numero).json(),
                     Instantanea.de().con("numeroNuevo", guardada.numero()).json(),
                     "Restauración de la versión " + numero + " como vigente; el historial no se revierte, "
-                    + "se agrega una versión nueva (CU-110 FA-02, INV-VAR-02)",
+                    + "se agrega una versión nueva",
                     OrigenDelCambio.ADMINISTRADOR,
                     null));
 

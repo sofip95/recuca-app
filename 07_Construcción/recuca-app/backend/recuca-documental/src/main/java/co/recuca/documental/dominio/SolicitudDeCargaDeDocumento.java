@@ -68,7 +68,7 @@ public final class SolicitudDeCargaDeDocumento {
         this.id = id;
         this.empleadoId = Objects.requireNonNull(empleadoId, "La solicitud necesita un empleado");
         this.periodoLaboralId = Objects.requireNonNull(periodoLaboralId,
-                "La solicitud pertenece a un periodo laboral (criterio C7)");
+                "La solicitud pertenece a un periodo laboral");
         this.tipoDocumentoId = tipoDocumentoId;
         this.nombreDocumento = Textos.opcional(nombreDocumento, "el nombre del documento", MAXIMO_NOMBRE);
         exigirExactamenteUnTipo(tipoDocumentoId, this.nombreDocumento);
@@ -87,8 +87,8 @@ public final class SolicitudDeCargaDeDocumento {
         boolean tieneNombre = nombreDocumento != null;
         if (tieneTipo == tieneNombre) {
             throw new ReglaDeNegocioViolada("TIPO_DE_DOCUMENTO_INCOHERENTE",
-                    "La solicitud debe tener exactamente uno: un tipo del catálogo, o un nombre libre de «Otro» "
-                    + "(CU-022/CU-024, V23).");
+                    "La solicitud debe tener exactamente uno: un tipo del catálogo, o un nombre libre de «Otro»"
+                    + ".");
         }
     }
 
@@ -169,7 +169,7 @@ public final class SolicitudDeCargaDeDocumento {
         if (estado != EstadoDeSolicitud.VIGENTE) {
             throw new ReglaDeNegocioViolada("SOLICITUD_NO_VIGENTE",
                     "La solicitud no está vigente: está " + estado
-                    + ", y no habilita ninguna carga (CU-023 FE-01, RN-02).");
+                    + ", y no habilita ninguna carga.");
         }
         this.estado = EstadoDeSolicitud.ATENDIDA;
         this.atendidaEn = Objects.requireNonNull(ahora, "Falta el instante en que se atendió");
@@ -180,7 +180,7 @@ public final class SolicitudDeCargaDeDocumento {
             // CU-025 FE-01: si el empleado fue retirado mientras esperaba, la
             // solicitud figura como CANCELADA_POR_RETIRO y «no admite resolución».
             throw new ReglaDeNegocioViolada("SOLICITUD_NO_PENDIENTE",
-                    "No se puede " + operacion + " una solicitud en estado " + estado + " (CU-025 FE-01).");
+                    "No se puede " + operacion + " una solicitud en estado " + estado + ".");
         }
     }
 

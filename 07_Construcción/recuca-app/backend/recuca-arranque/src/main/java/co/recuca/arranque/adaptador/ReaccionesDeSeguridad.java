@@ -104,6 +104,6 @@ public class ReaccionesDeSeguridad {
                                 evento.empleadoId(), respuesta.identificador()),
                         () -> log.info(
                                 "Reingreso del empleado {}: no tenía cuenta de acceso, "
-                                + "no se crea ninguna (DEC-017)", evento.empleadoId()));
+                                + "no se crea ninguna", evento.empleadoId()));
     }
 }

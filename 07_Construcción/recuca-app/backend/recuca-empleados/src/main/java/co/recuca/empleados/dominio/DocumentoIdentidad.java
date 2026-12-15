@@ -27,7 +27,7 @@ public record DocumentoIdentidad(TipoDocumento tipo, String numero, LocalDate fe
     public DocumentoIdentidad {
         if (tipo == null) {
             throw new ReglaDeNegocioViolada("CAMPO_OBLIGATORIO_VACIO",
-                    "El tipo de documento es obligatorio (CU-007 FE-02).");
+                    "El tipo de documento es obligatorio.");
         }
         numero = Textos.obligatorio(numero, "número de documento", 40);
         if (!numero.matches("^[A-Za-z0-9-]+$")) {
@@ -38,11 +38,11 @@ public record DocumentoIdentidad(TipoDocumento tipo, String numero, LocalDate fe
             // para impedir.
             throw new ReglaDeNegocioViolada("NUMERO_DE_DOCUMENTO_INVALIDO",
                     "El número de documento solo admite letras, dígitos y guiones, "
-                    + "sin puntos ni espacios (RN-01).");
+                    + "sin puntos ni espacios.");
         }
         if (fechaExpedicion == null) {
             throw new ReglaDeNegocioViolada("CAMPO_OBLIGATORIO_VACIO",
-                    "La fecha de expedición del documento es obligatoria (CU-007 FE-02).");
+                    "La fecha de expedición del documento es obligatoria.");
         }
     }
 

@@ -301,7 +301,7 @@ export class EnviarAFirma {
         // incluso un timeout o un 5xx pasajero.
         if (e instanceof ErrorDeApi && e.estado === 404) {
           this.errorDeFirmante.set(
-            `${empleado.nombres} ${empleado.apellidos} no tiene cuenta de acceso (CU-003); no puede ser firmante.`,
+            `${empleado.nombres} ${empleado.apellidos} no tiene cuenta de acceso; no puede ser firmante.`,
           );
         } else {
           this.errorDeFirmante.set(

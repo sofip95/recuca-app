@@ -74,13 +74,13 @@ public class GenerarSolicitudDeCargaDeDocumento {
         // descartaría nombreDocumento en silencio (hallazgo de revisión).
         if (tipoDocumentoId != null && nombreDocumento != null && !nombreDocumento.isBlank()) {
             throw new ReglaDeNegocioViolada("TIPO_DE_DOCUMENTO_INCOHERENTE",
-                    "La solicitud debe tener exactamente uno: un tipo del catálogo, o un nombre libre de «Otro» "
-                    + "(CU-022 FA-04, V23).");
+                    "La solicitud debe tener exactamente uno: un tipo del catálogo, o un nombre libre de «Otro»"
+                    + ".");
         }
         return transacciones.enTransaccion(() -> {
             PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoId).orElseThrow(
                     () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                            "El empleado está retirado; no procede habilitarlo para cargar documentos (RN-11)."));
+                            "El empleado está retirado; no procede habilitarlo para cargar documentos."));
 
             SolicitudDeCargaDeDocumento nueva;
             if (tipoDocumentoId != null) {
@@ -121,7 +121,7 @@ public class GenerarSolicitudDeCargaDeDocumento {
                 solicitud.empleadoId(),
                 null,
                 detalle.json(),
-                "El administrador habilitó al empleado a cargar un documento (CU-022)",
+                "El administrador habilitó al empleado a cargar un documento",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 solicitud.periodoLaboralId()));

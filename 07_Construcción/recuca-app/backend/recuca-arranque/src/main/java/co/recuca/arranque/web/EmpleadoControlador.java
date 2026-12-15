@@ -110,7 +110,7 @@ public class EmpleadoControlador {
         return cuenta.empleadoId().orElseThrow(() -> new ReglaDeNegocioViolada(
                 "CUENTA_SIN_EMPLEADO",
                 "La cuenta administradora de respaldo no está asociada a ningún empleado y "
-                + "no tiene ficha propia que consultar (RF-USR-16, DEC-025)."));
+                + "no tiene ficha propia que consultar."));
     }
 
     /** Los tres datos del actor que el Anexo H exige: cuenta, rol e indicador de respaldo. */
@@ -167,7 +167,7 @@ public class EmpleadoControlador {
                     // un empleado sin cuenta es un estado válido y quien consuma
                     // la API debe saber que falta ese paso.
                     "El empleado quedó registrado sin cuenta de acceso. "
-                    + "La cuenta se crea aparte (CU-003).");
+                    + "La cuenta se crea aparte.");
         }
     }
 
@@ -318,7 +318,7 @@ public class EmpleadoControlador {
                 ? "Ningún empleado cumple los criterios, ni siquiera en el histórico. "
                   + "Revise los criterios de búsqueda."
                 : "Ningún empleado activo cumple los criterios. Revise los criterios o active "
-                  + "la consulta histórica para incluir a los retirados (CU-018).";
+                  + "la consulta histórica para incluir a los retirados.";
     }
 
     /** Las áreas existentes, para poblar el filtro. Salen del cargo (RN-21, DEC-021). */
@@ -686,7 +686,7 @@ public class EmpleadoControlador {
                     // información del caso de uso: quien consuma la API debe saber
                     // que el acceso ya está cortado y no tiene que hacer nada más.
                     "La cuenta de acceso quedó deshabilitada y sus sesiones cerradas "
-                    + "de forma inmediata (CU-004, RN-11).");
+                    + "de forma inmediata.");
         }
     }
 
@@ -748,7 +748,7 @@ public class EmpleadoControlador {
         } catch (IllegalArgumentException e) {
             throw new ReglaDeNegocioViolada("MOTIVO_DE_RETIRO_INVALIDO",
                     "El motivo del retiro debe ser uno de: RENUNCIA, DESPIDO, FIN_DE_CONTRATO, "
-                    + "MUTUO_ACUERDO u OTRO (CU-017 paso 2).");
+                    + "MUTUO_ACUERDO u OTRO.");
         }
     }
 
@@ -776,8 +776,8 @@ public class EmpleadoControlador {
                     r.camposActualizados().stream().map(CampoCambiado::de).toList(),
                     r.obligacionesPendientesDeConstruir(),
                     "La cuenta de acceso quedó rehabilitada con credencial inicial nueva; "
-                    + "la contraseña anterior dejó de servir (CU-003 FA-02, criterio 4). "
-                    + "Si el empleado no tenía cuenta, no se le creó ninguna (DEC-017).");
+                    + "la contraseña anterior dejó de servir. "
+                    + "Si el empleado no tenía cuenta, no se le creó ninguna.");
         }
     }
 

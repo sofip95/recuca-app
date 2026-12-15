@@ -56,7 +56,7 @@ public record Cuestionario(Long id, Long actividadId, Long induccionId, int nume
                                             BigDecimal puntajeMinimo, List<PreguntaNueva> preguntas, Instant ahora) {
         if (preguntas == null || preguntas.isEmpty()) {
             throw new ReglaDeNegocioViolada("CUESTIONARIO_SIN_PREGUNTAS",
-                    "El cuestionario necesita al menos una pregunta (CU-076 FE-02).");
+                    "El cuestionario necesita al menos una pregunta.");
         }
         if (puntajeMinimo != null
                 && (puntajeMinimo.signum() < 0 || puntajeMinimo.compareTo(BigDecimal.valueOf(100)) > 0)) {
@@ -74,7 +74,7 @@ public record Cuestionario(Long id, Long actividadId, Long induccionId, int nume
                     : p.opciones().stream().map(t -> t == null ? "" : t.strip()).filter(t -> !t.isEmpty()).toList();
             if (textos.size() < 2) {
                 throw new ReglaDeNegocioViolada("PREGUNTA_INVALIDA",
-                        "La pregunta " + orden + " necesita al menos dos opciones de respuesta (CU-076 paso 4).");
+                        "La pregunta " + orden + " necesita al menos dos opciones de respuesta.");
             }
             if (textos.size() != p.opciones().size()) {
                 throw new ReglaDeNegocioViolada("PREGUNTA_INVALIDA",
@@ -87,7 +87,7 @@ public record Cuestionario(Long id, Long actividadId, Long induccionId, int nume
             if (p.indiceCorrecta() == null || p.indiceCorrecta() < 0 || p.indiceCorrecta() >= textos.size()) {
                 throw new ReglaDeNegocioViolada("PREGUNTA_SIN_RESPUESTA_CORRECTA",
                         "La pregunta " + orden + " no tiene señalada la respuesta correcta: sin ella el resultado "
-                        + "no puede calificarse (CU-076 FE-01).");
+                        + "no puede calificarse.");
             }
             List<Opcion> opciones = new ArrayList<>();
             for (int i = 0; i < textos.size(); i++) {

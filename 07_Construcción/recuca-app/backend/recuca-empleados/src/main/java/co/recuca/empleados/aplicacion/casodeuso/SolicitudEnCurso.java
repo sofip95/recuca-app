@@ -43,7 +43,7 @@ public class SolicitudEnCurso extends ErrorDeDominio {
                 "Ya existe una solicitud " + textoDe(estado) + " sobre "
                 + (camposEnConflicto.size() == 1 ? "el campo " : "los campos ")
                 + String.join(", ", camposEnConflicto)
-                + ". Corresponde consultarla, no duplicarla (CU-011 FE-01, CU-012 FE-01).");
+                + ". Corresponde consultarla, no duplicarla.");
         this.solicitudId = solicitudId;
         this.estado = estado;
         this.camposEnConflicto = List.copyOf(camposEnConflicto);

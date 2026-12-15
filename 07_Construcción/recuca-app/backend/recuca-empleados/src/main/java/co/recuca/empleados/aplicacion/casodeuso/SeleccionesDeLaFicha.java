@@ -113,7 +113,7 @@ final class SeleccionesDeLaFicha {
             if (exigirSeleccionables && !elemento.esSeleccionable()) {
                 throw new ReglaDeNegocioViolada("VALOR_DE_CATALOGO_DESACTIVADO",
                         "El valor «" + elemento.nombre() + "» está desactivado y ya no puede "
-                        + "asignarse (CU-132 FA-01, RN-19).");
+                        + "asignarse.");
             }
         }
     }
@@ -123,12 +123,12 @@ final class SeleccionesDeLaFicha {
         if (cargo.isEmpty()) {
             // CU-007 FE-04 en su forma más literal: no hay cargo asignable.
             throw new ReglaDeNegocioViolada("CARGO_INEXISTENTE",
-                    "El cargo seleccionado no existe; hay que crearlo primero (CU-007 FE-04, CU-131).");
+                    "El cargo seleccionado no existe; hay que crearlo primero.");
         }
         if (exigirSeleccionable && !cargo.get().esSeleccionable()) {
             throw new ReglaDeNegocioViolada("CARGO_DESACTIVADO",
                     "El cargo «" + cargo.get().nombre() + "» está desactivado y ya no puede "
-                    + "asignarse (CU-131 FA-01, RN-19).");
+                    + "asignarse.");
         }
     }
 }

@@ -76,7 +76,7 @@ public class ConsultarVersionesDeDocumento {
                         .con("documentoEmpleadoId", documento.id().orElseThrow().valor())
                         .con("numeroVersion", version.numero())
                         .json(),
-                "Consulta de una versión histórica de un documento (CU-028)",
+                "Consulta de una versión histórica de un documento",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 documento.periodoLaboralId()));

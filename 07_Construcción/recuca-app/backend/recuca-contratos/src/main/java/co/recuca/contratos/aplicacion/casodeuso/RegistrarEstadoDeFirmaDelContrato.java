@@ -59,7 +59,7 @@ public class RegistrarEstadoDeFirmaDelContrato {
                     null,
                     Instantanea.de().con("estadoFirma", EstadoDeFirma.PENDIENTE.name())
                             .con("solicitudFirma", solicitudFirmaId).json(),
-                    "Contrato en circulación para firma (CU-035), solicitud de firma #" + solicitudFirmaId,
+                    "Contrato en circulación para firma, solicitud de firma #" + solicitudFirmaId,
                     OrigenDelCambio.SISTEMA,
                     null,
                     guardado.periodoLaboralId()));

@@ -79,7 +79,7 @@ public class RegistrarTerminacionDeContrato {
                         .con("fechaTerminacionEfectiva",
                                 contrato.fechaTerminacionEfectiva().map(LocalDate::toString).orElse(null))
                         .json(),
-                "Terminación de un contrato (CU-038)",
+                "Terminación de un contrato",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 contrato.periodoLaboralId()));

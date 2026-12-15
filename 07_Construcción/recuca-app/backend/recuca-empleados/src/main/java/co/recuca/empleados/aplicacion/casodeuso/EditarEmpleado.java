@@ -130,7 +130,7 @@ public class EditarEmpleado {
                 // que lo impide, y una petición construida a mano la evitaría.
                 throw new ReglaDeNegocioViolada("EMPLEADO_RETIRADO_NO_EDITABLE",
                         "El empleado está retirado y su ficha es de consulta histórica; "
-                        + "para reanudar el vínculo corresponde el reingreso (RN-04, CU-127).");
+                        + "para reanudar el vínculo corresponde el reingreso.");
             }
 
             selecciones.exigirCoherencia(ficha.datosLaborales(), ficha.perfilSocial(),
@@ -209,8 +209,7 @@ public class EditarEmpleado {
                 antes.json(),
                 despues.json(),
                 "Edición de ficha por el administrador: " + cambios.size()
-                        + (cambios.size() == 1 ? " campo modificado" : " campos modificados")
-                        + " (CU-008)",
+                        + (cambios.size() == 1 ? " campo modificado" : " campos modificados"),
                 // CU-008 es la vía del ADMINISTRADOR. La del empleado es CU-014 y
                 // emitirá EMPLEADO_BAJO_SOLICITUD: la distinción es su criterio
                 // de aceptación 3.

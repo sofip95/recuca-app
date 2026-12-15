@@ -71,7 +71,7 @@ public class GestionarEvidencias {
                             ActorDeLaOperacion actor) {
         FormatoDeArchivo formato = FormatoDeArchivo.detectar(contenido).filter(ADMITIDOS::contains)
                 .orElseThrow(() -> new ReglaDeNegocioViolada("FORMATO_NO_ADMITIDO",
-                        "Formato no admitido. Las evidencias se aceptan en JPG, PNG o PDF (CU-080 FE-01)."));
+                        "Formato no admitido. Las evidencias se aceptan en JPG, PNG o PDF."));
         String desc = descripcion == null || descripcion.isBlank() ? null : descripcion.strip();
         if (desc != null && desc.length() > 500) {
             throw new ReglaDeNegocioViolada("DESCRIPCION_DEMASIADO_LARGA",
@@ -93,7 +93,7 @@ public class GestionarEvidencias {
             bitacora.registrar(AccionAuditable.EVIDENCIA_CARGADA, "evidencia_sesion", nueva.id(), actor, null, null,
                     Instantanea.de().con("sesionId", sesionId).con("nombre", guardado.nombreOriginal())
                             .con("formato", guardado.formato()).con("tamanoBytes", guardado.tamanoBytes()).json(),
-                    "Evidencia de la ejecución (CU-080)");
+                    "Evidencia de la ejecución");
             return nueva;
         });
     }
@@ -106,7 +106,7 @@ public class GestionarEvidencias {
             if (e.estado() == EstadoDeEvidencia.RETIRADO_DE_VISTA) return;
             evidencias.retirarDeLaVista(evidenciaId);
             bitacora.registrar(AccionAuditable.EVIDENCIA_RETIRADA_DE_VISTA, "evidencia_sesion", evidenciaId, actor,
-                    null, null, null, "Evidencia retirada de la vista; se conserva (CU-080 FA-02, RN-19)");
+                    null, null, null, "Evidencia retirada de la vista; se conserva");
         });
     }
 

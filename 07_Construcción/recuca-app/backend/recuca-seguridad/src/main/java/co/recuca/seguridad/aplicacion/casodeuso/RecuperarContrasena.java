@@ -86,7 +86,7 @@ public class RecuperarContrasena {
                         SOLICITUDES_POR_VENTANA * 5, VENTANA_DE_TASA);
         if (!dentroDeCupo) {
             auditor.registrar(asiento(AccionAuditable.RECUPERACION_SOLICITADA, ResultadoDeLaAccion.FALLIDO,
-                    null, direccionOrigen, "Solicitud descartada por limitación de tasa (CU-128 FE-05)"));
+                    null, direccionOrigen, "Solicitud descartada por limitación de tasa"));
             return;
         }
 

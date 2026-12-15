@@ -79,7 +79,7 @@ public class DescargarSoporteDeNovedad {
                         .con("soporteId", soporte.id().map(SoporteDeNovedadId::valor).orElse(null))
                         .con("version", soporte.numero())
                         .json(),
-                "Descarga del soporte documental de una novedad (DEC-204)",
+                "Descarga del soporte documental de una novedad",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 novedad.periodoLaboralId()));

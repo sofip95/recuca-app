@@ -100,7 +100,7 @@ public class CargarDocumentoSolicitado {
         if (!solicitud.estaVigente()) {
             throw new ReglaDeNegocioViolada("SOLICITUD_NO_VIGENTE",
                     "La solicitud no está vigente: está " + solicitud.estado()
-                    + ", y no habilita ninguna carga (CU-023 FE-01, RN-05).");
+                    + ", y no habilita ninguna carga.");
         }
 
         TipoDocumentoId tipoDocumentoId = solicitud.tipoDocumentoId().orElse(null);
@@ -151,7 +151,7 @@ public class CargarDocumentoSolicitado {
                         .con("version", version.numero())
                         .con("origen", version.origen().name())
                         .json(),
-                "Carga de documento por el empleado bajo solicitud (CU-023)",
+                "Carga de documento por el empleado bajo solicitud",
                 OrigenDelCambio.EMPLEADO_BAJO_SOLICITUD,
                 null,
                 documento.periodoLaboralId()));
@@ -169,7 +169,7 @@ public class CargarDocumentoSolicitado {
                 solicitud.empleadoId(),
                 null,
                 Instantanea.de().con("estado", solicitud.estado().name()).json(),
-                "El empleado cargó el documento; la solicitud queda atendida (CU-023)",
+                "El empleado cargó el documento; la solicitud queda atendida",
                 OrigenDelCambio.EMPLEADO_BAJO_SOLICITUD,
                 null,
                 solicitud.periodoLaboralId()));

@@ -10,7 +10,7 @@
 
 @if (!cargando() && !error() && sinContratoVigente()) {
   <p class="aviso aviso--advertencia" role="status">
-    Este empleado no tiene un contrato vigente — regístrelo arriba para completar su vinculación.
+    Este empleado no tiene un contrato vigente. Regístrelo arriba para completar su vinculación.
   </p>
 }
 
@@ -85,7 +85,7 @@
             } @else if (plantillasDisponibles()?.length === 0) {
               <p class="peq secundario">
                 No hay ninguna plantilla activa para «{{ etiquetaTipo[c.tipo] }}». Créela en
-                <a routerLink="/contratos/plantillas">Plantillas de contrato</a> (CU-034 FE-01).
+                <a routerLink="/contratos/plantillas">Plantillas de contrato</a>.
               </p>
             } @else if (plantillasDisponibles(); as lista) {
               <label class="campo">
@@ -168,8 +168,8 @@
 >
   @if (terminando(); as c) {
     <p>
-      El empleado seguirá activo, sin contrato vigente hasta que se registre uno nuevo (CU-038,
-      RN-11: terminar un contrato no es retirar a la persona).
+      El empleado seguirá activo, sin contrato vigente hasta que se registre uno nuevo (
+      terminar un contrato no es retirar a la persona).
     </p>
   }
   <label class="campo" [class.campo--error]="camposInvalidos() && !fechaEfectiva()">

@@ -4,7 +4,7 @@
       <p class="etiqueta secundario">Inicio · Empleados</p>
       <h1 class="t1">Cargos</h1>
       <p class="peq secundario">
-        El cargo del empleado se selecciona de aquí, nunca se digita (CU-131).
+        El cargo del empleado se selecciona de aquí, nunca se digita.
       </p>
     </div>
     <button class="boton boton--primario" type="button" (click)="abrirCreacion()">Nuevo cargo</button>
@@ -17,7 +17,7 @@
   @if (cargando()) {
     <p class="estado-vacio">Cargando cargos…</p>
   } @else if (cargos().length === 0) {
-    <p class="estado-vacio">Todavía no hay ningún cargo. Cree el primero para poder registrar empleados (CU-007).</p>
+    <p class="estado-vacio">Todavía no hay ningún cargo. Cree el primero para poder registrar empleados.</p>
   } @else {
     <div class="tabla-scroll">
       <table class="tabla">
@@ -79,7 +79,7 @@
     }
     @if (!esCreacion()) {
       <p class="micro secundario">
-        El cambio se refleja en todos los empleados que ya tienen este cargo (CU-131 FA-02).
+        El cambio se refleja en todos los empleados que ya tienen este cargo.
       </p>
     }
   </recuca-dialogo-confirmacion>

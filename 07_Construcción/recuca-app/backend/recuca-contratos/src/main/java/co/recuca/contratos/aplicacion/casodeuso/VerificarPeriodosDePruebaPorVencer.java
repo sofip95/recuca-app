@@ -153,7 +153,7 @@ public class VerificarPeriodosDePruebaPorVencer {
                         .con("hitoUnidad", hito.unidad())
                         .con("fechaFinPeriodoDePrueba", contrato.fechaFinPeriodoDePrueba().map(LocalDate::toString).orElse(null))
                         .json(),
-                "Alerta de periodo de prueba próximo a vencer (ampliación de CU-037)",
+                "Alerta de periodo de prueba próximo a vencer",
                 OrigenDelCambio.SISTEMA,
                 null,
                 contrato.periodoLaboralId()));
@@ -173,7 +173,7 @@ public class VerificarPeriodosDePruebaPorVencer {
                 contrato.empleadoId(),
                 null,
                 null,
-                "Fallo al verificar el periodo de prueba (ampliación de CU-037): " + detalle,
+                "Fallo al verificar el periodo de prueba: " + detalle,
                 OrigenDelCambio.SISTEMA,
                 null,
                 contrato.periodoLaboralId()));
@@ -195,7 +195,7 @@ public class VerificarPeriodosDePruebaPorVencer {
                         .con("alertasEmitidas", alertas)
                         .con("contratosConError", errores)
                         .json(),
-                "Ejecución de la verificación de periodos de prueba por vencer (ampliación de CU-037)",
+                "Ejecución de la verificación de periodos de prueba por vencer",
                 OrigenDelCambio.SISTEMA,
                 null));
     }

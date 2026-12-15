@@ -27,7 +27,7 @@ public final class PlantillaDeContrato {
     private PlantillaDeContrato(PlantillaContratoId id, String nombre, TipoContrato tipoAplicable, Estado estado) {
         this.id = id;
         this.nombre = exigirNombre(nombre);
-        this.tipoAplicable = Objects.requireNonNull(tipoAplicable, "El tipo de contrato es obligatorio (CU-036 paso 4)");
+        this.tipoAplicable = Objects.requireNonNull(tipoAplicable, "El tipo de contrato es obligatorio");
         this.estado = Objects.requireNonNull(estado, "El estado es obligatorio");
     }
 

@@ -55,7 +55,7 @@ public class CancelarSolicitudesDeCargaPorRetiro {
                 solicitud.empleadoId(),
                 Instantanea.de().con("estado", "EN_CURSO").json(),
                 Instantanea.de().con("estado", solicitud.estado().name()).json(),
-                "Cancelada automáticamente por el retiro del empleado (RN-14, CU-017)",
+                "Cancelada automáticamente por el retiro del empleado",
                 OrigenDelCambio.SISTEMA,
                 null,
                 solicitud.periodoLaboralId()));

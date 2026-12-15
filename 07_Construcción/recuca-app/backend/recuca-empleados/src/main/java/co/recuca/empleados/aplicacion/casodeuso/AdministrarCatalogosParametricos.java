@@ -100,7 +100,7 @@ public class AdministrarCatalogosParametricos {
                     catalogo, nombre, orden, resumen.esClasificacionOficial()));
 
             auditar(catalogo.accionAlCrear(), guardado, actor, null, instantanea(guardado),
-                    "Alta de valor en el catálogo " + catalogo + " (CU-132)");
+                    "Alta de valor en el catálogo " + catalogo);
             return guardado;
         });
     }
@@ -118,7 +118,7 @@ public class AdministrarCatalogosParametricos {
 
             auditar(elemento.catalogo().accionAlModificar(), guardado, actor,
                     antes, instantanea(guardado),
-                    "Modificación de nombre u orden (CU-132 FA-02)");
+                    "Modificación de nombre u orden");
             return guardado;
         });
     }
@@ -143,8 +143,8 @@ public class AdministrarCatalogosParametricos {
 
             auditar(elemento.catalogo().accionAlDesactivar(), guardado, actor,
                     antes, instantanea(guardado),
-                    oficial ? "Desactivación de un valor de clasificación oficial (CU-132 FE-04)"
-                            : "Desactivación de valor (CU-132 FA-01)");
+                    oficial ? "Desactivación de un valor de clasificación oficial"
+                            : "Desactivación de valor");
 
             return new ResultadoDeDesactivacion(guardado,
                     oficial ? advertenciaOficial(elemento) : null);
@@ -162,7 +162,7 @@ public class AdministrarCatalogosParametricos {
 
             auditar(elemento.catalogo().accionAlModificar(), guardado, actor,
                     antes, instantanea(guardado),
-                    "Reactivación de un valor desactivado (DEC-079)");
+                    "Reactivación de un valor desactivado");
             return guardado;
         });
     }

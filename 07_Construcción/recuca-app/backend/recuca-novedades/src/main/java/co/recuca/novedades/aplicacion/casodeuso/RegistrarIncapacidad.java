@@ -58,17 +58,17 @@ public class RegistrarIncapacidad {
                                         boolean confirmarTraslape, ActorDeLaOperacion actor) {
         if (!TipoDeNovedad.INCAPACIDADES.contains(tipo)) {
             throw new ReglaDeNegocioViolada("TIPO_NO_ES_INCAPACIDAD",
-                    "Solo los tres tipos de incapacidad del Anexo E se registran aquí (CU-044 paso 2).");
+                    "Aquí solo se registran los tres tipos de incapacidad.");
         }
         if (entidadExpedidora == null || entidadExpedidora.isBlank()) {
             throw new ReglaDeNegocioViolada("ENTIDAD_EXPEDIDORA_OBLIGATORIA",
-                    "La entidad que expide la incapacidad es obligatoria (CU-044 paso 3, RF-AUS-10).");
+                    "La entidad que expide la incapacidad es obligatoria.");
         }
 
         return transacciones.enTransaccion(() -> {
             PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoId).orElseThrow(
                     () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                            "El empleado está retirado; no procede el registro (RN-11, CU-044 FE-03)."));
+                            "El empleado está retirado; no procede el registro."));
 
             // Construir primero: valida fechas antes de que el traslape las
             // use en una consulta (mismo motivo que RegistrarNovedadDeAusentismo).
@@ -79,7 +79,7 @@ public class RegistrarIncapacidad {
             // FE-02: mismo mecanismo de advertencia-sin-bloqueo que CU-040 FE-03.
             if (!confirmarTraslape && novedades.seSolapaConOtra(empleadoId, fechaInicio, fechaFin)) {
                 throw new ReglaDeNegocioViolada("NOVEDAD_TRASLAPADA",
-                        "Ya existe una novedad de este empleado en ese periodo (CU-044 FE-02). "
+                        "Ya existe una novedad de este empleado en ese periodo. "
                         + "Confirme para registrarla de todos modos.");
             }
 
@@ -106,7 +106,7 @@ public class RegistrarIncapacidad {
                         .con("diasHabiles", novedad.diasHabiles().orElseThrow())
                         .con("diasTotales", novedad.diasTotales().orElseThrow())
                         .json(),
-                "El administrador registró una incapacidad médica expedida (CU-044)",
+                "El administrador registró una incapacidad médica expedida",
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 novedad.periodoLaboralId()));
