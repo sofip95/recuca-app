@@ -87,6 +87,6 @@ Esa prueba encontró un defecto que las pruebas unitarias no veían: con dos
 constructores, Spring no sabía cuál usar. Se corrigió con `@Autowired`.
 
 **No verificado todavía:** el despliegue en Railway, que espera la cuenta de
-la empresa.
+la empresa. *Verificado el 15 dic: ver DEC-211.*
 
 **Sin migración.**

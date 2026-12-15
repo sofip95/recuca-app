@@ -1,6 +1,6 @@
 # Registro de Decisiones — SG de SST y RRHH "Recuca"
 
-**Última actualización:** 2 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 205 decisiones (DEC-001 a DEC-209).
+**Última actualización:** 15 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 207 decisiones (DEC-001 a DEC-211).
 
 Este archivo registra las decisiones de negocio y de arquitectura tomadas durante el proyecto, con su justificación y sus consecuencias. Cada decisión es inmutable: si se revierte, no se borra — se marca como *Sustituida* y se crea una nueva entrada.
 
@@ -21,7 +21,7 @@ Este archivo registra las decisiones de negocio y de arquitectura tomadas durant
 Hasta el 21 de agosto de 2026 este registro se escribía a mano y llegaba a DEC-081. Desde entonces cada tanda de trabajo escribió su propio extracto (`Decisiones_DEC-NNN_a_DEC-MMM`) y el registro dejó de crecer. El 12 de noviembre de 2026 se completó así:
 
 - **Parte I (DEC-001 a DEC-081):** el texto que este registro ya tenía, sin cambios. Solo se movió al final la sección «Decisiones pendientes de tomar», que se actualizó.
-- **Parte II (DEC-082 a DEC-209):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
+- **Parte II (DEC-082 a DEC-211):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
 - **DEC-174 a DEC-181** nunca tuvieron extracto: su texto completo es la fila del índice, y así se copia.
 
 Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro los reúne. **El número de una decisión nueva se sigue tomando de `Indice_de_Decisiones.md`**, y una decisión nueva entra aquí en el mismo acto en que se escribe su extracto.
@@ -89,6 +89,8 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 | Decisión DEC-207 (1 dic 2026) | `Decisiones_DEC-207.md` |
 | Decisión DEC-208 (1 dic 2026) | `Decisiones_DEC-208.md` |
 | Decisión DEC-209 (2 dic 2026) | `Decisiones_DEC-209.md` |
+| Decisión DEC-210 (9 dic 2026) | `Decisiones_DEC-210.md` |
+| Decisión DEC-211 (15 dic 2026) | `Decisiones_DEC-211.md` |
 
 # Parte I · Análisis, diseño y seguridad (DEC-001 a DEC-081)
 
@@ -1547,7 +1549,7 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
 
 *Nota del 12 nov 2026: las dependencias externas que este párrafo da por pendientes quedaron resueltas (DEC-175 a DEC-178 para Hikvision, DEC-185 para la firma digital). El estado actual está en «Decisiones pendientes de tomar», al final de este registro.*
 
-# Parte II · Construcción (DEC-082 a DEC-209)
+# Parte II · Construcción (DEC-082 a DEC-211)
 
 ## Decisiones de diseño — DEC-082 a DEC-087
 
@@ -9773,7 +9775,236 @@ página 2.
 
 **Sin migración.**
 
-# Estado al 2 de diciembre de 2026
+
+------------------------------------------------------------------------
+
+## Decisión DEC-210 (9 dic 2026)
+
+*Texto copiado de `Decisiones_DEC-210.md`.*
+
+Producción en Railway · Imagen de Docker con la API y el Angular en un solo
+servicio, archivos en el bucket S3 de Railway y plan Pro.
+
+El número se tomó de `Indice_de_Decisiones`, que llegaba hasta DEC-209.
+
+---
+
+### DEC-210 — Imagen de producción, bucket S3 y plan Pro de Railway
+
+**Contexto.** DEC-042 eligió Railway (plan Hobby, US East) con un solo
+servicio de Spring Boot que sirve también el Angular, PostgreSQL gestionado con
+recuperación a un punto en el tiempo y un bucket S3 nativo para los archivos.
+Al preparar el despliegue, el 9 de diciembre, faltaban tres cosas:
+
+1. No había `Dockerfile` ni forma de que el backend sirviera el Angular
+   compilado.
+2. Solo existía el adaptador de almacenamiento local (DEC-155); el de S3
+   estaba anotado como trabajo futuro.
+3. Las condiciones de Railway cambiaron desde agosto. Según su documentación y
+   su soporte, en el plan Hobby un volumen llega como máximo a 5 GB y no tiene
+   copias, y las copias programadas y la recuperación a un punto en el tiempo
+   de PostgreSQL son solo del plan Pro.
+
+Sofía explicó además que, al terminar sus prácticas, el sistema pasa a la
+empresa y nadie lo va a mantener: lo que se despliegue no debe necesitar
+cambios con los años.
+
+**Decisiones de Sofía (9 dic).**
+
+- Los archivos van al **bucket** de Railway, no a un volumen. Se le propuso
+  primero el volumen, que no exigía código; con el límite de 5 GB, la falta de
+  copias en Hobby y los 20 años de conservación de DEC-043, se cambió la
+  recomendación.
+- La empresa contrata el **plan Pro** (20 USD al mes, con 20 USD de uso
+  incluidos; estimado de 20 a 30 USD al mes con Recuca, PostgreSQL, Gotenberg
+  y OpenSign). La cuenta es de la empresa, con su correo y su tarjeta, y
+  Sofía entra como invitada.
+- OpenSign se aloja en el mismo proyecto de Railway (DEC-185 sigue vigente).
+- El correo de producción es el que ya está configurado, que es el de la
+  empresa.
+
+**Decisión.**
+
+1. **Imagen única** (`recuca-app/Dockerfile`), en tres etapas: `ng build` con
+   Node 24, `mvnw package` con Java 21 y una imagen final con solo el JRE, el
+   `.jar` y la carpeta `browser` del Angular. Corre con un usuario sin
+   privilegios. `.dockerignore` y `.railwayignore` dejan fuera `.env`, datos
+   locales, respaldos, `puesta_en_marcha/` y las dependencias instaladas.
+2. **El backend sirve el Angular** (`ConfiguracionDeLaAplicacionWeb`) solo si
+   existe `RECUCA_WEB_ESTATICOS`, que la imagen fija en `/app/web`. Las rutas
+   del Angular devuelven `index.html`; un archivo con extensión que no existe
+   da 404; `/api/**` y `/actuator/**` nunca caen en la página. En desarrollo
+   no cambia nada: sigue `ng serve`.
+3. **Seguridad web.** `/api/**`, `/actuator/**` y `/error` siguen exigiendo
+   sesión; el resto (HTML, JS y CSS del Angular) es público, como en cualquier
+   sitio. Los datos siguen detrás de la API.
+4. **Adaptador S3** (`AlmacenDeArchivosS3`, AWS SDK 2.59.0), elegido con
+   `RECUCA_ALMACENAMIENTO_TIPO=s3`, que la imagen trae por omisión. Cumple el
+   mismo contrato que el local: la ruta es la carpeta y un UUID, el nombre
+   original va aparte, la huella SHA-256 sale de los bytes reales, no hay
+   borrar ni listar (RN-19). Variables: `RECUCA_S3_BUCKET`,
+   `RECUCA_S3_PUNTO_DE_ACCESO`, `RECUCA_S3_REGION`,
+   `RECUCA_S3_CLAVE_DE_ACCESO`, `RECUCA_S3_CLAVE_SECRETA` y
+   `RECUCA_S3_ESTILO_DE_RUTA`. Ninguna tiene valor por omisión: si falta una,
+   o si el bucket no existe o no se alcanza, el backend no arranca y dice por
+   qué. Sin la variable de tipo, en desarrollo y en las pruebas, sigue el
+   adaptador local.
+5. Esta decisión sustituye parcialmente a **DEC-042** en el plan (Pro en vez
+   de Hobby) y completa a **DEC-155** (el adaptador de S3 ya existe).
+
+**Pruebas.** `AlmacenDeArchivosS3Test` (4) contra un servidor S3 real por
+HTTP (S3Mock de Adobe en Testcontainers; MinIO retiró sus imágenes públicas):
+guardar y leer los mismos bytes con su huella, dos archivos con el mismo
+nombre que no se pisan, rutas inválidas o inexistentes rechazadas, y arranque
+fallido con el bucket inexistente o sin credenciales.
+
+**Verificado en la imagen**, en local:
+
+- en modo local, `/` y las rutas del Angular devuelven la página, un `.js`
+  inexistente da 404 y la API sin sesión da 401;
+- en modo S3, con S3Mock, arranca y encuentra el bucket; con un bucket
+  inexistente se detiene con «No se pudo alcanzar el bucket «no-existe»».
+
+Esa prueba encontró un defecto que las pruebas unitarias no veían: con dos
+constructores, Spring no sabía cuál usar. Se corrigió con `@Autowired`.
+
+**No verificado todavía:** el despliegue en Railway, que espera la cuenta de
+la empresa. *Verificado el 15 dic: ver DEC-211.*
+
+**Sin migración.**
+
+------------------------------------------------------------------------
+
+## Decisión DEC-211 (15 dic 2026)
+
+*Texto copiado de `Decisiones_DEC-211.md`.*
+
+Recuca en producción · Despliegue en Railway, datos que pasan desde la base de
+desarrollo, gasto sin tope, custodia de la clave y textos sin lenguaje técnico.
+
+El número se tomó de `Indice_de_Decisiones`, que llegaba hasta DEC-210.
+
+---
+
+### DEC-211 — Despliegue en Railway y datos iniciales de producción
+
+**Contexto.** DEC-210 dejó lista la imagen y el adaptador del bucket. Faltaba lo
+que dependía de la empresa:
+
+- La empresa pagó el plan Pro y abrió la cuenta con `recursoshumanos@recuca.com`.
+- La empresa preguntó por la factura electrónica. Railway no emite factura DIAN. El
+  gasto se soporta con el documento soporte de adquisiciones a no obligados a
+  facturar (Resolución DIAN 167 de 2021), que genera el contador de la empresa.
+
+**Decisiones de Sofía (15 dic).**
+
+1. **Producción no arranca vacía.** Se sube una copia de la base de desarrollo, que
+   ya tiene los empleados, los cargos y los datos de Hik-Connect reales, sin las
+   pruebas. Se borra:
+   - Los empleados #3, #4, #47 y #48, que eran de prueba, con todo lo suyo: cuentas,
+     contratos, documentos, novedades, solicitudes y marcaciones.
+   - Las 22 marcaciones de la huella de Jhon (#7) que quedaron a nombre del #3. Sofía
+     eligió borrarlas, no pasárselas a Jhon.
+   - Todas las capacitaciones e inducciones.
+   - Todas las solicitudes de firma.
+   - La plantilla «Prueba QA indefinido parcial».
+   - Dos documentos de Juan David (#23).
+   - La biblioteca completa.
+   - Las notificaciones.
+   - De la bitácora, solo los 153 registros ligados a lo de prueba. Los demás quedan
+     intactos, porque la bitácora es la traza legal.
+
+   Quedan:
+   - 44 empleados;
+   - 23 cargos;
+   - 31 identificadores de Hik-Connect;
+   - 1.641 marcaciones;
+   - 792 registros de bitácora;
+   - 2 cuentas, las de Mauricio López Castrillón: la principal y la de respaldo.
+
+   No queda ningún archivo, así que no hubo nada que subir al bucket. El script es
+   `recuca-app/puesta_en_marcha/02_limpieza_para_produccion.sql`. Corre sobre una
+   copia, nunca sobre la base de desarrollo.
+2. **La clave de cifrado es la misma de desarrollo.** Seis empleados tienen cifrados
+   sus hábitos de vida y salud, y con otra clave no se podrían leer.
+   **Mauricio (RRHH) guarda la copia de la empresa.**
+3. **Dirección:** la gratuita de Railway, `recuca-production.up.railway.app`.
+4. **Gasto:**
+   - Alerta por correo a los US$20.
+   - **Sin tope duro.** Con un tope, Railway apaga los servicios al alcanzarlo, y la
+     empresa prefiere que el sistema nunca se detenga.
+   - Para mantener el gasto cerca de los US$20 del plan:
+     - límite de memoria de Java;
+     - modo reposo para Gotenberg y la página de OpenSign;
+     - límite de caché de MongoDB.
+   - La estimación inicial, sin ajustes, era de US$25 a 35. La empresa la consideró
+     alta.
+5. **La cuenta de servicio de OpenSign** se llama «Recuca» y usa
+   `recursoshumanos@recuca.com`. Ese nombre es el que ven los empleados en los
+   correos de firma, y sus respuestas llegan a ese buzón.
+6. **Poca intervención después de la entrega.** Por eso:
+   - las versiones de OpenSign y Gotenberg están fijas;
+   - las copias son automáticas;
+   - el sistema no se apaga por gasto.
+
+**Lo que se montó.** Detalle técnico en `recuca-app/puesta_en_marcha/railway/LEEME.md`.
+
+- **Proyecto `recuca`, todo en US East**, con estos servicios:
+  - Recuca;
+  - PostgreSQL 18;
+  - el bucket `archivos`;
+  - Gotenberg;
+  - OpenSign, en tres partes (Caddy, servidor y página) más MongoDB.
+- **Copias automáticas:**
+  - base de Recuca: diarias, semanales y mensuales;
+  - OpenSign: diarias y semanales;
+  - una copia manual de la carga inicial.
+- **Secretos:**
+  - las contraseñas de la base, la clave maestra y el certificado de OpenSign se
+    generaron al montar todo;
+  - los demás secretos salieron del `.env` de desarrollo;
+  - todos fueron directo a las variables de Railway, sin mostrarse en pantalla;
+  - el acceso público temporal a la base se borró al terminar la carga.
+
+**Verificado en producción el 15 dic:**
+
+- **Arranque:** Recuca arrancó, Flyway validó las 29 migraciones sin aplicar
+  ninguna y el bucket respondió.
+- **Respuestas públicas:** la API sin sesión da 401, y en las respuestas aparecen
+  HSTS, `nosniff` y `X-Frame-Options`.
+- **OpenSign:** responde, su correo conectó y la cuenta de servicio inicia sesión.
+- **Pantallas,** con la sesión de Sofía y sin crear datos:
+  - el listado de 44 empleados;
+  - la ficha de Mauricio con sus hábitos de vida descifrados, lo que confirma la
+    clave;
+  - cargos, mapeo de Hik-Connect, ausentismo, reportes, bitácora y biblioteca vacía.
+- **Alerta de seguridad:** el aviso de uso de la cuenta de respaldo llegó a la
+  bandeja.
+
+**Correcciones durante el despliegue:**
+
+- **Región:** Railway creó las bases en Ámsterdam. Se movieron a US East antes de
+  cargar datos.
+- **Chequeo de salud:** `/actuator/health` no existe, porque el proyecto no trae el
+  actuator de Spring. El chequeo de Railway usa `/`.
+- **Textos:**
+  - La limpieza de textos (`fix/textos-sin-codigos`) quitó los códigos internos y
+    el lenguaje técnico de lo que ve el usuario.
+  - En producción aparecieron dos frases más, en Biblioteca y en Firmas, que también
+    se corrigieron.
+
+**No verificado en producción:** generar un contrato en PDF y una firma real. Se
+probará con el primer uso real, cuando la empresa cargue su plantilla, porque todo
+lo que se crea en producción queda en la bitácora para siempre.
+
+**Consecuencias.**
+
+- Cierra lo que DEC-210 dejó como «no verificado todavía».
+- DEC-042 queda así: Railway y US East siguen vigentes; el plan es Pro (DEC-210).
+
+**Sin migración.**
+
+# Estado al 15 de diciembre de 2026
 
 ## Decisiones no vigentes, en un solo sitio
 
@@ -9787,13 +10018,14 @@ página 2.
 | 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201** (CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo) por **DEC-203** (M08 y M10 quedan cubiertos por la biblioteca) por **DEC-204** (CU-116 y CU-117 se construyen, CU-118-A se descarta) y por **DEC-205** (M09 se construye completo); el resto del recorte sigue vigente |
 | 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, **DEC-203**, **DEC-204** y **DEC-205**, en la misma parte que DEC-097 |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
+| 042 | Hosting: Railway, plan Hobby, región US East | Sustituida parcialmente por **DEC-210**: el plan pasa a Pro; Railway, la región y el servicio único siguen vigentes; desplegado el 15 dic (DEC-211) |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,
 conforme a la regla de inmutabilidad declarada en la cabecera de este registro.
 
 ## Decisiones pendientes de tomar
 
-**Ninguna, al 2 de diciembre de 2026.** Las tres dependencias externas que
+**Ninguna, al 15 de diciembre de 2026.** Las tres dependencias externas que
 llegó a tener el proyecto quedaron resueltas:
 
 | Tema | Resuelta | Cómo |
