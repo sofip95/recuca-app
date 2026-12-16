@@ -69,7 +69,7 @@ public class ConfigurarCuestionario {
             Cuestionario nuevo = Cuestionario.nuevaVersion(actividadId, null,
                     cuestionarios.ultimaVersionDeActividad(actividadId) + 1, puntajeMinimo, preguntas, reloj.ahora());
             Cuestionario guardado = cuestionarios.guardarVersion(nuevo);
-            auditar(guardado, "actividad", actividadId, actor, "Cuestionario de la capacitación (CU-076)");
+            auditar(guardado, "actividad", actividadId, actor, "Cuestionario de la capacitación");
             return guardado;
         });
     }
@@ -81,7 +81,7 @@ public class ConfigurarCuestionario {
             Cuestionario nuevo = Cuestionario.nuevaVersion(null, induccionId,
                     cuestionarios.ultimaVersionDeInduccion(induccionId) + 1, puntajeMinimo, preguntas, reloj.ahora());
             Cuestionario guardado = cuestionarios.guardarVersion(nuevo);
-            auditar(guardado, "induccion", induccionId, actor, "Examen de la inducción (CU-082, DEC-205)");
+            auditar(guardado, "induccion", induccionId, actor, "Examen de la inducción");
             return guardado;
         });
     }
@@ -92,7 +92,7 @@ public class ConfigurarCuestionario {
             exigirActividad(actividadId);
             cuestionarios.retirarVigente(actividadId, null);
             bitacora.registrar(AccionAuditable.CUESTIONARIO_RETIRADO, "actividad", actividadId, actor, null, null,
-                    null, "La capacitación queda sin cuestionario (CU-076 FA-01)");
+                    null, "La capacitación queda sin cuestionario");
         });
     }
 

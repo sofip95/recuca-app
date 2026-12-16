@@ -111,7 +111,7 @@ public class VerificarSolicitudesDeActualizacionAtrasadas {
                         .con("campos", String.join(",", solicitud.campos()))
                         .con("umbralDias", (int) UMBRAL_DIAS)
                         .json(),
-                "Alerta de solicitud de actualización atrasada (CU-013/CU-030 ampliados)",
+                "Alerta de solicitud de actualización atrasada",
                 OrigenDelCambio.SISTEMA,
                 null,
                 solicitud.periodoLaboralId()));

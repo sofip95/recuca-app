@@ -368,7 +368,7 @@ class CatalogosDeM02Test extends BaseDeDatosDePruebas {
 
         assertThat((String) asiento.get("antes")).contains("Nombre original");
         assertThat((String) asiento.get("despues")).contains("Nombre nuevo");
-        assertThat((String) asiento.get("motivo")).contains("FA-02");
+        assertThat((String) asiento.get("motivo")).contains("Modificación de nombre o área");
     }
 
     @Test @Order(19)

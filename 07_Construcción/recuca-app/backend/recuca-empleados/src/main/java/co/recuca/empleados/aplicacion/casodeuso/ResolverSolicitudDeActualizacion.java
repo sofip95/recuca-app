@@ -85,7 +85,7 @@ public class ResolverSolicitudDeActualizacion {
             auditar(guardada, AccionAuditable.SOLICITUD_APROBADA, actor,
                     "El administrador aprobó la solicitud; el empleado queda habilitado sobre "
                     + guardada.campos().size()
-                    + (guardada.campos().size() == 1 ? " campo" : " campos") + " (CU-013)");
+                    + (guardada.campos().size() == 1 ? " campo" : " campos"));
             notificador.resuelta(guardada, actor);
             return guardada;
         });
@@ -98,7 +98,7 @@ public class ResolverSolicitudDeActualizacion {
             solicitud.rechazar(motivo, reloj.ahora());
             SolicitudDeActualizacion guardada = solicitudes.guardar(solicitud);
             auditar(guardada, AccionAuditable.SOLICITUD_RECHAZADA, actor,
-                    "El administrador rechazó la solicitud (CU-013)");
+                    "El administrador rechazó la solicitud");
             notificador.resuelta(guardada, actor);
             return guardada;
         });

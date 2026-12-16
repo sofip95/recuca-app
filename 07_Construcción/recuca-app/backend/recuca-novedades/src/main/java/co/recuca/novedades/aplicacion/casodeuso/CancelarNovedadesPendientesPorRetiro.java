@@ -55,7 +55,7 @@ public class CancelarNovedadesPendientesPorRetiro {
                 novedad.empleadoId(),
                 Instantanea.de().con("estado", EstadoDeNovedad.PENDIENTE.name()).json(),
                 Instantanea.de().con("estado", novedad.estado().name()).json(),
-                "Cancelada automáticamente por el retiro del empleado (RN-14, CU-017)",
+                "Cancelada automáticamente por el retiro del empleado",
                 OrigenDelCambio.SISTEMA,
                 null,
                 novedad.periodoLaboralId()));

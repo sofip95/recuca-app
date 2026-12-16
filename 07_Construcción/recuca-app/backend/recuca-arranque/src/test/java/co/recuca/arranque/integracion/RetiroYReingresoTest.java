@@ -148,7 +148,7 @@ class RetiroYReingresoTest extends BaseDeDatosDePruebas {
 
         assertThat(previa.solicitudesDeActualizacion()).isEqualTo(2);
         assertThat(previa.hayAlgoQueCancelar()).isTrue();
-        assertThat(previa.pendientesDeConstruir()).isNotEmpty();
+        assertThat(previa.pendientesDeConstruir()).isEmpty();
     }
 
     @Test @Order(2)

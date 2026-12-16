@@ -78,7 +78,7 @@ public class ConfigurarAnticipacionDeAlertas {
         if (hitos == null || hitos.isEmpty()) {
             // FE-01: sin ningún hito configurado.
             throw new ReglaDeNegocioViolada("SIN_HITOS",
-                    "La configuración no puede quedar sin ningún hito (CU-121 FE-01): "
+                    "La configuración no puede quedar sin ningún hito: "
                     + "desactivaría en silencio todas las alertas de vencimiento.");
         }
         Set<String> vistos = new LinkedHashSet<>();
@@ -86,7 +86,7 @@ public class ConfigurarAnticipacionDeAlertas {
             if (hito.cantidad() <= 0) {
                 // FE-02: hito negativo (o cero, que tampoco tiene sentido como anticipación).
                 throw new ReglaDeNegocioViolada("HITO_NO_POSITIVO",
-                        "La cantidad del hito debe ser positiva (CU-121 FE-02): " + hito.cantidad());
+                        "La cantidad del hito debe ser positiva: " + hito.cantidad());
             }
             if (!hito.unidad().equals("MESES") && !hito.unidad().equals("DIAS_CALENDARIO")) {
                 throw new ReglaDeNegocioViolada("UNIDAD_DESCONOCIDA",
@@ -96,7 +96,7 @@ public class ConfigurarAnticipacionDeAlertas {
             if (!vistos.add(clave)) {
                 // FE-02: hito duplicado.
                 throw new ReglaDeNegocioViolada("HITO_DUPLICADO",
-                        "El hito " + hito.cantidad() + " " + hito.unidad() + " está repetido (CU-121 FE-02).");
+                        "El hito " + hito.cantidad() + " " + hito.unidad() + " está repetido.");
             }
         }
     }
@@ -113,7 +113,7 @@ public class ConfigurarAnticipacionDeAlertas {
                 null,
                 Instantanea.de().con("hitos", comoTexto(anteriores)).json(),
                 Instantanea.de().con("hitos", comoTexto(nuevos)).json(),
-                "Cambio de los hitos de anticipación de las alertas (CU-121 paso 6, RF-NOT-07)",
+                "Cambio de los hitos de anticipación de las alertas",
                 OrigenDelCambio.ADMINISTRADOR,
                 null));
     }

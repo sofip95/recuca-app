@@ -107,17 +107,17 @@ public class ConvocarSesion {
         Actividad actividad = actividades.porId(sesion.actividadId()).orElseThrow();
         if (!convocatorias.convocados(sesionId).contains(empleadoId)) {
             throw new ReglaDeNegocioViolada("NO_CONVOCADO",
-                    "Ese empleado no está convocado a la sesión: convoque primero (CU-074 FA-01).");
+                    "Ese empleado no está convocado a la sesión: convoque primero.");
         }
         Empleado empleado = empleados.porId(empleadoId)
                 .orElseThrow(() -> new RecursoNoEncontrado("El empleado no existe."));
         if (!empleado.activo()) {
-            throw new ReglaDeNegocioViolada("EMPLEADO_RETIRADO", "No se convoca a un empleado retirado (RN-11).");
+            throw new ReglaDeNegocioViolada("EMPLEADO_RETIRADO", "No se convoca a un empleado retirado.");
         }
         Envio envio = enviar(sesion, actividad, empleado, TipoDeConvocatoria.REENVIO, actor, datos(sesion, actividad,
                 TipoDeConvocatoria.REENVIO, actor));
         bitacora.registrar(AccionAuditable.CONVOCATORIA_REENVIADA, "sesion_actividad", sesionId, actor,
-                empleadoId, null, resumen(List.of(envio)), "Reenvío a un destinatario, sin QR nuevo (CU-074 FA-01)");
+                empleadoId, null, resumen(List.of(envio)), "Reenvío a un destinatario, sin QR nuevo");
         return envio;
     }
 
@@ -156,7 +156,7 @@ public class ConvocarSesion {
                 bitacora.registrar(AccionAuditable.PROCESO_PROGRAMADO_FALLIDO,
                         co.recuca.compartido.auditoria.ResultadoDeLaAccion.FALLIDO, "sesion_actividad", sesion.id(),
                         ActorDeLaOperacion.SISTEMA, null, null, null,
-                        "Convocatoria programada fallida (CU-074): " + (e.getMessage() == null
+                        "Convocatoria programada fallida: " + (e.getMessage() == null
                                 ? e.getClass().getSimpleName() : e.getMessage()));
             }
         }
@@ -182,8 +182,8 @@ public class ConvocarSesion {
         }
         bitacora.registrar(AccionAuditable.CONVOCATORIA_ENVIADA, "sesion_actividad", sesion.id(), actor, null, null,
                 resumen(envios),
-                actor.cuentaId() == null ? "Convocatoria automática de la sesión (CU-074, DEC-205)"
-                        : "Convocatoria de la sesión (CU-074 pasos 1 a 5)");
+                actor.cuentaId() == null ? "Convocatoria automática de la sesión"
+                        : "Convocatoria de la sesión");
         return new ResultadoDeConvocatoria(yaConvocados.size() + nuevos.size(), envios);
     }
 
@@ -201,7 +201,7 @@ public class ConvocarSesion {
         }
         bitacora.registrar(AccionAuditable.RECORDATORIO_ENVIADO, "sesion_actividad", sesion.id(),
                 ActorDeLaOperacion.SISTEMA, null, null, resumen(envios),
-                "Recordatorio del día de la sesión a quienes aún no registran asistencia (DEC-205)");
+                "Recordatorio del día de la sesión a quienes aún no registran asistencia");
     }
 
     private Envio enviar(SesionDeActividad sesion, Actividad actividad, Empleado empleado, TipoDeConvocatoria tipo,
@@ -225,7 +225,7 @@ public class ConvocarSesion {
         if (!admiteConvocatoria(sesion)) {
             throw new ReglaDeNegocioViolada("SESION_NO_CONVOCABLE",
                     "Solo se convoca una sesión con fecha, QR vigente y ventana de validez aún abierta. Una sesión ya "
-                    + "realizada se documenta sin QR ni notificaciones (CU-071 FE-03).");
+                    + "realizada se documenta sin QR ni notificaciones.");
         }
         return sesion;
     }

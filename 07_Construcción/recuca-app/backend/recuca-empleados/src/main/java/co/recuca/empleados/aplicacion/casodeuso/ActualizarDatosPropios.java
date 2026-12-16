@@ -122,7 +122,7 @@ public class ActualizarDatosPropios {
             if (!empleado.estaActivo()) {
                 throw new ReglaDeNegocioViolada("EMPLEADO_RETIRADO",
                         "El vínculo del empleado está terminado y su ficha es de consulta "
-                        + "histórica (RN-04, RN-14).");
+                        + "histórica.");
             }
             if (!solicitud.estaVigente()) {
                 // FE-01. El agregado también lo impediría al atenderla, pero
@@ -131,7 +131,7 @@ public class ActualizarDatosPropios {
                 // no de la edición.
                 throw new ReglaDeNegocioViolada("SOLICITUD_NO_VIGENTE",
                         "La solicitud está " + solicitud.estado() + " y no habilita ninguna "
-                        + "edición (CU-014 FE-01, RN-02).");
+                        + "edición.");
             }
 
             selecciones.exigirCoherencia(ficha.datosLaborales(), ficha.perfilSocial(),
@@ -159,7 +159,7 @@ public class ActualizarDatosPropios {
                 throw new ReglaDeNegocioViolada("CAMPO_NO_HABILITADO",
                         "La solicitud no habilita estos campos: " + String.join(", ", fuera)
                         + ". El empleado solo puede modificar los campos que la solicitud "
-                        + "autoriza (CU-014 FE-02, RN-02).");
+                        + "autoriza.");
             }
 
             if (cambios.isEmpty()) {
@@ -214,8 +214,7 @@ public class ActualizarDatosPropios {
                 despues.json(),
                 "El empleado actualizó " + cambios.size()
                         + (cambios.size() == 1 ? " campo" : " campos")
-                        + " amparado en la solicitud " + solicitud.id().orElseThrow()
-                        + " (CU-014)",
+                        + " amparado en la solicitud " + solicitud.id().orElseThrow(),
                 OrigenDelCambio.EMPLEADO_BAJO_SOLICITUD,
                 null,
                 solicitud.periodoLaboralId()));
@@ -247,7 +246,7 @@ public class ActualizarDatosPropios {
                         .con("estado", solicitud.estado().name())
                         .con("campos_modificados", cambios.size())
                         .json(),
-                "La solicitud se atendió y deja de habilitar nuevas ediciones (CU-014 paso 5)",
+                "La solicitud se atendió y deja de habilitar nuevas ediciones",
                 OrigenDelCambio.EMPLEADO_BAJO_SOLICITUD,
                 null,
                 solicitud.periodoLaboralId()));
@@ -282,7 +281,7 @@ public class ActualizarDatosPropios {
                         .con("campos_no_habilitados", String.join(", ", camposFueraDeAlcance))
                         .con("solicitud_id", solicitud.id().orElseThrow().valor())
                         .json(),
-                "Intento de modificar campos que la solicitud no habilita (CU-014 FE-02, RN-02)",
+                "Intento de modificar campos que la solicitud no habilita",
                 OrigenDelCambio.EMPLEADO_BAJO_SOLICITUD,
                 null,
                 null));

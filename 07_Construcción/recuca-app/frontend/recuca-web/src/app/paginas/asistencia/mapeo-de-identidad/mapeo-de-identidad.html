@@ -4,7 +4,7 @@
       <p class="etiqueta secundario">Inicio · Asistencia</p>
       <h1 class="t1">Mapear identificador biométrico</h1>
       <p class="peq secundario">
-        CU-058 · Cada evento del dispositivo trae un identificador propio de Hik-Connect, no la
+        Cada evento del dispositivo trae un identificador propio de Hik-Connect, no la
         cédula. Aquí se establece a qué empleado corresponde.
       </p>
     </div>
@@ -13,7 +13,7 @@
   <section class="tarjeta">
     <h2 class="t3">Sincronización con Hik-Connect</h2>
     <p class="peq secundario">
-      CU-057 · Corre programada cada hora. Use este botón para no esperar al tope de la hora.
+      Corre programada cada hora. Use este botón para no esperar al tope de la hora.
     </p>
 
     @if (resultadoSincronizacion(); as r) {
@@ -52,8 +52,7 @@
     <section class="tarjeta">
       <h2 class="t3">Identificadores pendientes</h2>
       <p class="peq secundario">
-        Eventos del dispositivo que no corresponden a ningún empleado registrado todavía
-        (CU-058 paso 3).
+        Eventos del dispositivo que no corresponden a ningún empleado registrado todavía.
       </p>
 
       @if (pendientes().length === 0) {
@@ -145,7 +144,7 @@
               [disabled]="enviando()"
               (click)="reasignarDeTodosModos()"
             >
-              Reasignar de todos modos (FA-02)
+              Reasignar de todos modos
             </button>
           }
         </div>

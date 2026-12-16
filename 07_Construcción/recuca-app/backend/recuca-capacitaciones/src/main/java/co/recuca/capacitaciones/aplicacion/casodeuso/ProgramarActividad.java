@@ -103,7 +103,7 @@ public class ProgramarActividad {
         if (destinatarios.isEmpty()) {
             throw new ReglaDeNegocioViolada("SIN_DESTINATARIOS",
                     "Ningún empleado activo cumple el criterio de público objetivo. Revíselo antes de crear la "
-                    + "actividad (CU-071 FE-01).");
+                    + "actividad.");
         }
         YearMonth actual = YearMonth.from(reloj.hoy());
         List<Integer> historicos = meses.stream().filter(m -> YearMonth.of(p.anio(), m).isBefore(actual)).toList();
@@ -128,8 +128,8 @@ public class ProgramarActividad {
                             .con("destinatarios", destinatarios.size())
                             .con("ventana", ventana.inicio() + "-" + ventana.fin())
                             .json(),
-                    historicos.isEmpty() ? "Programación de una actividad (CU-071)"
-                            : "Programación con meses anteriores al actual, sin QR ni notificaciones (CU-071 FE-03)");
+                    historicos.isEmpty() ? "Programación de una actividad"
+                            : "Programación con meses anteriores al actual, sin QR ni notificaciones");
             return new Resultado(conEstado, creadas, destinatarios.size(), historicos);
         });
     }
@@ -160,7 +160,7 @@ public class ProgramarActividad {
                         || convocatorias.hayDeTipo(id, TipoDeConvocatoria.CONVOCATORIA)) {
                     throw new ReglaDeNegocioViolada("SESION_CON_REGISTROS",
                             "La sesión de " + s.periodo() + " ya tiene convocatoria, asistencias o evidencias: "
-                            + "conserva su fecha y sus registros y no puede quitarse (CU-071 FA-02).");
+                            + "conserva su fecha y sus registros y no puede quitarse.");
                 }
                 sesiones.actualizar(s.cancelada());
             }
@@ -177,7 +177,7 @@ public class ProgramarActividad {
             bitacora.registrar(AccionAuditable.ACTIVIDAD_REPROGRAMADA, "actividad", actividadId, actor, null, null,
                     Instantanea.de().con("mesesAnteriores", anteriores.toString())
                             .con("mesesNuevos", meses.toString()).json(),
-                    "Reprogramación de los meses de la actividad (CU-071 FA-02)");
+                    "Reprogramación de los meses de la actividad");
             List<SesionDeActividad> resultantes = sesiones.deActividad(actividadId);
             return new Resultado(actividades.porId(actividadId).orElseThrow(), resultantes,
                     actividades.destinatarios(actividadId).size(), List.of());
@@ -186,7 +186,7 @@ public class ProgramarActividad {
 
     private static Set<Integer> validarMeses(Set<Integer> meses) {
         if (meses == null || meses.isEmpty()) {
-            throw new ReglaDeNegocioViolada("SIN_MESES", "Marque al menos un mes programado (RF-CAP-01).");
+            throw new ReglaDeNegocioViolada("SIN_MESES", "Marque al menos un mes programado.");
         }
         for (Integer m : meses) {
             if (m == null || m < 1 || m > 12) {

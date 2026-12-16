@@ -36,7 +36,7 @@ describe('accionesDeCuenta', () => {
   it('retirado sin cuenta: ninguna acción y dice por qué (RN-11)', () => {
     const a = accionesDeCuenta('RETIRADO', null);
     expect(a.crear || a.restablecer || a.corregirCorreo).toBe(false);
-    expect(a.motivoSinAcciones).toContain('RN-11');
+    expect(a.motivoSinAcciones).toContain('Solo los empleados activos');
   });
 
   it('retirado con cuenta: ninguna acción, aunque la cuenta figure habilitada', () => {
@@ -48,7 +48,7 @@ describe('accionesDeCuenta', () => {
   it('cuenta deshabilitada de un activo: ninguna acción; se rehabilita al reingresar, no a mano', () => {
     const a = accionesDeCuenta('ACTIVO', { estado: 'DESHABILITADA', yaInicioSesion: true });
     expect(a.crear || a.restablecer || a.corregirCorreo).toBe(false);
-    expect(a.motivoSinAcciones).toContain('CU-127');
+    expect(a.motivoSinAcciones).toContain('reingresa');
   });
 });
 

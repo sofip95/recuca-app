@@ -287,8 +287,8 @@ final class LibroDeCaracterizacionDeAusentismo {
                         + "original esa columna se llenaba a mano, no por fórmula, así que queda en blanco aquí "
                         + "también).",
                 "",
-                "Este archivo contiene datos personales y de salud —código de diagnóstico, entidad expedidora, "
-                        + "salario—, tratados bajo la Ley 1581 de 2012. La descarga queda registrada en la "
+                "Este archivo contiene datos personales y de salud (código de diagnóstico, entidad expedidora, "
+                        + "salario), tratados bajo la Ley 1581 de 2012. La descarga queda registrada en la "
                         + "bitácora de auditoría.");
 
         int n = 6; // deja las primeras filas libres para el logo

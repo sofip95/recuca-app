@@ -155,7 +155,7 @@ export class CargarDocumento implements OnInit {
       return;
     }
     if (tieneVencimiento && !fechaVencimiento) {
-      this.errorEnvio.set('Indique la fecha de vencimiento, o desmarque el indicador (CU-021 FE-02).');
+      this.errorEnvio.set('Indique la fecha de vencimiento, o desmarque el indicador.');
       return;
     }
 

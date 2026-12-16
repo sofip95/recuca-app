@@ -36,7 +36,7 @@ public class ConsultarDocumentosDelEmpleado {
                 .map(d -> new ConVersionVigente(d,
                         documentos.versionVigenteDe(d.id().orElseThrow())
                                 .orElseThrow(() -> new IllegalStateException(
-                                        "Todo documento tiene al menos una versión (CU-021)."))))
+                                        "Todo documento tiene al menos una versión."))))
                 .toList();
     }
 
@@ -51,7 +51,7 @@ public class ConsultarDocumentosDelEmpleado {
                 .map(d -> new ConVersionVigente(d,
                         documentos.versionVigenteDe(d.id().orElseThrow())
                                 .orElseThrow(() -> new IllegalStateException(
-                                        "Todo documento tiene al menos una versión (CU-021)."))))
+                                        "Todo documento tiene al menos una versión."))))
                 .toList();
     }
 }

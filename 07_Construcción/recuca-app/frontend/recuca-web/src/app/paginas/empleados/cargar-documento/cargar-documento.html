@@ -27,7 +27,7 @@
         <p class="t3">No se puede cargar un documento a este empleado</p>
         <p class="secundario">
           El empleado está retirado. El sistema no admite cargas de documentos para un empleado
-          retirado (CU-021 FE-03, RN-11). La carta y la liquidación se cargan desde la consulta del
+          retirado. La carta y la liquidación se cargan desde la consulta del
           vínculo que cerró el retiro, en la tarjeta «Vínculos laborales cerrados» de la ficha.
         </p>
         <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
@@ -38,7 +38,7 @@
         <p class="aviso aviso--marca" role="status">
           Documento cargado: «{{ r.nombre }}», versión {{ v.numero }}
           @if (v.numero > 1) {
-            (reemplaza la anterior; se conserva como versión histórica, RF-DOC-06)
+            (reemplaza la anterior, que se conserva como versión histórica)
           }
           .
         </p>
@@ -75,7 +75,7 @@
         <div class="cargar-documento__cab-datos">
           <h1 class="t1">Cargar documento</h1>
           @if (vinculo() !== null) {
-            <p class="peq">En el vínculo que cerró el retiro (CU-017 FA-01): la carta, la liquidación y lo demás.</p>
+            <p class="peq">En el vínculo que cerró el retiro: la carta, la liquidación y lo demás.</p>
           }
           <p class="peq secundario">
             {{ f.ficha.identidad.nombres }} {{ f.ficha.identidad.apellidos }} ·
@@ -119,8 +119,7 @@
               @if (tipos().length === 0) {
                 <p class="aviso aviso--advertencia" role="alert">
                   No hay ningún tipo de documento activo en el catálogo. Cree uno primero en
-                  <a class="enlace" routerLink="/documental/tipos-documento">Tipos de documento</a>
-                  (CU-020), o cargue este documento como «Otro».
+                  <a class="enlace" routerLink="/documental/tipos-documento">Tipos de documento</a>, o cargue este documento como «Otro».
                 </p>
               } @else {
                 <label class="campo">
@@ -140,8 +139,7 @@
               <input class="campo__caja" type="text" formControlName="nombre" maxlength="255" autocomplete="off" />
               @if (modo() === 'OTRO') {
                 <span class="campo__ayuda">
-                  Sin tipo del catálogo: no cuenta para la obligatoriedad de documentos de ese tipo
-                  (CU-021 FA-04).
+                  Sin tipo del catálogo: no cuenta para la obligatoriedad de documentos de ese tipo.
                 </span>
               }
             </label>
@@ -162,7 +160,7 @@
               <span class="campo__etiqueta">Archivo</span>
               <input class="campo__caja" type="file" (change)="seleccionarArchivo($event)" />
               <span class="campo__ayuda">
-                PDF, JPG, PNG, DOCX o XLSX (RF-DOC-05). El formato se comprueba por el contenido real
+                PDF, JPG, PNG, DOCX o XLSX. El formato se comprueba por el contenido real
                 del archivo, no por su nombre.
               </span>
             </label>

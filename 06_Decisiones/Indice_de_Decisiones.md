@@ -1,8 +1,8 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 2 de diciembre de 2026
-· **Total: 205 decisiones**, de las cuales 197 vigentes, 3 sustituidas o anuladas
-y 5 sustituidas parcialmente.
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 15 de diciembre de 2026
+· **Total: 207 decisiones**, de las cuales 198 vigentes, 3 sustituidas o anuladas
+y 6 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
 > de septiembre de 2026.** Ese nombre caducaba en cada tanda —ya declaraba
@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-209** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-211** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -101,6 +101,8 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-207 | `06_Decisiones/Decisiones_DEC-207.md` | Extracto |
 | DEC-208 | `06_Decisiones/Decisiones_DEC-208.md` | Extracto |
 | DEC-209 | `06_Decisiones/Decisiones_DEC-209.md` | Extracto |
+| DEC-210 | `06_Decisiones/Decisiones_DEC-210.md` | Extracto |
+| DEC-211 | `06_Decisiones/Decisiones_DEC-211.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -170,7 +172,7 @@ todo en el mismo commit. Este índice sigue siendo la fuente autorizada de
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 041 | Stack tecnológico | 18 ago | Aceptada |
-| 042 | Hosting: Railway, plan Hobby, región US East | 18 ago | Aceptada |
+| 042 | Hosting: Railway, plan Hobby, región US East | 18 ago | Aceptada · sustituida parcialmente por **DEC-210** (9 dic): plan Pro, por las copias de la base y el límite de los volúmenes en Hobby |
 | 043 | Estrategia de respaldo local | 18 ago | Aceptada |
 | 045 | Se crea el esquema `compartido` | 19 ago | Aceptada |
 | 046 | Tipos físicos y longitudes concretas | 19 ago | Aceptada |
@@ -414,7 +416,7 @@ antes de construir.
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 155 | Almacenamiento de archivos en desarrollo: adaptador de filesystem local, no S3 todavía; puerto pequeño (precedente DEC-066) | 22 sep | Aceptada · decisión de Sofía, pendiente de construir |
+| 155 | Almacenamiento de archivos en desarrollo: adaptador de filesystem local, no S3 todavía; puerto pequeño (precedente DEC-066) | 22 sep | Aceptada · decisión de Sofía, pendiente de construir · completada por **DEC-210** (9 dic): el adaptador del bucket S3 ya existe y es el de producción |
 | 156 | Los trabajos programados de M03/M04 notifican por un adaptador de solo registro hasta que exista M14, mismo patrón que `NotificadorPorRegistro` de M01 | 22 sep | Aceptada · decisión de Sofía, pendiente de construir |
 
 ## Bloque 21 · CU-020, arranque de M03 (DEC-157)
@@ -779,6 +781,23 @@ Sofía pidió el 2 dic que el firmante pudiera mover el recuadro de firma. Detal
 |---|---|---|---|
 | 209 | El documento va a OpenSign con `AllowModifications` y sin recuadro fijo: cada firmante arrastra su firma a la página y el lugar que quiera. Si finaliza sin firmar (`Signature` vacío en el `AuditTrail`), el adaptador lo convierte en rechazo con motivo y la solicitud queda `RECHAZADO` para reenviarla. El correo y OpenSign usan el nombre del documento en Recuca. Todos los correos del sistema salen con un diseño común (encabezado, pie de correo automático) y textos de producción, sin códigos internos | 2 dic | Aceptada · decisión de Sofía («Firmante libre + revisión») · 3 pruebas nuevas en el backend · verificado en vivo con el #47 (#23 firmada en la página 2 → `FIRMADO`; #24 sin firma → `RECHAZADO`) |
 
+
+## Bloque 52 · Producción en Railway: imagen, bucket S3 y plan Pro (DEC-210)
+
+Preparación del despliegue, 9 dic. Detalle en `Decisiones_DEC-210`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 210 | Imagen de Docker única (`recuca-app/Dockerfile`) con la API y el Angular compilado, que el backend sirve si existe `RECUCA_WEB_ESTATICOS`; `/api/**` sigue exigiendo sesión. Los archivos van al bucket S3 de Railway con un adaptador nuevo (`AlmacenDeArchivosS3`, `RECUCA_ALMACENAMIENTO_TIPO=s3`, variables `RECUCA_S3_*` sin valor por omisión: si falta una o no se alcanza el bucket, no arranca). La empresa contrata el plan Pro (copias de PostgreSQL y recuperación a un punto en el tiempo; estimado 20 a 30 USD al mes) en una cuenta propia. Sustituye parcialmente a DEC-042 (plan) y completa a DEC-155 | 9 dic | Aceptada · decisión de Sofía (bucket en vez de volumen, porque nadie mantendrá el sistema; plan Pro) · 4 pruebas nuevas contra S3Mock · imagen verificada en local en modo local y en modo S3 · desplegado y verificado en Railway el 15 dic (**DEC-211**) |
+
+## Bloque 53 · Recuca en producción (DEC-211)
+
+Despliegue en la cuenta de Railway de la empresa, 15 dic. Detalle en `Decisiones_DEC-211` y, lo técnico, en `recuca-app/puesta_en_marcha/railway/LEEME.md`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 211 | Producción arranca con una copia limpia de la base de desarrollo (`02_limpieza_para_produccion.sql`): se borran los empleados de prueba #3, #4, #47 y #48 con todo lo suyo, las 22 marcaciones de Jhon (#7) que quedaron a nombre del #3, las capacitaciones, las firmas, la plantilla y la biblioteca de prueba, dos documentos del #23, las notificaciones y los 153 registros de bitácora de lo de prueba; quedan 44 empleados, 23 cargos, 31 identificadores de Hik-Connect, 1.641 marcaciones y las 2 cuentas de Mauricio. Misma clave de cifrado que en desarrollo, custodiada por Mauricio (RRHH). Dirección gratuita de Railway. Alerta de gasto a US$20 sin tope duro (el sistema nunca se apaga por gasto), con memoria de Java limitada, modo reposo en Gotenberg y la página de OpenSign y caché de MongoDB limitada. Todo en US East, imágenes de OpenSign y Gotenberg fijadas por huella, copias automáticas. Cuenta de servicio de OpenSign «Recuca» (`recursoshumanos@recuca.com`). Textos de Biblioteca y Firmas sin lenguaje técnico | 15 dic | Aceptada · decisiones de Sofía y de la empresa · verificado en producción: arranque, bucket, OpenSign, pantallas principales con la sesión de Sofía y datos de salud descifrados · PDF y firma real pendientes del primer uso real |
+
 ---
 
 ## Decisiones no vigentes, en un solo sitio
@@ -793,6 +812,7 @@ Sofía pidió el 2 dic que el firmante pudiera mover el recuadro de firma. Detal
 | 097 | El alcance se recorta a ocho módulos y 67 casos de uso | Sustituida parcialmente por **DEC-201** (CU-034, CU-035 y CU-036 de M04 vuelven a este ciclo) por **DEC-203** (M08 y M10 quedan cubiertos por la biblioteca) por **DEC-204** (CU-116 y CU-117 se construyen, CU-118-A se descarta) y por **DEC-205** (M09 se construye); el resto del recorte sigue vigente |
 | 147 | Se mantiene el alcance de DEC-097 | Sustituida parcialmente por **DEC-201**, **DEC-203**, **DEC-204** y **DEC-205**, en la misma parte que DEC-097 |
 | 172 | Sincronización de M07 por ISAPI directo al dispositivo | Sustituida parcialmente por **DEC-175**: el modelo de API (ISAPI), la autenticación por dispositivo y el mapeo de identidad (CU-058 necesario) siguen vigentes; el canal de transporte cambia a HikCentral OpenAPI porque el terminal no es alcanzable en red desde donde corre el backend |
+| 042 | Hosting: Railway, plan Hobby, región US East | Sustituida parcialmente por **DEC-210**: el plan pasa a Pro, porque en Hobby no hay copias de la base ni recuperación a un punto en el tiempo; Railway, la región y el servicio único siguen vigentes; desplegado el 15 dic (DEC-211) |
 
 Ninguna se borra. El registro conserva su texto y el motivo de la sustitución,
 conforme a la regla de inmutabilidad declarada en la cabecera de `Decisiones.md`.

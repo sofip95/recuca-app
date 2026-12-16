@@ -26,7 +26,7 @@
         <p class="t3">No se puede registrar un contrato para este empleado</p>
         <p class="secundario">
           El empleado está retirado. El sistema no admite registrar contratos para un empleado
-          retirado (CU-031 FE-03, RN-11).
+          retirado.
         </p>
         <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
       </div>
@@ -97,7 +97,7 @@
       @if (cargos().length === 0) {
         <p class="aviso aviso--advertencia" role="alert">
           No hay ningún cargo en el catálogo. Cree uno primero en
-          <a class="enlace" routerLink="/cargos">Cargos</a> (CU-131).
+          <a class="enlace" routerLink="/cargos">Cargos</a>.
         </p>
       } @else {
         @if (errorEnvio()) {
@@ -124,7 +124,7 @@
                   <option [value]="c.id">{{ c.nombre }} — {{ c.areaDependencia }}</option>
                 }
               </select>
-              <span class="campo__ayuda">El área o dependencia se toma del cargo (RF-CON-05).</span>
+              <span class="campo__ayuda">El área o dependencia se toma del cargo.</span>
             </label>
 
             <label class="campo">
@@ -137,13 +137,13 @@
                 <span class="campo__etiqueta">Fecha de terminación</span>
                 <input class="campo__caja" type="date" formControlName="fechaTerminacion" />
                 <span class="campo__ayuda">
-                  Este tipo de contrato exige fecha de terminación (CU-031 FE-04).
+                  Este tipo de contrato exige fecha de terminación.
                 </span>
               </label>
             } @else {
               <p class="peq secundario">
                 Un contrato a término indefinido no lleva fecha de terminación ni entra al control
-                de vencimientos (CU-031 FA-01).
+                de vencimientos.
               </p>
             }
 
@@ -189,7 +189,7 @@
             </label>
             <p class="peq secundario">
               Márquelo para cargar un contrato de antes de Recuca: queda registrado directamente
-              como terminado, en vez de vigente (CU-031 FA-02, migración de datos).
+              como terminado, en vez de vigente (contratos de antes de usar el sistema).
             </p>
 
             @if (form.controls.esHistorico.value) {

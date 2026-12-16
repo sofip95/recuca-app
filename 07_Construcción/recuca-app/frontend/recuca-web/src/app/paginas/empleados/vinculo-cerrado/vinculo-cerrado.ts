@@ -77,7 +77,7 @@ import { CapacitacionesDelEmpleado } from '../ficha-empleado/capacitaciones-del-
               <p class="peq secundario">Observaciones: {{ p.observaciones }}</p>
             }
             <p class="aviso aviso--info" role="status">
-              Consulta histórica: un vínculo cerrado no se modifica ni se reabre (RN-13). Lo del vínculo
+              Consulta histórica: un vínculo cerrado no se modifica ni se reabre. Lo del vínculo
               vigente está en la ficha.
             </p>
           </header>
@@ -128,7 +128,7 @@ import { CapacitacionesDelEmpleado } from '../ficha-empleado/capacitaciones-del-
             @if (admiteCarga()) {
               <p class="peq secundario">
                 Es el vínculo que cerró el retiro: aquí se cargan la carta, la liquidación y lo demás que
-                quedó pendiente (CU-017 FA-01).
+                quedó pendiente.
               </p>
             }
             @if (documentos().length) {

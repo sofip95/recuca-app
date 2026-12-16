@@ -88,10 +88,10 @@ public class CargarDocumentoDeEmpleado {
         // CU-021 FE-03: precondición, fuera de la transacción de escritura.
         PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoId).orElseThrow(
                 () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                        "No se admiten cargas de documentos para un empleado retirado (CU-021 FE-03, RN-11)."));
+                        "No se admiten cargas de documentos para un empleado retirado."));
 
         return cargar(empleadoId, periodoLaboralId, tipoDocumentoId, nombre, tieneVencimiento, fechaVencimiento,
-                nombreArchivoOriginal, contenido, actor, "Carga de documento por el administrador (CU-021)");
+                nombreArchivoOriginal, contenido, actor, "Carga de documento por el administrador");
     }
 
     /**
@@ -108,12 +108,12 @@ public class CargarDocumentoDeEmpleado {
         boolean admitido = vinculoDelRetirado.vinculoQueCerroElRetiro(empleadoId).map(periodoLaboralId::equals).orElse(false);
         if (!admitido) {
             throw new ReglaDeNegocioViolada("VINCULO_NO_ADMITE_CARGA",
-                    "Después del retiro solo se cargan documentos en el vínculo que el retiro cerró "
-                            + "(CU-017 FA-01). Un empleado activo los carga en su vínculo vigente.");
+                    "Después del retiro solo se cargan documentos en el vínculo que el retiro cerró"
+                            + ". Un empleado activo los carga en su vínculo vigente.");
         }
         return cargar(empleadoId, periodoLaboralId, tipoDocumentoId, nombre, tieneVencimiento, fechaVencimiento,
                 nombreArchivoOriginal, contenido, actor,
-                "Carga de documento en el vínculo cerrado por el retiro (CU-017 FA-01)");
+                "Carga de documento en el vínculo cerrado por el retiro");
     }
 
     private Resultado cargar(EmpleadoId empleadoId, PeriodoLaboralId periodoLaboralId,

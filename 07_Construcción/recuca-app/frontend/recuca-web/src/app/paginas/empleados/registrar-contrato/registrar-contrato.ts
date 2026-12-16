@@ -175,7 +175,7 @@ export class RegistrarContrato implements OnInit {
     } = this.form.getRawValue();
     const indefinido = esIndefinido(tipo as TipoContrato);
     if (!indefinido && !fechaTerminacion) {
-      this.errorEnvio.set('Este tipo de contrato exige fecha de terminación (CU-031 FE-04).');
+      this.errorEnvio.set('Este tipo de contrato exige fecha de terminación.');
       return;
     }
     if (tienePeriodoDePrueba && !duracionPeriodoDePrueba) {
@@ -184,7 +184,7 @@ export class RegistrarContrato implements OnInit {
     }
     if (esHistorico && (!motivoTerminacion || !fechaTerminacionEfectiva)) {
       this.form.markAllAsTouched();
-      this.errorEnvio.set('Un contrato histórico necesita el motivo y la fecha de terminación (CU-031 FA-02).');
+      this.errorEnvio.set('Un contrato histórico necesita el motivo y la fecha de terminación.');
       return;
     }
 

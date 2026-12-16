@@ -30,7 +30,7 @@ final class Textos {
         String limpio = valor == null ? "" : valor.strip();
         if (limpio.isEmpty()) {
             throw new ReglaDeNegocioViolada("CAMPO_OBLIGATORIO_VACIO",
-                    "El campo «" + campo + "» es obligatorio (CU-007 FE-02).");
+                    "El campo «" + campo + "» es obligatorio.");
         }
         return conTope(limpio, campo, maximo);
     }
@@ -60,7 +60,7 @@ final class Textos {
     static BigDecimal importeObligatorio(BigDecimal valor, String campo) {
         if (valor == null) {
             throw new ReglaDeNegocioViolada("CAMPO_OBLIGATORIO_VACIO",
-                    "El campo «" + campo + "» es obligatorio (CU-007 FE-02).");
+                    "El campo «" + campo + "» es obligatorio.");
         }
         return importe(valor, campo);
     }

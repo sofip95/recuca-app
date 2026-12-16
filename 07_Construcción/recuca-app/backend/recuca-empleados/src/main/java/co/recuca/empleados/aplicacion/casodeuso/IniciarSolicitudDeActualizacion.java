@@ -104,7 +104,7 @@ public class IniciarSolicitudDeActualizacion {
                 // llegar» no es lo mismo que «no puede llegar», y el coste de
                 // equivocarse es una solicitud sobre un vínculo terminado.
                 throw new ReglaDeNegocioViolada("EMPLEADO_RETIRADO",
-                        "El vínculo del empleado está terminado y no admite solicitudes (RN-14).");
+                        "El vínculo del empleado está terminado y no admite solicitudes.");
             }
 
             Set<String> pedidos = campos.exigirHabilitables(codigosDeCampo);
@@ -113,7 +113,7 @@ public class IniciarSolicitudDeActualizacion {
             PeriodoLaboralId periodo = periodos.vigenteDe(empleadoDeLaSesion)
                     .flatMap(PeriodoLaboral::id)
                     .orElseThrow(() -> new ReglaDeNegocioViolada("SIN_VINCULO_VIGENTE",
-                            "El empleado está activo pero no tiene vínculo vigente (criterio C7)."));
+                            "El empleado está activo pero no tiene vínculo vigente."));
 
             SolicitudDeActualizacion creada = solicitudes.guardar(
                     SolicitudDeActualizacion.iniciadaPorElEmpleado(
@@ -160,7 +160,7 @@ public class IniciarSolicitudDeActualizacion {
                 detalle.json(),
                 "El empleado pidió autorización para corregir " + solicitud.campos().size()
                         + (solicitud.campos().size() == 1 ? " campo" : " campos")
-                        + "; queda pendiente de aprobación (CU-012)",
+                        + "; queda pendiente de aprobación",
                 null,
                 null,
                 solicitud.periodoLaboralId()));

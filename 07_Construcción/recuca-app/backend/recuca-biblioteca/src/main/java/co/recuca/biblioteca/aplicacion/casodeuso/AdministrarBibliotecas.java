@@ -71,7 +71,7 @@ public class AdministrarBibliotecas {
             BibliotecaDocumental conCarpetaRaiz = bibliotecas.porId(id).orElseThrow();
 
             auditar(AccionAuditable.BIBLIOTECA_CREADA, id, actor, null, instantanea(conCarpetaRaiz),
-                    "Alta de biblioteca documental, con su carpeta raíz (CU-107)");
+                    "Alta de biblioteca documental, con su carpeta raíz");
             return conCarpetaRaiz;
         });
     }
@@ -86,7 +86,7 @@ public class AdministrarBibliotecas {
             BibliotecaDocumental guardada = bibliotecas.guardar(biblioteca);
 
             auditar(AccionAuditable.BIBLIOTECA_MODIFICADA, id, actor, antes, instantanea(guardada),
-                    "Renombrar biblioteca (CU-107 FA-01); el nombre anterior queda en el asiento");
+                    "Renombrar biblioteca; el nombre anterior queda en el asiento");
             return guardada;
         });
     }
@@ -101,7 +101,7 @@ public class AdministrarBibliotecas {
             BibliotecaDocumental guardada = bibliotecas.guardar(biblioteca);
 
             auditar(AccionAuditable.BIBLIOTECA_DESACTIVADA, id, actor, antes, instantanea(guardada),
-                    "Desactivación de biblioteca (CU-107 FA-02, RN-19: no se ofrece eliminación)");
+                    "Desactivación de biblioteca (no se ofrece eliminación)");
             return guardada;
         });
     }
@@ -115,7 +115,7 @@ public class AdministrarBibliotecas {
             BibliotecaDocumental guardada = bibliotecas.guardar(biblioteca);
 
             auditar(AccionAuditable.BIBLIOTECA_MODIFICADA, id, actor, antes, instantanea(guardada),
-                    "Reactivación de una biblioteca desactivada, mismo criterio que DEC-079");
+                    "Reactivación de una biblioteca desactivada");
             return guardada;
         });
     }

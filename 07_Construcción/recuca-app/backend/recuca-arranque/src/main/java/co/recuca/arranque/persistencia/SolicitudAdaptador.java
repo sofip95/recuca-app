@@ -95,8 +95,8 @@ public class SolicitudAdaptador implements SolicitudRepositorio {
             // sin que nadie lo note —la misma familia de fallo mudo de DEC-127/128/130.
             throw new IllegalStateException(
                     "Una solicitud existente no puede cambiar los campos que habilita "
-                    + "(id " + e.getId() + "). Los campos son fijos desde que se crea "
-                    + "(DEC-098, DEC-132); si esto se disparó, algo intentó reabrir el "
+                    + "(id " + e.getId() + "). Los campos son fijos desde que se crea"
+                    + "; si esto se disparó, algo intentó reabrir el "
                     + "alcance de una solicitud, y eso es un error de programación, no "
                     + "un caso de negocio válido.");
         }
@@ -149,7 +149,7 @@ public class SolicitudAdaptador implements SolicitudRepositorio {
             if (id == null) {
                 throw new ReglaDeNegocioViolada("CAMPO_INEXISTENTE",
                         "El campo «" + codigo + "» no está en el catálogo de campos del "
-                        + "empleado (RF-EMP-14).");
+                        + "empleado.");
             }
             ids.add(id);
         }

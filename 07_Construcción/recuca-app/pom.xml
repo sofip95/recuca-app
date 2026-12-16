@@ -49,6 +49,8 @@
     <zxing.version>3.5.3</zxing.version>
     <!-- M09 · prueba del correo real con un servidor SMTP en memoria (DEC-205). -->
     <greenmail.version>2.1.3</greenmail.version>
+    <!-- Producción · archivos en el bucket S3 de Railway (DEC-210). Apache 2.0. -->
+    <awssdk.version>2.59.0</awssdk.version>
   </properties>
 
   <dependencyManagement>

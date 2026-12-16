@@ -95,9 +95,9 @@ export class EditarEmpleado implements OnInit {
   /** Nota bajo el campo correo: distinta según esté bloqueado o no (FE-01 / FA-01). */
   readonly correoNota = computed(() =>
     this.correoBloqueado()
-      ? 'Bloqueado: el empleado ya inició sesión y el correo es su identidad de acceso (FE-01). ' +
+      ? 'Bloqueado: el empleado ya inició sesión y el correo es su identidad de acceso. ' +
         'Un cambio de correo tras el primer ingreso se gestiona con el administrador.'
-      : 'Editable solo porque el empleado aún no ha iniciado sesión (FA-01). Después será su ' +
+      : 'Editable solo porque el empleado aún no ha iniciado sesión. Después será su ' +
         'identidad de acceso y quedará bloqueado.',
   );
 

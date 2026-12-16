@@ -136,7 +136,7 @@ public class GenerarDocumentoDeContrato {
         if (!faltan.isEmpty()) {
             throw new ReglaDeNegocioViolada("DATOS_INCOMPLETOS_PARA_PLANTILLA",
                     "La plantilla usa datos que este contrato o la ficha del empleado no tienen: "
-                    + String.join("; ", faltan) + ". Complételos y vuelva a generar (CU-034 FE-02).");
+                    + String.join("; ", faltan) + ". Complételos y vuelva a generar.");
         }
 
         byte[] docx = motor.rellenar(almacen.leer(version.archivo().ruta()), valores);
@@ -164,7 +164,7 @@ public class GenerarDocumentoDeContrato {
             auditor.registrarConLaOperacion(asiento(ResultadoDeLaAccion.EXITOSO, contrato, plantilla, version, actor,
                     Instantanea.de().con("documento", numero).con("plantilla", plantilla.nombre())
                             .con("versionPlantilla", version.numero()).con("hash", archivo.hash()).json(),
-                    "Documento del contrato generado desde plantilla (CU-034)"));
+                    "Documento del contrato generado desde plantilla"));
             return documento;
         });
     }
@@ -211,7 +211,7 @@ public class GenerarDocumentoDeContrato {
                               ActorDeLaOperacion actor, String detalle) {
         // Fuera de toda transacción: el fallo tiene que quedar aunque no se guarde nada más.
         auditor.registrar(asiento(ResultadoDeLaAccion.FALLIDO, contrato, plantilla, version, actor, null,
-                "Fallo al generar el documento del contrato (CU-034 FE-03): " + detalle));
+                "Fallo al generar el documento del contrato: " + detalle));
     }
 
     private AsientoAuditoria asiento(ResultadoDeLaAccion resultado, Contrato contrato, PlantillaDeContrato plantilla,

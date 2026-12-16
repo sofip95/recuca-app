@@ -81,7 +81,7 @@ public class AdministrarCargos {
         return transacciones.enTransaccion(() -> {
             Cargo guardado = cargos.guardar(Cargo.nuevo(nombre, areaDependencia));
             auditar(AccionAuditable.CARGO_CREADO, guardado, actor, null, instantanea(guardado),
-                    "Alta de cargo (CU-131)");
+                    "Alta de cargo");
             return guardado;
         });
     }
@@ -103,7 +103,7 @@ public class AdministrarCargos {
             Cargo guardado = cargos.guardar(cargo);
 
             auditar(AccionAuditable.CARGO_MODIFICADO, guardado, actor, antes, instantanea(guardado),
-                    "Modificación de nombre o área (CU-131 FA-02)");
+                    "Modificación de nombre o área");
             return guardado;
         });
     }
@@ -118,7 +118,7 @@ public class AdministrarCargos {
             Cargo guardado = cargos.guardar(cargo);
 
             auditar(AccionAuditable.CARGO_DESACTIVADO, guardado, actor, antes, instantanea(guardado),
-                    "Desactivación de cargo (CU-131 FA-01)");
+                    "Desactivación de cargo");
             return guardado;
         });
     }
@@ -140,7 +140,7 @@ public class AdministrarCargos {
             Cargo guardado = cargos.guardar(cargo);
 
             auditar(AccionAuditable.CARGO_MODIFICADO, guardado, actor, antes, instantanea(guardado),
-                    "Reactivación de un cargo desactivado (DEC-079)");
+                    "Reactivación de un cargo desactivado");
             return guardado;
         });
     }

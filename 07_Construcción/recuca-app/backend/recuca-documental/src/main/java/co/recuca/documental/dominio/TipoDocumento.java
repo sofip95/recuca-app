@@ -146,7 +146,7 @@ public final class TipoDocumento {
         if (unicos.isEmpty()) {
             // CU-020 paso 7 / criterio de aceptación: al menos un formato admitido.
             throw new ReglaDeNegocioViolada("TIPO_DOCUMENTO_SIN_FORMATOS",
-                    "Un tipo de documento debe admitir al menos un formato de archivo (CU-020 paso 7).");
+                    "Un tipo de documento debe admitir al menos un formato de archivo.");
         }
         return Collections.unmodifiableSet(unicos);
     }
@@ -157,11 +157,11 @@ public final class TipoDocumento {
         if (obligatoriedad.exigeCargos() && unicos.isEmpty()) {
             // CU-020 paso 5: condicionado al cargo exige seleccionar al menos uno.
             throw new ReglaDeNegocioViolada("TIPO_DOCUMENTO_CONDICIONADO_SIN_CARGOS",
-                    "Un tipo condicionado al cargo debe indicar al menos un cargo que lo exija (CU-020 paso 5, RN-10).");
+                    "Un tipo condicionado al cargo debe indicar al menos un cargo que lo exija.");
         }
         if (!obligatoriedad.exigeCargos() && !unicos.isEmpty()) {
             throw new ReglaDeNegocioViolada("TIPO_DOCUMENTO_CARGOS_SIN_CONDICION",
-                    "Solo un tipo condicionado al cargo puede tener cargos asociados (RN-10).");
+                    "Solo un tipo condicionado al cargo puede tener cargos asociados.");
         }
         return unicos;
     }

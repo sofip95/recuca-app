@@ -24,7 +24,7 @@
       <div class="tarjeta estado-vacio">
         <p class="t3">No se puede registrar una novedad para este empleado</p>
         <p class="secundario">
-          El empleado está retirado (CU-040/CU-044 FE-03, RN-11).
+          El empleado está retirado.
         </p>
         <a class="boton boton--primario" [routerLink]="['/empleados', f.id]">Ver la ficha</a>
       </div>
@@ -71,7 +71,7 @@
       }
       @if (avisoTraslape()) {
         <div class="aviso aviso--advertencia" role="alert">
-          <p>Ya existe una novedad de este empleado en ese periodo (CU-040/CU-044 FE-02/FE-03).</p>
+          <p>Ya existe una novedad de este empleado en ese periodo.</p>
           <button class="boton boton--secundario boton--sm" type="button" (click)="confirmarConTraslape()">
             Registrar de todos modos
           </button>
@@ -117,7 +117,7 @@
             <label class="campo">
               <span class="campo__etiqueta">Entidad expedidora</span>
               <input class="campo__caja" type="text" formControlName="entidadExpedidora" />
-              <span class="campo__ayuda">Obligatoria para incapacidades (CU-044 paso 3, RF-AUS-10).</span>
+              <span class="campo__ayuda">Obligatoria para incapacidades.</span>
             </label>
           } @else {
             <label class="campo">

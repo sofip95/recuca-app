@@ -48,7 +48,7 @@ public record EmpleadoRetirado(EmpleadoId empleadoId,
         Objects.requireNonNull(empleadoId, "El empleado es obligatorio");
         Objects.requireNonNull(periodoLaboralId, "El periodo laboral es obligatorio");
         Objects.requireNonNull(fechaDeRetiro, "La fecha de retiro es obligatoria");
-        Objects.requireNonNull(motivo, "CU-017 paso 2 exige el motivo del retiro");
+        Objects.requireNonNull(motivo, "El motivo del retiro es obligatorio");
         Objects.requireNonNull(ocurridoEn, "El instante del hecho es obligatorio");
     }
 }

@@ -147,7 +147,7 @@
     <section class="tarjeta">
       <h2 class="t3">Datos laborales</h2>
       <p class="dato__k">
-        Área, tipo de contrato y fecha de ingreso no se digitan: se derivan (RN-21).
+        Área, tipo de contrato y fecha de ingreso no se digitan: se derivan.
       </p>
       <dl class="datos-grid">
         <div class="dato">
@@ -387,13 +387,11 @@
           </div>
         </dl>
         <p class="micro secundario">
-          El identificador de acceso es el correo. El puerto que CU-009 usa para este bloque no
-          expone el rol ni el estado de bloqueo — es una limitación del contrato actual, no una
-          exclusión documentada.
+          El usuario para iniciar sesión es el correo.
         </p>
       } @else {
         <p class="dato__v--pendiente">
-          Este empleado no tiene cuenta de acceso. La cuenta se crea aparte, con CU-003 (DEC-017).
+          Este empleado no tiene cuenta de acceso. La cuenta se crea aparte.
         </p>
       }
 
@@ -469,11 +467,11 @@
         <h2 class="t3">Vínculos laborales cerrados</h2>
         <p class="peq secundario">
           @if (tieneVinculosAnteriores()) {
-            Este empleado reingresó. Arriba —contratos, documentos, novedades y capacitaciones— solo se muestra el vínculo vigente (RN-13); los cerrados se
+            Este empleado reingresó. En los contratos, documentos, novedades y capacitaciones de arriba solo se muestra el vínculo vigente; los cerrados se
             consultan aparte, cada uno con sus contratos, documentos, novedades y capacitaciones.
           } @else {
             Cada vínculo se consulta aparte, con sus contratos, documentos, novedades y capacitaciones.
-            En el que cerró el retiro se pueden cargar la carta y la liquidación (CU-017 FA-01).
+            En el que cerró el retiro se pueden cargar la carta y la liquidación.
           }
         </p>
         <ul class="pila">

@@ -59,14 +59,14 @@ public class RegistrarMarcacionManual {
             // registran con antelación); una marcación, no — describe un hecho
             // que todavía no ocurrió.
             throw new ReglaDeNegocioViolada("FECHA_FUTURA",
-                    "No se admiten marcaciones en fechas futuras (CU-054 FE-02).");
+                    "No se admiten marcaciones en fechas futuras.");
         }
         periodoVigente.de(empleadoId).orElseThrow(() -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
-                "El empleado está retirado; no procede el registro (RN-11, CU-054 FE-03)."));
+                "El empleado está retirado; no procede el registro."));
 
         if (!confirmarSincronizada && registro.existeMarcacionDeDispositivo(empleadoId, fecha)) {
             throw new ReglaDeNegocioViolada("MARCACION_DE_DISPOSITIVO_EXISTENTE",
-                    "Ya existe un registro sincronizado de Hikvision ese día (CU-054 FE-01). "
+                    "Ya existe un registro sincronizado de Hikvision ese día. "
                     + "Confirme para agregar la marcación manual de todos modos.");
         }
 
@@ -94,7 +94,7 @@ public class RegistrarMarcacionManual {
                         .con("horaEntrada", horaEntrada.toString())
                         .con("horaSalida", horaSalida.toString())
                         .json(),
-                "Registro manual de marcación desde el calendario (CU-054)",
+                "Registro manual de marcación desde el calendario",
                 OrigenDelCambio.ADMINISTRADOR,
                 null));
     }

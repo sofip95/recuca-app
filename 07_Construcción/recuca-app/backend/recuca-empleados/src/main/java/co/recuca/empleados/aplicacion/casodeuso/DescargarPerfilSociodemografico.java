@@ -73,7 +73,7 @@ public class DescargarPerfilSociodemografico {
             // que el filtro no encontró a nadie.
             throw new ReglaDeNegocioViolada("SIN_EMPLEADOS_EN_EL_ALCANCE",
                     "Ningún empleado cumple los criterios seleccionados, de modo que no hay "
-                    + "archivo que generar (CU-019 FE-01).");
+                    + "archivo que generar.");
         }
 
         auditar(criterios, filas.size(), actor);
@@ -115,7 +115,7 @@ public class DescargarPerfilSociodemografico {
                 null,
                 alcance.json(),
                 "Descarga del perfil sociodemográfico de " + filas
-                        + (filas == 1 ? " empleado" : " empleados") + " (CU-019, RF-EMP-09)",
+                        + (filas == 1 ? " empleado" : " empleados"),
                 OrigenDelCambio.ADMINISTRADOR,
                 null));
     }

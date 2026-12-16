@@ -134,7 +134,7 @@ export class ProgramarActividad implements OnInit {
       return;
     }
     if (this.ventanaIncoherente()) {
-      this.error.set('La ventana de validez termina antes de comenzar (CU-071 FE-02).');
+      this.error.set('La ventana de validez termina antes de comenzar.');
       return;
     }
     this.enviando.set(true);

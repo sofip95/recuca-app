@@ -4,7 +4,7 @@
       <p class="etiqueta secundario">Inicio · Documentos</p>
       <h1 class="t1">Tipos de documento</h1>
       <p class="peq secundario">
-        Los tipos no se eliminan, se desactivan y pueden reactivarse (CU-020, RN-19).
+        Los tipos no se eliminan, se desactivan y pueden reactivarse.
       </p>
     </div>
     <button class="boton boton--primario" type="button" (click)="abrirCreacion()">Añadir tipo</button>
@@ -107,7 +107,7 @@
 
       @if (esCondicionado()) {
         <fieldset class="campo">
-          <legend class="campo__etiqueta">Cargos que exigen este documento (RF-EMP-11)</legend>
+          <legend class="campo__etiqueta">Cargos que exigen este documento</legend>
           @if (cargos().length === 0) {
             <p class="peq secundario">No hay cargos en el catálogo todavía.</p>
           } @else {
@@ -131,7 +131,7 @@
     }
     @if (!esCreacion()) {
       <p class="micro secundario">
-        El cambio aplica hacia adelante: no afecta los documentos ya cargados bajo este tipo (CU-020 FA-02).
+        El cambio aplica hacia adelante: no afecta los documentos ya cargados bajo este tipo.
       </p>
     }
   </recuca-dialogo-confirmacion>

@@ -65,7 +65,11 @@ public class ConfiguracionDeSeguridadWeb {
                         .requestMatchers("/api/seguridad/recuperacion", "/api/seguridad/recuperacion/**").permitAll()
                         .requestMatchers("/api/seguridad/aprovisionamiento").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/**", "/actuator/**", "/error").authenticated()
+                        // Todo lo demás es el Angular compilado (DEC-210): HTML, JS y CSS
+                        // públicos, como en cualquier sitio. Los datos siguen detrás de
+                        // /api/**, que exige sesión.
+                        .anyRequest().permitAll())
 
                 // HSTS: el navegador recuerda durante un año que este dominio solo
                 // se sirve por HTTPS, y a partir de la primera visita ni siquiera

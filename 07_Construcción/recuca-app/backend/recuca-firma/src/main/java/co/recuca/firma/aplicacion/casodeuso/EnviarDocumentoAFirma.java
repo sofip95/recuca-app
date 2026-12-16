@@ -81,15 +81,15 @@ public class EnviarDocumentoAFirma {
         for (CuentaAccesoId cuentaId : peticion.firmantes()) {
             EstadoDelFirmante.Ficha ficha = estadoDelFirmante.de(cuentaId).orElseThrow(
                     () -> new ReglaDeNegocioViolada("FIRMANTE_SIN_CUENTA",
-                            "El firmante " + cuentaId + " no existe (CU-122 FE-01)."));
+                            "El firmante " + cuentaId + " no existe."));
             if (!ficha.activo()) {
                 throw new ReglaDeNegocioViolada("FIRMANTE_NO_ACTIVO",
                         "El firmante " + cuentaId + " no tiene cuenta activa; un empleado retirado no puede "
-                        + "ser firmante (RN-11, CU-122 FE-02).");
+                        + "ser firmante.");
             }
             if (ficha.correo() == null || ficha.correo().isBlank()) {
                 throw new ReglaDeNegocioViolada("FIRMANTE_SIN_CORREO",
-                        "El firmante " + cuentaId + " no tiene correo registrado (CU-122 FE-01).");
+                        "El firmante " + cuentaId + " no tiene correo registrado.");
             }
             fichas.add(ficha);
         }
@@ -97,7 +97,7 @@ public class EnviarDocumentoAFirma {
         // FE-04: ya existe una solicitud vigente sobre el mismo documento.
         if (solicitudes.existeVigenteSobre(peticion.documentoTipo(), peticion.documentoId())) {
             throw new ReglaDeNegocioViolada("SOLICITUD_YA_VIGENTE",
-                    "Ya existe una solicitud de firma vigente sobre este documento (CU-122 FE-04).");
+                    "Ya existe una solicitud de firma vigente sobre este documento.");
         }
 
         // Antes de llamar al proveedor ni de guardar nada: mismo criterio de
@@ -178,8 +178,8 @@ public class EnviarDocumentoAFirma {
                         .con("firmantes", solicitud.firmantes().size())
                         .json(),
                 resultado == ResultadoDeLaAccion.EXITOSO
-                        ? "Envío a firma (CU-122)"
-                        : "Fallo de comunicación con el proveedor de firma (CU-122 FE-03): "
+                        ? "Envío a firma"
+                        : "Fallo de comunicación con el proveedor de firma: "
                                 + solicitud.detalleFallo().orElse(""),
                 OrigenDelCambio.ADMINISTRADOR,
                 null);

@@ -123,7 +123,7 @@ public class GestionarInducciones {
                     reloj.ahora()));
             bitacora.registrar(AccionAuditable.INDUCCION_CREADA, "induccion", nueva.id(), actor, null, null,
                     Instantanea.de().con("nombre", nueva.nombre()).con("urlContenido", nueva.urlContenido()).json(),
-                    "Inducción creada (CU-082)");
+                    "Inducción creada");
             return nueva;
         });
     }
@@ -139,7 +139,7 @@ public class GestionarInducciones {
             bitacora.registrar(AccionAuditable.INDUCCION_MODIFICADA, "induccion", induccionId, actor, null, null,
                     Instantanea.de().con("nombre", nueva.nombre()).con("urlContenido", nueva.urlContenido())
                             .con("estado", nueva.estado().name()).json(),
-                    "Inducción modificada (CU-082)");
+                    "Inducción modificada");
             return nueva;
         });
     }
@@ -168,7 +168,7 @@ public class GestionarInducciones {
             bitacora.registrar(AccionAuditable.INDUCCION_REGISTRADA_MANUALMENTE, "resultado_induccion", r.id(), actor,
                     empleadoId, periodo, Instantanea.de().con("induccionId", induccionId).con("puntaje", puntaje)
                             .json(),
-                    "Resultado de inducción presencial registrado por el administrador (CU-082 FA-02)");
+                    "Resultado de inducción presencial registrado por el administrador");
             return r;
         });
     }
@@ -219,7 +219,7 @@ public class GestionarInducciones {
             if (!i.contenidoDisponible()) {
                 throw new ReglaDeNegocioViolada("CONTENIDO_NO_DISPONIBLE",
                         "El contenido de la inducción no está disponible: no se puede presentar el examen sin haberlo "
-                        + "consultado (CU-082 FE-01).");
+                        + "consultado.");
             }
             PeriodoLaboralId periodo = periodoVigente(empleadoId);
             exigirNoPresentada(i, periodo);
@@ -234,7 +234,7 @@ public class GestionarInducciones {
                     empleadoId, periodo,
                     Instantanea.de().con("induccionId", induccionId).con("version", examen.numeroVersion())
                             .con("puntaje", c.puntaje()).con("apruebaMinimo", c.apruebaMinimo()).json(),
-                    "Examen de inducción presentado (CU-082)");
+                    "Examen de inducción presentado");
             return guardado;
         });
         // Paso 6 · fuera de la transacción: el aviso no deshace el resultado.
@@ -271,7 +271,7 @@ public class GestionarInducciones {
 
     private PeriodoLaboralId periodoVigente(EmpleadoId empleado) {
         return empleados.periodoVigente(empleado).orElseThrow(() ->
-                new ReglaDeNegocioViolada("EMPLEADO_RETIRADO", "La inducción se registra solo a empleados activos (RN-11)."));
+                new ReglaDeNegocioViolada("EMPLEADO_RETIRADO", "La inducción se registra solo a empleados activos."));
     }
 
     /** FE-02 · ya presentada en este periodo. */

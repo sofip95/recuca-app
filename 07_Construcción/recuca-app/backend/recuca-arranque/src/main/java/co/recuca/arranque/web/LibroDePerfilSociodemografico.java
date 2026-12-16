@@ -145,10 +145,10 @@ final class LibroDePerfilSociodemografico {
                 "Generado el " + hoy + ". Alcance: " + resultado.alcance()
                         + ". Empleados incluidos: " + resultado.cuantos() + ".",
                 "",
-                "Este archivo contiene datos personales y algunos sensibles —etnia, "
-                        + "discapacidad y hábitos de vida y salud—, tratados bajo la Ley 1581 "
+                "Este archivo contiene datos personales y algunos sensibles (etnia, "
+                        + "discapacidad y hábitos de vida y salud), tratados bajo la Ley 1581 "
                         + "de 2012. Su finalidad declarada es el diseño del Programa de "
-                        + "Vigilancia Laboral y del perfil anual del SG-SST (RF-EMP-09).",
+                        + "Vigilancia Laboral y del perfil anual del SG-SST.",
                 "",
                 "Una vez descargado, el archivo queda fuera de los controles del sistema: "
                         + "Recuca no puede saber quién lo abre, ni retirarlo, ni borrarlo. "

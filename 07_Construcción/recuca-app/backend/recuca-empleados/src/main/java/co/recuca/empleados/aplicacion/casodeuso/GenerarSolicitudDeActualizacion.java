@@ -111,12 +111,12 @@ public class GenerarSolicitudDeActualizacion {
             if (!empleado.estaActivo()) {
                 throw new ReglaDeNegocioViolada("EMPLEADO_RETIRADO",
                         "El empleado está retirado y su ficha es de consulta histórica: no "
-                        + "procede habilitarlo para actualizar datos (RN-04, RN-11, RN-14).");
+                        + "procede habilitarlo para actualizar datos.");
             }
             if (acceso.resumenDe(empleadoId).isEmpty()) {
                 throw new ReglaDeNegocioViolada("EMPLEADO_SIN_CUENTA",
                         "El empleado no tiene cuenta de acceso, de modo que no podría entrar a "
-                        + "corregir sus datos. Corresponde crearle la cuenta primero (CU-003).");
+                        + "corregir sus datos. Corresponde crearle la cuenta primero.");
             }
 
             Set<String> pedidos = campos.exigirHabilitables(codigosDeCampo);
@@ -126,7 +126,7 @@ public class GenerarSolicitudDeActualizacion {
                     .flatMap(PeriodoLaboral::id)
                     .orElseThrow(() -> new ReglaDeNegocioViolada("SIN_VINCULO_VIGENTE",
                             "El empleado está activo pero no tiene vínculo vigente; la solicitud "
-                            + "pertenece a un periodo laboral y no puede crearse sin él (criterio C7)."));
+                            + "pertenece a un periodo laboral y no puede crearse sin él."));
 
             SolicitudDeActualizacion creada = solicitudes.guardar(
                     SolicitudDeActualizacion.generadaPorElAdministrador(
@@ -168,7 +168,7 @@ public class GenerarSolicitudDeActualizacion {
                 null,
                 detalle.json(),
                 "El administrador habilitó al empleado sobre " + solicitud.campos().size()
-                        + (solicitud.campos().size() == 1 ? " campo" : " campos") + " (CU-011)",
+                        + (solicitud.campos().size() == 1 ? " campo" : " campos"),
                 OrigenDelCambio.ADMINISTRADOR,
                 null,
                 solicitud.periodoLaboralId()));

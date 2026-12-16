@@ -22,7 +22,7 @@ import { Autenticacion } from '../../nucleo/autenticacion';
       <p class="cuerpo secundario">
         {{ sesion()?.correo }} · rol {{ sesion()?.rol }} · sesión {{ sesion()?.tipoSesion }}
       </p>
-      <a class="boton boton--primario" routerLink="/empleados">Listado de empleados (CU-016)</a>
+      <a class="boton boton--primario" routerLink="/empleados">Listado de empleados</a>
     </main>
   `,
 })

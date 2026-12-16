@@ -114,12 +114,12 @@ public class ConfirmarAsistenciaPorQr {
             if (ventana == EstadoDeVentana.CERRADA) {
                 throw new ReglaDeNegocioViolada("VENTANA_CERRADA",
                         "La ventana de validez de esta sesión ya cerró. Solicite al administrador el registro manual "
-                        + "de su asistencia (CU-075 FE-01).");
+                        + "de su asistencia.");
             }
 
             PeriodoLaboralId periodo = empleados.periodoVigente(empleado).orElseThrow(() ->
                     new ReglaDeNegocioViolada("EMPLEADO_RETIRADO",
-                            "Solo un empleado activo puede confirmar asistencia (RN-11)."));
+                            "Solo un empleado activo puede confirmar asistencia."));
 
             // FA-01 · quien no estaba convocado queda como asistente adicional.
             boolean convocado = convocatorias.convocados(sesion.id()).contains(empleado)
@@ -135,7 +135,7 @@ public class ConfirmarAsistenciaPorQr {
             bitacora.registrar(AccionAuditable.ASISTENCIA_CONFIRMADA_POR_QR, "asistencia_actividad", registrada.id(),
                     actor, empleado, periodo,
                     Instantanea.de().con("sesionId", sesion.id()).con("adicionalAlPublico", !convocado).json(),
-                    "Asistencia confirmada por QR con sesión autenticada (CU-075)");
+                    "Asistencia confirmada por QR con sesión autenticada");
             return new Resultado(registrada, false, tieneQuiz);
         });
     }
@@ -149,8 +149,8 @@ public class ConfirmarAsistenciaPorQr {
         if (sesion.isEmpty()) {
             if (sesiones.esCodigoInvalidado(codigo)) {
                 throw new ReglaDeNegocioViolada("QR_INVALIDADO",
-                        "Este código ya no es válido: fue reemplazado. Solicite al administrador el código vigente "
-                        + "(CU-075 FE-02).");
+                        "Este código ya no es válido: fue reemplazado. Solicite al administrador el código vigente"
+                        + ".");
             }
             throw new RecursoNoEncontrado("El código no corresponde a ninguna sesión.");
         }

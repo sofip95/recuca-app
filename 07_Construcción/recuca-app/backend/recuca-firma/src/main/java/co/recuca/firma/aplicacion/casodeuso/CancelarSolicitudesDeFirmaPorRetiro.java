@@ -85,7 +85,7 @@ public class CancelarSolicitudesDeFirmaPorRetiro {
                 empleadoId,
                 Instantanea.de().con("estado", EstadoDeLaSolicitud.PENDIENTE_DE_FIRMA.name()).json(),
                 Instantanea.de().con("estado", solicitud.estado().name()).json(),
-                "Cancelada automáticamente por el retiro del empleado firmante (RN-14, CU-017)",
+                "Cancelada automáticamente por el retiro del empleado firmante",
                 OrigenDelCambio.SISTEMA,
                 null));
     }

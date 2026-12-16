@@ -69,11 +69,11 @@ public class CuentaAcceso {
         if (esRespaldo != (empleadoId == null)) {
             throw new ReglaDeNegocioViolada("CUENTA_RESPALDO_MAL_FORMADA",
                     "La cuenta de respaldo se aprovisiona sin empleado asociado, y toda cuenta "
-                            + "que no sea de respaldo debe pertenecer a un empleado (RF-USR-16).");
+                            + "que no sea de respaldo debe pertenecer a un empleado.");
         }
         if (esRespaldo && rol != Rol.ADMINISTRADOR) {
             throw new ReglaDeNegocioViolada("CUENTA_RESPALDO_SIN_ROL_ADMIN",
-                    "La cuenta de respaldo existe para recuperar el acceso administrativo (RF-USR-14).");
+                    "La cuenta de respaldo existe para recuperar el acceso administrativo.");
         }
     }
 
@@ -198,7 +198,7 @@ public class CuentaAcceso {
         if (primerIngresoEn != null) {
             throw new ReglaDeNegocioViolada("CORREO_INMUTABLE",
                     "El correo es la identidad de acceso del empleado y no puede modificarse "
-                            + "después de su primer inicio de sesión (RF-USR-01).");
+                            + "después de su primer inicio de sesión.");
         }
         this.identificador = Objects.requireNonNull(nuevo);
     }

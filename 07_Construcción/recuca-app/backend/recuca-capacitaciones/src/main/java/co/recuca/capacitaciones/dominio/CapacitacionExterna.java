@@ -28,7 +28,7 @@ public record CapacitacionExterna(Long id, String nombre, String entidadCertific
         // FE-01 · sin participantes no se registra.
         if (participantes == null || participantes.isEmpty()) {
             throw new ReglaDeNegocioViolada("SIN_PARTICIPANTES",
-                    "Seleccione al menos un empleado participante (CU-081 FE-01).");
+                    "Seleccione al menos un empleado participante.");
         }
         participantes = List.copyOf(participantes);
         if (participantes.stream().map(Participante::empleadoId).distinct().count() != participantes.size()) {

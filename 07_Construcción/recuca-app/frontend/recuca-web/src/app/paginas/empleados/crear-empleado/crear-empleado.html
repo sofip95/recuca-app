@@ -15,7 +15,7 @@
     <section class="tarjeta">
       <p class="aviso aviso--marca" role="status">
         Empleado registrado en estado activo, con el vínculo laboral n.º {{ r.numeroVinculo }}
-        abierto. El alta quedó en la auditoría (RN-07).
+        abierto. El alta quedó en la auditoría.
       </p>
       <h2 class="t3">{{ r.nombres }} {{ r.apellidos }}</h2>
       <dl class="datos-grid">
@@ -38,15 +38,13 @@
       </dl>
 
       <p class="aviso aviso--advertencia" role="status">
-        {{ r.aviso }} La creación de cuentas de acceso (CU-003) todavía no está disponible en esta
+        {{ r.aviso }} La creación de cuentas de acceso todavía no está disponible en esta
         versión: el empleado aún no puede iniciar sesión.
       </p>
 
       @if (pendientesSst().length) {
         <p class="micro secundario">
-          Quedaron sin diligenciar: {{ pendientesSst().join(', ') }}. No bloquean el registro
-          (FA-01), pero hacen falta para los procesos de SST; se completan luego con «Editar ficha»
-          (CU-008).
+          Quedaron sin diligenciar: {{ pendientesSst().join(', ') }}. No bloquean el registro, pero hacen falta para los procesos de SST; se completan luego con «Editar ficha».
         </p>
       }
 
@@ -66,8 +64,8 @@
       <p class="t3">Esa cédula ya existe en el histórico</p>
       <p class="secundario">{{ h.mensaje }}</p>
       <p class="secundario">
-        No se crea un registro nuevo: la cédula es única (RN-01). Lo que corresponde es reactivar a
-        esa persona con un vínculo laboral nuevo (CU-127).
+        No se crea un registro nuevo: la cédula es única. Lo que corresponde es reactivar a
+        esa persona con un vínculo laboral nuevo.
       </p>
       <div class="crear__acciones">
         @if (h.empleadoId !== null) {
@@ -101,8 +99,8 @@
         }
       </p>
       <p class="secundario">
-        Hay que crear al menos un cargo (CU-131) y al menos un turno (CU-132) antes de registrar
-        empleados. Ninguno de los dos viene precargado (DEC-074), y esas pantallas de administración
+        Hay que crear al menos un cargo y al menos un turno antes de registrar
+        empleados. Ninguno de los dos viene precargado, y esas pantallas de administración
         de catálogos aún no están construidas en esta versión.
       </p>
       <a class="boton boton--secundario" routerLink="/empleados">Volver al listado</a>
@@ -111,8 +109,8 @@
     <header class="crear__cab">
       <h1 class="t1">Registrar empleado</h1>
       <p class="peq secundario">
-        Los campos obligatorios bastan para guardar (FA-01); el resto se completa luego con CU-008.
-        La cuenta de acceso se crea aparte (CU-003).
+        Los campos obligatorios bastan para guardar; el resto se completa luego con «Editar ficha».
+        La cuenta de acceso se crea aparte.
       </p>
     </header>
 
@@ -125,7 +123,7 @@
       <section class="tarjeta">
         <h2 class="t3">Documento de identidad</h2>
         <p class="micro secundario">
-          La cédula identifica al empleado: única e inmutable una vez registrada (RN-01). El número
+          La cédula identifica al empleado: única e inmutable una vez registrada. El número
           solo admite letras, dígitos y guiones, sin puntos ni espacios.
         </p>
         <div class="rejilla">
@@ -170,9 +168,9 @@
       <section class="tarjeta">
         <h2 class="t3">Vínculo laboral</h2>
         <p class="micro secundario">
-          La fecha de ingreso abre el primer periodo laboral (DEC-076, criterio 8); no es un dato de
-          la ficha. Si se deja vacía, el vínculo empieza hoy. Una fecha pasada es válida —el caso de
-          quien ya venía vinculado—. El tipo de contrato se deriva del contrato vigente.
+          La fecha de ingreso abre el primer periodo laboral; no es un dato de
+          la ficha. Si se deja vacía, el vínculo empieza hoy. Una fecha pasada es válida, para
+          quien ya venía trabajando en la empresa. El tipo de contrato se deriva del contrato vigente.
         </p>
         <div class="rejilla">
           <label class="campo" [class.campo--error]="marcadoDoc('fechaIngreso')">
@@ -195,7 +193,7 @@
         [catalogos]="opcionesCatalogo()"
         [areaDerivada]="areaDerivada()"
         [errorCampo]="errorCampoFicha()"
-        correoNota="Será el identificador de acceso cuando se cree la cuenta (CU-003, paso aparte)."
+        correoNota="Será el identificador de acceso cuando se cree la cuenta (se crea en un paso aparte)."
       />
 
       <div class="crear__barra">

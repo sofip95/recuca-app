@@ -77,7 +77,7 @@ public class GestionarCarpetas {
             CarpetaBiblioteca guardada = carpetas.crear(
                     CarpetaBiblioteca.nueva(bibliotecaId, carpetaPadreId, nombre));
             auditar(AccionAuditable.CARPETA_CREADA, guardada, actor, null, instantanea(guardada),
-                    "Alta de carpeta (CU-108)");
+                    "Alta de carpeta");
             return guardada;
         });
     }
@@ -92,7 +92,7 @@ public class GestionarCarpetas {
             CarpetaBiblioteca guardada = carpetas.guardar(carpeta);
 
             auditar(AccionAuditable.CARPETA_MODIFICADA, guardada, actor, antes, instantanea(guardada),
-                    "Renombrar carpeta (CU-108 paso 3)");
+                    "Renombrar carpeta");
             return guardada;
         });
     }
@@ -115,15 +115,15 @@ public class GestionarCarpetas {
 
             if (carpetas.esAncestroOIgual(id, nuevoPadreId)) {
                 throw new ReglaDeNegocioViolada("MOVIMIENTO_CICLICO",
-                        "No se puede mover una carpeta dentro de sí misma ni de una de sus descendientes "
-                        + "(CU-108 FE-02, INV-CAR-B-02).");
+                        "No se puede mover una carpeta dentro de sí misma ni de una de sus descendientes"
+                        + ".");
             }
 
             carpetas.mover(id, nuevoPadreId);
             CarpetaBiblioteca guardada = carpetas.porId(id).orElseThrow();
 
             auditar(AccionAuditable.CARPETA_MODIFICADA, guardada, actor, antes, instantanea(guardada),
-                    "Mover carpeta a otro contenedor, con toda su descendencia (CU-108 FA-01)");
+                    "Mover carpeta a otro contenedor, con toda su descendencia");
             return guardada;
         });
     }
@@ -139,7 +139,7 @@ public class GestionarCarpetas {
             if (carpeta.esRaiz()) {
                 throw new ReglaDeNegocioViolada("CARPETA_RAIZ_NO_SE_RETIRA",
                         "La carpeta raíz de una biblioteca no se retira de la vista; para eso existe "
-                        + "desactivar la biblioteca completa (CU-107 FA-02).");
+                        + "desactivar la biblioteca completa.");
             }
             String antes = instantanea(carpeta);
 
@@ -147,7 +147,7 @@ public class GestionarCarpetas {
             CarpetaBiblioteca guardada = carpetas.guardar(carpeta);
 
             auditar(AccionAuditable.CARPETA_RETIRADA_DE_VISTA, guardada, actor, antes, instantanea(guardada),
-                    "Retiro de carpeta de la vista activa (CU-108 FA-02, RN-19)");
+                    "Retiro de carpeta de la vista activa");
             return guardada;
         });
     }
@@ -169,7 +169,7 @@ public class GestionarCarpetas {
             CarpetaBiblioteca guardada = carpetas.guardar(carpeta);
 
             auditar(AccionAuditable.CARPETA_RESTAURADA, guardada, actor, antes, instantanea(guardada),
-                    "Restauración de carpeta a la vista activa (CU-108 FA-03, RN-19)");
+                    "Restauración de carpeta a la vista activa");
             return guardada;
         });
     }

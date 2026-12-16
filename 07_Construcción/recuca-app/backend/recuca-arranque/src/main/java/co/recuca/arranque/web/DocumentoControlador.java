@@ -76,7 +76,7 @@ public class DocumentoControlador {
         return cuenta.empleadoId().orElseThrow(() -> new ReglaDeNegocioViolada(
                 "CUENTA_SIN_EMPLEADO",
                 "La cuenta administradora de respaldo no está asociada a ningún empleado y no "
-                + "tiene documentos propios que consultar (RF-USR-16, DEC-025)."));
+                + "tiene documentos propios que consultar."));
     }
 
     /** CU-028 paso 2 · a diferencia de {@code RespuestaVersion}, lleva fecha, autor y origen de solicitud. */

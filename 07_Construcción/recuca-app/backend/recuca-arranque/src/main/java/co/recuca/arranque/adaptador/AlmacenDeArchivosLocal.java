@@ -3,23 +3,21 @@ package co.recuca.arranque.adaptador;
 import co.recuca.compartido.dominio.ArchivoAlmacenado;
 import co.recuca.compartido.dominio.AlmacenDeArchivos;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.UUID;
 
 /**
  * Adaptador de filesystem local del puerto {@link AlmacenDeArchivos} (DEC-155).
  *
- * <p><b>Es un marcador de posición explícito para desarrollo, no el
- * adaptador final.</b> DEC-042 exige el bucket S3 nativo de Railway en
- * producción; ese adaptador queda como trabajo futuro documentado. Este
+ * <p><b>Es el adaptador de desarrollo y de las pruebas.</b> En producción se
+ * usa {@link AlmacenDeArchivosS3}, el bucket de Railway (DEC-042, DEC-210),
+ * con {@code RECUCA_ALMACENAMIENTO_TIPO=s3}. Este
  * cumple exactamente el mismo contrato —recibe bytes, devuelve una ruta,
  * un tamaño y una huella SHA-256— para que sustituirlo no toque ningún caso
  * de uso.</p>
@@ -35,6 +33,7 @@ import java.util.UUID;
  * descarga.</p>
  */
 @Component
+@ConditionalOnProperty(name = "recuca.almacenamiento.tipo", havingValue = "local", matchIfMissing = true)
 public class AlmacenDeArchivosLocal implements AlmacenDeArchivos {
 
     private final Path raiz;
@@ -51,7 +50,7 @@ public class AlmacenDeArchivosLocal implements AlmacenDeArchivos {
 
     @Override
     public ArchivoAlmacenado guardar(String carpeta, String nombreOriginal, String formato, byte[] contenido) {
-        String hash = sha256(contenido);
+        String hash = Huella.sha256(contenido);
         String ruta = carpeta + "/" + UUID.randomUUID() + "." + formato.toLowerCase();
         Path destino = destinoSeguro(ruta);
 
@@ -92,15 +91,5 @@ public class AlmacenDeArchivosLocal implements AlmacenDeArchivos {
             throw new IllegalArgumentException("Ruta de archivo fuera del almacenamiento: " + ruta);
         }
         return destino;
-    }
-
-    private static String sha256(byte[] contenido) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(digest.digest(contenido));
-        } catch (NoSuchAlgorithmException e) {
-            // SHA-256 es parte del proveedor estándar de la JVM; esto no ocurre en la práctica.
-            throw new IllegalStateException("SHA-256 no disponible en esta JVM", e);
-        }
     }
 }

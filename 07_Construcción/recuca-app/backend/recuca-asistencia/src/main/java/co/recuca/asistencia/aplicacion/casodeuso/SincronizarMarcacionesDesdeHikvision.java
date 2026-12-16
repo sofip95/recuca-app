@@ -91,7 +91,7 @@ public class SincronizarMarcacionesDesdeHikvision {
         // único camino documentado para este caso.
         Instant inicioRango = desde != null ? desde : sincronizaciones.marcaUltimaExitosa()
                 .orElseThrow(() -> new ReglaDeNegocioViolada("SIN_SINCRONIZACION_PREVIA",
-                        "Primera sincronización: indique 'desde' explícitamente (CU-057, sin marca previa)."));
+                        "Primera sincronización: indique 'desde' explícitamente (no hay una sincronización anterior)."));
         Instant finRango = hasta != null ? hasta : reloj.ahora();
 
         long sincronizacionId = sincronizaciones.iniciar(disparoManual);

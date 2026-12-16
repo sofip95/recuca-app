@@ -42,7 +42,7 @@ public record Actividad(Long id, String nombre, String descripcion, TipoDePlan p
         }
         if (ventana == null) {
             throw new ReglaDeNegocioViolada("VENTANA_INCOMPLETA",
-                    "Indique la ventana de validez del registro de asistencia por QR (RF-CAP-10).");
+                    "Indique la ventana de validez del registro de asistencia por QR.");
         }
         if (estado == null) estado = EstadoDeActividad.PROGRAMADA;
     }

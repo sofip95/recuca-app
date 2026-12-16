@@ -74,13 +74,13 @@ public class CamposHabilitables {
             throw new ReglaDeNegocioViolada("CAMPO_NO_HABILITABLE",
                     "Estos campos no pueden habilitarse por solicitud: "
                     + String.join(", ", rechazados)
-                    + ". El catálogo de campos declara cuáles admiten habilitación (RF-EMP-14); "
-                    + "quedan excluidos por definición el número de documento (RN-01), el correo "
-                    + "(RF-USR-01) y los cuatro datos derivados (RN-21).");
+                    + ". El catálogo de campos declara cuáles admiten habilitación; "
+                    + "quedan excluidos por definición el número de documento, el correo "
+                    + " y los cuatro datos derivados.");
         }
         if (pedidos.isEmpty()) {
             throw new ReglaDeNegocioViolada("SOLICITUD_SIN_CAMPOS",
-                    "Una solicitud de actualización debe habilitar al menos un campo (CU-011 paso 3).");
+                    "Una solicitud de actualización debe habilitar al menos un campo.");
         }
         return pedidos;
     }

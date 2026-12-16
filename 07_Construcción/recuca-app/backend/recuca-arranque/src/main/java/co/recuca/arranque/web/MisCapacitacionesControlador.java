@@ -59,7 +59,7 @@ public class MisCapacitacionesControlador {
         CuentaAcceso cuenta = (CuentaAcceso) http.getAttribute(FiltroDeSesion.ATRIBUTO_CUENTA);
         return cuenta.empleadoId().orElseThrow(() -> new ReglaDeNegocioViolada("CUENTA_SIN_EMPLEADO",
                 "Esta cuenta no está asociada a ningún empleado: no puede registrar asistencia ni presentar "
-                + "inducciones (RF-USR-16, DEC-025)."));
+                + "inducciones."));
     }
 
     private static ActorDeLaOperacion actor(HttpServletRequest http) {

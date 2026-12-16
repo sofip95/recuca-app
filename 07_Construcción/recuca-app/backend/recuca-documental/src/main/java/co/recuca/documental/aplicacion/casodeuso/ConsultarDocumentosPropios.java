@@ -73,7 +73,7 @@ public class ConsultarDocumentosPropios {
         DocumentoEmpleado documento = documentoVisible(empleadoId, documentoId);
         VersionDocumento version = documentos.versionVigenteDe(documentoId)
                 .orElseThrow(() -> new IllegalStateException(
-                        "Un documento vigente siempre tiene una versión vigente (INV-DOC-02)."));
+                        "Un documento vigente siempre tiene una versión vigente."));
         byte[] contenido = almacen.leer(version.archivo().ruta());
 
         auditor.registrar(new AsientoAuditoria(
@@ -89,7 +89,7 @@ public class ConsultarDocumentosPropios {
                 Instantanea.de()
                         .con("tipoDocumentoId", documento.tipoDocumentoId().map(TipoDocumentoId::valor).orElse(null))
                         .json(),
-                "Descarga de un documento propio (CU-027)",
+                "Descarga de un documento propio",
                 // null y no uno de los tres valores de OrigenDelCambio: ninguno
                 // describe «el empleado consultando lo suyo, sin mediar una
                 // solicitud» — no es ADMINISTRADOR, no es EMPLEADO_BAJO_SOLICITUD

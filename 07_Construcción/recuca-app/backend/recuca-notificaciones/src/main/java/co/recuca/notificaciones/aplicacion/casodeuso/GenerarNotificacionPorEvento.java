@@ -135,7 +135,7 @@ public class GenerarNotificacionPorEvento {
                         .con("destinatarioCuentaId", notificacion.destinatarioCuentaId().valor())
                         .con("canal", notificacion.canal().name())
                         .json(),
-                "Notificación generada por evento (CU-119 paso 6)",
+                "Notificación generada por evento",
                 OrigenDelCambio.SISTEMA,
                 null));
     }
@@ -153,7 +153,7 @@ public class GenerarNotificacionPorEvento {
                 null,
                 null,
                 "Notificación no emitida: el destinatario " + destinatario + " no tiene cuenta habilitada "
-                + "(CU-119 FE-01, tipo " + evento.tipo() + ").",
+                + "(tipo " + evento.tipo() + ").",
                 OrigenDelCambio.SISTEMA,
                 null));
     }
@@ -172,7 +172,7 @@ public class GenerarNotificacionPorEvento {
                 null,
                 null,
                 null,
-                "Fallo al almacenar la notificación para " + destinatario + " (CU-119 FE-03, tipo "
+                "Fallo al almacenar la notificación para " + destinatario + " (tipo "
                 + evento.tipo() + "): " + detalle,
                 OrigenDelCambio.SISTEMA,
                 null));

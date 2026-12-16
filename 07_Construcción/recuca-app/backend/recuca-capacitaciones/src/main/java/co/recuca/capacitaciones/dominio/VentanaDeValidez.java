@@ -17,7 +17,7 @@ public record VentanaDeValidez(Instant inicio, Instant fin) {
         }
         if (!fin.isAfter(inicio)) {
             throw new ReglaDeNegocioViolada("VENTANA_INCOHERENTE",
-                    "La ventana de validez termina antes de comenzar (CU-071 FE-02).");
+                    "La ventana de validez termina antes de comenzar.");
         }
     }
 

@@ -64,7 +64,7 @@
         <p class="t3">Esta solicitud no habilita edición</p>
         <p class="secundario">
           Está {{ etiquetaEstado[s.estado] | lowercase }} y solo una solicitud vigente permite
-          modificar datos (RN-02). Si necesita corregir algo, pida una solicitud nueva.
+          modificar datos. Si necesita corregir algo, pida una solicitud nueva.
         </p>
         <div class="atender__acciones">
           <a class="boton boton--primario" routerLink="/mi-ficha/solicitar">
@@ -81,7 +81,7 @@
         <p class="aviso aviso--marca" role="status">
           Sus datos quedaron actualizados y la solicitud se cerró: deja de habilitar nuevas
           ediciones. Cada cambio quedó registrado en la auditoría, marcado como hecho por usted
-          bajo esta solicitud (RF-EMP-05, RN-07).
+          bajo esta solicitud.
         </p>
         <h2 class="t3">
           {{ cambios.length }}
@@ -118,9 +118,8 @@
                 }
               </ul>
               <p class="micro secundario">
-                Abajo está su ficha completa. Solo estos campos se pueden editar —aparecen con el
-                borde resaltado y la palabra «habilitado»—; el resto se muestra para que tenga el
-                contexto delante, en modo consulta. Al guardar, la solicitud se cierra.
+                Abajo está su ficha completa. Solo se pueden editar estos campos, que aparecen con
+                el borde resaltado y la palabra «habilitado»; el resto es solo de consulta. Al guardar, la solicitud se cierra.
               </p>
 
               @if (camposSinRuta().length) {
@@ -149,7 +148,7 @@
                 <span class="campo__etiqueta">Documento</span>
                 <p class="campo__lectura">{{ f.documento.numero }}</p>
                 <span class="campo__ayuda">
-                  El número de documento no se modifica por ninguna vía (RN-01).
+                  El número de documento no se modifica por ninguna vía.
                 </span>
               </div>
             </div>

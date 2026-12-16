@@ -4,7 +4,7 @@
       <p class="etiqueta secundario">Inicio · Empleados</p>
       <h1 class="t1">Catálogos paramétricos</h1>
       <p class="peq secundario">
-        Diez catálogos · los valores no se eliminan, se desactivan y pueden reactivarse (CU-132, DEC-080).
+        Diez catálogos · los valores no se eliminan, se desactivan y pueden reactivarse.
       </p>
     </div>
     @if (seleccionado()) {
@@ -21,7 +21,7 @@
   } @else {
     <section class="tarjeta">
       <div class="grupo-de-catalogos">
-        <p class="grupo-de-catalogos__titulo">M02 · Gestión de empleados</p>
+        <p class="grupo-de-catalogos__titulo">Gestión de empleados</p>
         <div class="chips">
           @for (c of grupos().m02; track c.codigo) {
             <button
@@ -52,8 +52,8 @@
             }
           </div>
           <p class="micro secundario">
-            Comparten el mecanismo de catálogos con M02 (DEC-080), pero pertenecen a otro módulo:
-            desactivar uno de sus valores puede afectar un flujo que esta pantalla no gobierna.
+            Estos catálogos los usan otras secciones del sistema: desactivar uno de sus valores
+            puede afectar esas secciones.
           </p>
         </div>
       }
@@ -78,7 +78,7 @@
         } @else if (valores().length === 0) {
           <p class="estado-vacio">
             Este catálogo todavía no tiene valores. Añada el primero para poder usarlo en la ficha del
-            empleado (CU-007 FE-03).
+            empleado.
           </p>
         } @else {
           <div class="tabla-scroll">
@@ -149,7 +149,7 @@
     }
     @if (!esCreacion()) {
       <p class="micro secundario">
-        El cambio se refleja en todos los empleados que ya tienen este valor asignado (CU-132 FA-02).
+        El cambio se refleja en todos los empleados que ya tienen este valor asignado.
       </p>
     }
   </recuca-dialogo-confirmacion>
