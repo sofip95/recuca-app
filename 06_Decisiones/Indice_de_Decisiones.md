@@ -814,7 +814,7 @@ Despliegue en la cuenta de Railway de la empresa, 15 dic. Detalle en `Decisiones
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 213 | El aviso de una solicitud de ausentismo rechazada incluye el motivo, y al rechazar se le advierte al administrador. El correo y el aviso de firma dicen que se firma desde el enlace del correo y que «Mis firmas» muestra el estado. Fechas como `08/02/2027` en la confirmación de ausentismo. Mensaje claro cuando no hay tipos de documento. Manual de usuario del empleado en `09_Manuales/` | 17 dic | Aceptada · pedida por Sofía · pruebas sin fallos y recorrido en la base de demostración |
+| 213 | El aviso de una solicitud de ausentismo rechazada incluye el motivo, y al rechazar se le advierte al administrador. El correo y el aviso de firma dicen que se firma desde el enlace del correo y que «Mis firmas» muestra el estado. Fechas como `08/02/2027` en la confirmación de ausentismo. Mensaje claro cuando no hay tipos de documento. Manual de usuario del empleado en `09_Manuales/` | 17 dic | Aceptada · pedida por Sofía · pruebas sin fallos y recorrido en la base de demostración · desplegada en Railway el 17 dic |
 
 ---
 
