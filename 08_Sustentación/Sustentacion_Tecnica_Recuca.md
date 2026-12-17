@@ -370,7 +370,7 @@ RECUCA\
 ├── 03_Diseño\             Modelo de dominio, arquitectura, MER y los 41 diagramas
 ├── 04_Base_de_datos\      Diccionario de datos y el esquema físico original
 ├── 05_Infraestructura\    Stack, despliegue, respaldos y sus guiones
-├── 06_Decisiones\         Las 207 decisiones; se empieza por Indice_de_Decisiones.md
+├── 06_Decisiones\         Las 208 decisiones; se empieza por Indice_de_Decisiones.md
 ├── 07_Construcción\       El código: backend y frontend en recuca-app
 └── 08_Sustentación\       Este documento
 ```
@@ -511,8 +511,8 @@ La tabla que sigue usa `recuca-seguridad` como ejemplo; vale igual para cualquie
 
 | Archivo | Qué contiene |
 |---|---|
-| `Indice_de_Decisiones.md` | **La puerta de entrada.** Las 207 decisiones, una fila cada una, agrupadas por bloque; dice dónde está el texto completo de cada una, cuáles ya no están vigentes y qué queda pendiente (hoy, nada). El número de una decisión nueva se toma de aquí |
-| `Decisiones.md` y su `.docx` | El registro consolidado: el texto completo de las 207 decisiones, con contexto, alternativas, decisión y consecuencias. DEC-001 a DEC-081 se escribieron ahí directamente; desde DEC-082 reúne, copiados sin redactar de nuevo, los extractos de cada tanda (completado el 12 nov) |
+| `Indice_de_Decisiones.md` | **La puerta de entrada.** Las 208 decisiones, una fila cada una, agrupadas por bloque; dice dónde está el texto completo de cada una, cuáles ya no están vigentes y qué queda pendiente (hoy, nada). El número de una decisión nueva se toma de aquí |
+| `Decisiones.md` y su `.docx` | El registro consolidado: el texto completo de las 208 decisiones, con contexto, alternativas, decisión y consecuencias. DEC-001 a DEC-081 se escribieron ahí directamente; desde DEC-082 reúne, copiados sin redactar de nuevo, los extractos de cada tanda (completado el 12 nov) |
 | `Extractos_por_tanda\` | DEC-057 a DEC-102, en `.docx`, agrupadas por el momento en que se tomaron |
 | `Decisiones_DEC-nnn….md` | DEC-103 en adelante, un extracto en Markdown por tanda |
 
@@ -609,7 +609,7 @@ El puerto de firma digital que esta sección pedía declarar antes de empezar M1
 
 **Qué distingue este trabajo de una implementación al uso.**
 
-- **Cada decisión está registrada con sus alternativas**: 207 decisiones numeradas que se pueden auditar una por una, con un índice que dice cuáles siguen vigentes.
+- **Cada decisión está registrada con sus alternativas**: 208 decisiones numeradas que se pueden auditar una por una, con un índice que dice cuáles siguen vigentes.
 - **Las reglas de negocio las hace cumplir la base de datos**, no el código. Un dato inconsistente no puede entrar, venga por donde venga.
 - **La arquitectura documentada es verificable**: once reglas se comprueban solas en cada compilación, incluida la frontera entre módulos.
 - **La documentación no puede mentir**: el diccionario de datos y los diagramas MER se generan desde la base.
