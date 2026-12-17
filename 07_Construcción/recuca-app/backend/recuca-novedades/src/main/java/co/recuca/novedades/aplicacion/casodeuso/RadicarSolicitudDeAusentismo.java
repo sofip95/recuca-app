@@ -38,6 +38,7 @@ public class RadicarSolicitudDeAusentismo {
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
     private final Reloj reloj;
+    private final RevisionDeFechas revision;
 
     public RadicarSolicitudDeAusentismo(NovedadRepositorio novedades, PeriodoLaboralVigenteDelEmpleado periodoVigente,
                                         NotificadorDeAusentismo notificador, Auditor auditor,
@@ -48,10 +49,12 @@ public class RadicarSolicitudDeAusentismo {
         this.auditor = auditor;
         this.transacciones = transacciones;
         this.reloj = reloj;
+        this.revision = new RevisionDeFechas(novedades, periodoVigente);
     }
 
     public NovedadDeAusentismo ejecutar(EmpleadoId empleadoDeLaSesion, TipoDeNovedad tipo, LocalDate fechaInicio,
-                                        LocalDate fechaFin, String motivo, ActorDeLaOperacion actor) {
+                                        LocalDate fechaFin, String motivo, boolean confirmarTraslape,
+                                        ActorDeLaOperacion actor) {
         NovedadDeAusentismo creada = transacciones.enTransaccion(() -> {
             PeriodoLaboralId periodoLaboralId = periodoVigente.de(empleadoDeLaSesion).orElseThrow(
                     () -> new ReglaDeNegocioViolada("EMPLEADO_NO_ACTIVO",
@@ -59,6 +62,7 @@ public class RadicarSolicitudDeAusentismo {
 
             NovedadDeAusentismo radicada = NovedadDeAusentismo.radicarPorElEmpleado(empleadoDeLaSesion,
                     periodoLaboralId, tipo, fechaInicio, fechaFin, motivo, reloj.ahora());
+            revision.exigir(empleadoDeLaSesion, fechaInicio, fechaFin, reloj.hoy(), confirmarTraslape);
             NovedadDeAusentismo guardada = novedades.guardar(radicada);
             auditar(guardada, actor);
             return guardada;

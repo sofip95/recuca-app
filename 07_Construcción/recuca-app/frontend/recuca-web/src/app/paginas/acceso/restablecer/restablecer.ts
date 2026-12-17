@@ -32,10 +32,10 @@ import { MarcoAcceso } from '../marco-acceso/marco-acceso';
           }
         }
         <form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
-          <label class="campo">
+          <label class="campo" [class.campo--error]="muyCorta">
             <span class="campo__etiqueta">Contraseña nueva</span>
             <input class="campo__caja" type="password" formControlName="nueva" autocomplete="new-password" />
-            <span class="campo__ayuda">Mínimo 8 caracteres con mayúscula, minúscula y número. No puede ser su cédula.</span>
+            <span class="campo__ayuda">Mínimo 12 caracteres. No puede ser su cédula ni una de sus últimas cinco contraseñas.</span>
           </label>
           <label class="campo" [class.campo--error]="noCoinciden">
             <span class="campo__etiqueta">Confirmar contraseña nueva</span>
@@ -67,7 +67,7 @@ export class Restablecer {
 
   readonly formulario = this.fb.nonNullable.group(
     {
-      nueva: ['', [Validators.required, Validators.minLength(8)]],
+      nueva: ['', [Validators.required, Validators.minLength(12)]],
       confirmacion: ['', [Validators.required]],
     },
     { validators: [coinciden] },
@@ -76,6 +76,11 @@ export class Restablecer {
   get noCoinciden(): boolean {
     const c = this.formulario.controls.confirmacion;
     return this.formulario.hasError('noCoinciden') && (c.touched || c.dirty);
+  }
+
+  get muyCorta(): boolean {
+    const c = this.formulario.controls.nueva;
+    return c.hasError('minlength') && c.touched;
   }
 
   enviar(): void {

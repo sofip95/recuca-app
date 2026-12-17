@@ -4,6 +4,8 @@
 
   @if (error()) {
     <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+  } @else if (sesionVencida()) {
+    <p class="aviso aviso--advertencia" role="status">Su sesión terminó. Inicie sesión de nuevo para continuar.</p>
   }
 
   <form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()">

@@ -266,7 +266,7 @@ class CicloDeVidaDeCuentaTest extends BaseDeDatosDePruebas {
         // El token no sirve dos veces.
         assertThatThrownBy(() -> recuperar.restablecer(new RecuperarContrasena.Restablecimiento(
                 new TokenDeSesion(tokenClaro), c("otra-contrasena-larga-1"), "1.2.3.4")))
-                .isInstanceOf(SesionInvalida.class);
+                .isInstanceOf(ReglaDeNegocioViolada.class);
     }
 
     @Test @Order(11)
@@ -285,8 +285,8 @@ class CicloDeVidaDeCuentaTest extends BaseDeDatosDePruebas {
         Throwable inexistente = catchThrowable(() -> recuperar.restablecer(new RecuperarContrasena.Restablecimiento(
                 new TokenDeSesion("no-existe-en-absoluto"), c("contrasena-valida-2026"), "1.2.3.4")));
 
-        assertThat(vencido).isInstanceOf(SesionInvalida.class);
-        assertThat(inexistente).isInstanceOf(SesionInvalida.class);
+        assertThat(vencido).as("DEC-214 · es un enlace vencido, no una sesión").isInstanceOf(ReglaDeNegocioViolada.class)
+                .hasMessage("El enlace venció o ya se usó. Solicite uno nuevo.");
         assertThat(vencido.getMessage()).isEqualTo(inexistente.getMessage());
     }
 

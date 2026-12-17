@@ -18,11 +18,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 
@@ -314,6 +318,26 @@ public class ManejadorDeErrores extends ResponseEntityExceptionHandler {
         p.setDetail("Ocurrió un error inesperado. Si persiste, comuníquese con el administrador.");
         p.setProperty("codigo", "ERROR_INTERNO");
         return p;
+    }
+
+    /**
+     * Los errores que genera Spring traen el detalle en inglés, y la pantalla
+     * muestra el detalle tal como llega (DEC-214).
+     */
+    @Override
+    protected ResponseEntity<Object> createResponseEntity(Object cuerpo, HttpHeaders cabeceras,
+                                                          HttpStatusCode estado, WebRequest peticion) {
+        if (cuerpo instanceof ProblemDetail p) {
+            p.setDetail(switch (estado.value()) {
+                case 404 -> "Lo que busca no existe.";
+                case 413 -> "El archivo supera el tamaño máximo permitido, que es de 10 MB.";
+                case 415 -> "El formato enviado no está admitido.";
+                default -> estado.is4xxClientError()
+                        ? "Hay datos incompletos o con un formato no válido. Revíselos e intente de nuevo."
+                        : "Ocurrió un error inesperado. Si persiste, comuníquese con el administrador.";
+            });
+        }
+        return super.createResponseEntity(cuerpo, cabeceras, estado, peticion);
     }
 
     private ProblemDetail detalle(HttpStatus estado, ErrorDeDominio e) {

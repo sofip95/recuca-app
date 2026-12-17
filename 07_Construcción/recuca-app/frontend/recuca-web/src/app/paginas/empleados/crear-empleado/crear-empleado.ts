@@ -31,6 +31,7 @@ import {
   aPeticionDeFicha,
   construirGrupoDeFicha,
 } from '../ficha-compartida/ficha-form';
+import { hoyLocal } from '../../../compartido/fechas';
 import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
 
 /**
@@ -319,11 +320,7 @@ export class CrearEmpleado implements OnInit {
 function fechaNoFutura(control: AbstractControl): ValidationErrors | null {
   const v = String(control.value ?? '').trim();
   if (v === '') return null;
-  return v > hoyIso() ? { ingresoFutura: true } : null;
-}
-
-function hoyIso(): string {
-  return new Date().toLocaleDateString('en-CA'); // yyyy-MM-dd en hora local
+  return v > hoyLocal() ? { ingresoFutura: true } : null;
 }
 
 function bloquesSinDiligenciar(ficha: PeticionDeRegistro['ficha']): string[] {

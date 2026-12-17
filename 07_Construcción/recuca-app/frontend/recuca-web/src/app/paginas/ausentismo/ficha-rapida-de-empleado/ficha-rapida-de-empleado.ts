@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { DialogoConfirmacion } from '../../../compartido/dialogo-confirmacion/dialogo-confirmacion';
 import {
   Ausentismo,
+  advertenciaDeFechas,
   COLOR_TIPO_NOVEDAD,
   EmpleadoBuscado,
   ETIQUETAS_ESTADO_NOVEDAD,
@@ -66,7 +67,7 @@ export class FichaRapidaDeEmpleado {
   readonly mostrarFormNovedad = signal(false);
   readonly enviandoNovedad = signal(false);
   readonly errorNovedad = signal<string | null>(null);
-  readonly avisoTraslapeNovedad = signal(false);
+  readonly avisoTraslapeNovedad = signal<string | null>(null);
   readonly formNovedad = this.fb.nonNullable.group({
     tipo: ['' as TipoDeNovedad | '', Validators.required],
     fechaInicio: ['', Validators.required],
@@ -208,7 +209,7 @@ export class FichaRapidaDeEmpleado {
 
   abrirFormNovedad(): void {
     this.errorNovedad.set(null);
-    this.avisoTraslapeNovedad.set(false);
+    this.avisoTraslapeNovedad.set(null);
     this.formNovedad.reset({
       tipo: '',
       fechaInicio: '',
@@ -231,7 +232,7 @@ export class FichaRapidaDeEmpleado {
     const empleado = this.empleado();
     if (!empleado || this.enviandoNovedad()) return;
     this.errorNovedad.set(null);
-    this.avisoTraslapeNovedad.set(false);
+    this.avisoTraslapeNovedad.set(null);
 
     const esIncapacidad = this.esIncapacidadSeleccionada();
     if (esIncapacidad) this.formNovedad.controls.entidadExpedidora.setValidators(Validators.required);
@@ -289,10 +290,8 @@ export class FichaRapidaDeEmpleado {
       },
       error: (e: unknown) => {
         this.enviandoNovedad.set(false);
-        if (codigoDeError(e) === 'NOVEDAD_TRASLAPADA') {
-          this.avisoTraslapeNovedad.set(true);
-          return;
-        }
+        this.avisoTraslapeNovedad.set(advertenciaDeFechas(e));
+        if (this.avisoTraslapeNovedad()) return;
         this.errorNovedad.set(e instanceof Error ? e.message : 'No se pudo registrar la novedad.');
       },
     });

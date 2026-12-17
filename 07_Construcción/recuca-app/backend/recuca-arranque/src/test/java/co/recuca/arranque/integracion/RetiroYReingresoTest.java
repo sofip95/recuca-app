@@ -132,6 +132,15 @@ class RetiroYReingresoTest extends BaseDeDatosDePruebas {
     // CU-017
     // ------------------------------------------------------------------
 
+    @Test @Order(0)
+    @DisplayName("DEC-214 · un retiro con fecha futura se rechaza y el empleado sigue activo")
+    void retiroConFechaFutura() {
+        assertThatThrownBy(() -> retirar.ejecutar(idDe(CON_CUENTA), java.time.LocalDate.now().plusMonths(6),
+                MotivoDeRetiro.RENUNCIA, null, ACTOR))
+                .hasMessageContaining("no puede ser futura");
+        assertThat(periodos.vigenteDe(idDe(CON_CUENTA))).isPresent();
+    }
+
     @Test @Order(1)
     @DisplayName("CU-017 paso 4 · la previsualización dice qué se va a cancelar")
     void previsualizacion() {

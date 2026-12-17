@@ -61,9 +61,9 @@
         @if (errorNovedad()) {
           <p class="aviso aviso--error" role="alert">{{ errorNovedad() }}</p>
         }
-        @if (avisoTraslapeNovedad()) {
+        @if (avisoTraslapeNovedad(); as a) {
           <div class="aviso aviso--advertencia" role="alert">
-            <p>Ya existe una novedad en ese periodo.</p>
+            <p>{{ a }}</p>
             <button class="boton boton--secundario boton--sm" type="button" (click)="confirmarTraslapeNovedad()">
               Registrar de todos modos
             </button>

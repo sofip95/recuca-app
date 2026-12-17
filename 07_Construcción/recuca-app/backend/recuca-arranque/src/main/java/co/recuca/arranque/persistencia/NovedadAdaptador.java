@@ -135,6 +135,18 @@ public class NovedadAdaptador implements NovedadRepositorio {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean seSolapaConAprobada(EmpleadoId empleadoId, LocalDate fechaInicio, LocalDate fechaFin) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1 FROM novedades.novedad_ausentismo
+                     WHERE empleado_id = ? AND estado = 'APROBADA'
+                       AND periodo && daterange(?, ?, '[]')
+                )
+                """, Boolean.class, empleadoId.valor(), fechaInicio, fechaFin));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<NovedadDeAusentismo> vigentesEnFecha(LocalDate fecha) {
         return jdbc.query("""
                 SELECT %s FROM novedades.novedad_ausentismo

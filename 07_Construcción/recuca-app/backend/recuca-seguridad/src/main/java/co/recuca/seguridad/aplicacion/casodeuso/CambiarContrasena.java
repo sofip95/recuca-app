@@ -7,9 +7,9 @@ import co.recuca.compartido.auditoria.OrigenDelCambio;
 import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
 import co.recuca.compartido.dominio.CuentaAccesoId;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.seguridad.aplicacion.puerto.*;
 import co.recuca.seguridad.dominio.*;
-import co.recuca.seguridad.dominio.error.CredencialesInvalidas;
 
 import java.util.List;
 
@@ -77,7 +77,10 @@ public class CambiarContrasena {
         if (!cifrador.coincide(peticion.contrasenaActual(), cuenta.contrasenaHash())) {
             auditor.registrar(asiento(AccionAuditable.CONTRASENA_MODIFICADA,
                     ResultadoDeLaAccion.FALLIDO, cuenta, "Contraseña actual incorrecta"));
-            throw new CredencialesInvalidas();
+            // 409 y no 401 (DEC-214): la sesión sigue siendo válida. Con 401 el
+            // cliente la daba por vencida y echaba a la persona al ingreso.
+            throw new ReglaDeNegocioViolada("CONTRASENA_ACTUAL_INCORRECTA",
+                    "La contraseña actual no es correcta.");
         }
 
         List<ContrasenaHash> anteriores = historial.ultimasDeLaCuenta(
