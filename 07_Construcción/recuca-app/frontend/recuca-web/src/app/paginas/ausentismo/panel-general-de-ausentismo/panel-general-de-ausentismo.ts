@@ -6,6 +6,7 @@ import { Empleados } from '../../../nucleo/empleados';
 import { guardarArchivo } from '../../../nucleo/descargas';
 import {
   Ausentismo,
+  advertenciaDeFechas,
   diasDelMes,
   emparejarMarcacionesDelDia,
   ETIQUETAS_TIPO_NOVEDAD,
@@ -127,6 +128,8 @@ export class PanelGeneralDeAusentismo implements OnInit {
   readonly diasTotales = signal('');
   readonly motivoRechazo = signal('');
   readonly camposInvalidos = signal(false);
+  /** Ya hay otra ausencia aprobada en esas fechas: se aprueba solo si confirma (DEC-214). */
+  readonly advertenciaResolucion = signal<string | null>(null);
   readonly enviandoResolucion = signal(false);
   readonly avisoResolucion = signal<string | null>(null);
 
@@ -258,6 +261,7 @@ export class PanelGeneralDeAusentismo implements OnInit {
     this.diasHabiles.set('');
     this.diasTotales.set('');
     this.motivoRechazo.set('');
+    this.advertenciaResolucion.set(null);
     this.camposInvalidos.set(false);
     this.dialogo.set({ solicitud, decision });
   }
@@ -287,7 +291,7 @@ export class PanelGeneralDeAusentismo implements OnInit {
       this.camposInvalidos.set(true);
       return;
     }
-    this.enviarResolucion(this.api.aprobarSolicitud(solicitud.id, dh, dt));
+    this.enviarResolucion(this.api.aprobarSolicitud(solicitud.id, dh, dt, this.advertenciaResolucion() !== null));
   }
 
   private enviarResolucion(peticion: Observable<Novedad>): void {
@@ -302,6 +306,8 @@ export class PanelGeneralDeAusentismo implements OnInit {
       },
       error: (e: unknown) => {
         this.enviandoResolucion.set(false);
+        this.advertenciaResolucion.set(advertenciaDeFechas(e));
+        if (this.advertenciaResolucion()) return;
         this.dialogo.set(null);
         this.avisoResolucion.set(e instanceof Error ? e.message : 'No se pudo resolver la solicitud.');
         this.cargarPendientes();

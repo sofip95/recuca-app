@@ -31,7 +31,7 @@ export class CambiarContrasena {
   readonly formulario = this.fb.nonNullable.group(
     {
       actual: ['', [Validators.required]],
-      nueva: ['', [Validators.required, Validators.minLength(8)]],
+      nueva: ['', [Validators.required, Validators.minLength(12)]],
       confirmacion: ['', [Validators.required]],
     },
     { validators: [coinciden] },
@@ -40,6 +40,11 @@ export class CambiarContrasena {
   get noCoinciden(): boolean {
     const c = this.formulario.controls.confirmacion;
     return this.formulario.hasError('noCoinciden') && (c.touched || c.dirty);
+  }
+
+  get muyCorta(): boolean {
+    const c = this.formulario.controls.nueva;
+    return c.hasError('minlength') && c.touched;
   }
 
   enviar(): void {

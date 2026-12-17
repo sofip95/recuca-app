@@ -29,6 +29,14 @@
     @if (errorEnvio()) {
       <p class="aviso aviso--error" role="alert">{{ errorEnvio() }}</p>
     }
+    @if (advertencia(); as a) {
+      <div class="aviso aviso--advertencia" role="alert">
+        <p>{{ a }}</p>
+        <button class="boton boton--secundario boton--sm" type="button" [disabled]="enviando()" (click)="enviar(true)">
+          Enviar de todos modos
+        </button>
+      </div>
+    }
 
     <form class="formulario" (ngSubmit)="enviar()" [formGroup]="form">
       <section class="tarjeta">

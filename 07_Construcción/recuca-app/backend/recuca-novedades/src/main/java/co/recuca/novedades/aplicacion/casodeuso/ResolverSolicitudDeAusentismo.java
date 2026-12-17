@@ -8,6 +8,7 @@ import co.recuca.compartido.auditoria.OrigenDelCambio;
 import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
 import co.recuca.compartido.dominio.GestorDeTransacciones;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.novedades.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.novedades.aplicacion.puerto.NotificadorDeAusentismo;
 import co.recuca.novedades.aplicacion.puerto.NovedadRepositorio;
@@ -54,12 +55,23 @@ public class ResolverSolicitudDeAusentismo {
         return buscar(id);
     }
 
-    /** Paso 4 · aprobada, con los días que el administrador completa. */
+    /**
+     * Paso 4 · aprobada, con los días que el administrador completa.
+     *
+     * @param confirmarTraslape si ya hay otra ausencia aprobada en esas fechas, se
+     *        advierte con 409 y solo se aprueba al confirmar (DEC-214)
+     */
     public NovedadDeAusentismo aprobar(NovedadId id, BigDecimal diasHabiles, BigDecimal diasTotales,
-                                       ActorDeLaOperacion actor) {
+                                       boolean confirmarTraslape, ActorDeLaOperacion actor) {
         NovedadDeAusentismo guardada = transacciones.enTransaccion(() -> {
             NovedadDeAusentismo solicitud = buscar(id);
             solicitud.aprobarConDias(diasHabiles, diasTotales);
+            if (!confirmarTraslape && novedades.seSolapaConAprobada(solicitud.empleadoId(),
+                    solicitud.fechaInicio(), solicitud.fechaFin())) {
+                throw new ReglaDeNegocioViolada("NOVEDAD_TRASLAPADA",
+                        "El empleado ya tiene una ausencia aprobada en esas fechas. "
+                        + "Confirme si desea aprobar esta también.");
+            }
             NovedadDeAusentismo g = novedades.guardar(solicitud);
             auditar(g, AccionAuditable.NOVEDAD_REGISTRADA, actor,
                     "El administrador aprobó la solicitud de ausentismo, con " + diasHabiles + " días hábiles y "

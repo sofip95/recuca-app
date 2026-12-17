@@ -136,7 +136,7 @@ public class RegistrarRetiro {
     /**
      * CU-017 pasos 5 a 9 · el retiro.
      *
-     * @param fechaDeRetiro día en que termina el vínculo. Nulo significa hoy
+     * @param fechaDeRetiro día en que termina el vínculo, nunca futuro (DEC-214). Nulo significa hoy
      * @param motivo obligatorio (paso 2). No hay «sin motivo»: RN-07 exige que la
      *        auditoría lo conserve, y una liquidación depende de él
      */
@@ -147,6 +147,15 @@ public class RegistrarRetiro {
                               ActorDeLaOperacion actor) {
         Instant ahora = reloj.ahora();
         LocalDate dia = fechaDeRetiro == null ? reloj.hoy() : fechaDeRetiro;
+
+        // DEC-214: el retiro no se programa. Surte efecto al registrarlo —cierra el
+        // vínculo y la cuenta—, así que una fecha futura dejaría sin acceso a quien
+        // todavía trabaja.
+        if (dia.isAfter(reloj.hoy())) {
+            throw new ReglaDeNegocioViolada("RETIRO_EN_FECHA_FUTURA",
+                    "La fecha de retiro no puede ser futura, porque el empleado pierde el acceso en cuanto se "
+                    + "registra. Regístrelo el último día de trabajo.");
+        }
 
         return transacciones.enTransaccion(() -> {
             Empleado empleado = exigirQueExista(id);

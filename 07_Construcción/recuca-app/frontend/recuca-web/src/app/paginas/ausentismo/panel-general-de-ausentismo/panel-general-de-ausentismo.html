@@ -246,12 +246,17 @@
   <recuca-dialogo-confirmacion
     [abierto]="dialogo() !== null"
     [titulo]="dialogo()?.decision === 'aprobar' ? 'Aprobar la solicitud' : 'Rechazar la solicitud'"
-    [textoConfirmar]="dialogo()?.decision === 'aprobar' ? 'Aprobar' : 'Rechazar'"
+    [textoConfirmar]="
+      dialogo()?.decision === 'aprobar' ? (advertenciaResolucion() ? 'Aprobar de todos modos' : 'Aprobar') : 'Rechazar'
+    "
     [variante]="dialogo()?.decision === 'rechazar' ? 'peligro' : 'normal'"
     [deshabilitado]="enviandoResolucion()"
     (cancelado)="cerrarResolucion()"
     (confirmado)="confirmarResolucion()"
   >
+    @if (advertenciaResolucion(); as a) {
+      <p class="aviso aviso--advertencia" role="alert">{{ a }}</p>
+    }
     @if (dialogo()?.decision === 'aprobar') {
       <label class="campo" [class.campo--error]="camposInvalidos() && !diasHabiles()">
         <span class="campo__etiqueta">Días hábiles</span>

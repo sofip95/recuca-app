@@ -37,9 +37,11 @@ public class SolicitudDeAusentismoControlador {
         this.resolver = resolver;
     }
 
-    public record PeticionRadicacion(TipoDeNovedad tipo, LocalDate fechaInicio, LocalDate fechaFin, String motivo) {}
+    public record PeticionRadicacion(TipoDeNovedad tipo, LocalDate fechaInicio, LocalDate fechaFin, String motivo,
+                                     Boolean confirmarTraslape) {}
 
-    public record PeticionAprobacion(BigDecimal diasHabiles, BigDecimal diasTotales) {}
+    public record PeticionAprobacion(BigDecimal diasHabiles, BigDecimal diasTotales,
+                                     Boolean confirmarTraslape) {}
 
     public record PeticionRechazo(String motivo) {}
 
@@ -61,7 +63,7 @@ public class SolicitudDeAusentismoControlador {
         CuentaAcceso cuenta = (CuentaAcceso) http.getAttribute(FiltroDeSesion.ATRIBUTO_CUENTA);
         EmpleadoId empleadoDeLaSesion = cuenta.empleadoId().orElseThrow();
         NovedadDeAusentismo n = radicar.ejecutar(empleadoDeLaSesion, p.tipo(), p.fechaInicio(), p.fechaFin(),
-                p.motivo(), actor(http));
+                p.motivo(), Boolean.TRUE.equals(p.confirmarTraslape()), actor(http));
         return RespuestaSolicitud.de(n);
     }
 
@@ -84,7 +86,7 @@ public class SolicitudDeAusentismoControlador {
     public RespuestaSolicitud aprobar(@PathVariable long id, @RequestBody PeticionAprobacion p,
                                       HttpServletRequest http) {
         return RespuestaSolicitud.de(resolver.aprobar(NovedadId.de(id), p.diasHabiles(), p.diasTotales(),
-                actor(http)));
+                Boolean.TRUE.equals(p.confirmarTraslape()), actor(http)));
     }
 
     /** CU-041 paso 5. */

@@ -17,11 +17,11 @@
       <input class="campo__caja" type="password" formControlName="actual" autocomplete="current-password" />
     </label>
 
-    <label class="campo">
+    <label class="campo" [class.campo--error]="muyCorta">
       <span class="campo__etiqueta">Contraseña nueva</span>
       <input class="campo__caja" type="password" formControlName="nueva" autocomplete="new-password" />
       <span class="campo__ayuda">
-        Mínimo 8 caracteres con mayúscula, minúscula y número. No puede ser su cédula.
+        Mínimo 12 caracteres. No puede ser su cédula ni una de sus últimas cinco contraseñas.
       </span>
     </label>
 

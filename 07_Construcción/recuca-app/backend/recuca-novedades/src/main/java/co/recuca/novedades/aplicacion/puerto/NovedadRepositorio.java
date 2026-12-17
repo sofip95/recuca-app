@@ -30,6 +30,12 @@ public interface NovedadRepositorio {
      */
     boolean seSolapaConOtra(EmpleadoId empleadoId, LocalDate fechaInicio, LocalDate fechaFin);
 
+    /**
+     * CU-041 (DEC-214) · lo mismo, pero solo contra lo ya aprobado: al aprobar una
+     * solicitud, ella misma sigue pendiente y no debe contarse.
+     */
+    boolean seSolapaConAprobada(EmpleadoId empleadoId, LocalDate fechaInicio, LocalDate fechaFin);
+
     /** CU-048 · empleados con una novedad aprobada vigente en la fecha dada. */
     List<NovedadDeAusentismo> vigentesEnFecha(LocalDate fecha);
 

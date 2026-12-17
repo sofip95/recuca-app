@@ -47,6 +47,7 @@ public class RegistrarNovedadDeAusentismo {
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
     private final Reloj reloj;
+    private final RevisionDeFechas revision;
 
     public RegistrarNovedadDeAusentismo(NovedadRepositorio novedades, PeriodoLaboralVigenteDelEmpleado periodoVigente,
                                         Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
@@ -55,6 +56,7 @@ public class RegistrarNovedadDeAusentismo {
         this.auditor = auditor;
         this.transacciones = transacciones;
         this.reloj = reloj;
+        this.revision = new RevisionDeFechas(novedades, periodoVigente);
     }
 
     public NovedadDeAusentismo ejecutar(EmpleadoId empleadoId, TipoDeNovedad tipo, LocalDate fechaInicio,
@@ -75,11 +77,7 @@ public class RegistrarNovedadDeAusentismo {
                     periodoLaboralId, tipo, fechaInicio, fechaFin, diasHabiles, diasTotales, motivo, remunerada,
                     null, null, reloj.ahora());
 
-            if (!confirmarTraslape && novedades.seSolapaConOtra(empleadoId, fechaInicio, fechaFin)) {
-                throw new ReglaDeNegocioViolada("NOVEDAD_TRASLAPADA",
-                        "Ya existe una novedad de este empleado en ese periodo. "
-                        + "Confirme para registrarla de todos modos.");
-            }
+            revision.exigir(empleadoId, fechaInicio, fechaFin, reloj.hoy(), confirmarTraslape);
 
             NovedadDeAusentismo guardada = novedades.guardar(registrada);
             auditar(guardada, actor);

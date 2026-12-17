@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Empleados, ETIQUETAS_TIPO_DOCUMENTO, FichaCompleta } from '../../../nucleo/empleados';
 import {
   Ausentismo,
+  advertenciaDeFechas,
   COLOR_TIPO_NOVEDAD,
   ETIQUETAS_TIPO_NOVEDAD,
   Novedad,
@@ -55,7 +56,7 @@ export class RegistrarNovedad implements OnInit {
 
   readonly enviando = signal(false);
   readonly errorEnvio = signal<string | null>(null);
-  readonly avisoTraslape = signal(false);
+  readonly avisoTraslape = signal<string | null>(null);
   readonly resultado = signal<Novedad | null>(null);
 
   readonly form = this.fb.nonNullable.group({
@@ -111,7 +112,7 @@ export class RegistrarNovedad implements OnInit {
     if (this.enviando()) return;
     const id = this.id();
     this.errorEnvio.set(null);
-    this.avisoTraslape.set(false);
+    this.avisoTraslape.set(null);
     if (id === null) return;
 
     const esIncapacidad = this.esIncapacidadSeleccionada();
@@ -171,10 +172,8 @@ export class RegistrarNovedad implements OnInit {
       },
       error: (e: unknown) => {
         this.enviando.set(false);
-        if (codigoDeError(e) === 'NOVEDAD_TRASLAPADA') {
-          this.avisoTraslape.set(true);
-          return;
-        }
+        this.avisoTraslape.set(advertenciaDeFechas(e));
+        if (this.avisoTraslape()) return;
         this.errorEnvio.set(this.mensajeDeError(e));
         subirAlPrincipio();
       },

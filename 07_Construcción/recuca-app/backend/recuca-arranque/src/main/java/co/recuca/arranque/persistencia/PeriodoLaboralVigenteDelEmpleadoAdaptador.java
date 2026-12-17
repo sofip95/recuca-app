@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
@@ -46,6 +47,14 @@ public class PeriodoLaboralVigenteDelEmpleadoAdaptador
         } catch (EmptyResultDataAccessException noHayVigente) {
             return Optional.empty();
         }
+    }
+
+    /** Solo M05 (DEC-214). */
+    @Override
+    public Optional<LocalDate> inicioDe(EmpleadoId empleadoId) {
+        return jdbc.query("SELECT fecha_inicio FROM empleados.periodo_laboral "
+                        + "WHERE empleado_id = ? AND estado = 'VIGENTE'",
+                (rs, i) -> rs.getDate(1).toLocalDate(), empleadoId.valor()).stream().findFirst();
     }
 
     /**
