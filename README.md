@@ -14,7 +14,7 @@ proyecto desde la primera pregunta hasta el código que funciona.
 | **06_Decisiones** | Las 208 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
 | **07_Construcción** | El código: backend (Java/Spring) y frontend (Angular) en `recuca-app` | Para **programar** |
 | **08_Sustentación** | El documento que explica el proyecto entero | Para **explicárselo a alguien** |
-| **09_Manuales** | El manual de usuario del administrador, en Word y en PDF | Para **usar** el sistema en el día a día |
+| **09_Manuales** | Los manuales de usuario del administrador y del empleado, en Word y en PDF | Para **usar** el sistema en el día a día |
 
 Y en esta misma raíz: **`GUIA_DESDE_CERO.md`** (instalar y arrancar en una máquina
 Windows vacía) y **`FLUJO_DE_RAMAS.md`** (cómo se trabaja con Git).
@@ -123,7 +123,7 @@ Cuando dos documentos discrepen, mandan estos, en este orden:
    auditables)— son la fuente autorizada y el código los copia, no al revés.
 
 *Última actualización: 17 de diciembre de 2026 (firma de archivos con tildes, pantallas
-sin códigos internos y manual del administrador; decisiones hasta DEC-212).*
+sin códigos internos y manuales del administrador y del empleado; decisiones hasta DEC-212).*
 
 ---
 
