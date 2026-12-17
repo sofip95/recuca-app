@@ -219,6 +219,17 @@ describe('valorLegible', () => {
     expect(valorLegible('solicitudes_canceladas', 0, SIN_NOMBRES)).toBe('0');
   });
 
+  it('los códigos de otros módulos se leen y lo que escribió una persona no se toca (DEC-212)', () => {
+    expect(valorLegible('tipo', 'INCAPACIDAD_DE_ORIGEN_COMUN', SIN_NOMBRES)).toBe('Incapacidad de origen común');
+    expect(valorLegible('tipo', 'CODIGO_NUEVO', SIN_NOMBRES)).toBe('Codigo nuevo');
+    expect(valorLegible('estado', 'PENDIENTE_DE_FIRMA', SIN_NOMBRES)).toBe('Pendiente de firma');
+    expect(valorLegible('hitoUnidad', 'DIAS_CALENDARIO', SIN_NOMBRES)).toBe('días');
+    expect(valorLegible('hitos', '1 MESES, 15 DIAS_CALENDARIO', SIN_NOMBRES)).toBe('1 mes, 15 días');
+    expect(valorLegible('nombreArchivo', 'ACTA_FINAL', SIN_NOMBRES)).toBe('ACTA_FINAL');
+    expect(valorLegible('formato', 'PDF', SIN_NOMBRES)).toBe('PDF');
+    expect(valorLegible('ventanaInicio', '2026-12-17T07:00', SIN_NOMBRES)).toBe('17/12/2026 07:00');
+  });
+
   it('vacío es «—» y el dato de salud enmascarado no se muestra (DEC-085)', () => {
     expect(valorLegible('celular', undefined, SIN_NOMBRES)).toBe('—');
     expect(valorLegible('celular', null, SIN_NOMBRES)).toBe('—');
@@ -236,9 +247,9 @@ describe('etiquetas', () => {
   it('campo de ficha, clave de asiento y código desconocido', () => {
     expect(etiquetaDeClave('celular')).toBe('Celular');
     expect(etiquetaDeClave('periodo_estado')).toBe('Estado del vínculo');
-    expect(etiquetaDeClave('clave_nueva')).toBe('clave_nueva');
+    expect(etiquetaDeClave('clave_nueva')).toBe('Clave nueva');
     expect(etiquetaDeAccion('EMPLEADO_MODIFICADO')).toBe('Ficha modificada');
-    expect(etiquetaDeAccion('LITERAL_NUEVO')).toBe('LITERAL_NUEVO');
+    expect(etiquetaDeAccion('LITERAL_NUEVO')).toBe('Literal nuevo');
   });
 });
 

@@ -2,6 +2,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
+import { ETIQUETAS_TIPO_NOVEDAD } from './ausentismo';
+import { ETIQUETAS_ESTADO_ACTIVIDAD, ETIQUETAS_ORIGEN, ETIQUETAS_PLAN, ETIQUETAS_PUBLICO } from './capacitaciones';
+import { ETIQUETAS_MOTIVO_TERMINACION, ETIQUETAS_TIPO_CONTRATO } from './contratos';
 import {
   CodigoCatalogo,
   ETIQUETAS_CAMPO_EMPLEADO,
@@ -10,6 +13,8 @@ import {
   MotivoRetiro,
   TipoDocumento,
 } from './empleados';
+import { ETIQUETAS_TIPO_DOCUMENTO_FIRMA } from './firma';
+import { ETIQUETAS_TIPO_NOTIFICACION, ETIQUETAS_UNIDAD_HITO } from './notificaciones';
 import { ETIQUETAS_ESTADO_SOLICITUD, EstadoDeSolicitud } from './solicitudes';
 
 /**
@@ -161,9 +166,67 @@ export const GRUPOS_DE_ACCIONES: readonly { grupo: string; acciones: readonly st
       'ACCESO_NO_AUTORIZADO_RECHAZADO',
     ],
   },
+  {
+    grupo: 'Documentos',
+    acciones: [
+      'DOCUMENTO_CARGADO',
+      'DOCUMENTO_DESCARGADO',
+      'DOCUMENTO_RETIRADO_DE_VISTA',
+      'VENCIMIENTO_CORREGIDO',
+      'VERSION_CONSULTADA',
+    ],
+  },
+  {
+    grupo: 'Contratos',
+    acciones: [
+      'CONTRATO_REGISTRADO',
+      'CONTRATO_RENOVADO',
+      'CONTRATO_TERMINADO',
+      'PERIODO_DE_PRUEBA_CORREGIDO',
+      'DOCUMENTO_CONTRATO_GENERADO',
+      'CONTRATO_ENVIADO_A_FIRMA',
+    ],
+  },
+  {
+    grupo: 'Ausentismo y asistencia',
+    acciones: [
+      'NOVEDAD_RADICADA',
+      'NOVEDAD_REGISTRADA',
+      'NOVEDAD_RECHAZADA',
+      'NOVEDAD_CANCELADA_POR_RETIRO',
+      'SOPORTE_DE_NOVEDAD_CARGADO',
+      'SOPORTE_DE_NOVEDAD_DESCARGADO',
+      'SALDO_DE_VACACIONES_AJUSTADO',
+      'MARCACION_MANUAL_REGISTRADA',
+      'MAPEO_IDENTIDAD_ASIGNADO',
+    ],
+  },
+  {
+    grupo: 'Firma digital',
+    acciones: [
+      'SOLICITUD_FIRMA_ENVIADA',
+      'SOLICITUD_FIRMA_ENVIO_FALLIDO',
+      'SOLICITUD_FIRMA_COMPLETADA',
+      'SOLICITUD_FIRMA_RECHAZADA',
+      'SOLICITUD_FIRMA_CANCELADA_POR_RETIRO',
+    ],
+  },
 ];
 
-/** Literal del Anexo H → texto legible. Uno desconocido se muestra tal cual. */
+/**
+ * Un código que nadie tradujo, en algo que se pueda leer (DEC-212):
+ * `nombreArchivo` → «Nombre archivo», `ACCION_NUEVA` → «Accion nueva».
+ */
+export function legible(codigo: string): string {
+  const palabras = codigo
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/_/g, ' ')
+    .trim()
+    .toLowerCase();
+  return palabras.charAt(0).toUpperCase() + palabras.slice(1);
+}
+
+/** Literal del Anexo H → texto legible. */
 export const ETIQUETAS_ACCION: Record<string, string> = {
   EMPLEADO_REGISTRADO: 'Empleado registrado',
   EMPLEADO_MODIFICADO: 'Ficha modificada',
@@ -189,8 +252,7 @@ export const ETIQUETAS_ACCION: Record<string, string> = {
   AUTENTICACION_FALLIDA: 'Intento de acceso fallido',
   CUENTA_BLOQUEADA: 'Cuenta bloqueada',
   ACCESO_NO_AUTORIZADO_RECHAZADO: 'Acceso no autorizado rechazado',
-  // Las que el historial de una persona nunca muestra (se escriben sin `empleado_id`)
-  // pero la bitácora general sí (CU-005): las 37 de `AccionAuditable` quedan cubiertas.
+  // Todas las de `AccionAuditable` tienen nombre (DEC-212): la bitácora general las muestra todas.
   ACCESO_CON_CUENTA_DE_RESPALDO: 'Acceso con la cuenta de respaldo',
   BITACORA_CONSULTADA: 'Consulta de la bitácora',
   CUENTAS_ADMINISTRADORAS_APROVISIONADAS: 'Cuentas administradoras aprovisionadas',
@@ -204,10 +266,83 @@ export const ETIQUETAS_ACCION: Record<string, string> = {
   ELEMENTO_CATALOGO_CREADO: 'Valor de catálogo creado',
   ELEMENTO_CATALOGO_MODIFICADO: 'Valor de catálogo modificado',
   ELEMENTO_CATALOGO_DESACTIVADO: 'Valor de catálogo desactivado',
+  TIPO_DOCUMENTO_CREADO: 'Tipo de documento creado',
+  TIPO_DOCUMENTO_MODIFICADO: 'Tipo de documento modificado',
+  TIPO_DOCUMENTO_DESACTIVADO: 'Tipo de documento desactivado',
+  DOCUMENTO_CARGADO: 'Documento cargado',
+  DOCUMENTO_DESCARGADO: 'Documento descargado',
+  DOCUMENTO_RETIRADO_DE_VISTA: 'Documento retirado de la vista',
+  VENCIMIENTO_CORREGIDO: 'Vencimiento corregido',
+  VERSION_CONSULTADA: 'Versión anterior consultada',
+  CONTRATO_REGISTRADO: 'Contrato registrado',
+  CONTRATO_RENOVADO: 'Contrato renovado',
+  CONTRATO_TERMINADO: 'Contrato terminado',
+  PERIODO_DE_PRUEBA_CORREGIDO: 'Periodo de prueba corregido',
+  PLANTILLA_CREADA: 'Plantilla creada',
+  PLANTILLA_VERSIONADA: 'Versión nueva de una plantilla',
+  PLANTILLA_DESACTIVADA: 'Plantilla desactivada',
+  DOCUMENTO_CONTRATO_GENERADO: 'Documento del contrato generado',
+  CONTRATO_ENVIADO_A_FIRMA: 'Contrato enviado a firma',
+  NOVEDAD_RADICADA: 'Solicitud de ausentismo radicada',
+  NOVEDAD_REGISTRADA: 'Ausentismo registrado',
+  NOVEDAD_RECHAZADA: 'Solicitud de ausentismo rechazada',
+  NOVEDAD_CANCELADA_POR_RETIRO: 'Solicitud de ausentismo cancelada por retiro',
+  SOPORTE_DE_NOVEDAD_CARGADO: 'Soporte de ausentismo cargado',
+  SOPORTE_DE_NOVEDAD_DESCARGADO: 'Soporte de ausentismo descargado',
+  SALDO_DE_VACACIONES_AJUSTADO: 'Saldo de vacaciones ajustado',
+  MARCACION_MANUAL_REGISTRADA: 'Marcación manual registrada',
+  CARACTERIZACION_DE_AUSENTISMO_DESCARGADA: 'Caracterización de ausentismo descargada',
+  MAPEO_IDENTIDAD_ASIGNADO: 'Identificador del reloj asignado',
+  SOLICITUD_FIRMA_ENVIADA: 'Documento enviado a firma',
+  SOLICITUD_FIRMA_ENVIO_FALLIDO: 'Envío a firma fallido',
+  SOLICITUD_FIRMA_COMPLETADA: 'Firma completada',
+  SOLICITUD_FIRMA_RECHAZADA: 'Firma rechazada',
+  SOLICITUD_FIRMA_CANCELADA_POR_RETIRO: 'Firma cancelada por retiro',
+  ACTIVIDAD_PROGRAMADA: 'Actividad programada',
+  ACTIVIDAD_REPROGRAMADA: 'Actividad reprogramada',
+  SESION_FECHA_DEFINIDA: 'Fecha de la sesión definida',
+  QR_GENERADO: 'Código QR generado',
+  QR_REGENERADO: 'Código QR renovado',
+  CONVOCATORIA_ENVIADA: 'Convocatoria enviada',
+  CONVOCATORIA_REENVIADA: 'Convocatoria reenviada',
+  RECORDATORIO_ENVIADO: 'Recordatorio enviado',
+  ASISTENCIA_CONFIRMADA_POR_QR: 'Asistencia confirmada con el QR',
+  ASISTENCIA_REGISTRADA_MANUALMENTE: 'Asistencia registrada manualmente',
+  CUESTIONARIO_CONFIGURADO: 'Cuestionario configurado',
+  CUESTIONARIO_RETIRADO: 'Cuestionario retirado',
+  QUIZ_RESPONDIDO: 'Cuestionario respondido',
+  EVIDENCIA_CARGADA: 'Evidencia cargada',
+  EVIDENCIA_RETIRADA_DE_VISTA: 'Evidencia retirada de la vista',
+  EVIDENCIA_DESCARGADA: 'Evidencia descargada',
+  OBSERVACIONES_REGISTRADAS: 'Observaciones registradas',
+  CAPACITACION_EXTERNA_REGISTRADA: 'Capacitación externa registrada',
+  CERTIFICADO_DESCARGADO: 'Certificado descargado',
+  INDUCCION_CREADA: 'Inducción creada',
+  INDUCCION_MODIFICADA: 'Inducción modificada',
+  INDUCCION_PRESENTADA: 'Inducción presentada',
+  INDUCCION_REGISTRADA_MANUALMENTE: 'Inducción registrada manualmente',
+  BIBLIOTECA_CREADA: 'Biblioteca creada',
+  BIBLIOTECA_MODIFICADA: 'Biblioteca modificada',
+  BIBLIOTECA_DESACTIVADA: 'Biblioteca desactivada',
+  CARPETA_CREADA: 'Carpeta creada',
+  CARPETA_MODIFICADA: 'Carpeta modificada',
+  CARPETA_RETIRADA_DE_VISTA: 'Carpeta retirada de la vista',
+  CARPETA_RESTAURADA: 'Carpeta restaurada',
+  ARCHIVO_CARGADO: 'Archivo cargado',
+  ARCHIVO_DESCARGADO: 'Archivo descargado',
+  VERSION_DE_ARCHIVO_CONSULTADA: 'Versión anterior de un archivo consultada',
+  VERSION_DE_ARCHIVO_RESTAURADA: 'Versión anterior de un archivo restaurada',
+  NOTIFICACION_GENERADA: 'Notificación enviada',
+  NOTIFICACION_FALLIDA: 'Notificación no entregada',
+  ANTICIPACION_CONFIGURADA: 'Anticipación de alertas modificada',
+  ALERTA_EMITIDA: 'Alerta de vencimiento emitida',
+  VERIFICACION_DE_VENCIMIENTOS_EJECUTADA: 'Revisión diaria de vencimientos',
+  VERIFICACION_DE_EJECUCION_EJECUTADA: 'Revisión diaria de capacitaciones',
+  PROCESO_PROGRAMADO_FALLIDO: 'Proceso automático con error',
 };
 
 export function etiquetaDeAccion(accion: string): string {
-  return ETIQUETAS_ACCION[accion] ?? accion;
+  return ETIQUETAS_ACCION[accion] ?? legible(accion);
 }
 
 // ---------------------------------------------------------------------------
@@ -355,10 +490,87 @@ const ETIQUETAS_CLAVE_ASIENTO: Record<string, string> = {
   motivo_resolucion: 'Motivo de la resolución',
   solicitud_id: 'Solicitud n.º',
   valor: 'Valor registrado',
+  adicionalAlPublico: 'Adicional al público convocado',
+  alertasEmitidas: 'Alertas emitidas',
+  anio: 'Año',
+  apruebaMinimo: 'Alcanza el puntaje mínimo',
+  area: 'Área',
+  bibliotecaId: 'Biblioteca n.º',
+  busqueda: 'Búsqueda',
+  cambiaronDeEstado: 'Cambiaron de estado',
+  carpetaPadreId: 'Carpeta que la contiene n.º',
+  catalogo: 'Catálogo',
+  cedula: 'Cédula',
+  certificadosIndividuales: 'Certificados individuales',
+  contratoAnteriorId: 'Contrato anterior n.º',
+  contratosConError: 'Contratos con error',
+  contratosEvaluados: 'Contratos revisados',
+  correoNoEnviado: 'Correo no enviado',
+  cuestionarioId: 'Cuestionario n.º',
+  descripcion: 'Descripción',
+  destinatarioCuentaId: 'Cuenta que lo recibe n.º',
+  diasDisponibles: 'Días disponibles',
+  diasHabiles: 'Días hábiles',
+  diasTotales: 'Días totales',
+  documentoEmpleadoId: 'Documento n.º',
+  documentoId: 'Documento n.º',
+  documentoTipo: 'Tipo de documento',
+  documentosConError: 'Documentos con error',
+  documentosEvaluados: 'Documentos revisados',
+  duracionPeriodoDePrueba: 'Duración del periodo de prueba',
+  empleadoId: 'Empleado n.º',
+  empleados_exportados: 'Empleados incluidos',
+  entidadExpedidora: 'Entidad que expide',
+  estadoFirma: 'Estado de la firma',
+  evaluadas: 'Revisadas',
+  fechaFin: 'Fecha final',
+  fechaFinPeriodoDePrueba: 'Fin del periodo de prueba',
+  fechaInicio: 'Fecha inicial',
+  fechaTerminacion: 'Fecha de terminación',
+  fechaTerminacionEfectiva: 'Fecha de terminación efectiva',
+  fechaVencimiento: 'Fecha de vencimiento',
+  hash: 'Huella del archivo',
+  hitoCantidad: 'Anticipación del aviso',
+  hitoUnidad: 'Anticipación medida en',
+  hitos: 'Anticipación de los avisos',
+  horaEntrada: 'Hora de entrada',
+  horaSalida: 'Hora de salida',
+  identificadorDispositivo: 'Identificador en el reloj',
+  incluye_retirados: 'Incluye retirados',
+  induccionId: 'Inducción n.º',
+  mesesAnteriores: 'Meses anteriores',
+  mesesNuevos: 'Meses nuevos',
+  motivoTerminacion: 'Motivo de la terminación',
+  nombreArchivo: 'Nombre del archivo',
+  nombreDocumento: 'Nombre del documento',
+  novedades_exportadas: 'Novedades incluidas',
+  numeroNuevo: 'Versión nueva',
+  numeroRestaurado: 'Versión restaurada',
+  numeroVersion: 'Versión',
+  publico: 'Público',
+  puntajeMinimo: 'Puntaje mínimo',
+  sesionId: 'Sesión n.º',
+  solicitudFirma: 'Solicitud de firma n.º',
+  solicitudesConError: 'Solicitudes con error',
+  solicitudesEvaluadas: 'Solicitudes revisadas',
+  soporteId: 'Soporte n.º',
+  tamanoBytes: 'Tamaño del archivo',
+  tieneArchivo: 'Tiene archivo',
+  tienePeriodoDePrueba: 'Tiene periodo de prueba',
+  tieneVencimiento: 'Tiene vencimiento',
+  tipoContrato: 'Tipo de contrato',
+  tipoDocumentoId: 'Tipo de documento n.º',
+  umbralDias: 'Plazo en días',
+  unidadPeriodoDePrueba: 'Periodo de prueba medido en',
+  urlContenido: 'Enlace del contenido',
+  ventanaFin: 'Cierre del registro',
+  ventanaInicio: 'Apertura del registro',
+  version: 'Versión',
+  versionPlantilla: 'Versión de la plantilla',
 };
 
 export function etiquetaDeClave(clave: string): string {
-  return ETIQUETAS_CAMPO_EMPLEADO[clave] ?? ETIQUETAS_CLAVE_ASIENTO[clave] ?? clave;
+  return ETIQUETAS_CAMPO_EMPLEADO[clave] ?? ETIQUETAS_CLAVE_ASIENTO[clave] ?? legible(clave);
 }
 
 /** Clave de la ficha que guarda un id de catálogo → su catálogo (DEC-137). */
@@ -400,6 +612,7 @@ const ETIQUETAS_ESTADO: Record<string, string> = {
  *   de catálogo (DEC-137). Si todavía no cargó, «…»; si no existe, `#id`.
  * - Enumerados conocidos (estado, motivo de retiro, tipo de documento) → su
  *   etiqueta; listas de códigos de campo (`campos`) → sus etiquetas.
+ * - Cualquier otro código en mayúsculas (`TERMINO_FIJO_PRESENCIAL`) → su etiqueta.
  * - Fechas `yyyy-MM-dd` → `dd/MM/yyyy`; `salario_base` → pesos.
  */
 export function valorLegible(clave: string, valor: unknown, nombres: NombresActuales): string {
@@ -412,7 +625,7 @@ export function valorLegible(clave: string, valor: unknown, nombres: NombresActu
   const catalogo = CATALOGO_DE_CLAVE[clave];
   if (catalogo) return nombrePorId(texto, nombres.catalogos[catalogo]);
 
-  if (clave === 'estado' || clave === 'periodo_estado') return ETIQUETAS_ESTADO[texto] ?? texto;
+  if (clave === 'estado' || clave === 'periodo_estado') return ETIQUETAS_ESTADO[texto] ?? codigoLegible(clave, texto);
   if (clave === 'motivo_retiro') return ETIQUETAS_MOTIVO_RETIRO[texto as MotivoRetiro] ?? texto;
   if (clave === 'identidad_tipo') return ETIQUETAS_TIPO_DOCUMENTO[texto as TipoDocumento] ?? texto;
   if (clave === 'campos' || clave === 'campos_no_habilitados') {
@@ -432,7 +645,56 @@ export function valorLegible(clave: string, valor: unknown, nombres: NombresActu
   }
   const fecha = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
   if (fecha) return `${fecha[3]}/${fecha[2]}/${fecha[1]}`;
-  return texto;
+  if (clave === 'tamanoBytes' && /^\d+$/.test(texto)) {
+    return `${new Intl.NumberFormat('es-CO').format(Math.max(1, Math.round(Number(texto) / 1024)))} KB`;
+  }
+  const fechaYHora = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})(:[\d.]+)?(Z)?$/.exec(texto);
+  if (fechaYHora) {
+    return fechaYHora[6]
+      ? new Intl.DateTimeFormat('es-CO', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(texto))
+      : `${fechaYHora[3]}/${fechaYHora[2]}/${fechaYHora[1]} ${fechaYHora[4]}`;
+  }
+  return codigoLegible(clave, texto);
+}
+
+/** Códigos que la bitácora guarda como valor y que no son del estado ni de la ficha. */
+const ETIQUETAS_VALOR: Readonly<Record<string, string>> = {
+  ...ETIQUETAS_MOTIVO_TERMINACION,
+  ...ETIQUETAS_TIPO_CONTRATO,
+  ...ETIQUETAS_TIPO_NOVEDAD,
+  ...ETIQUETAS_TIPO_DOCUMENTO_FIRMA,
+  ...ETIQUETAS_TIPO_NOTIFICACION,
+  ...ETIQUETAS_PUBLICO,
+  ...ETIQUETAS_PLAN,
+  ...ETIQUETAS_ESTADO_ACTIVIDAD,
+  ...ETIQUETAS_ORIGEN,
+  ...ETIQUETAS_UNIDAD_HITO,
+  INTERNO: 'Bandeja del sistema',
+  INTERNO_Y_CORREO: 'Bandeja del sistema y correo',
+  TERMINADO_POR_RENOVACION: 'Terminado por renovación',
+  PENDIENTE_DE_FIRMA: 'Pendiente de firma',
+  CARGA_ADMINISTRADOR: 'Cargado por el administrador',
+  FIRMA_DIGITAL: 'Firma digital',
+};
+
+/** Lo que escribió una persona o el nombre de un archivo: nunca se traduce. */
+const CLAVES_DE_TEXTO_LIBRE = /^(nombre|observacion|motivo(?!_retiro|Terminacion)|descripcion|busqueda|hash|url|documento$)/;
+
+/**
+ * Un código (`TERMINO_FIJO_PRESENCIAL`) → su etiqueta, también dentro de la lista de
+ * anticipaciones («1 MESES, 15 DIAS_CALENDARIO»). Lo demás queda igual.
+ */
+function codigoLegible(clave: string, texto: string): string {
+  if (CLAVES_DE_TEXTO_LIBRE.test(clave)) return texto;
+  if (clave === 'hitos') {
+    return texto.replace(/\b(\d+) (MESES|DIAS_CALENDARIO)\b/g, (_, n: string, unidad: string) => {
+      const meses = unidad === 'MESES';
+      return `${n} ${n === '1' ? (meses ? 'mes' : 'día') : meses ? 'meses' : 'días'}`;
+    });
+  }
+  if (ETIQUETAS_VALOR[texto]) return ETIQUETAS_VALOR[texto];
+  const esCodigo = /^[A-Z]+(_[A-Z]+)+$/.test(texto) || (clave.startsWith('estado') && /^[A-Z]+$/.test(texto));
+  return esCodigo ? legible(texto) : texto;
 }
 
 function nombrePorId(texto: string, mapa: ReadonlyMap<number, string> | undefined): string {

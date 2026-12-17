@@ -1,6 +1,6 @@
 # Registro de Decisiones — SG de SST y RRHH "Recuca"
 
-**Última actualización:** 15 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 207 decisiones (DEC-001 a DEC-211).
+**Última actualización:** 17 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 208 decisiones (DEC-001 a DEC-212).
 
 Este archivo registra las decisiones de negocio y de arquitectura tomadas durante el proyecto, con su justificación y sus consecuencias. Cada decisión es inmutable: si se revierte, no se borra — se marca como *Sustituida* y se crea una nueva entrada.
 
@@ -21,7 +21,7 @@ Este archivo registra las decisiones de negocio y de arquitectura tomadas durant
 Hasta el 21 de agosto de 2026 este registro se escribía a mano y llegaba a DEC-081. Desde entonces cada tanda de trabajo escribió su propio extracto (`Decisiones_DEC-NNN_a_DEC-MMM`) y el registro dejó de crecer. El 12 de noviembre de 2026 se completó así:
 
 - **Parte I (DEC-001 a DEC-081):** el texto que este registro ya tenía, sin cambios. Solo se movió al final la sección «Decisiones pendientes de tomar», que se actualizó.
-- **Parte II (DEC-082 a DEC-211):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
+- **Parte II (DEC-082 a DEC-212):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
 - **DEC-174 a DEC-181** nunca tuvieron extracto: su texto completo es la fila del índice, y así se copia.
 
 Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro los reúne. **El número de una decisión nueva se sigue tomando de `Indice_de_Decisiones.md`**, y una decisión nueva entra aquí en el mismo acto en que se escribe su extracto.
@@ -91,6 +91,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 | Decisión DEC-209 (2 dic 2026) | `Decisiones_DEC-209.md` |
 | Decisión DEC-210 (9 dic 2026) | `Decisiones_DEC-210.md` |
 | Decisión DEC-211 (15 dic 2026) | `Decisiones_DEC-211.md` |
+| Decisión DEC-212 (17 dic 2026) | `Decisiones_DEC-212.md` |
 
 # Parte I · Análisis, diseño y seguridad (DEC-001 a DEC-081)
 
@@ -1549,7 +1550,7 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
 
 *Nota del 12 nov 2026: las dependencias externas que este párrafo da por pendientes quedaron resueltas (DEC-175 a DEC-178 para Hikvision, DEC-185 para la firma digital). El estado actual está en «Decisiones pendientes de tomar», al final de este registro.*
 
-# Parte II · Construcción (DEC-082 a DEC-211)
+# Parte II · Construcción (DEC-082 a DEC-212)
 
 ## Decisiones de diseño — DEC-082 a DEC-087
 
@@ -10004,7 +10005,68 @@ lo que se crea en producción queda en la bitácora para siempre.
 
 **Sin migración.**
 
-# Estado al 15 de diciembre de 2026
+------------------------------------------------------------------------
+
+## Decisión DEC-212 (17 dic 2026)
+
+*Texto copiado de `Decisiones_DEC-212.md`.*
+
+Firma de archivos con tildes en el nombre, pantallas sin códigos internos y
+manual de usuario del administrador.
+
+El número se tomó de `Indice_de_Decisiones`, que llegaba hasta DEC-211.
+
+---
+
+### DEC-212 — Correcciones encontradas al escribir el manual del administrador
+
+**Contexto.** Al recorrer el sistema para escribir el manual aparecieron dos
+problemas en producción. Sofía pidió corregirlos y volver a desplegar.
+
+1. **Enviar a firma fallaba si el nombre del PDF tenía tildes, ñ, espacios o
+   paréntesis.** OpenSign solo admite nombres simples y rechazaba el archivo. Los
+   contratos generados desde una plantilla no fallaban, porque su nombre ya es simple.
+2. **Había textos falsos o técnicos a la vista del cliente:**
+   - mensajes de módulos «no construidos», que ya no eran ciertos;
+   - avisos con «empleado 13», «1 MESES» y fechas `2026-12-31`;
+   - códigos como `INCAPACIDAD_DE_ORIGEN_COMUN` en Ausentismo, la bitácora y el
+     historial;
+   - «Cuenta #3» en la evidencia de firma.
+
+**Decisión.**
+
+1. OpenSign recibe un nombre simplificado (`nombreParaElProveedor`). Recuca conserva
+   el original, y el firmante sigue viendo el nombre del documento.
+2. Los avisos dicen el nombre de la persona, la fecha como `31/12/2026` y el plazo en
+   palabras (`TextosParaAvisos`). La migración **V30** corrige la redacción de los ya
+   emitidos. No toca la bitácora, que es inmutable.
+3. Todas las acciones (110) y todos los registros de la bitácora tienen nombre
+   legible. Una prueba compara la lista con el backend. Un código futuro sin nombre se
+   muestra en palabras, no con guiones bajos.
+4. La bandeja de notificaciones nombra y filtra los 11 tipos que se emiten. Antes
+   faltaban siete y la columna «Tipo» salía vacía.
+5. La evidencia de firma muestra el nombre de cada firmante (campo nuevo `nombre` en
+   `RespuestaFirmante`).
+6. «Anticipación de alertas» mostraba «días» aunque el aviso estuviera guardado en
+   meses. El valor guardado era correcto. La lista ya muestra la unidad real.
+7. El enlace a Cargos de «Registrar contrato» llevaba a una ruta inexistente.
+
+**Verificación.** Suite del backend y del frontend sin fallos. Envío real a OpenSign
+local de «Entrega de dotación año (2).pdf». Recorrido automático de 29 pantallas del
+administrador sin códigos a la vista. La V30 se ensayó sobre la base de demostración.
+
+**Manual.** `09_Manuales/Manual_de_usuario_Administrador` (`.docx` y `.pdf`), con
+capturas de una base de demostración de empleados ficticios. El manual del empleado
+queda pendiente.
+
+**Despliegue.** La exportación debe hacerse como dice
+`puesta_en_marcha/railway/LEEME.md` (`git archive HEAD "07_Construcción/recuca-app"`).
+Con `git archive HEAD:07_Construcción/recuca-app` no se aplica `.gitattributes`,
+`mvnw` sale con finales de línea de Windows y la construcción falla.
+
+------------------------------------------------------------------------
+
+# Estado al 17 de diciembre de 2026
 
 ## Decisiones no vigentes, en un solo sitio
 
@@ -10025,7 +10087,7 @@ conforme a la regla de inmutabilidad declarada en la cabecera de este registro.
 
 ## Decisiones pendientes de tomar
 
-**Ninguna, al 15 de diciembre de 2026.** Las tres dependencias externas que
+**Ninguna, al 17 de diciembre de 2026.** Las tres dependencias externas que
 llegó a tener el proyecto quedaron resueltas:
 
 | Tema | Resuelta | Cómo |

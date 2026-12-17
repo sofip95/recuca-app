@@ -1,7 +1,7 @@
 # Índice de decisiones
 
-**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 15 de diciembre de 2026
-· **Total: 207 decisiones**, de las cuales 198 vigentes, 3 sustituidas o anuladas
+**Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 17 de diciembre de 2026
+· **Total: 208 decisiones**, de las cuales 199 vigentes, 3 sustituidas o anuladas
 y 6 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-211** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-212** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -103,6 +103,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-209 | `06_Decisiones/Decisiones_DEC-209.md` | Extracto |
 | DEC-210 | `06_Decisiones/Decisiones_DEC-210.md` | Extracto |
 | DEC-211 | `06_Decisiones/Decisiones_DEC-211.md` | Extracto |
+| DEC-212 | `06_Decisiones/Decisiones_DEC-212.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -797,6 +798,14 @@ Despliegue en la cuenta de Railway de la empresa, 15 dic. Detalle en `Decisiones
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 211 | Producción arranca con una copia limpia de la base de desarrollo (`02_limpieza_para_produccion.sql`): se borran los empleados de prueba #3, #4, #47 y #48 con todo lo suyo, las 22 marcaciones de Jhon (#7) que quedaron a nombre del #3, las capacitaciones, las firmas, la plantilla y la biblioteca de prueba, dos documentos del #23, las notificaciones y los 153 registros de bitácora de lo de prueba; quedan 44 empleados, 23 cargos, 31 identificadores de Hik-Connect, 1.641 marcaciones y las 2 cuentas de Mauricio. Misma clave de cifrado que en desarrollo, custodiada por Mauricio (RRHH). Dirección gratuita de Railway. Alerta de gasto a US$20 sin tope duro (el sistema nunca se apaga por gasto), con memoria de Java limitada, modo reposo en Gotenberg y la página de OpenSign y caché de MongoDB limitada. Todo en US East, imágenes de OpenSign y Gotenberg fijadas por huella, copias automáticas. Cuenta de servicio de OpenSign «Recuca» (`recursoshumanos@recuca.com`). Textos de Biblioteca y Firmas sin lenguaje técnico | 15 dic | Aceptada · decisiones de Sofía y de la empresa · verificado en producción: arranque, bucket, OpenSign, pantallas principales con la sesión de Sofía y datos de salud descifrados · PDF y firma real pendientes del primer uso real |
+
+## Bloque 54 · Correcciones al escribir el manual (DEC-212)
+
+17 dic. Detalle en `Decisiones_DEC-212`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 212 | OpenSign recibe un nombre de archivo sin tildes, ñ, espacios ni paréntesis y Recuca conserva el original. Avisos con el nombre de la persona, la fecha y el plazo en palabras (V30 corrige los ya emitidos). Bitácora, historial, notificaciones, ausentismo y evidencia de firma sin códigos internos, y sin textos de módulos «no construidos». «Anticipación de alertas» muestra la unidad guardada. Manual de usuario del administrador en `09_Manuales/` | 17 dic | Aceptada · pedida por Sofía · pruebas sin fallos, envío real a OpenSign local y recorrido de 29 pantallas · desplegada en Railway el 17 dic |
 
 ---
 

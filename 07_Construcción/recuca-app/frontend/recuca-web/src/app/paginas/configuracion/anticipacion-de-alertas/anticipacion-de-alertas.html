@@ -43,7 +43,7 @@
                 (change)="cambiarUnidad($index, $any($event.target).value)"
               >
                 @for (u of unidades; track u) {
-                  <option [value]="u">{{ etiquetaUnidad[u] }}</option>
+                  <option [value]="u" [selected]="u === h.unidad">{{ etiquetaUnidad[u] }}</option>
                 }
               </select>
             </label>
@@ -58,15 +58,14 @@
         }
         @if (sinFilas) {
           <p class="estado-vacio">
-            Sin ningún hito la configuración no se puede guardar: desactivaría en silencio todas
-            las alertas de vencimiento.
+            Debe quedar al menos un aviso: sin ninguno, nadie se enteraría de los vencimientos.
           </p>
         }
       </div>
 
       <div class="anticipacion__acciones">
         <button class="boton boton--secundario" type="button" (click)="agregarFila()">
-          Agregar hito
+          Agregar aviso
         </button>
         <button
           class="boton boton--primario"

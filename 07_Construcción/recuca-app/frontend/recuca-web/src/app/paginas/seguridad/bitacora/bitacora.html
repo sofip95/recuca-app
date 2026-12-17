@@ -34,7 +34,7 @@
         </select>
       </label>
       <label class="campo">
-        <span class="campo__etiqueta">Entidad afectada</span>
+        <span class="campo__etiqueta">Registro afectado</span>
         <select class="campo__caja" formControlName="entidadTipo">
           <option value="">Todas</option>
           @for (e of entidades; track e[0]) {
@@ -144,7 +144,7 @@
                     <div class="detalle__fila">
                       <dt>Acción</dt>
                       <dd>
-                        {{ e.accion }} <span class="micro secundario">({{ e.asiento.accion }})</span>
+                        {{ e.accion }}
                       </dd>
                     </div>
                     <div class="detalle__fila">
@@ -152,7 +152,7 @@
                       <dd>{{ e.fallido ? 'Fallido' : 'Exitoso' }}</dd>
                     </div>
                     <div class="detalle__fila">
-                      <dt>Entidad afectada</dt>
+                      <dt>Registro afectado</dt>
                       <dd>{{ e.entidadConId ?? e.entidad }}</dd>
                     </div>
                     @if (e.asiento.empleadoId !== null) {

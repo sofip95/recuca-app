@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
-import { AsientoDeHistorial, PaginaDeHistorial, actorDe, finDelDiaExclusivo, inicioDelDia } from './historial';
+import { AsientoDeHistorial, PaginaDeHistorial, actorDe, finDelDiaExclusivo, inicioDelDia, legible } from './historial';
 
 /**
  * CU-005 · bitácora de auditoría.
@@ -210,14 +210,122 @@ export const GRUPOS_DE_ACCIONES_DE_BITACORA: readonly { grupo: string; acciones:
       'ELEMENTO_CATALOGO_CREADO',
       'ELEMENTO_CATALOGO_MODIFICADO',
       'ELEMENTO_CATALOGO_DESACTIVADO',
+      'TIPO_DOCUMENTO_CREADO',
+      'TIPO_DOCUMENTO_MODIFICADO',
+      'TIPO_DOCUMENTO_DESACTIVADO',
+    ],
+  },
+  {
+    grupo: 'Documentos',
+    acciones: [
+      'DOCUMENTO_CARGADO',
+      'DOCUMENTO_DESCARGADO',
+      'DOCUMENTO_RETIRADO_DE_VISTA',
+      'VENCIMIENTO_CORREGIDO',
+      'VERSION_CONSULTADA',
+    ],
+  },
+  {
+    grupo: 'Contratos',
+    acciones: [
+      'CONTRATO_REGISTRADO',
+      'CONTRATO_RENOVADO',
+      'CONTRATO_TERMINADO',
+      'PERIODO_DE_PRUEBA_CORREGIDO',
+      'PLANTILLA_CREADA',
+      'PLANTILLA_VERSIONADA',
+      'PLANTILLA_DESACTIVADA',
+      'DOCUMENTO_CONTRATO_GENERADO',
+      'CONTRATO_ENVIADO_A_FIRMA',
+    ],
+  },
+  {
+    grupo: 'Ausentismo y asistencia',
+    acciones: [
+      'NOVEDAD_RADICADA',
+      'NOVEDAD_REGISTRADA',
+      'NOVEDAD_RECHAZADA',
+      'NOVEDAD_CANCELADA_POR_RETIRO',
+      'SOPORTE_DE_NOVEDAD_CARGADO',
+      'SOPORTE_DE_NOVEDAD_DESCARGADO',
+      'SALDO_DE_VACACIONES_AJUSTADO',
+      'MARCACION_MANUAL_REGISTRADA',
+      'CARACTERIZACION_DE_AUSENTISMO_DESCARGADA',
+      'MAPEO_IDENTIDAD_ASIGNADO',
+    ],
+  },
+  {
+    grupo: 'Firma digital',
+    acciones: [
+      'SOLICITUD_FIRMA_ENVIADA',
+      'SOLICITUD_FIRMA_ENVIO_FALLIDO',
+      'SOLICITUD_FIRMA_COMPLETADA',
+      'SOLICITUD_FIRMA_RECHAZADA',
+      'SOLICITUD_FIRMA_CANCELADA_POR_RETIRO',
+    ],
+  },
+  {
+    grupo: 'Capacitaciones',
+    acciones: [
+      'ACTIVIDAD_PROGRAMADA',
+      'ACTIVIDAD_REPROGRAMADA',
+      'SESION_FECHA_DEFINIDA',
+      'QR_GENERADO',
+      'QR_REGENERADO',
+      'CONVOCATORIA_ENVIADA',
+      'CONVOCATORIA_REENVIADA',
+      'RECORDATORIO_ENVIADO',
+      'ASISTENCIA_CONFIRMADA_POR_QR',
+      'ASISTENCIA_REGISTRADA_MANUALMENTE',
+      'CUESTIONARIO_CONFIGURADO',
+      'CUESTIONARIO_RETIRADO',
+      'QUIZ_RESPONDIDO',
+      'EVIDENCIA_CARGADA',
+      'EVIDENCIA_RETIRADA_DE_VISTA',
+      'EVIDENCIA_DESCARGADA',
+      'OBSERVACIONES_REGISTRADAS',
+      'CAPACITACION_EXTERNA_REGISTRADA',
+      'CERTIFICADO_DESCARGADO',
+      'INDUCCION_CREADA',
+      'INDUCCION_MODIFICADA',
+      'INDUCCION_PRESENTADA',
+      'INDUCCION_REGISTRADA_MANUALMENTE',
+    ],
+  },
+  {
+    grupo: 'Biblioteca',
+    acciones: [
+      'BIBLIOTECA_CREADA',
+      'BIBLIOTECA_MODIFICADA',
+      'BIBLIOTECA_DESACTIVADA',
+      'CARPETA_CREADA',
+      'CARPETA_MODIFICADA',
+      'CARPETA_RETIRADA_DE_VISTA',
+      'CARPETA_RESTAURADA',
+      'ARCHIVO_CARGADO',
+      'ARCHIVO_DESCARGADO',
+      'VERSION_DE_ARCHIVO_CONSULTADA',
+      'VERSION_DE_ARCHIVO_RESTAURADA',
+    ],
+  },
+  {
+    grupo: 'Avisos y procesos automáticos',
+    acciones: [
+      'NOTIFICACION_GENERADA',
+      'NOTIFICACION_FALLIDA',
+      'ANTICIPACION_CONFIGURADA',
+      'ALERTA_EMITIDA',
+      'VERIFICACION_DE_VENCIMIENTOS_EJECUTADA',
+      'VERIFICACION_DE_EJECUCION_EJECUTADA',
+      'PROCESO_PROGRAMADO_FALLIDO',
     ],
   },
   { grupo: 'Bitácora', acciones: ['BITACORA_CONSULTADA'] },
 ];
 
 /**
- * Los ocho `entidad_tipo` que el backend escribe hoy (leídos uno a uno en los
- * `AsientoAuditoria` de los casos de uso, 21 sep). Uno desconocido se muestra tal cual.
+ * Los `entidad_tipo` que el backend escribe (leídos en los `AsientoAuditoria` de los
+ * casos de uso, DEC-212).
  */
 export const ETIQUETAS_DE_ENTIDAD: Readonly<Record<string, string>> = {
   cuenta_acceso: 'Cuenta de acceso',
@@ -227,12 +335,35 @@ export const ETIQUETAS_DE_ENTIDAD: Readonly<Record<string, string>> = {
   cargo: 'Cargo',
   elemento_catalogo: 'Valor de catálogo',
   registro_auditoria: 'Bitácora',
-  peticion_http: 'Petición al sistema',
+  peticion_http: 'Acceso a una pantalla',
+  documento_empleado: 'Documento del empleado',
+  version_documento: 'Versión de un documento',
+  tipo_documento: 'Tipo de documento',
+  contrato: 'Contrato',
+  plantilla_contrato: 'Plantilla de contrato',
+  novedad_ausentismo: 'Ausentismo',
+  saldo_vacaciones: 'Saldo de vacaciones',
+  marcacion: 'Marcación',
+  mapeo_identidad: 'Identificador del reloj',
+  solicitud_firma: 'Solicitud de firma',
+  notificacion: 'Notificación',
+  configuracion_anticipacion: 'Anticipación de alertas',
+  biblioteca_documental: 'Biblioteca',
+  carpeta_biblioteca: 'Carpeta',
+  archivo_biblioteca: 'Archivo de biblioteca',
+  version_archivo: 'Versión de un archivo',
+  actividad: 'Actividad de capacitación',
+  sesion_actividad: 'Sesión de capacitación',
+  asistencia_actividad: 'Asistencia a capacitación',
+  evidencia_sesion: 'Evidencia de capacitación',
+  capacitacion_externa: 'Capacitación externa',
+  induccion: 'Inducción',
+  resultado_induccion: 'Resultado de inducción',
 };
 
 export function etiquetaDeEntidad(tipo: string | null): string {
   if (tipo === null) return 'Sin entidad';
-  return ETIQUETAS_DE_ENTIDAD[tipo] ?? tipo;
+  return ETIQUETAS_DE_ENTIDAD[tipo] ?? legible(tipo);
 }
 
 const ETIQUETAS_DE_ORIGEN: Readonly<Record<string, string>> = {
