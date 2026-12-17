@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 17 de diciembre de 2026
-· **Total: 208 decisiones**, de las cuales 199 vigentes, 3 sustituidas o anuladas
+· **Total: 209 decisiones**, de las cuales 200 vigentes, 3 sustituidas o anuladas
 y 6 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-212** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-213** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -104,6 +104,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-210 | `06_Decisiones/Decisiones_DEC-210.md` | Extracto |
 | DEC-211 | `06_Decisiones/Decisiones_DEC-211.md` | Extracto |
 | DEC-212 | `06_Decisiones/Decisiones_DEC-212.md` | Extracto |
+| DEC-213 | `06_Decisiones/Decisiones_DEC-213.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -806,6 +807,14 @@ Despliegue en la cuenta de Railway de la empresa, 15 dic. Detalle en `Decisiones
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 212 | OpenSign recibe un nombre de archivo sin tildes, ñ, espacios ni paréntesis y Recuca conserva el original. Avisos con el nombre de la persona, la fecha y el plazo en palabras (V30 corrige los ya emitidos). Bitácora, historial, notificaciones, ausentismo y evidencia de firma sin códigos internos, y sin textos de módulos «no construidos». «Anticipación de alertas» muestra la unidad guardada. Manual de usuario del administrador en `09_Manuales/` | 17 dic | Aceptada · pedida por Sofía · pruebas sin fallos, envío real a OpenSign local y recorrido de 29 pantallas · desplegada en Railway el 17 dic |
+
+## Bloque 55 · Correcciones al escribir el manual del empleado (DEC-213)
+
+17 dic. Detalle en `Decisiones_DEC-213`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 213 | El aviso de una solicitud de ausentismo rechazada incluye el motivo, y al rechazar se le advierte al administrador. El correo y el aviso de firma dicen que se firma desde el enlace del correo y que «Mis firmas» muestra el estado. Fechas como `08/02/2027` en la confirmación de ausentismo. Mensaje claro cuando no hay tipos de documento. Manual de usuario del empleado en `09_Manuales/` | 17 dic | Aceptada · pedida por Sofía · pruebas sin fallos y recorrido en la base de demostración |
 
 ---
 

@@ -9,7 +9,7 @@
         Solicitud enviada. Queda «Pendiente»: el administrador debe aprobarla.
       </p>
       <h2 class="t3">{{ etiquetaTipo[r.tipo] }}</h2>
-      <p class="peq secundario">{{ r.fechaInicio }} – {{ r.fechaFin }}</p>
+      <p class="peq secundario">{{ r.fechaInicio | date: 'dd/MM/yyyy' }} – {{ r.fechaFin | date: 'dd/MM/yyyy' }}</p>
       @if (r.motivo) {
         <p class="peq secundario">Motivo: {{ r.motivo }}</p>
       }

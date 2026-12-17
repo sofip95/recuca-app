@@ -286,6 +286,13 @@ class AusentismoComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
         JsonNode n = JSON.readTree(r.cuerpo);
         assertThat(n.get("estado").asString()).isEqualTo("RECHAZADA");
         assertThat(n.get("motivoResolucion").asString()).isEqualTo("No hay cobertura en esas fechas");
+
+        assertThat(jdbc.queryForObject("""
+                SELECT descripcion FROM notificaciones.notificacion
+                 WHERE tipo = 'SOLICITUD_AUSENTISMO_RESUELTA' AND origen_entidad_id = ?
+                """, String.class, solicitudParaRechazarId))
+                .as("DEC-213 · el empleado lee el motivo en el aviso")
+                .endsWith("fue rechazada. Motivo: No hay cobertura en esas fechas");
     }
 
     // ------------------------------------------------------------------

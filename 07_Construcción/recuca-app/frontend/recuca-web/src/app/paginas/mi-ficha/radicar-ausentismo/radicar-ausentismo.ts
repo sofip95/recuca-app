@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -26,7 +27,7 @@ function textoNoVacio(control: AbstractControl) {
  */
 @Component({
   selector: 'recuca-radicar-ausentismo',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink],
   templateUrl: './radicar-ausentismo.html',
   styleUrl: './radicar-ausentismo.scss',
 })

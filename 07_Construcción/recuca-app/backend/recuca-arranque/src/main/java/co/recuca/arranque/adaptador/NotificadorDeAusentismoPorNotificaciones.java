@@ -69,7 +69,9 @@ public class NotificadorDeAusentismoPorNotificaciones implements NotificadorDeAu
         String estado = solicitud.estado().name().equals("APROBADA") ? "aprobada" : "rechazada";
         emitir(TipoDeNotificacion.SOLICITUD_AUSENTISMO_RESUELTA, cuentaDelEmpleado.get(), actor,
                 "Solicitud de ausentismo " + estado,
-                "Su solicitud de " + TextosParaAvisos.tipo(solicitud.tipo()) + " fue " + estado + ".", solicitud);
+                "Su solicitud de " + TextosParaAvisos.tipo(solicitud.tipo()) + " fue " + estado + "."
+                // DEC-213 · el empleado no tiene otra pantalla donde leer por qué.
+                + solicitud.motivoResolucion().map(m -> " Motivo: " + m).orElse(""), solicitud);
     }
 
     private void emitir(TipoDeNotificacion tipo, CuentaAccesoId destinatario, ActorDeLaOperacion actor, String titulo,
