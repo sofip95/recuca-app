@@ -11,9 +11,10 @@ proyecto desde la primera pregunta hasta el código que funciona.
 | **03_Diseño** | Modelo de dominio, arquitectura, modelo entidad-relación y los 41 diagramas (`Diagramas/INDICE.md`) | Para entender **la forma** del sistema antes de tocar código |
 | **04_Base_de_datos** | El diccionario de datos (83 tablas, 705 columnas, regenerado contra la base real el 30 nov) y el esquema físico original | Para trabajar con **los datos** |
 | **05_Infraestructura** | Stack tecnológico, despliegue, respaldos y los guiones que los ejecutan | Para **poner en marcha** y mantener |
-| **06_Decisiones** | Las 207 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
+| **06_Decisiones** | Las 208 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
 | **07_Construcción** | El código: backend (Java/Spring) y frontend (Angular) en `recuca-app` | Para **programar** |
 | **08_Sustentación** | El documento que explica el proyecto entero | Para **explicárselo a alguien** |
+| **09_Manuales** | El manual de usuario del administrador, en Word y en PDF | Para **usar** el sistema en el día a día |
 
 Y en esta misma raíz: **`GUIA_DESDE_CERO.md`** (instalar y arrancar en una máquina
 Windows vacía) y **`FLUJO_DE_RAMAS.md`** (cómo se trabaja con Git).
@@ -82,7 +83,7 @@ DEC-201 los reabrió el 13 nov y ya están construidos (DEC-202).
 > esquemas, incluidas las de M08 y M10. Esas están vacías y así se quedan: que la tabla
 > exista no significa que el módulo esté construido (DEC-097, DEC-203).
 
-**Pruebas: 619 en el backend, 0 fallos** (3 dic), y 146 en el frontend. Las de
+**Pruebas: 631 en el backend, 0 fallos** (17 dic), y 147 en el frontend. Las de
 integración corren contra PostgreSQL real con Testcontainers; las reglas de arquitectura,
 con ArchUnit.
 
@@ -116,13 +117,13 @@ Cuando dos documentos discrepen, mandan estos, en este orden:
    estructura de la base: el diccionario y el MER se generan desde la base real, así que
    no pueden mentir.
 2. **`06_Decisiones\Indice_de_Decisiones.md` y los extractos que cita**, sobre cualquier
-   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 207.
+   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 208.
 3. **El Análisis de Requisitos v3.1**, sobre qué debe hacer el sistema. Sus anexos —en
    particular el **Anexo D** (campos del empleado) y el **Anexo H** (acciones
    auditables)— son la fuente autorizada y el código los copia, no al revés.
 
-*Última actualización: 15 de diciembre de 2026 (Recuca en producción en Railway con los
-datos reales, textos sin lenguaje técnico; decisiones hasta DEC-211).*
+*Última actualización: 17 de diciembre de 2026 (firma de archivos con tildes, pantallas
+sin códigos internos y manual del administrador; decisiones hasta DEC-212).*
 
 ---
 

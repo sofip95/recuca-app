@@ -90,13 +90,13 @@ public class ConfigurarAnticipacionDeAlertas {
             }
             if (!hito.unidad().equals("MESES") && !hito.unidad().equals("DIAS_CALENDARIO")) {
                 throw new ReglaDeNegocioViolada("UNIDAD_DESCONOCIDA",
-                        "La unidad del hito debe ser MESES o DIAS_CALENDARIO: " + hito.unidad());
+                        "La anticipación se indica en días o en meses.");
             }
             String clave = hito.cantidad() + "-" + hito.unidad();
             if (!vistos.add(clave)) {
                 // FE-02: hito duplicado.
                 throw new ReglaDeNegocioViolada("HITO_DUPLICADO",
-                        "El hito " + hito.cantidad() + " " + hito.unidad() + " está repetido.");
+                        "Hay una anticipación repetida.");
             }
         }
     }

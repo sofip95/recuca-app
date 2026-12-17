@@ -19,8 +19,8 @@ import { AsientoDeHistorial, ETIQUETAS_ACCION, etiquetaDeAccion } from './histor
 
 /**
  * CU-005 · la lógica de la pantalla de la bitácora. La lista de acciones y de entidades
- * sale del backend (`AccionAuditable`, 37 literales; los `entidadTipo` que escriben los
- * casos de uso, 8) y el asiento de prueba es el que devolvió `GET /api/seguridad/bitacora`
+ * sale del backend (`AccionAuditable`, 110 literales; los `entidadTipo` que escriben los
+ * casos de uso) y el asiento de prueba es el que devolvió `GET /api/seguridad/bitacora`
  * por HTTP, conectado como `recuca_app`, en `BitacoraComoAplicacionTest` (21 sep).
  */
 
@@ -58,11 +58,84 @@ const ACCIONES_DEL_BACKEND = [
   'ELEMENTO_CATALOGO_CREADO',
   'ELEMENTO_CATALOGO_MODIFICADO',
   'ELEMENTO_CATALOGO_DESACTIVADO',
+  'TIPO_DOCUMENTO_CREADO',
+  'TIPO_DOCUMENTO_MODIFICADO',
+  'TIPO_DOCUMENTO_DESACTIVADO',
   'SOLICITUD_CREADA',
   'SOLICITUD_APROBADA',
   'SOLICITUD_RECHAZADA',
   'SOLICITUD_ATENDIDA',
   'SOLICITUD_CANCELADA_POR_RETIRO',
+  'DOCUMENTO_CARGADO',
+  'DOCUMENTO_DESCARGADO',
+  'DOCUMENTO_RETIRADO_DE_VISTA',
+  'VENCIMIENTO_CORREGIDO',
+  'VERSION_CONSULTADA',
+  'CONTRATO_REGISTRADO',
+  'CONTRATO_RENOVADO',
+  'CONTRATO_TERMINADO',
+  'PERIODO_DE_PRUEBA_CORREGIDO',
+  'PLANTILLA_CREADA',
+  'PLANTILLA_VERSIONADA',
+  'PLANTILLA_DESACTIVADA',
+  'DOCUMENTO_CONTRATO_GENERADO',
+  'CONTRATO_ENVIADO_A_FIRMA',
+  'VERIFICACION_DE_VENCIMIENTOS_EJECUTADA',
+  'ALERTA_EMITIDA',
+  'PROCESO_PROGRAMADO_FALLIDO',
+  'NOTIFICACION_GENERADA',
+  'NOTIFICACION_FALLIDA',
+  'ANTICIPACION_CONFIGURADA',
+  'NOVEDAD_RADICADA',
+  'NOVEDAD_REGISTRADA',
+  'NOVEDAD_RECHAZADA',
+  'NOVEDAD_CANCELADA_POR_RETIRO',
+  'SOPORTE_DE_NOVEDAD_CARGADO',
+  'SOPORTE_DE_NOVEDAD_DESCARGADO',
+  'SALDO_DE_VACACIONES_AJUSTADO',
+  'MARCACION_MANUAL_REGISTRADA',
+  'CARACTERIZACION_DE_AUSENTISMO_DESCARGADA',
+  'MAPEO_IDENTIDAD_ASIGNADO',
+  'BIBLIOTECA_CREADA',
+  'BIBLIOTECA_MODIFICADA',
+  'BIBLIOTECA_DESACTIVADA',
+  'CARPETA_CREADA',
+  'CARPETA_MODIFICADA',
+  'CARPETA_RETIRADA_DE_VISTA',
+  'CARPETA_RESTAURADA',
+  'ARCHIVO_CARGADO',
+  'ARCHIVO_DESCARGADO',
+  'VERSION_DE_ARCHIVO_CONSULTADA',
+  'VERSION_DE_ARCHIVO_RESTAURADA',
+  'SOLICITUD_FIRMA_ENVIADA',
+  'SOLICITUD_FIRMA_ENVIO_FALLIDO',
+  'SOLICITUD_FIRMA_COMPLETADA',
+  'SOLICITUD_FIRMA_RECHAZADA',
+  'SOLICITUD_FIRMA_CANCELADA_POR_RETIRO',
+  'ACTIVIDAD_PROGRAMADA',
+  'ACTIVIDAD_REPROGRAMADA',
+  'SESION_FECHA_DEFINIDA',
+  'QR_GENERADO',
+  'QR_REGENERADO',
+  'CONVOCATORIA_ENVIADA',
+  'CONVOCATORIA_REENVIADA',
+  'RECORDATORIO_ENVIADO',
+  'ASISTENCIA_CONFIRMADA_POR_QR',
+  'ASISTENCIA_REGISTRADA_MANUALMENTE',
+  'CUESTIONARIO_CONFIGURADO',
+  'CUESTIONARIO_RETIRADO',
+  'QUIZ_RESPONDIDO',
+  'EVIDENCIA_CARGADA',
+  'EVIDENCIA_RETIRADA_DE_VISTA',
+  'EVIDENCIA_DESCARGADA',
+  'OBSERVACIONES_REGISTRADAS',
+  'CAPACITACION_EXTERNA_REGISTRADA',
+  'CERTIFICADO_DESCARGADO',
+  'INDUCCION_CREADA',
+  'INDUCCION_MODIFICADA',
+  'INDUCCION_PRESENTADA',
+  'INDUCCION_REGISTRADA_MANUALMENTE',
+  'VERIFICACION_DE_EJECUCION_EJECUTADA',
 ];
 
 /** Un asiento real: la consulta de la bitácora que hizo el administrador. */
@@ -88,14 +161,14 @@ const CONSULTA: AsientoDeHistorial = {
 describe('las acciones que la pantalla sabe nombrar', () => {
   const enGrupos = GRUPOS_DE_ACCIONES_DE_BITACORA.flatMap((g) => g.acciones);
 
-  it('los grupos del filtro cubren las 37 acciones del backend, cada una una sola vez', () => {
-    expect(ACCIONES_DEL_BACKEND).toHaveLength(37);
-    expect(enGrupos).toHaveLength(37);
-    expect(new Set(enGrupos).size).toBe(37);
+  it('los grupos del filtro cubren las 110 acciones del backend, cada una una sola vez', () => {
+    expect(ACCIONES_DEL_BACKEND).toHaveLength(110);
+    expect(enGrupos).toHaveLength(110);
+    expect(new Set(enGrupos).size).toBe(110);
     expect([...enGrupos].sort()).toEqual([...ACCIONES_DEL_BACKEND].sort());
   });
 
-  it('las 37 tienen etiqueta propia: ninguna se muestra con su literal', () => {
+  it('las 110 tienen etiqueta propia: ninguna se muestra con su literal', () => {
     for (const accion of ACCIONES_DEL_BACKEND) {
       expect(ETIQUETAS_ACCION[accion], accion).toBeDefined();
       expect(etiquetaDeAccion(accion), accion).not.toBe(accion);
@@ -108,23 +181,46 @@ describe('las acciones que la pantalla sabe nombrar', () => {
     }
   });
 
-  it('un literal que no se conoce se muestra tal cual, no se pierde', () => {
-    expect(etiquetaDeAccion('ACCION_FUTURA')).toBe('ACCION_FUTURA');
+  it('un literal que no se conoce no se pierde y se puede leer', () => {
+    expect(etiquetaDeAccion('ACCION_FUTURA')).toBe('Accion futura');
   });
 });
 
 describe('entidad afectada', () => {
-  it('las ocho que el backend escribe hoy', () => {
+  it('todas las que el backend escribe tienen nombre', () => {
     expect(Object.keys(ETIQUETAS_DE_ENTIDAD).sort()).toEqual(
       [
+        'actividad',
+        'archivo_biblioteca',
+        'asistencia_actividad',
+        'biblioteca_documental',
+        'capacitacion_externa',
         'cargo',
+        'carpeta_biblioteca',
+        'configuracion_anticipacion',
+        'contrato',
         'cuenta_acceso',
+        'documento_empleado',
         'elemento_catalogo',
         'empleado',
+        'evidencia_sesion',
+        'induccion',
+        'mapeo_identidad',
+        'marcacion',
+        'notificacion',
+        'novedad_ausentismo',
         'peticion_http',
+        'plantilla_contrato',
         'registro_auditoria',
+        'resultado_induccion',
+        'saldo_vacaciones',
         'sesion',
+        'sesion_actividad',
+        'solicitud_firma',
         'solicitud_habilitacion',
+        'tipo_documento',
+        'version_archivo',
+        'version_documento',
       ].sort(),
     );
   });
@@ -132,7 +228,7 @@ describe('entidad afectada', () => {
   it('nombre legible; nulo y desconocido no se pierden', () => {
     expect(etiquetaDeEntidad('cuenta_acceso')).toBe('Cuenta de acceso');
     expect(etiquetaDeEntidad(null)).toBe('Sin entidad');
-    expect(etiquetaDeEntidad('entidad_nueva')).toBe('entidad_nueva');
+    expect(etiquetaDeEntidad('entidad_nueva')).toBe('Entidad nueva');
   });
 
   it('origen del cambio', () => {

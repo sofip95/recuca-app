@@ -55,8 +55,7 @@
         </p>
         @if (r.cancelacionesPendientesDeConstruir.length) {
           <p class="peq secundario">
-            Los siguientes procesos también deberían cancelarse y sus módulos aún no existen; no se
-            dan por cancelados, se nombran para no dar a entender que no hay nada pendiente ahí:
+            Revise también estos procesos, que no se cancelan solos:
           </p>
           <ul class="pila">
             @for (m of r.cancelacionesPendientesDeConstruir; track m) {

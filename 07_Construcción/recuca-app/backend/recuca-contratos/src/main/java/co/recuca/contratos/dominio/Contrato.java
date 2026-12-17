@@ -339,7 +339,7 @@ public final class Contrato {
         }
         if (unidad != null && !unidad.equals(MESES) && !unidad.equals(DIAS_CALENDARIO)) {
             throw new ReglaDeNegocioViolada("PERIODO_DE_PRUEBA_INCOHERENTE",
-                    "La unidad del periodo de prueba debe ser " + DIAS_CALENDARIO + " o " + MESES + ".");
+                    "La unidad del periodo de prueba debe ser días o meses.");
         }
     }
 

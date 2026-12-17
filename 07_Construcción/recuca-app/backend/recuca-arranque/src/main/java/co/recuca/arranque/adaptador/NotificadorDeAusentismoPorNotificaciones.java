@@ -34,11 +34,13 @@ public class NotificadorDeAusentismoPorNotificaciones implements NotificadorDeAu
 
     private final GenerarNotificacionPorEvento generar;
     private final CuentaAccesoRepositorio cuentas;
+    private final TextosParaAvisos textos;
 
     public NotificadorDeAusentismoPorNotificaciones(GenerarNotificacionPorEvento generar,
-                                                     CuentaAccesoRepositorio cuentas) {
+                                                    CuentaAccesoRepositorio cuentas, TextosParaAvisos textos) {
         this.generar = generar;
         this.cuentas = cuentas;
+        this.textos = textos;
     }
 
     @Override
@@ -51,8 +53,9 @@ public class NotificadorDeAusentismoPorNotificaciones implements NotificadorDeAu
         }
         emitir(TipoDeNotificacion.SOLICITUD_AUSENTISMO_PENDIENTE, administrador.get(), actor,
                 "Solicitud de ausentismo pendiente",
-                "Un empleado radicó una solicitud de " + solicitud.tipo() + " del " + solicitud.fechaInicio()
-                + " al " + solicitud.fechaFin() + ".", solicitud);
+                textos.nombreDe(solicitud.empleadoId()) + " radicó una solicitud de "
+                + TextosParaAvisos.tipo(solicitud.tipo()) + " del " + TextosParaAvisos.fecha(solicitud.fechaInicio())
+                + " al " + TextosParaAvisos.fecha(solicitud.fechaFin()) + ".", solicitud);
     }
 
     @Override
@@ -66,7 +69,7 @@ public class NotificadorDeAusentismoPorNotificaciones implements NotificadorDeAu
         String estado = solicitud.estado().name().equals("APROBADA") ? "aprobada" : "rechazada";
         emitir(TipoDeNotificacion.SOLICITUD_AUSENTISMO_RESUELTA, cuentaDelEmpleado.get(), actor,
                 "Solicitud de ausentismo " + estado,
-                "Su solicitud de " + solicitud.tipo() + " fue " + estado + ".", solicitud);
+                "Su solicitud de " + TextosParaAvisos.tipo(solicitud.tipo()) + " fue " + estado + ".", solicitud);
     }
 
     private void emitir(TipoDeNotificacion tipo, CuentaAccesoId destinatario, ActorDeLaOperacion actor, String titulo,

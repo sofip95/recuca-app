@@ -445,22 +445,6 @@
       <recuca-capacitaciones-del-empleado [empleadoId]="f.id" />
     </section>
 
-    <!-- Bloques de otros módulos, aún no construidos ---------------- -->
-    @for (entrada of f.bloquesPendientesDeConstruir; track entrada) {
-      @let bloque = bloquePendiente(entrada);
-      <section class="tarjeta tarjeta--pendiente">
-        <h2 class="t3">{{ bloque.titulo }}</h2>
-        <p class="secundario">
-          Módulo pendiente de construcción
-          @if (bloque.modulo) {
-            · {{ bloque.modulo }}
-          }
-          . La ficha lo nombra para no dar a entender que este empleado no tiene
-          {{ bloque.titulo.toLowerCase() }}.
-        </p>
-      </section>
-    }
-
     <!-- CU-018 paso 5 y FA-01 · vínculos cerrados, uno por pantalla (DEC-207) --- -->
     @if (vinculosCerrados().length) {
       <section class="tarjeta">

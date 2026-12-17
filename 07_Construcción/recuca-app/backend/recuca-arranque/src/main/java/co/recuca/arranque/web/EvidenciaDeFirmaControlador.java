@@ -12,6 +12,7 @@ import co.recuca.firma.dominio.SolicitudDeFirma;
 import co.recuca.firma.dominio.SolicitudDeFirmaId;
 import co.recuca.seguridad.dominio.CuentaAcceso;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -24,7 +25,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * CU-124 · Consultar evidencia de trazabilidad de una firma.
@@ -40,18 +45,24 @@ public class EvidenciaDeFirmaControlador {
 
     private final ConsultarEvidenciaDeTrazabilidadDeUnaFirma consultar;
     private final AlmacenDeArchivos almacen;
+    private final JdbcTemplate jdbc;
 
     public EvidenciaDeFirmaControlador(ConsultarEvidenciaDeTrazabilidadDeUnaFirma consultar,
-                                       AlmacenDeArchivos almacen) {
+                                       AlmacenDeArchivos almacen, JdbcTemplate jdbc) {
         this.consultar = consultar;
         this.almacen = almacen;
+        this.jdbc = jdbc;
     }
 
-    public record RespuestaFirmante(long cuentaId, String estado, String identidad, Instant fechaFirma,
+    /**
+     * {@code nombre}: nombres y apellidos del titular de la cuenta (DEC-212), para
+     * que la evidencia diga quién firma y no «cuenta #3». Nulo en una cuenta sin ficha.
+     */
+    public record RespuestaFirmante(long cuentaId, String nombre, String estado, String identidad, Instant fechaFirma,
                                     String huellaDocumento, String motivoRechazo) {
-        static RespuestaFirmante de(Firmante f) {
+        static RespuestaFirmante de(Firmante f, Map<Long, String> nombres) {
             EvidenciaDeFirma e = f.evidencia().orElse(null);
-            return new RespuestaFirmante(f.cuentaId().valor(), f.estado().name(),
+            return new RespuestaFirmante(f.cuentaId().valor(), nombres.get(f.cuentaId().valor()), f.estado().name(),
                     e == null ? null : e.identidad(), e == null ? null : e.fechaHora(),
                     e == null ? null : e.huellaDocumento(),
                     f.motivoRechazo().orElse(null));
@@ -62,12 +73,12 @@ public class EvidenciaDeFirmaControlador {
                                             String nombreDocumento, String estado, Instant enviadaEn,
                                             boolean tieneArchivoPropio, boolean tieneArchivoFirmado,
                                             List<RespuestaFirmante> firmantes) {
-        static RespuestaSolicitudDeFirma de(SolicitudDeFirma s) {
+        static RespuestaSolicitudDeFirma de(SolicitudDeFirma s, Map<Long, String> nombres) {
             return new RespuestaSolicitudDeFirma(
                     s.id().map(SolicitudDeFirmaId::valor).orElseThrow(),
                     s.documentoTipo(), s.documentoId(), s.nombreDocumento().orElse(null), s.estado().name(),
                     s.enviadaEn(), s.archivo().isPresent(), s.archivoFirmado().isPresent(),
-                    s.firmantes().stream().map(RespuestaFirmante::de).toList());
+                    s.firmantes().stream().map(f -> RespuestaFirmante.de(f, nombres)).toList());
         }
     }
 
@@ -75,7 +86,7 @@ public class EvidenciaDeFirmaControlador {
     @GetMapping("/solicitudes/{id}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public RespuestaSolicitudDeFirma porId(@PathVariable long id) {
-        return RespuestaSolicitudDeFirma.de(consultar.porId(SolicitudDeFirmaId.de(id)));
+        return conNombres(List.of(consultar.porId(SolicitudDeFirmaId.de(id)))).getFirst();
     }
 
     /**
@@ -129,7 +140,7 @@ public class EvidenciaDeFirmaControlador {
     @GetMapping("/solicitudes")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public List<RespuestaSolicitudDeFirma> enCurso() {
-        return consultar.enCurso().stream().map(RespuestaSolicitudDeFirma::de).toList();
+        return conNombres(consultar.enCurso());
     }
 
     /**
@@ -142,7 +153,7 @@ public class EvidenciaDeFirmaControlador {
     @GetMapping("/solicitudes/todas")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public List<RespuestaSolicitudDeFirma> todas() {
-        return consultar.todas().stream().map(RespuestaSolicitudDeFirma::de).toList();
+        return conNombres(consultar.todas());
     }
 
     /**
@@ -156,8 +167,7 @@ public class EvidenciaDeFirmaControlador {
     @GetMapping("/solicitudes/firmante/{cuentaId}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public List<RespuestaSolicitudDeFirma> porFirmante(@PathVariable long cuentaId) {
-        return consultar.porFirmante(CuentaAccesoId.de(cuentaId)).stream()
-                .map(RespuestaSolicitudDeFirma::de).toList();
+        return conNombres(consultar.porFirmante(CuentaAccesoId.de(cuentaId)));
     }
 
     /**
@@ -168,8 +178,20 @@ public class EvidenciaDeFirmaControlador {
      */
     @GetMapping("/mis-firmas")
     public List<RespuestaSolicitudDeFirma> misFirmas(HttpServletRequest http) {
-        return consultar.porFirmante(cuentaDeLaSesion(http)).stream()
-                .map(RespuestaSolicitudDeFirma::de).toList();
+        return conNombres(consultar.porFirmante(cuentaDeLaSesion(http)));
+    }
+
+    private List<RespuestaSolicitudDeFirma> conNombres(List<SolicitudDeFirma> solicitudes) {
+        Set<Long> cuentas = solicitudes.stream().flatMap(s -> s.firmantes().stream())
+                .map(f -> f.cuentaId().valor()).collect(Collectors.toSet());
+        Map<Long, String> nombres = new HashMap<>();
+        if (!cuentas.isEmpty()) {
+            jdbc.query("SELECT ca.id, e.nombres || ' ' || e.apellidos AS nombre FROM seguridad.cuenta_acceso ca "
+                            + "JOIN empleados.empleado e ON e.id = ca.empleado_id WHERE ca.id = ANY (?)",
+                    fila -> { nombres.put(fila.getLong("id"), fila.getString("nombre")); },
+                    (Object) cuentas.toArray(Long[]::new));
+        }
+        return solicitudes.stream().map(s -> RespuestaSolicitudDeFirma.de(s, nombres)).toList();
     }
 
     private static CuentaAccesoId cuentaDeLaSesion(HttpServletRequest http) {

@@ -30,11 +30,13 @@ public class NotificadorDeSolicitudesPorNotificaciones implements NotificadorDeS
 
     private final GenerarNotificacionPorEvento generar;
     private final CuentaAccesoRepositorio cuentas;
+    private final TextosParaAvisos textos;
 
     public NotificadorDeSolicitudesPorNotificaciones(GenerarNotificacionPorEvento generar,
-                                                      CuentaAccesoRepositorio cuentas) {
+                                                      CuentaAccesoRepositorio cuentas, TextosParaAvisos textos) {
         this.generar = generar;
         this.cuentas = cuentas;
+        this.textos = textos;
     }
 
     @Override
@@ -53,7 +55,7 @@ public class NotificadorDeSolicitudesPorNotificaciones implements NotificadorDeS
         }
         emitir(TipoDeNotificacion.SOLICITUD_HABILITACION, administrador.get(), actor,
                 "Solicitud de actualización de datos pendiente",
-                "Un empleado pidió autorización para actualizar " + etiquetaDeCampos(solicitud) + ".",
+                textos.nombreDe(solicitud.empleadoId()) + " pidió autorización para actualizar " + etiquetaDeCampos(solicitud) + ".",
                 solicitud.id().orElseThrow().valor());
     }
 

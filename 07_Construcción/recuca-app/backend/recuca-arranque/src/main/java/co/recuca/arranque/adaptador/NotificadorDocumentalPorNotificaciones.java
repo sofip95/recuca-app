@@ -38,11 +38,13 @@ public class NotificadorDocumentalPorNotificaciones implements NotificadorDocume
 
     private final GenerarNotificacionPorEvento generar;
     private final CuentaAccesoRepositorio cuentas;
+    private final TextosParaAvisos textos;
 
     public NotificadorDocumentalPorNotificaciones(GenerarNotificacionPorEvento generar,
-                                                   CuentaAccesoRepositorio cuentas) {
+                                                  CuentaAccesoRepositorio cuentas, TextosParaAvisos textos) {
         this.generar = generar;
         this.cuentas = cuentas;
+        this.textos = textos;
     }
 
     @Override
@@ -56,8 +58,9 @@ public class NotificadorDocumentalPorNotificaciones implements NotificadorDocume
 
         LocalDate vencimiento = documento.fechaVencimiento().orElse(null);
         String titulo = "Documento próximo a vencer";
-        String descripcion = "El documento \"" + documento.nombre() + "\" del empleado " + documento.empleadoId()
-                + " vence el " + vencimiento + " (aviso de " + hitoCantidad + " " + hitoUnidad + " antes).";
+        String descripcion = "El documento «" + documento.nombre() + "» de " + textos.nombreDe(documento.empleadoId())
+                + " vence el " + TextosParaAvisos.fecha(vencimiento) + " (aviso con "
+                + TextosParaAvisos.plazo(hitoCantidad, hitoUnidad) + " de anticipación).";
 
         EventoNotificable evento = new EventoNotificable(TipoDeNotificacion.DOCUMENTO_PROXIMO_A_VENCER,
                 List.of(administrador.get()), titulo, descripcion, "documento_empleado",
