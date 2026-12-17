@@ -1,6 +1,6 @@
 # Registro de Decisiones — SG de SST y RRHH "Recuca"
 
-**Última actualización:** 17 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 208 decisiones (DEC-001 a DEC-212).
+**Última actualización:** 17 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 209 decisiones (DEC-001 a DEC-213).
 
 Este archivo registra las decisiones de negocio y de arquitectura tomadas durante el proyecto, con su justificación y sus consecuencias. Cada decisión es inmutable: si se revierte, no se borra — se marca como *Sustituida* y se crea una nueva entrada.
 
@@ -21,7 +21,7 @@ Este archivo registra las decisiones de negocio y de arquitectura tomadas durant
 Hasta el 21 de agosto de 2026 este registro se escribía a mano y llegaba a DEC-081. Desde entonces cada tanda de trabajo escribió su propio extracto (`Decisiones_DEC-NNN_a_DEC-MMM`) y el registro dejó de crecer. El 12 de noviembre de 2026 se completó así:
 
 - **Parte I (DEC-001 a DEC-081):** el texto que este registro ya tenía, sin cambios. Solo se movió al final la sección «Decisiones pendientes de tomar», que se actualizó.
-- **Parte II (DEC-082 a DEC-212):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
+- **Parte II (DEC-082 a DEC-213):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
 - **DEC-174 a DEC-181** nunca tuvieron extracto: su texto completo es la fila del índice, y así se copia.
 
 Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro los reúne. **El número de una decisión nueva se sigue tomando de `Indice_de_Decisiones.md`**, y una decisión nueva entra aquí en el mismo acto en que se escribe su extracto.
@@ -92,6 +92,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 | Decisión DEC-210 (9 dic 2026) | `Decisiones_DEC-210.md` |
 | Decisión DEC-211 (15 dic 2026) | `Decisiones_DEC-211.md` |
 | Decisión DEC-212 (17 dic 2026) | `Decisiones_DEC-212.md` |
+| Decisión DEC-213 (17 dic 2026) | `Decisiones_DEC-213.md` |
 
 # Parte I · Análisis, diseño y seguridad (DEC-001 a DEC-081)
 
@@ -1550,7 +1551,7 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
 
 *Nota del 12 nov 2026: las dependencias externas que este párrafo da por pendientes quedaron resueltas (DEC-175 a DEC-178 para Hikvision, DEC-185 para la firma digital). El estado actual está en «Decisiones pendientes de tomar», al final de este registro.*
 
-# Parte II · Construcción (DEC-082 a DEC-212)
+# Parte II · Construcción (DEC-082 a DEC-213)
 
 ## Decisiones de diseño — DEC-082 a DEC-087
 
@@ -10063,6 +10064,46 @@ queda pendiente.
 `puesta_en_marcha/railway/LEEME.md` (`git archive HEAD "07_Construcción/recuca-app"`).
 Con `git archive HEAD:07_Construcción/recuca-app` no se aplica `.gitattributes`,
 `mvnw` sale con finales de línea de Windows y la construcción falla.
+
+------------------------------------------------------------------------
+
+## Decisión DEC-213 (17 dic 2026)
+
+*Texto copiado de `Decisiones_DEC-213.md`.*
+
+Textos que ve el empleado y manual de usuario del empleado.
+
+El número se tomó de `Indice_de_Decisiones`, que llegaba hasta DEC-212.
+
+---
+
+### DEC-213 — Correcciones encontradas al escribir el manual del empleado
+
+**Contexto.** Al recorrer el sistema con una cuenta de empleado aparecieron cuatro
+detalles. Ninguno impedía usarlo. Sofía pidió corregirlos y volver a desplegar.
+
+**Decisión.**
+
+1. La confirmación de «Radicar ausentismo» muestra las fechas como `08/02/2027`, no
+   como `2027-02-08`.
+2. El correo y el aviso de firma ya no dicen que el documento por firmar está en «Mis
+   firmas». Esa pantalla solo muestra el estado; el enlace para firmar llega únicamente
+   por correo, y ahora los textos lo dicen así.
+3. Si se rechaza una solicitud de ausentismo, el aviso al empleado incluye el motivo.
+   Antes solo quedaba en la bitácora y el empleado no tenía dónde leerlo. Al rechazar,
+   la pantalla le advierte al administrador que el empleado lo leerá.
+4. Cuando no hay tipos de documento en el catálogo, «Solicitar carga de documento»
+   indica qué hacer: usar «Otro» y escribir el nombre.
+
+Los avisos ya emitidos conservan su texto. Sin migraciones ni cambios en la API.
+
+**Verificación.** Suite del backend y del frontend sin fallos, con dos comprobaciones
+nuevas sobre el texto de los avisos. Recorrido en la base de demostración: rechazo con
+motivo, confirmación de vacaciones y envío real a OpenSign local.
+
+**Manuales.** `09_Manuales/Manual_de_usuario_Empleado` (`.docx` y `.pdf`), con
+empleados ficticios. Se actualizó una línea del manual del administrador (motivo del
+rechazo).
 
 ------------------------------------------------------------------------
 

@@ -11,7 +11,7 @@ proyecto desde la primera pregunta hasta el código que funciona.
 | **03_Diseño** | Modelo de dominio, arquitectura, modelo entidad-relación y los 41 diagramas (`Diagramas/INDICE.md`) | Para entender **la forma** del sistema antes de tocar código |
 | **04_Base_de_datos** | El diccionario de datos (83 tablas, 705 columnas, regenerado contra la base real el 30 nov) y el esquema físico original | Para trabajar con **los datos** |
 | **05_Infraestructura** | Stack tecnológico, despliegue, respaldos y los guiones que los ejecutan | Para **poner en marcha** y mantener |
-| **06_Decisiones** | Las 208 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
+| **06_Decisiones** | Las 209 decisiones de diseño y construcción. **Se empieza por `Indice_de_Decisiones.md`** | Ante cualquier **«¿por qué esto es así?»** |
 | **07_Construcción** | El código: backend (Java/Spring) y frontend (Angular) en `recuca-app` | Para **programar** |
 | **08_Sustentación** | El documento que explica el proyecto entero | Para **explicárselo a alguien** |
 | **09_Manuales** | Los manuales de usuario del administrador y del empleado, en Word y en PDF | Para **usar** el sistema en el día a día |
@@ -117,13 +117,13 @@ Cuando dos documentos discrepen, mandan estos, en este orden:
    estructura de la base: el diccionario y el MER se generan desde la base real, así que
    no pueden mentir.
 2. **`06_Decisiones\Indice_de_Decisiones.md` y los extractos que cita**, sobre cualquier
-   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 208.
+   «por qué». `Decisiones.md` (y su `.docx`) reúne el texto completo de las 209.
 3. **El Análisis de Requisitos v3.1**, sobre qué debe hacer el sistema. Sus anexos —en
    particular el **Anexo D** (campos del empleado) y el **Anexo H** (acciones
    auditables)— son la fuente autorizada y el código los copia, no al revés.
 
 *Última actualización: 17 de diciembre de 2026 (firma de archivos con tildes, pantallas
-sin códigos internos y manuales del administrador y del empleado; decisiones hasta DEC-212).*
+sin códigos internos y manuales del administrador y del empleado; decisiones hasta DEC-213).*
 
 ---
 
