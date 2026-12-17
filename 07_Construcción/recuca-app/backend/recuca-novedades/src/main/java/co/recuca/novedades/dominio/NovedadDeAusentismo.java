@@ -188,8 +188,7 @@ public final class NovedadDeAusentismo {
                                                       BigDecimal diasHabiles, BigDecimal diasTotales) {
         if (diasHabiles == null || diasTotales == null) {
             throw new ReglaDeNegocioViolada("DIAS_OBLIGATORIOS",
-                    "Los días hábiles y totales son obligatorios al registrar o aprobar una novedad "
-                    + "(ck_novedad_dias_aprobada).");
+                    "Los días hábiles y totales son obligatorios al registrar o aprobar una novedad.");
         }
         exigirDiasPositivosONulo(diasHabiles, "días hábiles");
         exigirDiasPositivosONulo(diasTotales, "días totales");
@@ -210,7 +209,7 @@ public final class NovedadDeAusentismo {
     private static void exigirDiasSiAprobada(EstadoDeNovedad estado, BigDecimal diasHabiles, BigDecimal diasTotales) {
         if (estado == EstadoDeNovedad.APROBADA && (diasHabiles == null || diasTotales == null)) {
             throw new ReglaDeNegocioViolada("DIAS_OBLIGATORIOS",
-                    "Una novedad aprobada exige días hábiles y totales (ck_novedad_dias_aprobada).");
+                    "Una novedad aprobada exige días hábiles y totales.");
         }
     }
 

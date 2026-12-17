@@ -2,11 +2,11 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Contrato, Contratos, ETIQUETAS_TIPO_CONTRATO } from '../../../nucleo/contratos';
+import { Contrato, Contratos, ETIQUETAS_ESTADO_CONTRATO, ETIQUETAS_TIPO_CONTRATO } from '../../../nucleo/contratos';
 import { Cuentas } from '../../../nucleo/cuentas';
 import { FilaDeTipoDocumento, TiposDeDocumentoAdmin } from '../../../nucleo/documental';
 import { Empleados, FilaDeEmpleado } from '../../../nucleo/empleados';
-import { Firma, SolicitudDeFirmaEnviada } from '../../../nucleo/firma';
+import { ETIQUETAS_ESTADO_SOLICITUD, Firma, SolicitudDeFirmaEnviada } from '../../../nucleo/firma';
 import { ErrorDeApi } from '../../../nucleo/interceptores';
 import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
 
@@ -59,6 +59,8 @@ export class EnviarAFirma {
   private readonly firmaApi = inject(Firma);
 
   readonly etiquetaTipoContrato = ETIQUETAS_TIPO_CONTRATO;
+  readonly etiquetaEstadoContrato = ETIQUETAS_ESTADO_CONTRATO;
+  readonly etiquetaEstadoSolicitud = ETIQUETAS_ESTADO_SOLICITUD;
 
   readonly form = this.fb.nonNullable.group({
     modo: ['OTRO' as ModoDocumento, Validators.required],

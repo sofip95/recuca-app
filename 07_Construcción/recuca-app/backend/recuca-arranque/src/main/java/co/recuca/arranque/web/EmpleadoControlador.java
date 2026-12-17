@@ -167,7 +167,7 @@ public class EmpleadoControlador {
                     // un empleado sin cuenta es un estado válido y quien consuma
                     // la API debe saber que falta ese paso.
                     "El empleado quedó registrado sin cuenta de acceso. "
-                    + "La cuenta se crea aparte.");
+                    + "La cuenta se crea aparte, desde su ficha.");
         }
     }
 

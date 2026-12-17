@@ -29,11 +29,13 @@ public class NotificadorDeSolicitudesDeCargaPorNotificaciones implements Notific
 
     private final GenerarNotificacionPorEvento generar;
     private final CuentaAccesoRepositorio cuentas;
+    private final TextosParaAvisos textos;
 
     public NotificadorDeSolicitudesDeCargaPorNotificaciones(GenerarNotificacionPorEvento generar,
-                                                             CuentaAccesoRepositorio cuentas) {
+                                                             CuentaAccesoRepositorio cuentas, TextosParaAvisos textos) {
         this.generar = generar;
         this.cuentas = cuentas;
+        this.textos = textos;
     }
 
     @Override
@@ -51,7 +53,7 @@ public class NotificadorDeSolicitudesDeCargaPorNotificaciones implements Notific
             return;
         }
         emitir(administrador.get(), actor, "Solicitud de carga de documento pendiente",
-                "Un empleado pidió autorización para cargar un documento.", solicitud);
+                textos.nombreDe(solicitud.empleadoId()) + " pidió autorización para cargar un documento.", solicitud);
     }
 
     @Override

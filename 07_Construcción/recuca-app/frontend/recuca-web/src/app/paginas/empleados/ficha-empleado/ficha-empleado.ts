@@ -217,18 +217,4 @@ export class FichaEmpleado implements OnInit {
   oGuion(valor: string | null | undefined): string {
     return valor && valor.trim() ? valor : '—';
   }
-
-  /** Parte «documentos (M03)» en un título y una nota de módulo. */
-  bloquePendiente(entrada: string): { titulo: string; modulo: string } {
-    const corte = entrada.indexOf(' (');
-    if (corte < 0) return { titulo: capitalizar(entrada), modulo: '' };
-    return {
-      titulo: capitalizar(entrada.slice(0, corte)),
-      modulo: entrada.slice(corte + 2, -1),
-    };
-  }
-}
-
-function capitalizar(texto: string): string {
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }

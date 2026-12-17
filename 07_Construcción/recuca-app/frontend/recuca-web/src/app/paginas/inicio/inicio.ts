@@ -18,11 +18,11 @@ import { Autenticacion } from '../../nucleo/autenticacion';
   imports: [RouterLink],
   template: `
     <main style="padding: var(--e-2xl); max-width: 720px;">
-      <h1 class="t1">Sesión iniciada</h1>
+      <h1 class="t1">Le damos la bienvenida a Recuca</h1>
       <p class="cuerpo secundario">
-        {{ sesion()?.correo }} · rol {{ sesion()?.rol }} · sesión {{ sesion()?.tipoSesion }}
+        Ingresó como {{ sesion()?.correo }}. Elija una opción del menú para empezar.
       </p>
-      <a class="boton boton--primario" routerLink="/empleados">Listado de empleados</a>
+      <a class="boton boton--primario" routerLink="/empleados">Ver los empleados</a>
     </main>
   `,
 })

@@ -46,8 +46,7 @@
 
         @if (r.obligacionesPendientesDeConstruir.length) {
           <p class="peq secundario">
-            Documentación que debe cargarse desde cero (paso 6), pendiente de módulos aún no
-            construidos:
+            El reingreso empieza con los documentos en blanco. Falta cargar de nuevo:
           </p>
           <ul class="pila">
             @for (m of r.obligacionesPendientesDeConstruir; track m) {

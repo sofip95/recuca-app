@@ -29,11 +29,13 @@ public class NotificadorContractualPorNotificaciones implements NotificadorContr
 
     private final GenerarNotificacionPorEvento generar;
     private final CuentaAccesoRepositorio cuentas;
+    private final TextosParaAvisos textos;
 
     public NotificadorContractualPorNotificaciones(GenerarNotificacionPorEvento generar,
-                                                    CuentaAccesoRepositorio cuentas) {
+                                                   CuentaAccesoRepositorio cuentas, TextosParaAvisos textos) {
         this.generar = generar;
         this.cuentas = cuentas;
+        this.textos = textos;
     }
 
     @Override
@@ -47,8 +49,9 @@ public class NotificadorContractualPorNotificaciones implements NotificadorContr
 
         LocalDate terminacion = contrato.fechaTerminacion().orElse(null);
         String titulo = "Contrato próximo a vencer";
-        String descripcion = "El contrato " + contrato.tipo() + " del empleado " + contrato.empleadoId()
-                + " termina el " + terminacion + " (aviso de " + hitoCantidad + " " + hitoUnidad + " antes).";
+        String descripcion = "El contrato " + TextosParaAvisos.tipo(contrato.tipo()) + " de "
+                + textos.nombreDe(contrato.empleadoId()) + " termina el " + TextosParaAvisos.fecha(terminacion)
+                + " (aviso con " + TextosParaAvisos.plazo(hitoCantidad, hitoUnidad) + " de anticipación).";
 
         EventoNotificable evento = new EventoNotificable(TipoDeNotificacion.CONTRATO_PROXIMO_A_VENCER,
                 List.of(administrador.get()), titulo, descripcion, "contrato",
@@ -70,12 +73,13 @@ public class NotificadorContractualPorNotificaciones implements NotificadorContr
         String descripcion;
         if (hitoCantidad == 0) {
             titulo = "Periodo de prueba cumplido hoy";
-            descripcion = "El periodo de prueba del empleado " + contrato.empleadoId() + " se cumple hoy ("
-                    + finPeriodoDePrueba + "). Decida si confirma o termina el vínculo.";
+            descripcion = "El periodo de prueba de " + textos.nombreDe(contrato.empleadoId()) + " se cumple hoy ("
+                    + TextosParaAvisos.fecha(finPeriodoDePrueba) + "). Decida si confirma o termina el vínculo.";
         } else {
             titulo = "Periodo de prueba próximo a vencer";
-            descripcion = "El periodo de prueba del empleado " + contrato.empleadoId() + " vence el "
-                    + finPeriodoDePrueba + " (aviso de " + hitoCantidad + " " + hitoUnidad + " antes).";
+            descripcion = "El periodo de prueba de " + textos.nombreDe(contrato.empleadoId()) + " vence el "
+                    + TextosParaAvisos.fecha(finPeriodoDePrueba) + " (aviso con "
+                    + TextosParaAvisos.plazo(hitoCantidad, hitoUnidad) + " de anticipación).";
         }
 
         EventoNotificable evento = new EventoNotificable(TipoDeNotificacion.PERIODO_DE_PRUEBA_POR_VENCER,

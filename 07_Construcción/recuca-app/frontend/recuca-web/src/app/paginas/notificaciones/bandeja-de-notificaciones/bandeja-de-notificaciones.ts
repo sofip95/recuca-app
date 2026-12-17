@@ -8,12 +8,7 @@ import {
   TipoDeNotificacion,
 } from '../../../nucleo/notificaciones';
 
-const TIPOS: readonly TipoDeNotificacion[] = [
-  'DOCUMENTO_PROXIMO_A_VENCER',
-  'CONTRATO_PROXIMO_A_VENCER',
-  'SEGURIDAD_DE_CUENTA',
-  'SOLICITUD_HABILITACION',
-];
+const TIPOS = Object.keys(ETIQUETAS_TIPO_NOTIFICACION) as readonly TipoDeNotificacion[];
 
 /**
  * CU-120 · Consultar bandeja de notificaciones. Abierta a ambos roles —cada

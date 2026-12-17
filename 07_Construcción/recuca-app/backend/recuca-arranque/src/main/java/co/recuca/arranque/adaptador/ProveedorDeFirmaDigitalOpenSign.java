@@ -15,6 +15,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -341,9 +342,27 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
         organizacionRemitente = detalles.path("Company").asText("Recuca");
     }
 
+    /**
+     * OpenSign solo admite letras sin tilde, números, punto, guion y guion bajo en
+     * el nombre del archivo: «Entrega de dotación (2).pdf» se rechazaba entero
+     * (DEC-212). Solo cambia el nombre interno de la copia del proveedor; el firmante
+     * ve el nombre del documento y Recuca conserva el nombre original.
+     */
+    static String nombreParaElProveedor(String nombre) {
+        String base = nombre == null ? "" : Normalizer.normalize(nombre, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .replaceAll("(?i)\\.pdf$", "")
+                .replaceAll("[^A-Za-z0-9_-]+", "_")
+                .replaceAll("^[_-]+|[_-]+$", "");
+        if (base.length() > 100) {
+            base = base.substring(0, 100);
+        }
+        return (base.isEmpty() ? "documento" : base) + ".pdf";
+    }
+
     private String subirArchivo(DocumentoAFirmar documento) {
         JsonNode respuesta = rest.post()
-                .uri("/files/" + documento.nombreArchivo())
+                .uri("/files/" + nombreParaElProveedor(documento.nombreArchivo()))
                 .header("X-Parse-Application-Id", appId)
                 .header("X-Parse-Session-Token", sesionToken)
                 .contentType(MediaType.APPLICATION_PDF)

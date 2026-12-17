@@ -169,7 +169,7 @@ export interface SaldoDeVacaciones {
 }
 
 export interface CausaDeAusentismo {
-  tipo: string;
+  tipo: TipoDeNovedad;
   diasTotales: number;
   cantidad: number;
 }

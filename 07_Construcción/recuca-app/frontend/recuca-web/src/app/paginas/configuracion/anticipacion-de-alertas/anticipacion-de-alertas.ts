@@ -113,9 +113,9 @@ export class AnticipacionDeAlertas implements OnInit {
 
   private mensajeDeError(e: unknown): string {
     const codigo = codigoDeError(e);
-    if (codigo === 'SIN_HITOS') return 'La configuración no puede quedar sin ningún hito.';
-    if (codigo === 'HITO_DUPLICADO') return 'Hay un hito repetido: la misma cantidad y la misma unidad.';
-    if (codigo === 'HITO_NO_POSITIVO') return 'La cantidad de cada hito debe ser mayor que cero.';
+    if (codigo === 'SIN_HITOS') return 'La configuración no puede quedar sin ningún aviso.';
+    if (codigo === 'HITO_DUPLICADO') return 'Hay un aviso repetido: la misma cantidad y la misma unidad.';
+    if (codigo === 'HITO_NO_POSITIVO') return 'La cantidad de cada aviso debe ser mayor que cero.';
     if (e instanceof ErrorDeApi) return e.message;
     return e instanceof Error ? e.message : 'No se pudo guardar la configuración.';
   }

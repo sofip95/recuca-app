@@ -144,7 +144,7 @@
                     <div class="detalle__fila">
                       <dt>Acción</dt>
                       <dd>
-                        {{ e.accion }} <span class="micro secundario">({{ e.asiento.accion }})</span>
+                        {{ e.accion }}
                       </dd>
                     </div>
                     <div class="detalle__fila">
@@ -152,7 +152,7 @@
                       <dd>{{ e.fallido ? 'Fallido' : 'Exitoso' }}</dd>
                     </div>
                     <div class="detalle__fila">
-                      <dt>Entidad afectada</dt>
+                      <dt>Registro afectado</dt>
                       <dd>{{ e.entidadConId ?? e.entidad }}</dd>
                     </div>
                     @if (e.asiento.empleadoId !== null) {

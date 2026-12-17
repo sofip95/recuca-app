@@ -237,7 +237,7 @@ public class RegistrarReingreso {
 
     /** Lo que el paso 6 exige y todavía no existe. */
     private static final List<String> OBLIGACIONES_PENDIENTES = List.of(
-            "obligaciones documentales del cargo, desde cero (según el cargo)");
+            "Los documentos que exige el cargo");
 
     /** CU-127 paso 9 · qué quedó abierto y qué documentación debe cargarse. */
     public record Resultado(Empleado empleado,

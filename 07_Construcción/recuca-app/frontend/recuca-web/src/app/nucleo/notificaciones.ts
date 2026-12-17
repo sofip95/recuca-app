@@ -10,24 +10,35 @@ import { entorno } from '../../entornos/entorno';
  */
 
 /**
- * Solo los tipos que este ciclo emite de verdad (M01 seguridad, M03 CU-030,
- * M04 CU-037, y desde DEC-164 el ciclo de solicitudes de M02/M03). `ck_notificacion_tipo`
- * en la base admite más —para M05, M09 y M10, que llegarán con esos
- * módulos—, pero listarlos aquí antes de que exista quien los emita
- * anunciaría un filtro que nunca encontraría nada (DEC-115, mismo criterio
- * que las entradas de navegación).
+ * Los tipos que el sistema emite (`TipoDeNotificacion` del backend, menos los dos
+ * que nadie emite: `EXAMEN_MEDICO_PROXIMO` y `RETIRO_PROCESADO`). Con DEC-212 están
+ * todos: antes faltaban siete y la columna «Tipo» de esos avisos salía vacía.
  */
 export type TipoDeNotificacion =
-  | 'DOCUMENTO_PROXIMO_A_VENCER'
   | 'CONTRATO_PROXIMO_A_VENCER'
-  | 'SEGURIDAD_DE_CUENTA'
-  | 'SOLICITUD_HABILITACION';
+  | 'PERIODO_DE_PRUEBA_POR_VENCER'
+  | 'DOCUMENTO_PROXIMO_A_VENCER'
+  | 'SOLICITUD_HABILITACION'
+  | 'SOLICITUD_AUSENTISMO_PENDIENTE'
+  | 'SOLICITUD_AUSENTISMO_RESUELTA'
+  | 'FIRMA_PENDIENTE'
+  | 'ACTIVIDAD_PROGRAMADA'
+  | 'INDUCCION_PENDIENTE'
+  | 'RESULTADO_DE_INDUCCION'
+  | 'SEGURIDAD_DE_CUENTA';
 
 export const ETIQUETAS_TIPO_NOTIFICACION: Record<TipoDeNotificacion, string> = {
-  DOCUMENTO_PROXIMO_A_VENCER: 'Documento próximo a vencer',
   CONTRATO_PROXIMO_A_VENCER: 'Contrato próximo a vencer',
+  PERIODO_DE_PRUEBA_POR_VENCER: 'Periodo de prueba',
+  DOCUMENTO_PROXIMO_A_VENCER: 'Documento próximo a vencer',
+  SOLICITUD_HABILITACION: 'Solicitud de actualización',
+  SOLICITUD_AUSENTISMO_PENDIENTE: 'Solicitud de ausentismo',
+  SOLICITUD_AUSENTISMO_RESUELTA: 'Respuesta a una solicitud de ausentismo',
+  FIRMA_PENDIENTE: 'Documento pendiente de firma',
+  ACTIVIDAD_PROGRAMADA: 'Capacitación',
+  INDUCCION_PENDIENTE: 'Inducción pendiente',
+  RESULTADO_DE_INDUCCION: 'Resultado de inducción',
   SEGURIDAD_DE_CUENTA: 'Seguridad de la cuenta',
-  SOLICITUD_HABILITACION: 'Solicitud de habilitación',
 };
 
 export type EstadoDeNotificacion = 'NO_LEIDA' | 'LEIDA';

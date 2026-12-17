@@ -26,6 +26,7 @@ import co.recuca.empleados.dominio.PeriodoLaboral;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * CU-017 · Registrar el retiro de un empleado.
@@ -159,10 +160,8 @@ public class RegistrarRetiro {
             // anterior a la de ingreso, FE-02— nada se ha escrito todavía.
             PeriodoLaboral vigente = periodos.vigenteDe(id).orElseThrow(() ->
                     new ReglaDeNegocioViolada("EMPLEADO_SIN_VINCULO_VIGENTE",
-                            "El empleado está activo pero no tiene un periodo laboral vigente que "
-                            + "cerrar. Es un estado inválido que la base no puede impedir "
-                            + "(uq_periodo_uno_vigente garantiza a lo sumo uno, no al menos uno) "
-                            + "y hay que corregirlo antes de retirarlo."));
+                            "El empleado está activo, pero no tiene un vínculo laboral vigente que "
+                            + "cerrar. Hay que corregir su ficha antes de retirarlo."));
             vigente.cerrar(dia, motivo, observaciones);
 
             empleados.guardar(empleado);
@@ -228,7 +227,7 @@ public class RegistrarRetiro {
                 empleado.id().orElse(null),
                 antes,
                 despues,
-                "Retiro por " + motivo.name() + " con fecha " + dia
+                "Retiro por " + motivo.name().toLowerCase(Locale.ROOT).replace('_', ' ') + " con fecha " + dia
                         + (observaciones == null || observaciones.isBlank()
                            ? "" : ". " + observaciones),
                 OrigenDelCambio.ADMINISTRADOR,

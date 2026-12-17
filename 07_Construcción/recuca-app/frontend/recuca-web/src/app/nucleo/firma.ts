@@ -35,7 +35,7 @@ export const TIPOS_DE_DOCUMENTO_FIRMA: readonly TipoDeDocumentoFirma[] = [
 ];
 
 export const ETIQUETAS_TIPO_DOCUMENTO_FIRMA: Record<TipoDeDocumentoFirma, string> = {
-  AD_HOC: 'Ad hoc (prueba o manual, sin documento real asociado)',
+  AD_HOC: 'Otro documento',
   CONTRATO: 'Contrato',
   DOCUMENTO_EMPLEADO: 'Documento de empleado',
   ACTA_REUNION: 'Acta de reunión',
@@ -56,7 +56,7 @@ export const ETIQUETAS_ESTADO_SOLICITUD: Record<EstadoDeLaSolicitudDeFirma, stri
   FIRMADO: 'Firmado',
   RECHAZADO: 'Rechazado',
   CANCELADA_POR_RETIRO: 'Cancelada por retiro',
-  FALLIDA: 'Fallida (el proveedor no recibió el documento)',
+  FALLIDA: 'No se pudo enviar',
 };
 
 /** `EstadoIndividualDeFirma`, literales exactos de `ck_firmante_estado`. */
@@ -104,6 +104,8 @@ export interface SolicitudDeFirmaEnviada {
 /** Coincide con `EvidenciaDeFirmaControlador.RespuestaFirmante`. */
 export interface FirmanteConEvidencia {
   cuentaId: number;
+  /** Nombres y apellidos del titular; `null` en una cuenta sin ficha. */
+  nombre: string | null;
   estado: EstadoDelFirmante;
   /** Quién firmó, según el proveedor. `null` mientras no haya firmado. */
   identidad: string | null;

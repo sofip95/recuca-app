@@ -139,7 +139,7 @@
             <tbody>
               @for (c of r.causas; track c.tipo) {
                 <tr>
-                  <td>{{ c.tipo }}</td>
+                  <td>{{ etiquetaTipo[c.tipo] }}</td>
                   <td class="tabla__numero">{{ c.diasTotales }}</td>
                   <td class="tabla__numero">{{ c.cantidad }}</td>
                 </tr>

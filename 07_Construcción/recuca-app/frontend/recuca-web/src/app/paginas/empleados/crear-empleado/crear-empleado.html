@@ -38,8 +38,7 @@
       </dl>
 
       <p class="aviso aviso--advertencia" role="status">
-        {{ r.aviso }} La creación de cuentas de acceso todavía no está disponible en esta
-        versión: el empleado aún no puede iniciar sesión.
+        {{ r.aviso }} Mientras no la tenga, el empleado no puede iniciar sesión.
       </p>
 
       @if (pendientesSst().length) {
@@ -100,8 +99,9 @@
       </p>
       <p class="secundario">
         Hay que crear al menos un cargo y al menos un turno antes de registrar
-        empleados. Ninguno de los dos viene precargado, y esas pantallas de administración
-        de catálogos aún no están construidas en esta versión.
+        empleados. Los cargos se crean en
+        <a class="enlace" routerLink="/empleados/cargos">Cargos</a> y los turnos, en
+        <a class="enlace" routerLink="/empleados/catalogos">Catálogos</a>.
       </p>
       <a class="boton boton--secundario" routerLink="/empleados">Volver al listado</a>
     </section>
