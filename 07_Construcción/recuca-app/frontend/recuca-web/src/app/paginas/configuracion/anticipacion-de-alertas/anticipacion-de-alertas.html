@@ -43,7 +43,7 @@
                 (change)="cambiarUnidad($index, $any($event.target).value)"
               >
                 @for (u of unidades; track u) {
-                  <option [value]="u">{{ etiquetaUnidad[u] }}</option>
+                  <option [value]="u" [selected]="u === h.unidad">{{ etiquetaUnidad[u] }}</option>
                 }
               </select>
             </label>
