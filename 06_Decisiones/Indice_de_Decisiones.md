@@ -823,7 +823,7 @@ Despliegue en la cuenta de Railway de la empresa, 15 dic. Detalle en `Decisiones
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 214 | Los textos de la contraseña dicen la regla real (12 caracteres). Contraseña actual equivocada y enlace de recuperación vencido responden 409 y se explican en su pantalla; la sesión vencida se avisa y se vuelve a donde se estaba. Tamaño de archivo revisado antes de enviar y errores en español. Ausencias: años mal escritos y más de un año se rechazan; traslape y fechas anteriores al ingreso se confirman, también al aprobar. Retiro sin fecha futura. La sincronización de marcaciones vuelve a mirar los tres días anteriores | 17 dic | Aceptada · pedida por Sofía · pruebas sin fallos y recorrido en la base de demostración |
+| 214 | Los textos de la contraseña dicen la regla real (12 caracteres). Contraseña actual equivocada y enlace de recuperación vencido responden 409 y se explican en su pantalla; la sesión vencida se avisa y se vuelve a donde se estaba. Tamaño de archivo revisado antes de enviar y errores en español. Ausencias: años mal escritos y más de un año se rechazan; traslape y fechas anteriores al ingreso se confirman, también al aprobar. Retiro sin fecha futura. La sincronización de marcaciones vuelve a mirar los tres días anteriores | 17 dic | Aceptada · pedida por Sofía · pruebas sin fallos y recorrido en la base de demostración · desplegada en Railway el 17 dic |
 
 ---
 
