@@ -1,8 +1,10 @@
+import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   Ausentismo,
+  advertenciaDeFechas,
   COLOR_TIPO_NOVEDAD,
   ETIQUETAS_TIPO_NOVEDAD,
   Novedad,
@@ -26,7 +28,7 @@ function textoNoVacio(control: AbstractControl) {
  */
 @Component({
   selector: 'recuca-radicar-ausentismo',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink],
   templateUrl: './radicar-ausentismo.html',
   styleUrl: './radicar-ausentismo.scss',
 })
@@ -41,6 +43,8 @@ export class RadicarAusentismo {
   readonly enviando = signal(false);
   readonly errorEnvio = signal<string | null>(null);
   readonly resultado = signal<Novedad | null>(null);
+  /** Ya hay otra en esas fechas, o son anteriores al ingreso: se envía solo si confirma (DEC-214). */
+  readonly advertencia = signal<string | null>(null);
 
   readonly form = this.fb.nonNullable.group({
     tipo: ['' as TipoDeNovedad | '', Validators.required],
@@ -49,9 +53,10 @@ export class RadicarAusentismo {
     motivo: ['', [Validators.required, Validators.maxLength(500), textoNoVacio]],
   });
 
-  enviar(): void {
+  enviar(confirmar = false): void {
     if (this.enviando()) return;
     this.errorEnvio.set(null);
+    this.advertencia.set(null);
 
     if (this.form.invalid || !this.form.controls.tipo.value) {
       this.form.markAllAsTouched();
@@ -61,7 +66,7 @@ export class RadicarAusentismo {
 
     const { tipo, fechaInicio, fechaFin, motivo } = this.form.getRawValue();
     this.enviando.set(true);
-    this.api.radicarSolicitud(tipo as TipoDeNovedad, fechaInicio, fechaFin, motivo.trim()).subscribe({
+    this.api.radicarSolicitud(tipo as TipoDeNovedad, fechaInicio, fechaFin, motivo.trim(), confirmar).subscribe({
       next: (r) => {
         this.enviando.set(false);
         this.resultado.set(r);
@@ -69,7 +74,10 @@ export class RadicarAusentismo {
       },
       error: (e: unknown) => {
         this.enviando.set(false);
-        this.errorEnvio.set(e instanceof Error ? e.message : 'No se pudo enviar la solicitud.');
+        this.advertencia.set(advertenciaDeFechas(e));
+        if (!this.advertencia()) {
+          this.errorEnvio.set(e instanceof Error ? e.message : 'No se pudo enviar la solicitud.');
+        }
         subirAlPrincipio();
       },
     });

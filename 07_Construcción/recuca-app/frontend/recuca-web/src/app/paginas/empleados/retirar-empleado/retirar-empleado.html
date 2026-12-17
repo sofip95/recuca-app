@@ -99,11 +99,11 @@
           <div class="rejilla">
             <label class="campo" [class.campo--error]="marcado('fechaDeRetiro')">
               <span class="campo__etiqueta">Fecha de retiro</span>
-              <input class="campo__caja" type="date" formControlName="fechaDeRetiro" />
+              <input class="campo__caja" type="date" formControlName="fechaDeRetiro" [max]="hoy" />
               @if (ayuda('fechaDeRetiro'); as m) {
                 <span class="campo__ayuda">{{ m }}</span>
               } @else {
-                <span class="campo__ayuda">Vacío = hoy.</span>
+                <span class="campo__ayuda">Vacío = hoy. No puede ser futura: el empleado pierde el acceso al registrarlo.</span>
               }
             </label>
 

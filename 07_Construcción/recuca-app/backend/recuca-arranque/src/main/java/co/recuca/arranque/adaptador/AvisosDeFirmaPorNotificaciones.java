@@ -51,8 +51,8 @@ public class AvisosDeFirmaPorNotificaciones {
             List<CuentaAccesoId> destinatarios = solicitud.get().firmantes().stream().map(Firmante::cuentaId).toList();
             generar.ejecutar(new EventoNotificable(TipoDeNotificacion.FIRMA_PENDIENTE, destinatarios,
                     "Documento pendiente de firma: " + nombre,
-                    "Le enviamos al correo el enlace para revisar y firmar «" + nombre + "». También lo encuentra "
-                    + "en «Mis firmas».", "solicitud_firma", evento.solicitudFirmaId(), CanalDeNotificacion.INTERNO),
+                    "Le enviamos al correo el enlace para revisar y firmar «" + nombre + "». En «Mis firmas» puede "
+                    + "consultar el estado.", "solicitud_firma", evento.solicitudFirmaId(), CanalDeNotificacion.INTERNO),
                     ActorDeLaOperacion.SISTEMA);
         } catch (RuntimeException e) {
             log.error("Solicitud de firma {}: no se pudo generar el aviso de firma pendiente. La solicitud se "

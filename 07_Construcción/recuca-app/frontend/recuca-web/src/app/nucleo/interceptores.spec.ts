@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { ErrorDeApi, conCuerpoLegible } from './interceptores';
+import { ErrorDeApi, MAXIMO_DE_ARCHIVO, archivoDemasiadoGrande, conCuerpoLegible } from './interceptores';
+import { advertenciaDeFechas } from './ausentismo';
 import { codigoDeError } from './solicitudes';
 
 /**
@@ -68,5 +69,42 @@ describe('conCuerpoLegible', () => {
   it('no toca un error sin cuerpo', async () => {
     const original = new HttpErrorResponse({ status: 0 });
     expect(await firstValueFrom(conCuerpoLegible(original))).toBe(original);
+  });
+});
+
+/** DEC-214 · el tamaño se revisa antes de enviar, con un mensaje en español. */
+describe('archivoDemasiadoGrande', () => {
+  const conArchivo = (bytes: number) => {
+    const datos = new FormData();
+    datos.append('nombre', 'x');
+    datos.append('archivo', new File([new Uint8Array(bytes)], 'escaneado.pdf'));
+    return datos;
+  };
+
+  it('deja pasar un archivo de 10 MB exactos y cualquier cuerpo que no sea un formulario', () => {
+    expect(archivoDemasiadoGrande(conArchivo(MAXIMO_DE_ARCHIVO))).toBeNull();
+    expect(archivoDemasiadoGrande({ nombre: 'x' })).toBeNull();
+    expect(archivoDemasiadoGrande(null)).toBeNull();
+  });
+
+  it('rechaza el que se pasa, nombrándolo', () => {
+    const rechazo = archivoDemasiadoGrande(conArchivo(MAXIMO_DE_ARCHIVO + 1));
+    const api = new ErrorDeApi(rechazo!);
+    expect(api.estado).toBe(413);
+    expect(api.message).toBe(
+      'El archivo «escaneado.pdf» pesa 10,1 MB y el máximo es 10 MB. Redúzcalo e intente de nuevo.',
+    );
+  });
+});
+
+describe('advertenciaDeFechas', () => {
+  const error = (codigo: string) =>
+    new ErrorDeApi(new HttpErrorResponse({ status: 409, error: { detail: 'Aviso.', codigo } }));
+
+  it('solo reconoce las dos advertencias que se pueden confirmar', () => {
+    expect(advertenciaDeFechas(error('NOVEDAD_TRASLAPADA'))).toBe('Aviso.');
+    expect(advertenciaDeFechas(error('NOVEDAD_ANTERIOR_AL_INGRESO'))).toBe('Aviso.');
+    expect(advertenciaDeFechas(error('FECHA_IMPROBABLE'))).toBeNull();
+    expect(advertenciaDeFechas(new Error('x'))).toBeNull();
   });
 });

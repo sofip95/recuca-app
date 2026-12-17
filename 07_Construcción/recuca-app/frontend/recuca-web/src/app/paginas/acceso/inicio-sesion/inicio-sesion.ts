@@ -26,6 +26,9 @@ export class InicioSesion {
   /** CU-075 paso 2 · a dónde volver (p. ej. la confirmación del QR), solo si es una ruta interna. */
   private readonly volverA = rutaDeRegreso(this.route.snapshot.queryParamMap.get('volverA'));
 
+  /** Llega del interceptor cuando el servidor ya no reconoce la sesión. */
+  readonly sesionVencida = signal(this.route.snapshot.queryParamMap.has('expirada'));
+
   readonly formulario = this.fb.nonNullable.group({
     correo: ['', [Validators.required, Validators.email]],
     contrasena: ['', [Validators.required]],
@@ -41,6 +44,7 @@ export class InicioSesion {
     }
     this.enviando.set(true);
     this.error.set(null);
+    this.sesionVencida.set(false);
 
     const { correo, contrasena } = this.formulario.getRawValue();
     this.autenticacion.iniciarSesion(correo, contrasena).subscribe({

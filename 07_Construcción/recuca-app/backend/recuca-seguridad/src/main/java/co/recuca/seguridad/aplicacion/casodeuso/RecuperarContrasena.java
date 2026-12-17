@@ -2,10 +2,10 @@ package co.recuca.seguridad.aplicacion.casodeuso;
 
 import co.recuca.compartido.auditoria.*;
 import co.recuca.compartido.dominio.CuentaAccesoId;
+import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.compartido.dominio.Reloj;
 import co.recuca.seguridad.aplicacion.puerto.*;
 import co.recuca.seguridad.dominio.*;
-import co.recuca.seguridad.dominio.error.SesionInvalida;
 
 import java.time.Instant;
 import java.util.List;
@@ -148,9 +148,10 @@ public class RecuperarContrasena {
         // prueba enlaces no debe poder saber cuál de los tres acertó.
         TokenRecuperacion token = tokens.porHuella(generador.huella(peticion.token()))
                 .filter(t -> t.utilizableA(ahora))
-                .orElseThrow(SesionInvalida::new);
+                .orElseThrow(RecuperarContrasena::enlaceInvalido);
 
-        CuentaAcceso cuenta = cuentas.porId(token.cuentaAccesoId()).orElseThrow(SesionInvalida::new);
+        CuentaAcceso cuenta = cuentas.porId(token.cuentaAccesoId())
+                .orElseThrow(RecuperarContrasena::enlaceInvalido);
 
         List<ContrasenaHash> anteriores = historial.ultimasDeLaCuenta(
                 token.cuentaAccesoId(), PoliticaContrasena.CONTRASENAS_ANTERIORES_VETADAS);
@@ -189,6 +190,12 @@ public class RecuperarContrasena {
         auditor.registrar(asiento(AccionAuditable.RECUPERACION_COMPLETADA, ResultadoDeLaAccion.EXITOSO,
                 persistida, peticion.direccionOrigen(), null));
         notificador.contrasenaModificada(persistida);
+    }
+
+    /** No es un 401: aquí no hay sesión que haya vencido, sino un enlace (DEC-214). */
+    private static ReglaDeNegocioViolada enlaceInvalido() {
+        return new ReglaDeNegocioViolada("ENLACE_DE_RECUPERACION_INVALIDO",
+                "El enlace venció o ya se usó. Solicite uno nuevo.");
     }
 
     private AsientoAuditoria asiento(AccionAuditable accion, ResultadoDeLaAccion resultado,

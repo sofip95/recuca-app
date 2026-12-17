@@ -28,11 +28,13 @@ spring:
   # tope; 10 MB es un límite razonable para documentos y evidencias
   # fotográficas sin abrir la puerta a cargas que agoten el almacenamiento
   # local de un solo golpe (OWASP A04, consumo de recursos sin control).
+  # La petición admite 30 MB: lleva otros datos además del archivo y, en las
+  # capacitaciones externas, varios certificados a la vez (DEC-214).
   # ---------------------------------------------------------------------------
   servlet:
     multipart:
       max-file-size: 10MB
-      max-request-size: 10MB
+      max-request-size: 30MB
 
   jpa:
     open-in-view: false          # Evita consultas perezosas disparadas al serializar la respuesta

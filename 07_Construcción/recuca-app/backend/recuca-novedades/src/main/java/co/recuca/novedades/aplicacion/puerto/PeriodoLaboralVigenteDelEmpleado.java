@@ -3,6 +3,7 @@ package co.recuca.novedades.aplicacion.puerto;
 import co.recuca.compartido.dominio.EmpleadoId;
 import co.recuca.compartido.dominio.PeriodoLaboralId;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
@@ -13,4 +14,7 @@ import java.util.Optional;
 public interface PeriodoLaboralVigenteDelEmpleado {
 
     Optional<PeriodoLaboralId> de(EmpleadoId empleadoId);
+
+    /** Día en que empezó el vínculo vigente (DEC-214): una ausencia anterior se advierte. */
+    Optional<LocalDate> inicioDe(EmpleadoId empleadoId);
 }

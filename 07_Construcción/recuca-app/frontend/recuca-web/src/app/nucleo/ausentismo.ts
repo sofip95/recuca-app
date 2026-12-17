@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
+import { codigoDeError } from './solicitudes';
 import { NOMBRE_POR_OMISION, nombreDeArchivo } from './descargas';
 
 /**
@@ -284,6 +285,17 @@ export interface MarcacionDelDia {
   origen: 'DISPOSITIVO' | 'MANUAL';
 }
 
+/**
+ * Advertencias que se aceptan confirmando (CU-040 FE-03, DEC-214): otra ausencia
+ * en las mismas fechas, o fechas anteriores al ingreso. Cualquier otro error, no.
+ */
+export function advertenciaDeFechas(e: unknown): string | null {
+  const codigo = codigoDeError(e);
+  return (codigo === 'NOVEDAD_TRASLAPADA' || codigo === 'NOVEDAD_ANTERIOR_AL_INGRESO') && e instanceof Error
+    ? e.message
+    : null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class Ausentismo {
   private readonly http = inject(HttpClient);
@@ -364,8 +376,15 @@ export class Ausentismo {
     fechaInicio: string,
     fechaFin: string,
     motivo: string,
+    confirmarTraslape: boolean,
   ): Observable<Novedad> {
-    return this.http.post<Novedad>(`${this.base}/mi-ausentismo/solicitudes`, { tipo, fechaInicio, fechaFin, motivo });
+    return this.http.post<Novedad>(`${this.base}/mi-ausentismo/solicitudes`, {
+      tipo,
+      fechaInicio,
+      fechaFin,
+      motivo,
+      confirmarTraslape,
+    });
   }
 
   /** CU-041 paso 1. */
@@ -378,8 +397,17 @@ export class Ausentismo {
   }
 
   /** CU-041 paso 4. */
-  aprobarSolicitud(id: number, diasHabiles: number, diasTotales: number): Observable<Novedad> {
-    return this.http.post<Novedad>(`${this.base}/solicitudes/${id}/aprobacion`, { diasHabiles, diasTotales });
+  aprobarSolicitud(
+    id: number,
+    diasHabiles: number,
+    diasTotales: number,
+    confirmarTraslape: boolean,
+  ): Observable<Novedad> {
+    return this.http.post<Novedad>(`${this.base}/solicitudes/${id}/aprobacion`, {
+      diasHabiles,
+      diasTotales,
+      confirmarTraslape,
+    });
   }
 
   /** CU-041 paso 5. */

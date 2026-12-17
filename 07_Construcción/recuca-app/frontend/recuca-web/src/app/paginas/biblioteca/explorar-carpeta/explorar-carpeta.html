@@ -115,6 +115,8 @@
         <input #entradaDeArchivo type="file" (change)="subirArchivo(entradaDeArchivo)" [disabled]="subiendoArchivo()" />
         @if (subiendoArchivo()) {
           <span class="peq secundario">Subiendo…</span>
+        } @else {
+          <span class="micro secundario">Hasta 10 MB por archivo.</span>
         }
       </div>
       @if (errorDeSubida()) {

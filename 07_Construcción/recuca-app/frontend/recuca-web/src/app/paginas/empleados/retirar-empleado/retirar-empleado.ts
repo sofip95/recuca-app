@@ -17,6 +17,7 @@ import {
   RespuestaDeRetiro,
 } from '../../../nucleo/empleados';
 import { ProblemDetail } from '../../../nucleo/sesion';
+import { hoyLocal } from '../../../compartido/fechas';
 import { subirAlPrincipio } from '../../../compartido/armazon/desplazamiento';
 
 /**
@@ -78,6 +79,9 @@ export class RetirarEmpleado implements OnInit {
 
   /** Paso 9 · el resultado. */
   readonly resultado = signal<RespuestaDeRetiro | null>(null);
+
+  /** El retiro surte efecto al registrarlo: no se programa a futuro (DEC-214). */
+  readonly hoy = hoyLocal();
 
   readonly form = this.fb.nonNullable.group({
     fechaDeRetiro: [''],
@@ -230,7 +234,7 @@ export class RetirarEmpleado implements OnInit {
 
     this.revision.set(true);
     this.errorEnvio.set(e.message);
-    if (p?.codigo === 'RETIRO_ANTERIOR_AL_INGRESO') {
+    if (p?.codigo === 'RETIRO_ANTERIOR_AL_INGRESO' || p?.codigo === 'RETIRO_EN_FECHA_FUTURA') {
       this.errorCampo.set({ ruta: 'fechaDeRetiro', mensaje: e.message });
     } else if (p?.codigo === 'MOTIVO_DE_RETIRO_INVALIDO') {
       this.errorCampo.set({ ruta: 'motivo', mensaje: e.message });

@@ -269,6 +269,44 @@ class AusentismoComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
         assertThat(codigo(r)).isEqualTo("SOLICITUD_NO_PENDIENTE");
     }
 
+    @Test @Order(9)
+    @DisplayName("DEC-214 · pedir o aprobar una ausencia sobre otra advierte, y se admite al confirmar")
+    void solicitudRepetida() throws Exception {
+        String cuerpo = """
+                {"tipo":"PERMISO","fechaInicio":"%1$s","fechaFin":"%1$s","motivo":"Cita médica","confirmarTraslape":%2$s}""";
+        LocalDate dia = LocalDate.now().plusDays(20);
+        Respuesta repetida = post("/api/ausentismo/mi-ausentismo/solicitudes", cuerpo.formatted(dia, false), tokenB);
+        assertThat(repetida.estado).isEqualTo(409);
+        assertThat(codigo(repetida)).isEqualTo("NOVEDAD_TRASLAPADA");
+
+        Respuesta confirmada = post("/api/ausentismo/mi-ausentismo/solicitudes", cuerpo.formatted(dia, true), tokenB);
+        assertThat(confirmada.estado).isEqualTo(201);
+        long id = JSON.readTree(confirmada.cuerpo).get("id").asLong();
+
+        Respuesta aprobar = post("/api/ausentismo/solicitudes/" + id + "/aprobacion", """
+                {"diasHabiles":1,"diasTotales":1}""", tokenAdmin);
+        assertThat(aprobar.estado).isEqualTo(409);
+        assertThat(codigo(aprobar)).isEqualTo("NOVEDAD_TRASLAPADA");
+        assertThat(jdbc.queryForObject("SELECT estado FROM novedades.novedad_ausentismo WHERE id = ?",
+                String.class, id)).isEqualTo("PENDIENTE");
+        assertThat(post("/api/ausentismo/solicitudes/" + id + "/rechazo", """
+                {"motivo":"Repetida"}""", tokenAdmin).estado).isEqualTo(200);
+    }
+
+    @Test @Order(9)
+    @DisplayName("DEC-214 · un año mal escrito o más de un año se rechazan; antes del ingreso, se advierte")
+    void fechasImprobables() {
+        String cuerpo = """
+                {"tipo":"VACACIONES","fechaInicio":"%s","fechaFin":"%s","motivo":"x","confirmarTraslape":%s}""";
+        String ruta = "/api/ausentismo/mi-ausentismo/solicitudes";
+        assertThat(codigo(post(ruta, cuerpo.formatted("0027-05-01", "0027-05-10", true), tokenB)))
+                .isEqualTo("FECHA_IMPROBABLE");
+        assertThat(codigo(post(ruta, cuerpo.formatted(LocalDate.now(), LocalDate.now().plusDays(400), true), tokenB)))
+                .isEqualTo("RANGO_DEMASIADO_LARGO");
+        assertThat(codigo(post(ruta, cuerpo.formatted("2001-05-01", "2001-05-10", false), tokenB)))
+                .isEqualTo("NOVEDAD_ANTERIOR_AL_INGRESO");
+    }
+
     private long solicitudParaRechazarId;
 
     @Test @Order(10)
@@ -286,6 +324,13 @@ class AusentismoComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
         JsonNode n = JSON.readTree(r.cuerpo);
         assertThat(n.get("estado").asString()).isEqualTo("RECHAZADA");
         assertThat(n.get("motivoResolucion").asString()).isEqualTo("No hay cobertura en esas fechas");
+
+        assertThat(jdbc.queryForObject("""
+                SELECT descripcion FROM notificaciones.notificacion
+                 WHERE tipo = 'SOLICITUD_AUSENTISMO_RESUELTA' AND origen_entidad_id = ?
+                """, String.class, solicitudParaRechazarId))
+                .as("DEC-213 · el empleado lee el motivo en el aviso")
+                .endsWith("fue rechazada. Motivo: No hay cobertura en esas fechas");
     }
 
     // ------------------------------------------------------------------

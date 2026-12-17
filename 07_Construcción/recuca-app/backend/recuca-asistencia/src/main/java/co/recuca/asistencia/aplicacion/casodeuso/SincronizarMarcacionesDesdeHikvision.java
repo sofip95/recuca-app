@@ -12,6 +12,7 @@ import co.recuca.asistencia.dominio.MapeoDeIdentidad;
 import co.recuca.compartido.dominio.ReglaDeNegocioViolada;
 import co.recuca.compartido.dominio.Reloj;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -52,6 +53,15 @@ public class SincronizarMarcacionesDesdeHikvision {
 
     private static final int TAMANO_PAGINA = 100;
 
+    /**
+     * Cuánto se vuelve a mirar hacia atrás en cada corrida (DEC-214). Un terminal
+     * sin internet guarda las marcaciones y las entrega después, con la hora en que
+     * ocurrieron: consultar solo desde la última corrida las dejaría fuera para
+     * siempre. Tres días cubren un fin de semana. Lo ya incorporado se descarta por
+     * {@code id_evento_externo}.
+     */
+    static final Duration SOLAPE = Duration.ofDays(3);
+
     private final EventosDeAccesoHikvision eventos;
     private final MapeoDeIdentidadRepositorio mapeos;
     private final EventoAccesoNoResueltoRepositorio noResueltos;
@@ -89,9 +99,10 @@ public class SincronizarMarcacionesDesdeHikvision {
         // ManejadorDeErrores y caía en el genérico (500 "Error interno"),
         // justo en el primer disparo manual tras una instalación nueva —el
         // único camino documentado para este caso.
-        Instant inicioRango = desde != null ? desde : sincronizaciones.marcaUltimaExitosa()
+        Instant marcaPrevia = desde != null ? null : sincronizaciones.marcaUltimaExitosa()
                 .orElseThrow(() -> new ReglaDeNegocioViolada("SIN_SINCRONIZACION_PREVIA",
                         "Primera sincronización: indique 'desde' explícitamente (no hay una sincronización anterior)."));
+        Instant inicioRango = desde != null ? desde : marcaPrevia.minus(SOLAPE);
         Instant finRango = hasta != null ? hasta : reloj.ahora();
 
         long sincronizacionId = sincronizaciones.iniciar(disparoManual);
@@ -107,7 +118,9 @@ public class SincronizarMarcacionesDesdeHikvision {
 
                 Instant ultimaDeLaPagina = procesarPagina(p.eventos(), sincronizacionId, ultimoTipoDelLote, contadores);
                 if (ultimaDeLaPagina != null) {
-                    marcaAlcanzada = ultimaDeLaPagina;
+                    // Las primeras páginas pueden ser del solape: la marca nunca retrocede.
+                    marcaAlcanzada = marcaPrevia != null && ultimaDeLaPagina.isBefore(marcaPrevia)
+                            ? marcaPrevia : ultimaDeLaPagina;
                     sincronizaciones.finalizar(sincronizacionId, "PARCIAL", contadores.recibidos, contadores.incorporados,
                             contadores.descartados, contadores.noResueltos, null, marcaAlcanzada);
                 }
