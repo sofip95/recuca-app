@@ -417,14 +417,15 @@ public class ProveedorDeFirmaDigitalOpenSign implements ProveedorDeFirmaDigital 
         String misFirmas = urlPublicaWeb + "/mi-ficha/mis-firmas";
         String asunto = "Documento para firmar: " + nombreDocumento + " · Recuca";
         String presentacion = "Recuca le envió el documento «" + nombreDocumento + "» para que lo revise y lo firme.";
-        String pie = "También encuentra sus documentos por firmar en Recuca, en «Mis firmas»: " + misFirmas;
+        String pie = "Para firmar, use el enlace de este correo. El estado del documento se consulta en Recuca, en "
+                + "«Mis firmas»: " + misFirmas;
         String texto = "Hola.\n\n" + presentacion + "\n\nÁbralo aquí para firmarlo:\n" + enlace
                 + "\n\n" + COMO_FIRMAR + "\n\n" + pie;
         String html = ServidorDeCorreo.parrafos("Hola.\n\n" + presentacion)
                 + ServidorDeCorreo.boton(enlace, "Abrir y firmar el documento")
                 + ServidorDeCorreo.parrafos(COMO_FIRMAR)
-                + "<p style=\"margin:0;color:#6b7280;font-size:13px\">También encuentra sus documentos por firmar "
-                + "en Recuca, en <a href=\"" + ServidorDeCorreo.html(misFirmas) + "\">«Mis firmas»</a>.</p>";
+                + "<p style=\"margin:0;color:#6b7280;font-size:13px\">Para firmar, use el enlace de este correo. "
+                + "El estado del documento se consulta en Recuca, en <a href=\"" + ServidorDeCorreo.html(misFirmas) + "\">«Mis firmas»</a>.</p>";
 
         // DEC-205 · con SMTP propio, la invitación sale por Recuca y llega de
         // verdad al buzón del firmante (el correo de OpenSign local solo llega a

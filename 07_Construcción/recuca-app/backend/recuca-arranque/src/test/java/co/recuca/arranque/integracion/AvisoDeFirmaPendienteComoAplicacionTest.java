@@ -131,6 +131,13 @@ class AvisoDeFirmaPendienteComoAplicacionTest extends BaseDeDatosDePruebasComoAp
                  WHERE tipo = 'FIRMA_PENDIENTE' AND destinatario_cuenta_id = ?
                    AND titulo LIKE '%Acuerdo de confidencialidad%'""", Integer.class, cuentaFirmante);
         assertThat(avisos).isEqualTo(1);
+
+        // DEC-213 · «Mis firmas» muestra el estado, no un enlace para firmar.
+        assertThat(jdbc.queryForObject("""
+                SELECT descripcion FROM notificaciones.notificacion
+                 WHERE tipo = 'FIRMA_PENDIENTE' AND destinatario_cuenta_id = ?
+                   AND titulo LIKE '%Acuerdo de confidencialidad%'""", String.class, cuentaFirmante))
+                .endsWith("En «Mis firmas» puede consultar el estado.");
     }
 
     @Test
