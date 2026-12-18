@@ -699,8 +699,8 @@ public class ConfiguracionDeCasosDeUso {
     /** CU-038. */
     @Bean
     public RegistrarTerminacionDeContrato registrarTerminacionDeContrato(ContratoRepositorio contratos,
-            Auditor auditor, GestorDeTransacciones transacciones) {
-        return new RegistrarTerminacionDeContrato(contratos, auditor, transacciones);
+            Auditor auditor, GestorDeTransacciones transacciones, Reloj reloj) {
+        return new RegistrarTerminacionDeContrato(contratos, auditor, transacciones, reloj);
     }
 
     /**

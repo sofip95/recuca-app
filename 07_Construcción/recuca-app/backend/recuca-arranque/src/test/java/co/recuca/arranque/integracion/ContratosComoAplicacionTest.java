@@ -278,7 +278,14 @@ class ContratosComoAplicacionTest extends BaseDeDatosDePruebasComoAplicacion {
     @Test @Order(13)
     @DisplayName("CU-038 · terminar el contrato renovado: 200, el empleado sigue activo, sin contrato vigente")
     void terminarContrato() throws Exception {
-        Respuesta r = terminarContrato(contratoRenovadoId, LocalDate.of(2027, 6, 30), "MUTUO_ACUERDO", tokenAdmin);
+        // DEC-215: sin fecha futura. El renovado empieza el 1 de enero de 2027;
+        // mientras no empiece, el límite es su fecha de inicio.
+        LocalDate limite = LocalDate.now().isAfter(LocalDate.of(2027, 1, 1)) ? LocalDate.now() : LocalDate.of(2027, 1, 1);
+        Respuesta futura = terminarContrato(contratoRenovadoId, limite.plusDays(1), "MUTUO_ACUERDO", tokenAdmin);
+        assertThat(futura.estado).isEqualTo(409);
+        assertThat(JSON.readTree(futura.cuerpo).get("codigo").asString()).isEqualTo("TERMINACION_EN_FECHA_FUTURA");
+
+        Respuesta r = terminarContrato(contratoRenovadoId, limite, "MUTUO_ACUERDO", tokenAdmin);
         assertThat(r.estado).isEqualTo(200);
         JsonNode n = JSON.readTree(r.cuerpo);
         assertThat(n.get("estado").asString()).isEqualTo("TERMINADO");

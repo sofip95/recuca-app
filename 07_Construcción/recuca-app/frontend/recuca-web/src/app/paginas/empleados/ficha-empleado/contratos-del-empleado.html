@@ -177,11 +177,16 @@
     <input
       class="campo__caja"
       type="date"
+      [max]="fechaMaximaDeTerminacion()"
       [value]="fechaEfectiva()"
       (input)="fechaEfectiva.set($any($event.target).value)"
     />
     <span class="campo__ayuda">
-      {{ camposInvalidos() && !fechaEfectiva() ? 'La fecha es obligatoria.' : '' }}
+      {{
+        camposInvalidos() && !fechaEfectiva()
+          ? 'La fecha es obligatoria.'
+          : 'Hoy o una fecha anterior. No hace falta terminarlo antes de su fecha: el sistema avisa cuando se acerque.'
+      }}
     </span>
   </label>
   <label class="campo" [class.campo--error]="camposInvalidos() && !motivo()">
