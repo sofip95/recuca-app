@@ -1,7 +1,7 @@
 # Índice de decisiones
 
 **Proyecto:** SG de SST y RRHH – Recuca · **Actualizado:** 17 de diciembre de 2026
-· **Total: 210 decisiones**, de las cuales 201 vigentes, 3 sustituidas o anuladas
+· **Total: 211 decisiones**, de las cuales 202 vigentes, 3 sustituidas o anuladas
 y 6 sustituidas parcialmente.
 
 > **Este archivo se llamó `Indice_de_Decisiones_DEC-001_a_DEC-110.md` hasta el 16
@@ -39,7 +39,7 @@ ninguno veía al otro. La resolución de ese choque está en
 
 | Rango | Documento | Formato |
 |---|---|---|
-| **DEC-001 a DEC-214** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
+| **DEC-001 a DEC-215** | **`06_Decisiones/Decisiones.md` (y su `.docx`)** | **Registro consolidado: todas** |
 | DEC-001 a DEC-081 | `06_Decisiones/Decisiones.md`, Parte I | Escritas ahí directamente |
 | DEC-057 a DEC-064 | `Extractos_por_tanda/Decisiones_DEC-057_a_DEC-064` | Extracto |
 | DEC-065 a DEC-072 | `Extractos_por_tanda/Decisiones_DEC-065_a_DEC-072` | Extracto |
@@ -106,6 +106,7 @@ ninguno veía al otro. La resolución de ese choque está en
 | DEC-212 | `06_Decisiones/Decisiones_DEC-212.md` | Extracto |
 | DEC-213 | `06_Decisiones/Decisiones_DEC-213.md` | Extracto |
 | DEC-214 | `06_Decisiones/Decisiones_DEC-214.md` | Extracto |
+| DEC-215 | `06_Decisiones/Decisiones_DEC-215.md` | Extracto |
 
 **DEC-174 a DEC-181 no tienen extracto.** Se tomaron el 24 y el 25 de
 septiembre durante la construcción de M07 y se registraron directamente como
@@ -824,6 +825,14 @@ Despliegue en la cuenta de Railway de la empresa, 15 dic. Detalle en `Decisiones
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
 | 214 | Los textos de la contraseña dicen la regla real (12 caracteres). Contraseña actual equivocada y enlace de recuperación vencido responden 409 y se explican en su pantalla; la sesión vencida se avisa y se vuelve a donde se estaba. Tamaño de archivo revisado antes de enviar y errores en español. Ausencias: años mal escritos y más de un año se rechazan; traslape y fechas anteriores al ingreso se confirman, también al aprobar. Retiro sin fecha futura. La sincronización de marcaciones vuelve a mirar los tres días anteriores | 17 dic | Aceptada · pedida por Sofía · pruebas sin fallos y recorrido en la base de demostración · desplegada en Railway el 17 dic |
+
+## Bloque 57 · Terminación de contrato sin fecha futura (DEC-215)
+
+18 dic. Detalle en `Decisiones_DEC-215`.
+
+| # | Decisión | Fecha | Estado |
+|---|---|---|---|
+| 215 | Terminar un contrato admite hoy o una fecha anterior; si el contrato aún no empieza, hasta su fecha de inicio. Una fecha posterior responde 409 `TERMINACION_EN_FECHA_FUTURA`. El contrato sigue vigente hasta su fecha y el sistema avisa antes | 18 dic | Aceptada · pedida por Sofía · pruebas sin fallos · desplegada en Railway el 18 dic |
 
 ---
 

@@ -8,6 +8,7 @@ import co.recuca.compartido.auditoria.OrigenDelCambio;
 import co.recuca.compartido.auditoria.ResultadoDeLaAccion;
 import co.recuca.compartido.dominio.GestorDeTransacciones;
 import co.recuca.compartido.dominio.RecursoNoEncontrado;
+import co.recuca.compartido.dominio.Reloj;
 import co.recuca.contratos.aplicacion.puerto.ActorDeLaOperacion;
 import co.recuca.contratos.aplicacion.puerto.ContratoRepositorio;
 import co.recuca.contratos.dominio.Contrato;
@@ -33,12 +34,14 @@ public class RegistrarTerminacionDeContrato {
     private final ContratoRepositorio contratos;
     private final Auditor auditor;
     private final GestorDeTransacciones transacciones;
+    private final Reloj reloj;
 
     public RegistrarTerminacionDeContrato(ContratoRepositorio contratos, Auditor auditor,
-                                          GestorDeTransacciones transacciones) {
+                                          GestorDeTransacciones transacciones, Reloj reloj) {
         this.contratos = contratos;
         this.auditor = auditor;
         this.transacciones = transacciones;
+        this.reloj = reloj;
     }
 
     public Contrato ejecutar(ContratoId contratoId, LocalDate fechaEfectiva, MotivoTerminacion motivo,
@@ -50,9 +53,9 @@ public class RegistrarTerminacionDeContrato {
             EstadoAnterior estadoAnterior = new EstadoAnterior(contrato.estado().name());
 
             // FE-01 (sin contrato vigente), FE-02 (fecha anterior al inicio) y
-            // el motivo reservado a RENOVACION/RETIRO_DEL_EMPLEADO los valida
-            // el propio dominio.
-            contrato.terminar(fechaEfectiva, motivo);
+            // el motivo reservado a RENOVACION/RETIRO_DEL_EMPLEADO y la fecha
+            // futura (DEC-215) los valida el propio dominio.
+            contrato.terminar(fechaEfectiva, motivo, reloj.hoy());
             contrato = contratos.guardar(contrato);
 
             auditar(contrato, estadoAnterior, actor);

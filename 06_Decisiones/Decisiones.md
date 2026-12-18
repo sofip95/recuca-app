@@ -1,6 +1,6 @@
 # Registro de Decisiones — SG de SST y RRHH "Recuca"
 
-**Última actualización:** 17 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 210 decisiones (DEC-001 a DEC-214).
+**Última actualización:** 17 dic 2026 · **Documento fuente:** Análisis de Requisitos v3.1 · **Total:** 211 decisiones (DEC-001 a DEC-215).
 
 Este archivo registra las decisiones de negocio y de arquitectura tomadas durante el proyecto, con su justificación y sus consecuencias. Cada decisión es inmutable: si se revierte, no se borra — se marca como *Sustituida* y se crea una nueva entrada.
 
@@ -21,7 +21,7 @@ Este archivo registra las decisiones de negocio y de arquitectura tomadas durant
 Hasta el 21 de agosto de 2026 este registro se escribía a mano y llegaba a DEC-081. Desde entonces cada tanda de trabajo escribió su propio extracto (`Decisiones_DEC-NNN_a_DEC-MMM`) y el registro dejó de crecer. El 12 de noviembre de 2026 se completó así:
 
 - **Parte I (DEC-001 a DEC-081):** el texto que este registro ya tenía, sin cambios. Solo se movió al final la sección «Decisiones pendientes de tomar», que se actualizó.
-- **Parte II (DEC-082 a DEC-214):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
+- **Parte II (DEC-082 a DEC-215):** cada extracto **copiado completo y en orden**, sin volver a redactarlo, para no introducir errores de copia. Por eso cada tanda conserva su propio estilo y sus secciones de contexto («Qué se construyó», «Lo que no se verificó»). Cada una dice de qué archivo sale.
 - **DEC-174 a DEC-181** nunca tuvieron extracto: su texto completo es la fila del índice, y así se copia.
 
 Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro los reúne. **El número de una decisión nueva se sigue tomando de `Indice_de_Decisiones.md`**, y una decisión nueva entra aquí en el mismo acto en que se escribe su extracto.
@@ -94,6 +94,7 @@ Los extractos siguen en `06_Decisiones/` y siguen siendo válidos; este registro
 | Decisión DEC-212 (17 dic 2026) | `Decisiones_DEC-212.md` |
 | Decisión DEC-213 (17 dic 2026) | `Decisiones_DEC-213.md` |
 | Decisión DEC-214 (17 dic 2026) | `Decisiones_DEC-214.md` |
+| Decisión DEC-215 (18 dic 2026) | `Decisiones_DEC-215.md` |
 
 # Parte I · Análisis, diseño y seguridad (DEC-001 a DEC-081)
 
@@ -1552,7 +1553,7 @@ Corregido en dos frentes: se revoca sobre todas las particiones existentes, y se
 
 *Nota del 12 nov 2026: las dependencias externas que este párrafo da por pendientes quedaron resueltas (DEC-175 a DEC-178 para Hikvision, DEC-185 para la firma digital). El estado actual está en «Decisiones pendientes de tomar», al final de este registro.*
 
-# Parte II · Construcción (DEC-082 a DEC-214)
+# Parte II · Construcción (DEC-082 a DEC-215)
 
 ## Decisiones de diseño — DEC-082 a DEC-087
 
@@ -10163,6 +10164,41 @@ futuro se descartó por el alcance: exigiría una tarea que los aplique en su d�
 **Consecuencias.** Sin migraciones. En la API cambian los dos códigos de respuesta de los
 puntos 2 y 3, y hay un campo opcional, `confirmarTraslape`, al solicitar y al aprobar una
 ausencia.
+
+------------------------------------------------------------------------
+
+## Decisión DEC-215 (18 dic 2026)
+
+*Texto copiado de `Decisiones_DEC-215.md`.*
+
+Terminar un contrato sin fecha futura.
+
+El número se tomó de `Indice_de_Decisiones`, que llegaba hasta DEC-214.
+
+---
+
+### DEC-215 — La terminación de un contrato no admite fecha futura
+
+**Contexto.** Al cerrar DEC-214 quedó un detalle aparte: **Terminar** aceptaba una fecha
+futura, pero el contrato quedaba terminado en el momento de registrarlo. Si el
+administrador registraba hoy un contrato que vence el 10 de enero, la ficha mostraba a la
+persona sin contrato vigente durante esas semanas y se apagaban los avisos de
+vencimiento. Sofía preguntó si no era correcto que terminara en su fecha. Ya es así sin
+hacer nada: el contrato sigue vigente hasta su fecha y el sistema avisa antes
+(CU-037). Sofía pidió aplicar la misma regla que en el retiro.
+
+**Decisión.** La fecha de terminación puede ser hoy o una fecha anterior. Si el contrato
+todavía no empieza, el límite es su fecha de inicio, para que se pueda cancelar uno
+registrado por error o que la persona no llegó a firmar. Una fecha posterior responde
+409 `TERMINACION_EN_FECHA_FUTURA` con la explicación. La pantalla no deja elegir una
+fecha posterior y lo indica debajo del campo. El manual del administrador lo explica en
+«Acciones sobre un contrato».
+
+**Alternativas.** Programar la terminación para que se aplique sola ese día se descartó:
+exige una tarea diaria nueva y no aporta, porque la fecha final ya está en el contrato.
+
+**Consecuencias.** Sin migraciones. El registro de contratos históricos ya terminados
+(CU-031 FA-02) no cambia.
 
 ------------------------------------------------------------------------
 

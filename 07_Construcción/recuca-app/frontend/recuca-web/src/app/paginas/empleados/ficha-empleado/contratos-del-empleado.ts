@@ -15,6 +15,7 @@ import {
   MotivoTerminacion,
   contratoVencido,
 } from '../../../nucleo/contratos';
+import { hoyLocal } from '../../../compartido/fechas';
 import { codigoDeError } from '../../../nucleo/solicitudes';
 import { PlantillaDisponible, PlantillasDeContrato } from '../../../nucleo/plantillas';
 
@@ -157,6 +158,13 @@ export class ContratosDelEmpleado implements OnInit {
     this.motivo.set('');
     this.camposInvalidos.set(false);
     this.terminando.set(contrato);
+  }
+
+  /** DEC-215: hoy, o la fecha de inicio si el contrato aún no empieza. */
+  fechaMaximaDeTerminacion(): string {
+    const hoy = hoyLocal();
+    const inicio = this.terminando()?.fechaInicio ?? '';
+    return inicio > hoy ? inicio : hoy;
   }
 
   cerrarTerminacion(): void {
