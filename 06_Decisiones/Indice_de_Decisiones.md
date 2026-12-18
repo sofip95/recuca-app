@@ -832,7 +832,7 @@ Despliegue en la cuenta de Railway de la empresa, 15 dic. Detalle en `Decisiones
 
 | # | Decisión | Fecha | Estado |
 |---|---|---|---|
-| 215 | Terminar un contrato admite hoy o una fecha anterior; si el contrato aún no empieza, hasta su fecha de inicio. Una fecha posterior responde 409 `TERMINACION_EN_FECHA_FUTURA`. El contrato sigue vigente hasta su fecha y el sistema avisa antes | 18 dic | Aceptada · pedida por Sofía · pruebas sin fallos |
+| 215 | Terminar un contrato admite hoy o una fecha anterior; si el contrato aún no empieza, hasta su fecha de inicio. Una fecha posterior responde 409 `TERMINACION_EN_FECHA_FUTURA`. El contrato sigue vigente hasta su fecha y el sistema avisa antes | 18 dic | Aceptada · pedida por Sofía · pruebas sin fallos · desplegada en Railway el 18 dic |
 
 ---
 
