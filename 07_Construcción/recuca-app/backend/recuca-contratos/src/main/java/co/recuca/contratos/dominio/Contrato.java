@@ -195,6 +195,16 @@ public final class Contrato {
 
     /** CU-038 · registrar la terminación de un contrato vigente, sin que nazca otro. */
     public void terminar(LocalDate fechaEfectiva, MotivoTerminacion motivo) {
+        terminar(fechaEfectiva, motivo, null);
+    }
+
+    /**
+     * Igual que {@link #terminar(LocalDate, MotivoTerminacion)}, pero sin fecha
+     * futura (DEC-215): la terminación surte efecto al registrarse. Si el
+     * contrato aún no empieza, el límite es su fecha de inicio. Con {@code hoy}
+     * nulo no se revisa, como en los contratos históricos (CU-031 FA-02).
+     */
+    public void terminar(LocalDate fechaEfectiva, MotivoTerminacion motivo, LocalDate hoy) {
         if (estado != EstadoDelContrato.VIGENTE) {
             throw new ReglaDeNegocioViolada("SIN_CONTRATO_VIGENTE",
                     "No hay contrato vigente que terminar.");
@@ -207,6 +217,11 @@ public final class Contrato {
         if (fechaEfectiva.isBefore(fechaInicio)) {
             throw new ReglaDeNegocioViolada("FECHA_ANTERIOR_AL_INICIO",
                     "La fecha de terminación no puede ser anterior a la de inicio del contrato.");
+        }
+        if (hoy != null && fechaEfectiva.isAfter(hoy.isAfter(fechaInicio) ? hoy : fechaInicio)) {
+            throw new ReglaDeNegocioViolada("TERMINACION_EN_FECHA_FUTURA",
+                    "La fecha de terminación no puede ser futura. El contrato sigue vigente hasta su fecha "
+                    + "y el sistema avisa cuando se acerque. Regístrelo ese día o después.");
         }
         this.estado = EstadoDelContrato.TERMINADO;
         this.motivoTerminacion = motivo;
